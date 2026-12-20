@@ -1,0 +1,80 @@
+{
+  "hero-champagne": {
+    "src": "/samples/hero-champagne.jpg",
+    "width": 2400,
+    "height": 1600,
+    "placeholderColor": "#c8a888"
+  },
+  "hero-night": {
+    "src": "/samples/hero-night.jpg",
+    "width": 2400,
+    "height": 1600,
+    "placeholderColor": "#786858"
+  },
+  "hero-blush-portrait": {
+    "src": "/samples/hero-blush-portrait.jpg",
+    "width": 1600,
+    "height": 2400,
+    "placeholderColor": "#f8d8d8"
+  },
+  "portrait-partner-1": {
+    "src": "/samples/portrait-partner-1.jpg",
+    "width": 1200,
+    "height": 1500,
+    "placeholderColor": "#f8f8e8"
+  },
+  "portrait-partner-2": {
+    "src": "/samples/portrait-partner-2.jpg",
+    "width": 1200,
+    "height": 1500,
+    "placeholderColor": "#d8e8d8"
+  },
+  "gallery-01": {
+    "src": "/samples/gallery-01.jpg",
+    "width": 1600,
+    "height": 1200,
+    "placeholderColor": "#e8d8c8"
+  },
+  "gallery-02": {
+    "src": "/samples/gallery-02.jpg",
+    "width": 1200,
+    "height": 1600,
+    "placeholderColor": "#f8e8e8"
+  },
+  "gallery-03": {
+    "src": "/samples/gallery-03.jpg",
+    "width": 1400,
+    "height": 1400,
+    "placeholderColor": "#a8b8a8"
+  },
+  "gallery-04": {
+    "src": "/samples/gallery-04.jpg",
+    "width": 1600,
+    "height": 1067,
+    "placeholderColor": "#485868"
+  },
+  "gallery-05": {
+    "src": "/samples/gallery-05.jpg",
+    "width": 1200,
+    "height": 1800,
+    "placeholderColor": "#483848"
+  },
+  "gallery-06": {
+    "src": "/samples/gallery-06.jpg",
+    "width": 1600,
+    "height": 1200,
+    "placeholderColor": "#e8e8d8"
+  },
+  "gallery-07": {
+    "src": "/samples/gallery-07.jpg",
+    "width": 1400,
+    "height": 1400,
+    "placeholderColor": "#e8b8c8"
+  },
+  "gallery-08": {
+    "src": "/samples/gallery-08.jpg",
+    "width": 1200,
+    "height": 1600,
+    "placeholderColor": "#e8d8c8"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "name": "@everlune/fixtures",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Sample invitations shared by the preview tool, tests and performance benchmarks.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@everlune/invitation-core": "workspace:*"
+  }
+}

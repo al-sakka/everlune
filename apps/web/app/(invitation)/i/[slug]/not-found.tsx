@@ -1,0 +1,13 @@
+import styles from './status.module.css';
+
+export default function InvitationNotFound() {
+  return (
+    <main className={styles['status']}>
+      <h1 className={styles['title']}>We couldn’t find this invitation</h1>
+      <p lang="ar" dir="rtl" className={styles['title']}>
+        لم نتمكن من العثور على هذه الدعوة
+      </p>
+      <p className={styles['text']}>Please check the link you received.</p>
+    </main>
+  );
+}

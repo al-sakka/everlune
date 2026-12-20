@@ -1,0 +1,771 @@
+/*
+ * Floral template.
+ * Romantic garden identity: blush paper, rounded "petal" bands, arched frames, script names.
+ * Layout uses logical properties only; every colour derives from engine theme variables.
+ */
+
+.page {
+  --names-color: color-mix(in oklab, var(--el-color-accent) 55%, var(--el-color-text));
+  --card-bg: var(--el-color-surface);
+  --gutter: clamp(1.25rem, 5vw, 2.5rem);
+  display: block;
+  padding-block-end: calc(var(--el-space) * 2);
+}
+
+/* ---------- Botanical ornaments (SVG) ---------- */
+
+.stem {
+  stroke: color-mix(in oklab, var(--el-color-primary) 80%, var(--el-color-background));
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+.leaf {
+  fill: color-mix(in oklab, var(--el-color-primary) 72%, var(--el-color-background));
+}
+
+.leaf:nth-of-type(3n) {
+  fill: color-mix(in oklab, var(--el-color-primary) 48%, var(--el-color-background));
+}
+
+.petal {
+  fill: var(--el-color-accent);
+}
+
+.petalSoft {
+  fill: color-mix(in oklab, var(--el-color-accent) 45%, var(--el-color-background));
+}
+
+.bloomCenter {
+  fill: color-mix(in oklab, var(--el-color-accent) 45%, var(--el-color-text));
+}
+
+.ornament,
+.divider {
+  display: block;
+  opacity: var(--el-ornament-opacity);
+  pointer-events: none;
+}
+
+[data-ornament='none'] .ornament,
+[data-ornament='none'] .divider {
+  display: none;
+}
+
+/* ---------- Hero ---------- */
+
+.hero {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: calc(var(--el-space) * 2);
+  min-block-size: 100vh;
+  min-block-size: 100svh;
+  padding-block: calc(var(--el-space) * 3);
+  padding-inline: var(--gutter);
+  text-align: center;
+}
+
+.bandHero {
+  background: var(
+    --el-section-hero-bg,
+    radial-gradient(
+      ellipse 90% 60% at 50% 0%,
+      color-mix(in oklab, var(--el-color-accent) 18%, var(--el-color-background)),
+      var(--el-color-background) 75%
+    )
+  );
+  color: var(--el-section-hero-text, inherit);
+}
+
+.heroArt {
+  display: grid;
+  place-items: center;
+}
+
+.archFrame {
+  position: relative;
+  inline-size: min(78vw, 26rem);
+  padding: 0.55rem;
+  border: var(--el-border-width) solid color-mix(in oklab, var(--el-color-accent) 55%, transparent);
+  border-radius: 999px 999px calc(var(--el-radius) * 1.6) calc(var(--el-radius) * 1.6);
+}
+
+.arch {
+  overflow: hidden;
+  aspect-ratio: 3 / 4;
+  border-radius: 999px 999px var(--el-radius) var(--el-radius);
+  background: var(--el-color-surface);
+}
+
+/* Two classes to outrank the engine base `img { block-size: auto }` so the photo fills the arch. */
+.arch .archImage {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.sprigStart,
+.sprigEnd {
+  position: absolute;
+  inset-block-end: -1.75rem;
+  inline-size: clamp(6rem, 30vw, 9.5rem);
+}
+
+.sprigStart {
+  inset-inline-start: -2rem;
+  transform: rotate(-6deg);
+}
+
+.sprigEnd {
+  inset-inline-end: -2rem;
+  transform: scaleX(-1) rotate(-6deg);
+}
+
+/* The sprig is drawn leaning right; mirror the pair in RTL so both still lean inwards. */
+[dir='rtl'] .sprigStart {
+  transform: scaleX(-1) rotate(-6deg);
+}
+
+[dir='rtl'] .sprigEnd {
+  transform: rotate(-6deg);
+}
+
+.wreathWrap {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: min(66vw, 17rem);
+  aspect-ratio: 1;
+}
+
+.wreath {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+/* Without ornaments the monogram stands on its own. */
+[data-ornament='none'] .wreathWrap {
+  aspect-ratio: auto;
+}
+
+.monogram {
+  display: flex;
+  align-items: baseline;
+  gap: 0.15em;
+  font-family: var(--el-font-accent);
+  font-size: clamp(2.75rem, 13vw, 4.25rem);
+  line-height: 1;
+  color: var(--names-color);
+}
+
+.monogramJoiner {
+  font-family: var(--el-font-heading);
+  font-style: italic;
+  font-size: 0.45em;
+}
+
+.heroText {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--el-space) * 0.75);
+  max-inline-size: 40rem;
+  min-inline-size: 0;
+}
+
+.eyebrow {
+  margin: 0;
+  font-family: var(--el-font-heading);
+  font-style: italic;
+  font-size: var(--el-step-0);
+  letter-spacing: var(--el-tracking-wide);
+  color: var(--el-color-text-muted);
+}
+
+.names {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0;
+  max-inline-size: 100%;
+  font-family: var(--el-font-accent);
+  font-weight: 400;
+  font-size: clamp(3rem, 13vw, 6.25rem);
+  line-height: max(1.25, var(--el-line-height-heading));
+  color: var(--names-color);
+  text-wrap: balance;
+}
+
+.name {
+  display: block;
+  max-inline-size: 100%;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.joiner {
+  display: block;
+  margin-block: 0.05em;
+  font-family: var(--el-font-heading);
+  font-style: italic;
+  font-size: 0.42em;
+  line-height: 1.2;
+  color: var(--names-color);
+}
+
+.invite {
+  margin: 0;
+  max-inline-size: 30rem;
+  font-size: var(--el-step-0);
+  color: var(--el-color-text-muted);
+  text-wrap: balance;
+}
+
+.tagline {
+  margin: 0;
+  font-family: var(--el-font-heading);
+  font-style: italic;
+  font-size: var(--el-step-1);
+  text-wrap: balance;
+}
+
+.heroMeta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  margin-block-start: calc(var(--el-space) * 0.5);
+}
+
+.heroMeta::before {
+  content: '';
+  inline-size: 3rem;
+  block-size: var(--el-border-width);
+  margin-block-end: calc(var(--el-space) * 0.75);
+  background: var(--el-color-accent);
+}
+
+.heroDate {
+  font-family: var(--el-font-heading);
+  font-size: var(--el-step-1);
+  font-variant-numeric: lining-nums;
+}
+
+.heroVenue {
+  font-size: var(--el-step-n1);
+  letter-spacing: var(--el-tracking-caps);
+  text-transform: uppercase;
+  color: var(--el-color-text-muted);
+}
+
+@media (min-width: 60rem) {
+  .heroWithImage {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    column-gap: 4rem;
+    padding-inline: max(var(--gutter), calc((100% - 72rem) / 2));
+  }
+
+  .heroWithImage .archFrame {
+    inline-size: min(100%, 28rem);
+  }
+}
+
+/* ---------- Bands ---------- */
+
+.band {
+  padding-block: calc(var(--el-space) * 3.5);
+  padding-inline: var(--gutter);
+  background: var(--band-bg, transparent);
+}
+
+.tinted {
+  --band-bg: var(--el-color-surface);
+  --card-bg: var(--el-color-background);
+}
+
+@media (min-width: 48rem) {
+  .tinted {
+    max-inline-size: 76rem;
+    margin-inline: auto;
+    border-radius: calc(var(--el-radius) * 2.5);
+  }
+
+  .band {
+    padding-block: calc(var(--el-space) * 5);
+  }
+}
+
+/* Per-section theme overrides (--el-section-<type>-bg/text) win over the alternating rhythm. */
+.bandCouple {
+  background: var(--el-section-couple-bg, var(--band-bg, transparent));
+  color: var(--el-section-couple-text, inherit);
+}
+.bandStory {
+  background: var(--el-section-story-bg, var(--band-bg, transparent));
+  color: var(--el-section-story-text, inherit);
+}
+.bandCountdown {
+  background: var(--el-section-countdown-bg, var(--band-bg, transparent));
+  color: var(--el-section-countdown-text, inherit);
+}
+.bandDetails {
+  background: var(--el-section-details-bg, var(--band-bg, transparent));
+  color: var(--el-section-details-text, inherit);
+}
+.bandSchedule {
+  background: var(--el-section-schedule-bg, var(--band-bg, transparent));
+  color: var(--el-section-schedule-text, inherit);
+}
+.bandLocation {
+  background: var(--el-section-location-bg, var(--band-bg, transparent));
+  color: var(--el-section-location-text, inherit);
+}
+.bandGallery {
+  background: var(--el-section-gallery-bg, var(--band-bg, transparent));
+  color: var(--el-section-gallery-text, inherit);
+}
+.bandRsvp {
+  background: var(--el-section-rsvp-bg, var(--band-bg, transparent));
+  color: var(--el-section-rsvp-text, inherit);
+}
+.bandClosing {
+  background: var(--el-section-closing-bg, var(--band-bg, transparent));
+  color: var(--el-section-closing-text, inherit);
+}
+
+.inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--el-space) * 1.25);
+  max-inline-size: 42rem;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.innerWide {
+  max-inline-size: 64rem;
+}
+
+.divider {
+  inline-size: 9rem;
+  block-size: auto;
+}
+
+.heading {
+  margin: 0;
+  font-family: var(--el-font-heading);
+  font-style: italic;
+  font-weight: var(--el-heading-weight);
+  font-size: var(--el-step-3);
+  line-height: var(--el-line-height-heading);
+  text-wrap: balance;
+}
+
+.lead {
+  margin: 0;
+  max-inline-size: 34rem;
+  font-family: var(--el-font-heading);
+  font-size: var(--el-step-1);
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+.muted {
+  display: block;
+  margin: 0;
+  color: var(--el-color-text-muted);
+}
+
+.body {
+  margin: 0;
+}
+
+/* ---------- Couple ---------- */
+
+.partners {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: calc(var(--el-space) * 2.5);
+  inline-size: 100%;
+}
+
+.partner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--el-space);
+  margin: 0;
+}
+
+.portraitFrame {
+  inline-size: min(100%, 14rem);
+  padding: 0.4rem;
+  border: var(--el-border-width) solid color-mix(in oklab, var(--el-color-accent) 50%, transparent);
+  border-radius: 999px 999px var(--el-radius) var(--el-radius);
+}
+
+.portrait {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: 999px 999px calc(var(--el-radius) * 0.75) calc(var(--el-radius) * 0.75);
+}
+
+.partnerCaption {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.partnerName {
+  font-family: var(--el-font-accent);
+  font-size: var(--el-step-4);
+  line-height: max(1.25, var(--el-line-height-heading));
+  color: var(--names-color);
+  overflow-wrap: break-word;
+}
+
+/* ---------- Story ---------- */
+
+.prose {
+  display: flex;
+  flex-direction: column;
+  gap: var(--el-space);
+  max-inline-size: 36rem;
+}
+
+.prose p {
+  margin: 0;
+}
+
+.timeline {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--el-space);
+  inline-size: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timelineItem {
+  flex: 1 1 11rem;
+  max-inline-size: 16rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  padding: calc(var(--el-space) * 1.25) var(--el-space);
+  border: var(--el-border-width) solid var(--el-color-border);
+  border-radius: 999px 999px var(--el-radius) var(--el-radius);
+  background: var(--card-bg);
+}
+
+.timelineLabel {
+  font-family: var(--el-font-accent);
+  font-size: var(--el-step-3);
+  line-height: 1.3;
+  color: var(--names-color);
+}
+
+.timelineTitle {
+  font-family: var(--el-font-heading);
+  font-size: var(--el-step-1);
+}
+
+/* ---------- Countdown ---------- */
+
+.countdown {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(0.5rem, 2.5vw, 1.25rem);
+}
+
+.countdownUnit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  inline-size: clamp(4.25rem, 19vw, 6.25rem);
+  aspect-ratio: 1;
+  border: var(--el-border-width) solid color-mix(in oklab, var(--el-color-accent) 55%, transparent);
+  border-radius: 50%;
+  background: var(--card-bg);
+}
+
+.countdownValue {
+  font-family: var(--el-font-heading);
+  font-size: clamp(1.5rem, 7vw, 2.25rem);
+  line-height: 1.1;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.countdownLabel {
+  font-size: var(--el-step-n1);
+  letter-spacing: var(--el-tracking-wide);
+  color: var(--el-color-text-muted);
+}
+
+/* ---------- Details ---------- */
+
+.cards {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--el-space);
+  inline-size: 100%;
+  margin: 0;
+}
+
+.card {
+  flex: 1 1 11rem;
+  max-inline-size: 19rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: calc(var(--el-space) * 1.25) var(--el-space);
+  border: var(--el-border-width) solid var(--el-color-border);
+  border-radius: var(--el-radius);
+  background: var(--card-bg);
+}
+
+.cardLabel {
+  font-size: var(--el-step-n1);
+  letter-spacing: var(--el-tracking-caps);
+  text-transform: uppercase;
+  color: var(--el-color-text-muted);
+}
+
+.cardValue {
+  margin: 0;
+  font-family: var(--el-font-heading);
+  font-size: var(--el-step-1);
+  line-height: 1.35;
+  font-variant-numeric: lining-nums;
+  text-wrap: balance;
+}
+
+/* ---------- Schedule ---------- */
+
+.schedule {
+  position: relative;
+  inline-size: 100%;
+  max-inline-size: 30rem;
+  margin: 0;
+  padding-block: 0;
+  padding-inline: 1.75rem 0;
+  list-style: none;
+  text-align: start;
+}
+
+.schedule::before {
+  content: '';
+  position: absolute;
+  inset-block: 1rem;
+  inset-inline-start: 0.5rem;
+  inline-size: var(--el-border-width);
+  background: color-mix(in oklab, var(--el-color-primary) 45%, transparent);
+}
+
+.scheduleItem {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(5.25rem, auto) 1fr;
+  gap: var(--el-space);
+  padding-block: 0.75rem;
+}
+
+.scheduleItem::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 1.2rem;
+  inset-inline-start: -1.6rem;
+  inline-size: 0.7rem;
+  block-size: 0.7rem;
+  border: 2px solid var(--band-bg, var(--el-color-background));
+  border-radius: 50%;
+  background: var(--el-color-accent);
+}
+
+.scheduleTime {
+  font-family: var(--el-font-heading);
+  font-style: italic;
+  font-size: var(--el-step-0);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.scheduleBody {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.scheduleTitle {
+  font-weight: 600;
+}
+
+/* ---------- Location ---------- */
+
+.venueCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--el-space) * 0.75);
+  inline-size: 100%;
+  padding: calc(var(--el-space) * 2) calc(var(--el-space) * 1.25);
+  border: var(--el-border-width) solid var(--el-color-border);
+  border-radius: calc(var(--el-radius) * 1.5);
+  background: var(--card-bg);
+}
+
+.venueName {
+  margin: 0;
+  font-family: var(--el-font-heading);
+  font-size: var(--el-step-3);
+  line-height: var(--el-line-height-heading);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.address {
+  font-style: normal;
+  color: var(--el-color-text-muted);
+}
+
+.address p {
+  margin: 0;
+}
+
+/* ---------- Gallery (masonry via CSS columns; natural aspect ratios, no cropping) ---------- */
+
+.gallery {
+  columns: 2;
+  column-gap: clamp(0.5rem, 2vw, 1rem);
+  inline-size: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.galleryItem {
+  break-inside: avoid;
+  margin-block-end: clamp(0.5rem, 2vw, 1rem);
+}
+
+.galleryImage {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  border-radius: var(--el-radius);
+}
+
+.galleryItem:nth-child(4n + 1) .galleryImage {
+  border-start-start-radius: 999px;
+  border-start-end-radius: 999px;
+}
+
+@media (min-width: 48rem) {
+  .gallery {
+    columns: 3;
+  }
+}
+
+/* ---------- Actions ---------- */
+
+.button,
+.ghostButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 3rem;
+  padding-inline: calc(var(--el-space) * 1.75);
+  border: var(--el-border-width) solid var(--el-color-primary);
+  border-radius: 999px;
+  font-size: var(--el-step-n1);
+  letter-spacing: var(--el-tracking-wide);
+  text-decoration: none;
+  transition:
+    background-color 200ms ease,
+    color 200ms ease;
+}
+
+.button {
+  background: var(--el-color-primary);
+  color: var(--el-color-on-primary);
+}
+
+.button:hover {
+  background: color-mix(in oklab, var(--el-color-primary) 85%, var(--el-color-text));
+}
+
+.ghostButton {
+  color: var(--el-color-text);
+}
+
+.ghostButton:hover {
+  background: var(--el-color-primary);
+  color: var(--el-color-on-primary);
+}
+
+.button:focus-visible,
+.ghostButton:focus-visible {
+  outline: 2px solid var(--el-color-primary);
+  outline-offset: 3px;
+}
+
+/* ---------- Closing ---------- */
+
+.closing {
+  padding-block-start: var(--el-space);
+}
+
+.closingSprig {
+  inline-size: 8rem;
+}
+
+.farewell {
+  margin: 0;
+  font-family: var(--el-font-heading);
+  font-style: italic;
+  font-size: var(--el-step-1);
+  color: var(--el-color-text-muted);
+}
+
+.signature {
+  margin: 0;
+  font-family: var(--el-font-accent);
+  font-size: var(--el-step-4);
+  line-height: max(1.25, var(--el-line-height-heading));
+  color: var(--names-color);
+  overflow-wrap: break-word;
+}
+
+/* Arabic script has no true italics; synthesized slanting looks wrong. */
+[dir='rtl'] .eyebrow,
+[dir='rtl'] .joiner,
+[dir='rtl'] .monogramJoiner,
+[dir='rtl'] .tagline,
+[dir='rtl'] .heading,
+[dir='rtl'] .scheduleTime,
+[dir='rtl'] .farewell {
+  font-style: normal;
+}
+
+/*
+ * Arabic text faces typically ship 400/700 only, and each Arabic weight is ~100 KB (measured:
+ * Amiri Bold 98 KB + 14 KB Latin range) — too much for schedule titles alone. Arabic emphasis
+ * uses size instead, which suits calligraphic display type.
+ */
+:lang(ar) .scheduleTitle {
+  font-weight: 400;
+  font-size: var(--el-step-1);
+}

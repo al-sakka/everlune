@@ -1,0 +1,22 @@
+node_modules/
+.pnpm-store/
+.turbo/
+.next/
+out/
+dist/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# Playwright
+apps/web/test-results/
+apps/web/playwright-report/
+apps/web/blob-report/
+
+# Performance reports (raw)
+reports/performance/raw/
+
+.env*
+!.env.example
+.DS_Store
+*.log
