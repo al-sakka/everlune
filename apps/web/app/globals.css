@@ -1,0 +1,15 @@
+/* Global baseline shared by all root layouts. Invitation styling lives in the engine/templates. */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}

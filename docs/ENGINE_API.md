@@ -1,0 +1,146 @@
+# Engine API
+
+Public API of `@everlune/invitation-core` (framework-independent) and
+`@everlune/invitation-react` (React adapter). Everything listed is exported from the package
+root; anything else is internal.
+
+## Quick start
+
+```ts
+import { createRenderPipeline, isNotFoundError } from '@everlune/invitation-core';
+import { InvitationView } from '@everlune/invitation-react';
+import { templateRegistry } from '@everlune/invitation-templates';
+
+const pipeline = createRenderPipeline({
+  registry: templateRegistry,
+  resolveImage: myImageResolver,              // optional; default serves originals
+  calendarUrl: (id) => `/i/${id}/calendar.ics`, // optional
+  onStage: (stage, ms) => metrics.timing(`pipeline.${stage}`, ms), // optional
+});
+
+const result = await pipeline.load(source, 'layla-and-omar');
+if (!result.ok) {
+  if (isNotFoundError(result.error)) return notFound();
+  log(result.error);                // code, message, issues, cause — server-side only
+  return genericErrorPage();
+}
+const { context, template } = result.value;
+return <InvitationView context={context} template={template} />;
+```
+
+## Pipeline
+
+### `createRenderPipeline<TImpl>(options): RenderPipeline<TImpl>`
+
+| Option         | Type                                         | Purpose                                                |
+| -------------- | -------------------------------------------- | ------------------------------------------------------ |
+| `registry`     | `TemplateRegistry<TImpl>`                    | Template lookup and lazy loading                       |
+| `resolveImage` | `ImageResolver`                              | Maps `ImageAsset` → `{ src, srcSet? }` (optimiser/CDN) |
+| `calendarUrl`  | `(invitationId) => string`                   | Populates `details.calendarUrl`                        |
+| `onStage`      | `(stage: PipelineStage, durationMs) => void` | Observability hook                                     |
+| `now`          | `() => number`                               | Clock for timings only (default `Date.now`)            |
+
+`RenderPipeline<TImpl>`:
+
+- `prepareContext(input: unknown, options?) → Result<{ context, manifest }, InvitationError>`:
+  every synchronous stage. Use it for metadata, diagnostics and calendar export (no template code
+  loaded).
+- `prepare(input, options?) → Promise<Result<{ context, manifest, template }, InvitationError>>`:
+  also loads the template implementation.
+- `load(source: InvitationSource, id, options?)`: `source.load(id)` then `prepare`.
+  Missing → `INVITATION_NOT_FOUND`; throwing source → `SOURCE_FAILED`.
+
+`PrepareOptions.templateOverride: { id, version? }` renders with another template (preview tooling).
+
+`InvitationSource` is `{ load(id: string): Promise<unknown> }`. Return `undefined` when absent.
+
+### Errors
+
+`InvitationError` has `code`, `message` (internal), `issues` (validation paths) and `cause`.
+
+| Code                         | Meaning                                              | Suggested HTTP |
+| ---------------------------- | ---------------------------------------------------- | -------------- |
+| `INVITATION_NOT_FOUND`       | Source returned nothing                              | 404            |
+| `SOURCE_FAILED`              | Source threw                                         | 500/503        |
+| `INVALID_INVITATION`         | Schema validation failed (`issues` lists paths)      | 500            |
+| `TEMPLATE_NOT_FOUND`         | Unknown template id                                  | 500            |
+| `TEMPLATE_VERSION_NOT_FOUND` | No version matches the pin                           | 500            |
+| `LOCALE_NOT_SUPPORTED`       | Template does not support the invitation's locale    | 500            |
+| `TEMPLATE_REQUIREMENT_UNMET` | Template `requiredContent` missing (e.g. hero image) | 500            |
+| `TEMPLATE_LOAD_FAILED`       | Loader threw or implementation failed validation     | 500            |
+
+`TemplateContractError` (thrown at registration or first load) lists every contract problem in
+`problems`.
+
+### Diagnostics
+
+`context.diagnostics: Diagnostic[]` holds non-fatal findings: `{ severity: 'info' | 'warning', code, message, path? }`.
+Codes: `SECTION_UNSUPPORTED`, `SECTION_REQUIRED_ADDED`, `SECTION_REQUIRED_FORCED_VISIBLE`,
+`THEME_PRESET_UNKNOWN`, `THEME_CUSTOMIZATION_REJECTED`, `THEME_LOW_CONTRAST`.
+
+## Registry
+
+```ts
+const registry = createTemplateRegistry<ReactTemplate>({
+  validateImplementation: validateReactTemplate,
+});
+registry.register({ manifest, load: () => import('./template').then((m) => m.default) });
+registry.resolve('luxury', '1'); // Result<TemplateManifest, InvitationError>
+await registry.load(manifest); // memoised; failures are not cached
+registry.list(); // TemplateSummary[] (latest version of each, by id)
+registry.versions('luxury'); // ['1.1.0', '1.0.0']
+```
+
+## Validation and schemas
+
+- `validateInvitation(input: unknown) → Result<Invitation, InvitationError>`
+- `validateManifest(input: unknown) → TemplateManifest` (throws `TemplateContractError`)
+- Schemas: `invitationSchema`, `sectionSchema` (+ one per section type), `themeTokensSchema`,
+  `themePatchSchema`, `templateManifestSchema`, `imageAssetSchema`, primitives (`text()`,
+  `slug`, `isoDate`, `timeOfDay`, `timeZone`, `hexColor`, `httpsUrl`, `mediaSource`, `email`,
+  `phone`, `semver`, `versionSpec`).
+- Types: `Invitation`, `InvitationInput` (pre-defaults), `Section`, `SectionOf<T>`,
+  `TemplateManifest`, `TemplateManifestInput`, `ThemeTokens`, `ThemePatch`, `ImageAsset`.
+
+## Theme
+
+- `BASE_THEME`, `mergeTheme(base, ...patches)`, `filterPatch(patch, rules)`
+- `resolveTheme(manifest, invitationTheme, localeDefinition) → { theme: ResolvedTheme, diagnostics }`
+- `themeToCssVariables(tokens, localeDefinition) → CssVariables`,
+  `serializeCssVariables(vars) → string` (for non-React renderers)
+- `checkContrast(tokens)`, `contrastRatio(a, b)`, `relativeLuminance(hex)`,
+  `MIN_TEXT_CONTRAST` (4.5), `MIN_LARGE_TEXT_CONTRAST` (3)
+- `FONT_CATALOG`, `FONT_IDS`, `LATIN_FONT_IDS`, `ARABIC_FONT_IDS`: hosts must define each font's
+  `cssVariable`
+- `THEME_PATHS`: valid `customizable` entries
+
+## Localisation
+
+- `SUPPORTED_LOCALES`, `LOCALE_DEFINITIONS`, `intlLocaleTag(locale, numerals)`
+- `getFormatters(locale, numerals)`: `dateLong`, `dateMedium`, `dateParts`, `time`, `number`
+- `translate(catalog, key, values?)`, `translateParts(...)`, `placeholdersOf(message)`
+- `ENGINE_MESSAGES`, `MESSAGE_KEYS`
+- `wallClockToEpochMs(date, time, timeZone)`, `timeZoneOffsetMs(epochMs, timeZone)`
+
+## Rendering helpers
+
+- `buildCalendarFile(context, { url?, uidDomain? }) → string`: RFC 5545, deterministic
+- `rsvpHref(action, emailSubject)`, `mapSearchUrl(name, address)`
+- `resolveImage(asset, resolver)`, `passthroughImageResolver`
+
+## React adapter (`@everlune/invitation-react`)
+
+| Export                                             | Kind              | Notes                                                                                                                    |
+| -------------------------------------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `InvitationView({ context, template })`            | server component  | Root with `lang`, `dir`, CSS variables, `data-*`; renders Frame + sections                                               |
+| `defineReactTemplate(t)`                           | helper            | Type inference for `{ Frame, sections, stylesheet? }`                                                                    |
+| `TemplateStylesheet`                               | type              | `{ id, css }` emitted once into `<head>` as a hoisted `<style>`; `id` must be content-hashed                             |
+| `ReactTemplate`, `SectionProps<T>`, `FrameProps`   | types             | The template implementation contract                                                                                     |
+| `validateReactTemplate(manifest, impl)`            | function          | Pass to `createTemplateRegistry({ validateImplementation })`; also checks the stylesheet id and rejects `</style` in CSS |
+| `InvitationImage`                                  | server component  | `image`, `sizes` (required), `priority?`, `className?`                                                                   |
+| `Message`                                          | server component  | Localised message with `<bdi>`-isolated values                                                                           |
+| `Paragraphs`                                       | server component  | Safe multi-line user text                                                                                                |
+| `Countdown`                                        | **client island** | `targetEpochMs`, `intlLocale`, `showSeconds`, `labels`, `classNames?`                                                    |
+| `countdownLabels(context)`                         | function          | Serialisable labels for `Countdown`                                                                                      |
+| `remainingTime`, `countdownPhase`, `nextTickDelay` | functions         | Pure countdown math                                                                                                      |
+| `visuallyHiddenClass`                              | string            | Screen-reader-only utility class                                                                                         |

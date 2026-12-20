@@ -1,0 +1,64 @@
+/*
+ * Engine-level base styles shared by every template. Kept deliberately tiny: templates own
+ * their look; this file only guarantees sane defaults and motion preferences.
+ *
+ * Descendant defaults are wrapped in :where() (zero specificity) so any template rule wins,
+ * regardless of stylesheet order.
+ */
+.root {
+  box-sizing: border-box;
+  min-block-size: 100vh;
+  min-block-size: 100dvh;
+  background: var(--el-color-background);
+  color: var(--el-color-text);
+  font-family: var(--el-font-body);
+  font-size: var(--el-step-0);
+  line-height: var(--el-line-height);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+  overflow-x: clip;
+}
+
+:where(.root) *,
+:where(.root) *::before,
+:where(.root) *::after {
+  box-sizing: inherit;
+}
+
+:where(.root) img {
+  max-inline-size: 100%;
+  block-size: auto;
+}
+
+/* Customer opted out of motion. */
+.root[data-motion='none'] *,
+.root[data-motion='none'] *::before,
+.root[data-motion='none'] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* Guest's OS preference always wins over the customer's choice. */
+@media (prefers-reduced-motion: reduce) {
+  .root *,
+  .root *::before,
+  .root *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.visuallyHidden {
+  position: absolute !important;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}

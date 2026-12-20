@@ -1,0 +1,30 @@
+{
+  "name": "@everlune/invitation-react",
+  "version": "0.1.0",
+  "private": true,
+  "description": "React adapter for the Everlune invitation engine: template contract, renderer, shared primitives and client islands.",
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint ."
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "dependencies": {
+    "@everlune/invitation-core": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  }
+}

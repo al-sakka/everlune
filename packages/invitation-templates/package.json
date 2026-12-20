@@ -1,0 +1,34 @@
+{
+  "name": "@everlune/invitation-templates",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Everlune invitation templates and their registry.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "styles": "node scripts/build-styles.mjs",
+    "styles:check": "node scripts/build-styles.mjs --check",
+    "dev": "node scripts/build-styles.mjs --watch",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "node scripts/build-styles.mjs --check && eslint ."
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "dependencies": {
+    "@everlune/invitation-core": "workspace:*",
+    "@everlune/invitation-react": "workspace:*"
+  },
+  "devDependencies": {
+    "@everlune/fixtures": "workspace:*",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "lightningcss": "1.33.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "sideEffects": false
+}

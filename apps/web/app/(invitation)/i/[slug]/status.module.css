@@ -1,0 +1,25 @@
+.status {
+  display: grid;
+  place-content: center;
+  gap: 1rem;
+  min-block-size: 100vh;
+  min-block-size: 100dvh;
+  padding: 2rem;
+  font-family:
+    var(--el-font-src-jost), var(--el-font-src-ibm-plex-sans-arabic), system-ui, sans-serif;
+  text-align: center;
+  color: #1f1f1f;
+  background: #faf9f7;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--el-font-src-cormorant-garamond), var(--el-font-src-amiri), Georgia, serif;
+  font-size: clamp(1.75rem, 5vw, 2.5rem);
+  font-weight: 400;
+}
+
+.text {
+  margin: 0;
+  color: #5c5c5c;
+}
