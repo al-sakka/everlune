@@ -1,7 +1,8 @@
 # Everlune
 
 Wedding invitations in Arabic and English, rendered by a data-driven, framework-independent
-template engine. This repository contains the engineering foundation: the invitation engine,
+template engine. Every template is a cinematic, scroll-driven world (see
+[Scroll-World](docs/SCROLL_WORLD.md)). This repository contains the engineering foundation: the invitation engine,
 its React/Next.js adapters, three demonstration templates, a preview tool and the quality
 tooling around them.
 
@@ -16,6 +17,8 @@ pnpm dev                      # http://localhost:3000
 
 - `http://localhost:3000/`: sample invitations served through the public route `/i/[slug]`
 - `http://localhost:3000/preview`: every template × every sample × every preset, with engine diagnostics
+- `http://localhost:3000/preview/studio`: scroll-world studio. Switch template, sample, language
+  and device frame, scrub the timeline, jump to scenes and outline layers
 
 ## Commands
 
@@ -66,6 +69,8 @@ docs/                            Architecture, engine API, template guide, perfo
 
 - [Architecture](docs/ARCHITECTURE.md): packages, data model, pipeline, theming, i18n, security, decisions
 - [Engine API](docs/ENGINE_API.md): public API reference
+- [Scroll-World engine](docs/SCROLL_WORLD.md): timeline, camera, scenes, layers, transitions,
+  responsive composition, reduced motion, and how to build a new template
 - [Template development](docs/TEMPLATE_DEVELOPMENT.md): adding a template, step by step
 - [Performance](docs/PERFORMANCE.md): budgets, measurements, guidelines, known limitations
 

@@ -1,37 +1,25 @@
 import { defineReactTemplate, type FrameProps } from '@everlune/invitation-react';
+import { OrnamentDefs } from './ornaments';
+import { floralScenes } from './scenes';
 import { stylesheet } from './stylesheet';
 import styles from './floral.styles';
-import {
-  Closing,
-  Couple,
-  CountdownSection,
-  Details,
-  Gallery,
-  Hero,
-  Location,
-  Rsvp,
-  Schedule,
-  Story,
-} from './sections';
+import { floralWorld } from './world';
 
 function Frame({ children }: FrameProps) {
-  return <main className={styles.page}>{children}</main>;
+  return (
+    <main className={styles.page}>
+      <OrnamentDefs />
+      {children}
+    </main>
+  );
 }
 
-/** Floral implementation. Loaded lazily by the registry; never imported eagerly. */
+/**
+ * Floral implementation: a dreamlike garden scroll-world. Loaded lazily by the registry; never
+ * imported eagerly.
+ */
 export default defineReactTemplate({
   stylesheet,
   Frame,
-  sections: {
-    hero: Hero,
-    couple: Couple,
-    story: Story,
-    countdown: CountdownSection,
-    details: Details,
-    schedule: Schedule,
-    location: Location,
-    gallery: Gallery,
-    rsvp: Rsvp,
-    closing: Closing,
-  },
+  world: { definition: floralWorld, scenes: floralScenes },
 });

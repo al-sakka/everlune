@@ -6,7 +6,7 @@ import type { TemplateManifestInput } from '@everlune/invitation-core';
  */
 export const minimalistManifest: TemplateManifestInput = {
   id: 'minimalist',
-  version: '1.0.0',
+  version: '2.0.0',
   name: { en: 'Minimalist', ar: 'بسيط' },
   description: {
     en: 'Clean, airy and typographic. Large names, hairline details and nothing that competes with them.',
@@ -33,7 +33,7 @@ export const minimalistManifest: TemplateManifestInput = {
       'closing',
     ],
     required: ['hero'],
-    allowReorder: true,
+    allowReorder: false,
   },
   theme: {
     defaults: {

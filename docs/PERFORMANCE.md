@@ -11,11 +11,14 @@ first-build assumptions turned out wrong, and the fixes are listed under
 | ---------------------------------------------------- | -------------------------- | ------- | ---------------- |
 | Lighthouse performance                               | 100 (all pages)            | 100     | ≥ 90             |
 | Lighthouse accessibility                             | 100 (all pages)            | 100     |                  |
-| Largest Contentful Paint                             | 1.07 s                     | 0.31 s  | ≤ 2.5 s          |
-| Total Blocking Time                                  | 22 ms                      | 0 ms    | ≤ 200 ms         |
-| Cumulative Layout Shift                              | 0.030                      | 0.013   | ≤ 0.1            |
-| JavaScript (compressed)                              | 140 KB, same on every page | 140 KB  |                  |
-| Server render (prepare + render, full invitation)    | 2.2–3.9 ms mean            |         |                  |
+| Largest Contentful Paint                             | 1.13 s                     | 0.49 s  | ≤ 2.5 s          |
+| Total Blocking Time                                  | 38 ms                      | 0 ms    | ≤ 200 ms         |
+| Cumulative Layout Shift                              | 0.012                      | 0.027   | ≤ 0.1            |
+| JavaScript (compressed)                              | 141 KB, same on every page | 141 KB  |                  |
+| Server render (prepare + render, full invitation)    | 4.3–10.2 ms mean           |         |                  |
+
+These are the Scroll-World templates (phase 2). The comparison with the phase 1 baseline is in
+[Scroll-World versus the phase 1 baseline](#scroll-world-versus-the-phase-1-baseline).
 
 **Read these with care.** The server ran on localhost (TTFB ≈ 5 ms), and Lighthouse's mobile
 numbers are _simulated_ throttling (Lantern), not a real phone. Real visitors add DNS, TLS, CDN
@@ -45,22 +48,22 @@ Each URL runs 3 times and the median performance run is reported.
 
 | Template   | Scenario        | Perf | A11y | LCP     | TBT   | CLS   | Transfer |
 | ---------- | --------------- | ---- | ---- | ------- | ----- | ----- | -------- |
-| minimalist | basic           | 100  | 100  | 908 ms  | 10 ms | 0.006 | 256 KB   |
-| minimalist | gallery         | 100  | 100  | 998 ms  | 22 ms | 0.006 | 287 KB   |
-| minimalist | all-sections-en | 100  | 100  | 914 ms  | 17 ms | 0.006 | 272 KB   |
-| minimalist | all-sections-ar | 100  | 100  | 915 ms  | 7 ms  | 0.005 | 395 KB   |
-| luxury     | basic           | 100  | 100  | 913 ms  | 4 ms  | 0.021 | 261 KB   |
-| luxury     | gallery         | 100  | 100  | 1064 ms | 13 ms | 0.022 | 334 KB   |
-| luxury     | all-sections-en | 100  | 100  | 1062 ms | 6 ms  | 0.028 | 318 KB   |
-| luxury     | all-sections-ar | 100  | 100  | 1065 ms | 12 ms | 0.013 | 354 KB   |
-| floral     | basic           | 100  | 100  | 907 ms  | 7 ms  | 0.017 | 301 KB   |
-| floral     | gallery         | 100  | 100  | 1062 ms | 19 ms | 0.008 | 331 KB   |
-| floral     | all-sections-en | 100  | 100  | 1063 ms | 7 ms  | 0.008 | 318 KB   |
-| floral     | all-sections-ar | 100  | 100  | 1061 ms | 6 ms  | 0.030 | 354 KB   |
+| minimalist | basic           | 100  | 100  | 909 ms  | 9 ms  | 0.004 | 264 KB   |
+| minimalist | gallery         | 100  | 100  | 1134 ms | 13 ms | 0.004 | 285 KB   |
+| minimalist | all-sections-en | 100  | 100  | 1091 ms | 10 ms | 0.004 | 287 KB   |
+| minimalist | all-sections-ar | 100  | 100  | 1105 ms | 14 ms | 0.002 | 358 KB   |
+| luxury     | basic           | 100  | 100  | 1060 ms | 38 ms | 0.009 | 310 KB   |
+| luxury     | gallery         | 100  | 100  | 1062 ms | 20 ms | 0.007 | 328 KB   |
+| luxury     | all-sections-en | 100  | 100  | 1102 ms | 17 ms | 0.010 | 333 KB   |
+| luxury     | all-sections-ar | 100  | 100  | 1061 ms | 18 ms | 0.006 | 369 KB   |
+| floral     | basic           | 100  | 100  | 1080 ms | 11 ms | 0.012 | 314 KB   |
+| floral     | gallery         | 100  | 100  | 1057 ms | 8 ms  | 0.004 | 329 KB   |
+| floral     | all-sections-en | 100  | 100  | 1059 ms | 13 ms | 0.006 | 334 KB   |
+| floral     | all-sections-ar | 100  | 100  | 1059 ms | 9 ms  | 0.008 | 370 KB   |
 
 ### Desktop
 
-Performance and accessibility are 100 on every page. LCP is 254–307 ms, TBT 0 ms, CLS ≤ 0.013.
+Performance and accessibility are 100 on every page. LCP is 254–487 ms, TBT 0 ms, CLS ≤ 0.027.
 Full table: `reports/performance/lighthouse-desktop.md`.
 
 ## Network budgets (enforced in CI)
@@ -91,21 +94,24 @@ pnpm bench
 
 Mean time per call, in-process (Vitest bench, `packages/invitation-templates/tests/render.bench.tsx`):
 
-| Sample     | Pipeline only (validate → context) | Minimalist (prepare + render) | Luxury  | Floral  |
-| ---------- | ---------------------------------- | ----------------------------- | ------- | ------- |
-| en-minimal | 0.17 ms                            | 0.48 ms                       | 1.08 ms | 1.25 ms |
-| en-classic | 0.36 ms                            | 2.18 ms                       | 2.66 ms | 3.90 ms |
-| ar-classic | 0.36 ms                            | 2.02 ms                       | 2.79 ms | 4.12 ms |
+| Sample     | Minimalist (prepare + render) | Luxury  | Floral   |
+| ---------- | ----------------------------- | ------- | -------- |
+| en-minimal | 0.95 ms                       | 2.32 ms | 4.15 ms  |
+| en-classic | 4.83 ms                       | 7.00 ms | 10.15 ms |
+| ar-classic | 4.32 ms                       | 6.94 ms | 10.24 ms |
 
-The engine is ~10–15 % of render time. The rest is React rendering the markup. Invitations are
+Phase 1 (section templates) measured 2.0–4.1 ms for the full samples. The scroll-worlds render
+about twice as much markup (stage, shots, planes, layer wrappers, per-element custom
+properties) plus decoration. The rest is React rendering the markup. Invitations are
 statically generated, so this cost is paid at build time, or once per on-demand render. The web
 app logs a warning when any pipeline stage exceeds 50 ms.
 
 ## Where the bytes go
 
-- **JavaScript, 135 KB, identical on every page.** This is the Next.js App Router runtime plus
+- **JavaScript, 141 KB, identical on every page.** This is the Next.js App Router runtime plus
   React DOM, the floor for any App Router page. Templates are server components and ship no JS.
-  The only client code is the `Countdown` island, 0.8 KB. Next's 39 KB polyfill chunk is
+  The only client code is the `Countdown` island and the scroll-world keyboard-focus island
+  (about 1 KB together). Next's 39 KB polyfill chunk is
   `nomodule`, so modern browsers never download it. Scripts are async, which is why TBT stays
   near zero even with 4× CPU throttling.
 - **CSS.** Two linked files are shared by every page: `@font-face` rules for the 8-font catalog
@@ -119,6 +125,36 @@ app logs a warning when any pipeline stage exceeds 50 ms.
 - **Images.** The hero is `fetchpriority="high"` with a preload hint. Everything else is native
   `loading="lazy"`. AVIF/WebP is served at the smallest `srcset` candidate that covers the
   rendered size.
+
+## Scroll-World versus the phase 1 baseline
+
+Same machine, same Lighthouse settings, same 12 pages.
+
+| Metric                          | Phase 1 (section templates) | Phase 2 (Scroll-World)           |
+| ------------------------------- | --------------------------- | -------------------------------- |
+| Lighthouse perf / a11y, mobile  | 100 / 100 on all 12         | 100 / 100 on all 12              |
+| Lighthouse perf / a11y, desktop | 100 / 100 on all 12         | 100 / 100 on all 12              |
+| Mobile LCP (range)              | 0.91–1.07 s                 | 0.91–1.13 s                      |
+| Mobile TBT (worst)              | 22 ms                       | 38 ms                            |
+| CLS (worst, mobile / desktop)   | 0.030 / 0.013               | 0.012 / 0.027                    |
+| JavaScript                      | 140 KB                      | 141 KB (+ keyboard-focus island) |
+| HTML, `en-classic`, gzip        | n/a                         | 26 / 32 / 39 KB (M / L / F)      |
+| Unit + integration tests        | 317                         | 435                              |
+| Browser tests                   | 128                         | 164                              |
+
+Motion costs no main-thread time: every animation is a CSS scroll-driven animation on
+`transform`/`opacity`/`clip-path`, so scrolling stays on the compositor. TBT is load-time work
+(hydrating the countdown and focus islands), within run-to-run noise.
+
+Fixes that measurement forced during phase 2:
+
+- **A giant outlined monogram shifted on font swap** (desktop CLS 0.116, Performance 96). It is
+  now SVG text in a fixed-proportion frame; glyph changes inside SVG are not layout shifts.
+- **The names wrapped differently in the fallback and the web font** (CLS 0.062). The Minimalist
+  headline is stacked again (a stable line count), as in phase 1.
+- **Floral's HTML exceeded the 40 KB budget** (43–44 KB) because each ornament was inlined at every
+  use, twice (HTML and RSC payload). The ornaments are now an SVG sprite: drawn once, then
+  referenced with `<use>`.
 
 ## What measurement changed
 
@@ -180,6 +216,11 @@ For template authors (details in [TEMPLATE_DEVELOPMENT.md](./TEMPLATE_DEVELOPMEN
 - **Remote (`https:`) images are not optimised.** Proxying arbitrary hosts through the optimiser
   would make it an open proxy. Production media should come from an allow-listed storage origin
   added to `images.remotePatterns`.
+- **Floral's `en-classic` HTML sits close to the budget** (39.2 of 40 KB compressed). Decoration
+  added to Floral should reuse the sprite and avoid adding new per-layer markup.
+- **Server rendering is about 2× phase 1** (static generation; paid at build time).
+- **Scroll-driven animations need a recent browser** (Chrome/Edge 115+, Safari 26+). Firefox and
+  older browsers get the static presentation, which shows the complete content.
 - **Browser tests run in Chromium only** (desktop and Pixel 7 profiles). Visual baselines are
   platform-specific (generated on Linux).
 - **Measurements are lab data from localhost**, as described in the summary.

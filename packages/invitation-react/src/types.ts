@@ -1,5 +1,6 @@
 import type { RenderContext, ResolvedSectionOf, SectionType } from '@everlune/invitation-core';
 import type { ReactNode } from 'react';
+import type { TemplateWorld } from './world/types';
 
 /**
  * The React half of the template contract. A template implementation provides a `Frame`
@@ -40,7 +41,16 @@ export interface TemplateStylesheet {
 
 export interface ReactTemplate {
   readonly Frame: (props: FrameProps) => ReactNode;
-  readonly sections: SectionComponents;
+  /**
+   * One component per manifest section, rendered in the engine's resolved order. Not needed
+   * when the template is a scroll-world (`world`), whose scenes present the sections instead.
+   */
+  readonly sections?: SectionComponents | undefined;
+  /**
+   * Renders the invitation as a cinematic scroll-world instead of a section list. Scenes must
+   * cover every section the manifest declares.
+   */
+  readonly world?: TemplateWorld | undefined;
   /**
    * Styles that ship with the implementation. Templates should provide CSS this way rather than
    * importing stylesheets from component modules: bundlers attach imported CSS to every route

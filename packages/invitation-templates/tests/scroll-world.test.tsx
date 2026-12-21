@@ -1,0 +1,171 @@
+/**
+ * Scroll-world integration suite: every registered template × every sample, through the real
+ * engine. Checks the choreography itself — what is on stage at every moment of the scroll — by
+ * sampling the same pure motion model the stylesheet is compiled from.
+ */
+import {
+  beatWindow,
+  byComposition,
+  createRenderPipeline,
+  isVisibleAt,
+  localTime,
+  scenesAt,
+  type Composition,
+  type RenderContext,
+  type SceneLayer,
+  type Timeline,
+} from '@everlune/invitation-core';
+import { InvitationView, planWorld, type ReactTemplate } from '@everlune/invitation-react';
+import { SAMPLES } from '@everlune/fixtures';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it } from 'vitest';
+import { createEverluneTemplateRegistry } from '../src/index';
+
+const registry = createEverluneTemplateRegistry();
+const pipeline = createRenderPipeline({ registry, calendarUrl: (id) => `/i/${id}/calendar.ics` });
+const templates = registry.list();
+const COMPOSITIONS: readonly Composition[] = ['landscape', 'portrait'];
+
+interface RenderedLayer {
+  readonly scene: string;
+  readonly id: string;
+  readonly beat?: { index: number; count: number };
+  readonly decor: boolean;
+}
+
+/** Layer instances in the markup, per scene (decorations flagged). */
+const renderedLayers = (html: string): RenderedLayer[] => {
+  const layers: RenderedLayer[] = [];
+  const scenes = html.split(/(?=<section class="sw-scene")/).slice(1);
+  for (const chunk of scenes) {
+    const scene = /data-sw-scene="([^"]+)"/.exec(chunk)?.[1] ?? '';
+    for (const match of chunk.matchAll(/<div class="sw-layer[^"]*" ([^>]*)>/g)) {
+      const attrs = match[1] ?? '';
+      const id = /data-sw-layer="([^"]+)"/.exec(attrs)?.[1] ?? '';
+      const beat = /data-sw-beat="(\d+)\/(\d+)"/.exec(attrs);
+      layers.push({
+        scene,
+        id,
+        decor: attrs.includes('data-sw-decor'),
+        ...(beat ? { beat: { index: Number(beat[1]), count: Number(beat[2]) } } : {}),
+      });
+    }
+  }
+  return layers;
+};
+
+const prepare = async (sampleId: string, templateId: string) => {
+  const sample = SAMPLES.find((s) => s.id === sampleId);
+  if (!sample) throw new Error(`unknown sample ${sampleId}`);
+  const result = await pipeline.prepare(sample.invitation, {
+    templateOverride: { id: templateId },
+  });
+  if (!result.ok) throw result.error;
+  return result.value as { context: RenderContext; template: ReactTemplate };
+};
+
+/** Whether a rendered layer instance is on stage (entered, not left) at global progress `p`. */
+const visibleAt = (
+  layer: RenderedLayer,
+  definition: SceneLayer,
+  timeline: Timeline,
+  p: number,
+  composition: Composition,
+): boolean => {
+  const scene = timeline.scenes.find((s) => s.id === layer.scene);
+  if (!scene) return false;
+  if (definition.hide === composition) return false;
+  const u = localTime(scene, timeline, p);
+  const window =
+    definition.beats && layer.beat
+      ? beatWindow(definition.beats, layer.beat.index, layer.beat.count)
+      : { from: 0, to: 1 };
+  return isVisibleAt(definition, (u - window.from) / (window.to - window.from), composition);
+};
+
+describe.each(templates.map((t) => [t.id] as const))('scroll-world "%s"', (templateId) => {
+  describe.each(SAMPLES.map((s) => [s.id] as const))('sample "%s"', (sampleId) => {
+    it('renders through the scroll-world engine with a coherent plan', async () => {
+      const { context, template } = await prepare(sampleId, templateId);
+      expect(template.world).toBeDefined();
+      if (!template.world) return;
+      const plan = planWorld(template.world, context);
+      const html = renderToStaticMarkup(<InvitationView context={context} template={template} />);
+      const rendered = new Set([...html.matchAll(/data-sw-scene="([^"]+)"/g)].map((m) => m[1]));
+      // Every planned scene renders, and every resolved section is presented by one of them.
+      expect([...rendered]).toEqual(plan.timeline.scenes.map((s) => s.id));
+      const covered = new Set(plan.scenes.flatMap((s) => s.covers));
+      for (const section of context.sections) expect(covered).toContain(section.type);
+    });
+
+    it('never shows an empty stage and ends fully composed', async () => {
+      const { context, template } = await prepare(sampleId, templateId);
+      if (!template.world) return;
+      const { timeline } = planWorld(template.world, context);
+      const html = renderToStaticMarkup(<InvitationView context={context} template={template} />);
+      const layers = renderedLayers(html).filter((l) => !l.decor);
+      const definitionOf = (layer: RenderedLayer) => {
+        const def = timeline.scenes
+          .find((s) => s.id === layer.scene)
+          ?.definition.layers.find((l) => l.id === layer.id);
+        if (!def) throw new Error(`layer ${layer.scene}/${layer.id} not in definition`);
+        return def;
+      };
+      for (const composition of COMPOSITIONS) {
+        const blank: number[] = [];
+        for (let i = 0; i <= 400; i++) {
+          const p = i / 400;
+          const active = new Set(scenesAt(timeline, p).map((s) => s.id));
+          const onStage = layers.some(
+            (layer) =>
+              active.has(layer.scene) &&
+              visibleAt(layer, definitionOf(layer), timeline, p, composition),
+          );
+          if (!onStage) blank.push(p);
+        }
+        expect(blank, `${composition}: blank at progress ${blank.slice(0, 5).join(', ')}`).toEqual(
+          [],
+        );
+        // The opening holds the h1 and must be composed before any scrolling happens.
+        const opening = timeline.scenes[0];
+        const h1Layer = layers.find((l) => l.scene === opening?.id && l.id.includes('names'));
+        if (h1Layer) {
+          expect(visibleAt(h1Layer, definitionOf(h1Layer), timeline, 0, composition)).toBe(true);
+        }
+        // At the end of the scroll, nothing in the final scene is left half-faded.
+        const last = timeline.scenes[timeline.scenes.length - 1];
+        for (const layer of layers.filter((l) => l.scene === last?.id)) {
+          const def = definitionOf(layer);
+          if (def.hide === composition || def.beats) continue;
+          expect(visibleAt(layer, def, timeline, 1, composition), `${layer.id} at end`).toBe(true);
+        }
+      }
+    });
+
+    it('keeps content layers inside the stage horizontally in both compositions', async () => {
+      const { context, template } = await prepare(sampleId, templateId);
+      if (!template.world) return;
+      const { timeline } = planWorld(template.world, context);
+      const html = renderToStaticMarkup(<InvitationView context={context} template={template} />);
+      for (const layer of renderedLayers(html).filter((l) => !l.decor)) {
+        const def = timeline.scenes
+          .find((s) => s.id === layer.scene)
+          ?.definition.layers.find((l) => l.id === layer.id);
+        if (!def) continue;
+        const boxes = byComposition(def.box);
+        for (const composition of COMPOSITIONS) {
+          if (def.hide === composition) continue;
+          const box = boxes[composition];
+          expect(
+            box.x - box.w / 2,
+            `${layer.scene}/${layer.id} ${composition}`,
+          ).toBeGreaterThanOrEqual(0);
+          expect(
+            box.x + box.w / 2,
+            `${layer.scene}/${layer.id} ${composition}`,
+          ).toBeLessThanOrEqual(100);
+        }
+      }
+    });
+  });
+});

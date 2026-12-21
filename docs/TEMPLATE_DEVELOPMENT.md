@@ -75,16 +75,24 @@ Rules enforced at registration (you get a `TemplateContractError` listing _every
 
 ## 3. Implement the sections
 
+> **Scroll-world templates.** The shipped templates render as cinematic scroll-worlds: instead
+> of `sections`, the implementation provides `world: { definition, scenes }`. Scenes are
+> components built from `Scene`, `Plane`, `Layer` and `Photo`, and their `covers` lists must
+> include every manifest section. The step-by-step guide is in
+> [SCROLL_WORLD.md, "Creating a fourth template"](./SCROLL_WORLD.md#creating-a-fourth-template-no-engine-changes).
+> Everything below about data, building blocks and structure rules applies to scene components
+> too (with `WorldSceneProps` instead of `SectionProps`). The section form remains supported for
+> simple templates.
+
 Each section component receives `{ section, context, index }`, all of it fully resolved data:
 
 ```tsx
 import { Message, Paragraphs, type SectionProps } from '@everlune/invitation-react';
-import { motion } from '../../shared';
 import styles from './garden.styles'; // generated; a misspelt class is a type error
 
 export function Story({ section }: SectionProps<'story'>) {
   return (
-    <section className={`${styles.section} ${motion.reveal}`}>
+    <section className={styles.section}>
       <h2 className={styles.heading}>{section.title}</h2>
       {section.paragraphs.map((p, i) => (
         <Paragraphs key={i} text={p} />
@@ -106,16 +114,17 @@ What the engine gives you (see `RenderContext` in
 
 Building blocks:
 
-| Need                   | Use                                                                                |
-| ---------------------- | ---------------------------------------------------------------------------------- |
-| Any image              | `InvitationImage` with an accurate `sizes`; `priority` **only** for the hero image |
-| Localised copy         | `<Message context id="…" values={…} />` (values are wrapped in `<bdi>`)            |
-| The couple's names     | `CoupleNames` from `shared/` (style names and the localised joiner separately)     |
-| Multi-line user text   | `Paragraphs` (paragraphs + line breaks, `dir="auto"`, never parses markup)         |
-| Single-line user text  | `<bdi>` or `dir="auto"`                                                            |
-| Countdown              | `<Countdown … labels={countdownLabels(context)} classNames={…} />`                 |
-| External links         | `{...externalLinkProps(href)}` (adds `target`/`rel` for https links)               |
-| Scroll/entrance motion | `motion.reveal`, `motion.enter`, `motion.delay1..3` from `shared/`                 |
+| Need                  | Use                                                                                |
+| --------------------- | ---------------------------------------------------------------------------------- |
+| Any image             | `InvitationImage` with an accurate `sizes`; `priority` **only** for the hero image |
+| Localised copy        | `<Message context id="…" values={…} />` (values are wrapped in `<bdi>`)            |
+| The couple's names    | `CoupleNames` from `shared/` (style names and the localised joiner separately)     |
+| Multi-line user text  | `Paragraphs` (paragraphs + line breaks, `dir="auto"`, never parses markup)         |
+| Single-line user text | `<bdi>` or `dir="auto"`                                                            |
+| Countdown             | `<Countdown … labels={countdownLabels(context)} classNames={…} />`                 |
+| External links        | `{...externalLinkProps(href)}` (adds `target`/`rel` for https links)               |
+| Scroll-world staging  | `Scene`, `Plane`, `Layer`, `Photo` (see SCROLL_WORLD.md)                           |
+| Long text / names     | `pageText`, `chunk`, `nameLength`, `initials` from `shared/text`                   |
 
 Structure rules (checked by the conformance suite):
 

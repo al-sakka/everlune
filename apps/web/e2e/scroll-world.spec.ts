@@ -1,0 +1,277 @@
+import { expect, test, type Page } from '@playwright/test';
+import { hasHorizontalOverflow, previewUrl, TEMPLATES, trackErrors } from './helpers';
+
+/**
+ * The cinematic scroll-world, exercised in a real browser: native scroll drives every scene,
+ * each scene comes to rest fully composed, hand-overs overlap, and the static presentation
+ * takes over for reduced motion.
+ */
+
+const settle = (page: Page) =>
+  page.evaluate(
+    () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+  );
+
+interface SceneInfo {
+  readonly id: string;
+  readonly rest: number;
+}
+
+const scenes = (page: Page): Promise<SceneInfo[]> =>
+  page.locator('.sw-scene').evaluateAll((nodes) =>
+    nodes.map((node) => ({
+      id: (node as HTMLElement).dataset['swScene'] ?? '',
+      rest: Number((node as HTMLElement).dataset['swRest']),
+    })),
+  );
+
+/** Scrolls so that `screens` of the world's timeline have passed. */
+const scrollToScreens = async (page: Page, screens: number) => {
+  await page.evaluate((screens) => {
+    const world = document.querySelector<HTMLElement>('.sw-world');
+    const stage = world?.querySelector<HTMLElement>('.sw-stage');
+    if (!world || !stage) return;
+    const top = world.getBoundingClientRect().top + window.scrollY;
+    window.scrollTo({ top: top + screens * stage.clientHeight, behavior: 'instant' });
+  }, screens);
+  await settle(page);
+};
+
+interface LayerState {
+  readonly id: string;
+  readonly alpha: number;
+  readonly inside: boolean;
+}
+
+/** Effective opacity and horizontal placement of a scene's content layers (beats excluded). */
+const layerStates = (page: Page, scene: string): Promise<LayerState[]> =>
+  page.evaluate((scene) => {
+    const root = document.querySelector(`[data-sw-scene="${scene}"]`);
+    if (!root) return [];
+    const opacity = (el: Element | null): number => {
+      let value = 1;
+      for (let node = el; node && node !== root.parentElement; node = node.parentElement) {
+        value *= Number(getComputedStyle(node).opacity);
+      }
+      return value;
+    };
+    return [
+      ...root.querySelectorAll<HTMLElement>('.sw-layer:not([data-sw-decor]):not([data-sw-beat])'),
+    ]
+      .filter((layer) => getComputedStyle(layer).display !== 'none')
+      .map((layer) => {
+        const box = layer.getBoundingClientRect();
+        return {
+          id: layer.dataset['swLayer'] ?? '',
+          alpha: opacity(layer.querySelector('.sw-in > *, .sw-out > *, .sw-drift > *') ?? layer),
+          inside: box.left >= -1 && box.right <= window.innerWidth + 1,
+        };
+      });
+  }, scene);
+
+/** Layers that are not fully opaque or stick out of the viewport. */
+const unsettledLayers = async (page: Page, scene: string) =>
+  (await layerStates(page, scene))
+    .filter((layer) => layer.alpha < 0.99 || !layer.inside)
+    .map(
+      (layer) =>
+        `${layer.id} (opacity ${layer.alpha.toFixed(2)}${layer.inside ? '' : ', outside'})`,
+    );
+
+/**
+ * At a scene's rest point something is fully on stage, and everything visible fits the
+ * viewport. (Portrait choreographies may present a scene's parts one after another, so not
+ * every layer is on stage at the same moment.)
+ */
+const expectComposed = async (page: Page, scene: string) => {
+  const states = await layerStates(page, scene);
+  expect(
+    states.some((layer) => layer.alpha > 0.99),
+    `scene ${scene} has content on stage`,
+  ).toBe(true);
+  expect(
+    states.filter((layer) => layer.alpha > 0.01 && !layer.inside).map((layer) => layer.id),
+    `scene ${scene} fits the viewport`,
+  ).toEqual([]);
+};
+
+for (const template of TEMPLATES) {
+  test.describe(`${template} scroll-world`, () => {
+    test('plays every scene to rest across a full scroll, without errors or overflow', async ({
+      page,
+    }) => {
+      const errors = trackErrors(page);
+      await page.goto(previewUrl(template, 'en-classic'), { waitUntil: 'networkidle' });
+      const stage = page.locator('.sw-stage');
+      await expect(stage).toHaveCSS('position', 'sticky');
+      const list = await scenes(page);
+      expect(list.length).toBeGreaterThanOrEqual(5);
+      for (const scene of list) {
+        await scrollToScreens(page, scene.rest);
+        await expectComposed(page, scene.id);
+        expect(await hasHorizontalOverflow(page)).toBe(false);
+      }
+      // Native scroll reaches the end: the page is as tall as the world, nothing is locked.
+      await page.evaluate(() => {
+        window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
+      });
+      await settle(page);
+      const last = list[list.length - 1];
+      if (last) expect(await unsettledLayers(page, last.id)).toEqual([]);
+      // The final call to action is on top and receives pointer input (no scene covers it).
+      const action = page.locator(`[data-sw-scene="${last?.id ?? ''}"] a`).last();
+      if ((await action.count()) > 0) {
+        const hit = await action.evaluate((el) => {
+          const box = el.getBoundingClientRect();
+          const top = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+          return top === el || el.contains(top);
+        });
+        expect(hit).toBe(true);
+      }
+      expect(errors).toEqual([]);
+    });
+
+    test('hand-overs overlap: the incoming scene is mid-transition while the outgoing one leaves', async ({
+      page,
+    }) => {
+      await page.goto(previewUrl(template, 'en-classic'));
+      const handover = await page.evaluate(() => {
+        const shot = document.querySelector<HTMLElement>('.sw-shot[data-sw-t$="-in"]');
+        if (!shot) return null;
+        const style = getComputedStyle(shot);
+        return {
+          a: parseFloat(style.getPropertyValue('--sw-t-a')),
+          b: parseFloat(style.getPropertyValue('--sw-t-b')),
+          screens: parseFloat(
+            getComputedStyle(document.querySelector('.sw-world')!).getPropertyValue('--sw-screens'),
+          ),
+        };
+      });
+      expect(handover).not.toBeNull();
+      if (!handover) return;
+      const middle = ((handover.a + handover.b) / 2 / 100) * (handover.screens - 1);
+      await scrollToScreens(page, middle);
+      const progress = await page.evaluate(() => {
+        const shotIn = document.querySelector<HTMLElement>('.sw-shot[data-sw-t$="-in"]');
+        const shotOut = document.querySelector<HTMLElement>('.sw-shot[data-sw-t$="-out"]');
+        const at = (el: HTMLElement | null) =>
+          el?.getAnimations()[0]?.effect?.getComputedTiming().progress ?? null;
+        return { incoming: at(shotIn), outgoing: at(shotOut) };
+      });
+      expect(progress.incoming).toBeGreaterThan(0.2);
+      expect(progress.incoming).toBeLessThan(0.8);
+      expect(progress.outgoing).toBeGreaterThan(0.2);
+      expect(progress.outgoing).toBeLessThan(0.8);
+    });
+
+    test('mirrors the composition for right-to-left invitations', async ({ page }) => {
+      for (const [sample, dir] of [
+        ['en-classic', 'ltr'],
+        ['ar-classic', 'rtl'],
+      ] as const) {
+        await page.goto(previewUrl(template, sample));
+        // The engine's direction flag mirrors cameras, offsets and clip reveals.
+        const flag = await page
+          .locator('.sw-world')
+          .evaluate((el) => getComputedStyle(el).getPropertyValue('--sw-dir').trim());
+        expect(flag).toBe(dir === 'rtl' ? '-1' : '1');
+        // A content layer composed on the inline-start side of the stage.
+        const target = await page.evaluate(() => {
+          const portrait = window.innerWidth / window.innerHeight < 0.8;
+          const key = portrait ? '--sw-px' : '--sw-lx';
+          for (const layer of document.querySelectorAll<HTMLElement>(
+            '.sw-layer:not([data-sw-decor]):not([data-sw-beat])',
+          )) {
+            const x = parseFloat(layer.style.getPropertyValue(key));
+            const scene = layer.closest<HTMLElement>('[data-sw-scene]');
+            if (x <= 35 && scene && getComputedStyle(layer).display !== 'none')
+              return {
+                id: layer.dataset['swLayer'],
+                scene: scene.dataset['swScene'],
+                rest: Number(scene.dataset['swRest']),
+              };
+          }
+          return null;
+        });
+        // Phone compositions are centred; the direction flag above covers them.
+        if (!target) continue;
+        await scrollToScreens(page, target.rest);
+        const center = await page
+          .locator(`[data-sw-scene="${target.scene ?? ''}"] [data-sw-layer="${target.id ?? ''}"]`)
+          .first()
+          .evaluate((el) => {
+            const box = el.getBoundingClientRect();
+            return (box.left + box.right) / 2 / window.innerWidth;
+          });
+        if (dir === 'ltr') expect(center).toBeLessThan(0.5);
+        else expect(center).toBeGreaterThan(0.5);
+      }
+    });
+
+    test('keyboard focus brings each action on stage, fully visible', async ({ page }) => {
+      await page.goto(previewUrl(template, 'en-classic'));
+      const links = page.locator('[data-template] a');
+      const total = await links.count();
+      expect(total).toBeGreaterThan(0);
+      for (let i = 0; i < total; i++) {
+        await page.keyboard.press('Tab');
+        await settle(page);
+        const state = await page.evaluate(() => {
+          const el = document.activeElement;
+          if (el?.tagName !== 'A') return { tag: el?.tagName ?? null };
+          let alpha = 1;
+          for (let node: Element | null = el; node; node = node.parentElement) {
+            alpha *= Number(getComputedStyle(node).opacity);
+          }
+          const box = el.getBoundingClientRect();
+          return {
+            tag: el.tagName,
+            alpha,
+            inView:
+              box.top >= 0 &&
+              box.bottom <= window.innerHeight &&
+              box.left >= 0 &&
+              box.right <= window.innerWidth,
+          };
+        });
+        expect(state.tag).toBe('A');
+        expect(state.alpha).toBeGreaterThan(0.99);
+        expect(state.inView).toBe(true);
+      }
+    });
+
+    test('missing photographs fall back gracefully', async ({ page }) => {
+      const errors = trackErrors(page);
+      await page.goto(previewUrl(template, 'ar-no-images'), { waitUntil: 'networkidle' });
+      expect(await page.locator('[data-template] img').count()).toBe(0);
+      for (const scene of await scenes(page)) {
+        await scrollToScreens(page, scene.rest);
+        await expectComposed(page, scene.id);
+      }
+      expect(await hasHorizontalOverflow(page)).toBe(false);
+      expect(errors).toEqual([]);
+    });
+  });
+
+  test.describe(`${template} with reduced motion`, () => {
+    test.use({ reducedMotion: 'reduce' });
+
+    test('renders a static sequence of full scenes in normal flow', async ({ page }) => {
+      await page.goto(previewUrl(template, 'en-classic'));
+      await expect(page.locator('.sw-stage')).toHaveCSS('position', 'relative');
+      const animated = await page.evaluate(
+        () =>
+          [...document.querySelectorAll('.sw-world *')].filter(
+            (el) => el.getAnimations().length > 0,
+          ).length,
+      );
+      expect(animated).toBe(0);
+      for (const scene of await scenes(page)) {
+        const section = page.locator(`[data-sw-scene="${scene.id}"]`);
+        await section.scrollIntoViewIfNeeded();
+        expect(await unsettledLayers(page, scene.id), `scene ${scene.id}`).toEqual([]);
+      }
+      expect(await hasHorizontalOverflow(page)).toBe(false);
+    });
+  });
+}

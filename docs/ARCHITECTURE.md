@@ -113,8 +113,10 @@ A template has two halves:
   version, localised name/description, preview image, supported locales, section order /
   required sections / reorder policy, extra content requirements, theme defaults, presets,
   customisable theme paths, and template messages.
-- **Implementation** (adapter-specific; for React a `ReactTemplate`): a `Frame` component and one
-  component per declared section. Loaded lazily.
+- **Implementation** (adapter-specific; for React a `ReactTemplate`): a `Frame` component plus
+  either a **world** (a validated scroll-world definition and scene components that cover every
+  declared section; all three shipped templates) or one component per declared section (the
+  simpler legacy form, still supported). Loaded lazily.
 
 Manifests are validated at registration with both structural (Zod) and semantic rules: section
 order without duplicates, required ⊆ order and derivable, customisation paths that exist,
@@ -123,6 +125,16 @@ every preset must pass contrast checks). The React adapter additionally verifies
 that the implementation provides exactly the declared section components.
 
 See [TEMPLATE_DEVELOPMENT.md](./TEMPLATE_DEVELOPMENT.md).
+
+## Scroll-World engine
+
+Templates render as cinematic, scroll-driven worlds. The engine lives in
+`invitation-core/src/scroll-world` (schema, timeline, camera model, compiler, stylesheet; no
+framework) and `invitation-react/src/world` (renderer components). Definitions compile to CSS
+custom properties that drive CSS scroll-driven animations, so motion runs on the compositor with
+native scroll and no per-frame JavaScript. Reduced motion, unsupported browsers and short
+viewports get a static, full-height presentation of the same markup. See
+[SCROLL_WORLD.md](./SCROLL_WORLD.md).
 
 ## Registry
 

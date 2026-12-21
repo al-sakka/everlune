@@ -103,9 +103,15 @@ test.describe('performance budgets', () => {
       linked.set(template, m.stylesheets.map((url) => new URL(url).pathname).sort());
       const inline = await page
         .locator('head style[data-precedence="everlune-template"]')
-        .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-href')));
-      expect(inline, `${template} inlines exactly its own stylesheet`).toHaveLength(1);
-      expect(inline[0]).toMatch(new RegExp(`^everlune-${template}-[0-9a-f]{10}$`));
+        .evaluateAll((nodes) =>
+          nodes.flatMap((node) => (node.getAttribute('data-href') ?? '').split(' ')),
+        );
+      // React merges styles of one precedence into one element: the template's own stylesheet
+      // plus, for scroll-world templates, the shared engine stylesheet.
+      const own = inline.filter((id) => !id.startsWith('everlune-scroll-world-'));
+      expect(own, `${template} inlines exactly its own stylesheet`).toHaveLength(1);
+      expect(own[0]).toMatch(new RegExp(`^everlune-${template}-[0-9a-f]{10}$`));
+      expect(inline.length - own.length).toBeLessThanOrEqual(1);
     }
     const [first, ...rest] = [...linked.values()];
     for (const sheets of rest) expect(sheets).toEqual(first);

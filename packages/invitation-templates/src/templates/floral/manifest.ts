@@ -9,7 +9,7 @@ import type { TemplateManifestInput } from '@everlune/invitation-core';
  */
 export const floralManifest: TemplateManifestInput = {
   id: 'floral',
-  version: '1.0.0',
+  version: '2.0.0',
   name: { en: 'Floral', ar: 'زهور' },
   description: {
     en: 'Soft and romantic. Script names, hand-drawn botanicals, an arched photo hero and a flowing gallery.',

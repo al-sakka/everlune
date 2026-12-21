@@ -1,6 +1,7 @@
 import type { RenderContext, ResolvedSection } from '@everlune/invitation-core';
 import type { ReactNode } from 'react';
 import type { ReactTemplate, SectionComponent } from './types';
+import { ScrollWorld } from './world/ScrollWorld';
 import styles from './InvitationView.module.css';
 
 export interface InvitationViewProps {
@@ -16,7 +17,7 @@ const renderSection = (
 ): ReactNode => {
   // The manifest/implementation pairing is verified by `validateReactTemplate`, and the
   // engine only emits sections declared in the manifest, so the lookup always succeeds.
-  const Component = template.sections[section.type] as
+  const Component = template.sections?.[section.type] as
     SectionComponent<typeof section.type> | undefined;
   if (!Component) {
     throw new Error(
@@ -33,7 +34,7 @@ const renderSection = (
  * `<head>` by React and deduplicated by id.
  */
 export function InvitationView({ context, template }: InvitationViewProps) {
-  const { Frame, stylesheet } = template;
+  const { Frame, stylesheet, world } = template;
   return (
     <>
       {stylesheet ? (
@@ -51,8 +52,12 @@ export function InvitationView({ context, template }: InvitationViewProps) {
         {...context.theme.attributes}
       >
         <Frame context={context}>
-          {context.sections.map((section, index) =>
-            renderSection(template, section, context, index),
+          {world ? (
+            <ScrollWorld world={world} context={context} />
+          ) : (
+            context.sections.map((section, index) =>
+              renderSection(template, section, context, index),
+            )
           )}
         </Frame>
       </div>

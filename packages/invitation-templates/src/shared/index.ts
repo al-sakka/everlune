@@ -1,3 +1,3 @@
 export { CoupleNames, type CoupleNamesProps } from './CoupleNames';
 export { externalLinkProps } from './links';
-export { default as motion } from './motion.styles';
+export { chunk, initials, nameLength, pageText } from './text';

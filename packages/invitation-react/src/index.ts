@@ -9,6 +9,28 @@ export {
   type TemplateStylesheet,
 } from './types';
 export { validateReactTemplate } from './validate';
+export {
+  ScrollWorld,
+  SCROLL_WORLD_STYLESHEET_ID,
+  type ScrollWorldProps,
+} from './world/ScrollWorld';
+export {
+  Scene,
+  Plane,
+  Layer,
+  type SceneProps,
+  type PlaneProps,
+  type LayerProps,
+} from './world/components';
+export { Photo, type PhotoProps } from './world/Photo';
+export { planWorld, sectionMap, type WorldPlan } from './world/select';
+export type {
+  TemplateWorld,
+  WorldScene,
+  WorldSceneProps,
+  SceneHandle,
+  SectionMap,
+} from './world/types';
 export { InvitationImage, type InvitationImageProps } from './primitives/InvitationImage';
 export { Message, type MessageProps } from './primitives/Message';
 export { Paragraphs, type ParagraphsProps } from './primitives/Paragraphs';

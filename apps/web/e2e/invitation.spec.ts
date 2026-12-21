@@ -116,23 +116,37 @@ test.describe('motion', () => {
     test(`${template}: scroll reveals settle, even at the end of the page`, async ({ page }) => {
       await page.goto(previewUrl(template, 'en-classic'));
       await page.evaluate(() => {
-        window.scrollTo(0, document.documentElement.scrollHeight);
+        window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
       });
       await page.evaluate(
         () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
       );
+      // Everything scroll-driven that is on screen at the end must be at rest: fully opaque,
+      // unclipped and in its composed position. (Camera planes and drift are excluded: they
+      // frame the shot rather than reveal content.)
       const unsettled = await page.evaluate(() => {
         const viewport = window.innerHeight;
+        const atRest = (el: Element) => {
+          const style = getComputedStyle(el);
+          return (
+            style.opacity === '1' &&
+            ['none', '0px', '0px 0px'].includes(style.translate) &&
+            ['none', '1'].includes(style.scale) &&
+            ['none', 'matrix(1, 0, 0, 1, 0, 0)'].includes(style.transform) &&
+            (style.clipPath === 'none' || /^inset\(0(px)?\)$|circle\(75%/.test(style.clipPath))
+          );
+        };
         return [...document.querySelectorAll('main *')]
           .filter((el) => el.getAnimations().some((a) => a.timeline instanceof ViewTimeline))
+          .filter(
+            (el) => !el.matches('.sw-plane, .sw-scene, .sw-drift, .sw-shot, [data-sw-decor] *'),
+          )
           .filter((el) => {
             const box = el.getBoundingClientRect();
-            return box.top >= 0 && box.bottom <= viewport;
+            return box.top >= 0 && box.bottom <= viewport && box.width > 0;
           })
-          .map((el) => ({ el: el.className, transform: getComputedStyle(el).transform }))
-          .filter(
-            ({ transform }) => transform !== 'none' && transform !== 'matrix(1, 0, 0, 1, 0, 0)',
-          );
+          .filter((el) => !atRest(el))
+          .map((el) => el.className);
       });
       expect(unsettled).toEqual([]);
     });

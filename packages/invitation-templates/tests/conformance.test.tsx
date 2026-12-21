@@ -56,9 +56,15 @@ describe.each(templates.map((t) => [t.id, t] as const))('template "%s"', (templa
     });
 
     it("ships its own stylesheet exactly once and no other template's", () => {
-      const ids = [...output.html.matchAll(/<style[^>]*data-href="([^"]+)"/g)].map((m) => m[1]);
-      expect(ids).toHaveLength(1);
-      expect(ids[0]).toMatch(new RegExp(`^everlune-${templateId}-[0-9a-f]{10}$`));
+      // React merges styles of one precedence into a single element with space-separated ids.
+      const ids = [...output.html.matchAll(/<style[^>]*data-href="([^"]+)"/g)].flatMap((m) =>
+        (m[1] ?? '').split(' '),
+      );
+      const own = ids.filter((id) => !id.startsWith('everlune-scroll-world-'));
+      expect(own).toHaveLength(1);
+      expect(own[0]).toMatch(new RegExp(`^everlune-${templateId}-[0-9a-f]{10}$`));
+      // Scroll-world templates also carry the engine stylesheet, once.
+      expect(ids.length - own.length).toBeLessThanOrEqual(1);
     });
 
     it('sets document language and direction on the root', () => {
