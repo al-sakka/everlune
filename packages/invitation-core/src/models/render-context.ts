@@ -79,6 +79,7 @@ export interface StorySection extends SectionBase<'story'> {
     readonly label: string;
     readonly title: string;
     readonly text?: string;
+    readonly photo?: ResolvedImage;
   }[];
 }
 

@@ -214,6 +214,36 @@ describe('render pipeline', () => {
       },
     });
   });
+
+  it('resolves optional milestone photos for the story timeline', () => {
+    const pipeline = createRenderPipeline({ registry: testRegistry() });
+    const result = pipeline.prepareContext(
+      testInvitation({
+        sections: [
+          { type: 'hero', data: {} },
+          {
+            type: 'story',
+            data: {
+              paragraphs: ['Once upon a time.'],
+              milestones: [
+                {
+                  label: '1996',
+                  title: 'Where it began',
+                  photo: { src: '/kid.jpg', width: 960, height: 1200, alt: 'As a child' },
+                },
+                { label: '2019', title: 'First meeting' },
+              ],
+            },
+          },
+        ],
+      }),
+    );
+    if (!result.ok) throw result.error;
+    const story = result.value.context.sections.find((s) => s.type === 'story');
+    if (story?.type !== 'story') throw new Error('story missing');
+    expect(story.milestones[0]?.photo).toMatchObject({ src: '/kid.jpg', alt: 'As a child' });
+    expect(story.milestones[1]).not.toHaveProperty('photo');
+  });
 });
 
 describe('buildCalendarFile', () => {

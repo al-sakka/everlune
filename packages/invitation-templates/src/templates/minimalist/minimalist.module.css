@@ -226,6 +226,12 @@
   background: var(--el-color-background);
 }
 
+.momentPlate {
+  display: block;
+  box-sizing: border-box;
+  block-size: 100%;
+}
+
 /* ---------- couple ---------- */
 
 .bigJoin {

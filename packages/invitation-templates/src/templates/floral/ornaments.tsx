@@ -26,6 +26,21 @@ const VIEW_BOX = {
 
 const r2 = (value: number) => Math.round(value * 100) / 100;
 
+/** One blossom drawn once (radius 10, centred on the origin) and reused by every ornament. */
+const BLOSSOM_ID = 'everlune-floral-blossom';
+
+function BlossomDef() {
+  return (
+    <g id={BLOSSOM_ID}>
+      {[0, 72, 144, 216, 288].map((angle) => (
+        <ellipse key={angle} cy={-5.5} rx={4.2} ry={6} transform={`rotate(${angle})`} />
+      ))}
+      <circle className={styles.bloomCenter} r={2.6} />
+    </g>
+  );
+}
+
+/** Petals take their fill from the `<use>` (accent or soft accent); the centre has its own. */
 function Blossom({
   cx,
   cy,
@@ -38,20 +53,11 @@ function Blossom({
   soft?: boolean;
 }) {
   return (
-    <g>
-      {[0, 72, 144, 216, 288].map((angle) => (
-        <ellipse
-          key={angle}
-          className={soft ? styles.petalSoft : styles.petal}
-          cx={cx}
-          cy={r2(cy - r * 0.55)}
-          rx={r2(r * 0.42)}
-          ry={r2(r * 0.6)}
-          transform={`rotate(${angle} ${cx} ${cy})`}
-        />
-      ))}
-      <circle className={styles.bloomCenter} cx={cx} cy={cy} r={r2(r * 0.26)} />
-    </g>
+    <use
+      href={`#${BLOSSOM_ID}`}
+      className={soft ? styles.petalSoft : styles.petal}
+      transform={`translate(${cx} ${cy}) scale(${r2(r / 10)})`}
+    />
   );
 }
 
@@ -213,6 +219,7 @@ function BlossomRingArt() {
 export function OrnamentDefs() {
   return (
     <svg width="0" height="0" aria-hidden="true" focusable="false" className={styles.defs}>
+      <BlossomDef />
       <SprigArt />
       <DividerArt />
       <WreathArt />

@@ -328,7 +328,30 @@ function Story({ sections, scene }: WorldSceneProps) {
           <ol className={styles.list}>
             {milestones.map((milestone, index) => (
               <li key={`m${String(index)}`} className={styles.group}>
-                <Layer scene={scene} id={`moment${solo}`} beat={index} of={milestones.length}>
+                {milestone.photo && (
+                  <Layer
+                    scene={scene}
+                    id={`moment-photo${solo}`}
+                    beat={index}
+                    of={milestones.length}
+                  >
+                    {/* The frame lives inside the layer's animated content so it leaves with
+                        the photo (a class on the layer box would stay on stage). */}
+                    <div className={cx(styles.portal, styles.fill)}>
+                      <Photo
+                        image={milestone.photo}
+                        sizes="(min-aspect-ratio: 4/5) 22vw, 58vw"
+                        className={styles.arch}
+                      />
+                    </div>
+                  </Layer>
+                )}
+                <Layer
+                  scene={scene}
+                  id={`moment${milestone.photo ? '-pictured' : ''}${solo}`}
+                  beat={index}
+                  of={milestones.length}
+                >
                   <bdi className={styles.momentLabel}>{milestone.label}</bdi>
                   <h3 className={styles.momentTitle} dir="auto">
                     {milestone.title}

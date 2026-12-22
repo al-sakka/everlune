@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function SiteLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" dir="ltr" className={fontVariables}>
+    <html lang="en" dir="ltr" className={fontVariables} data-scroll-behavior="smooth">
       <body className={styles['body']}>{children}</body>
     </html>
   );

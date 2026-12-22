@@ -1,9 +1,11 @@
 import { SAMPLES } from '@everlune/fixtures';
 import Link from 'next/link';
 import { previewEnabled } from '@/lib/preview';
-import styles from './site.module.css';
+import styles from '../site.module.css';
 
-export default function HomePage() {
+export const metadata = { title: 'Sample invitations' };
+
+export default function SamplesPage() {
   return (
     <main className={styles['page']}>
       <h1 className={styles['title']}>Everlune</h1>

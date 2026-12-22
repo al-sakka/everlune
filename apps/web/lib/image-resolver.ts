@@ -19,7 +19,7 @@ export const nextImageResolver: ImageResolver = (asset) => {
     alt: '',
     // '1vw' makes Next emit candidates for every configured width; templates supply `sizes`.
     sizes: '1vw',
-    quality: 70,
+    quality: 82,
   });
 
   const candidates = (props.srcSet ?? '')

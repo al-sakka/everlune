@@ -8,6 +8,8 @@ body {
   margin: 0;
 }
 
+/* Each root <html> carries data-scroll-behavior="smooth", so Next.js switches smooth scrolling
+   off during route transitions (jumping to the top of a new page instead of gliding). */
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;

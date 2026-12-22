@@ -74,10 +74,11 @@ function Opening({ context, sections, scene }: WorldSceneProps) {
       <Plane scene={scene} depth="mid">
         {photo && (
           <Layer scene={scene} id="arch">
+            {/* Sized for the arch's height: wide photos are cropped to it (plus the push-in). */}
             <Photo
               image={photo}
               className={styles.arch}
-              sizes="(min-aspect-ratio: 4/5) 28vw, 64vw"
+              sizes="(min-aspect-ratio: 4/5) 38vw, 84vw"
               priority
             />
           </Layer>
@@ -165,7 +166,7 @@ function Couple({ context, sections, scene }: WorldSceneProps) {
         </Layer>
         {couple.intro && (
           <Layer scene={scene} id="intro">
-            <Paragraphs text={couple.intro} className={styles.lead} />
+            <Paragraphs text={couple.intro} className={cx(styles.lead, styles.intro)} />
           </Layer>
         )}
         <Layer scene={scene} id="vine" decor only="cinematic" className={styles.ornamentLayer}>
@@ -177,7 +178,7 @@ function Couple({ context, sections, scene }: WorldSceneProps) {
               <Photo
                 image={profile.photo}
                 className={styles.oval}
-                sizes="(min-aspect-ratio: 4/5) 18vw, 56vw"
+                sizes="(min-aspect-ratio: 4/5) 22vw, 64vw"
                 fallback={<span className={styles.initial}>{letter}</span>}
               />
             </Layer>
@@ -236,17 +237,32 @@ function Story({ sections, scene }: WorldSceneProps) {
           <ol className={styles.list}>
             {milestones.map((milestone, index) => (
               <li key={`m${String(index)}`} className={styles.group}>
+                {milestone.photo ? (
+                  <Layer scene={scene} id={`snap${solo}`} beat={index} of={milestones.length}>
+                    <Photo
+                      image={milestone.photo}
+                      className={styles.window}
+                      sizes="(min-aspect-ratio: 4/5) 28vw, 64vw"
+                    />
+                  </Layer>
+                ) : (
+                  <Layer
+                    scene={scene}
+                    id={`bud${solo}`}
+                    beat={index}
+                    of={milestones.length}
+                    decor
+                    className={styles.ornamentLayer}
+                  >
+                    <Bud className={styles.ornament} />
+                  </Layer>
+                )}
                 <Layer
                   scene={scene}
-                  id={`bud${solo}`}
+                  id={`${milestone.photo ? 'moment' : 'milestone'}${solo}`}
                   beat={index}
                   of={milestones.length}
-                  decor
-                  className={styles.ornamentLayer}
                 >
-                  <Bud className={styles.ornament} />
-                </Layer>
-                <Layer scene={scene} id={`milestone${solo}`} beat={index} of={milestones.length}>
                   <bdi className={styles.year}>{milestone.label}</bdi>
                   <h3 className={styles.milestoneTitle} dir="auto">
                     {milestone.title}
@@ -453,7 +469,7 @@ function Gallery({ sections, scene }: WorldSceneProps) {
                   <Photo
                     image={image}
                     className={cx(styles.window, side === 'b' && styles.windowAlt)}
-                    sizes="(min-aspect-ratio: 4/5) 26vw, 60vw"
+                    sizes="(min-aspect-ratio: 4/5) 32vw, 70vw"
                   />
                 </Layer>
               </li>
@@ -467,6 +483,9 @@ function Gallery({ sections, scene }: WorldSceneProps) {
 }
 
 /* --------------------------------------------------------------- invitation */
+
+/** Watercolour pair of wedding bands that seals the invitation; served from apps/web/public. */
+const RINGS_SRC = '/templates/floral/rings.webp';
 
 function Invitation({ context, sections, scene }: WorldSceneProps) {
   const { rsvp, closing } = sections;
@@ -503,6 +522,15 @@ function Invitation({ context, sections, scene }: WorldSceneProps) {
         {closing && (
           <Layer scene={scene} id="closing">
             <footer className={styles.closing}>
+              <img
+                className={styles.rings}
+                src={RINGS_SRC}
+                alt=""
+                width={320}
+                height={136}
+                loading="lazy"
+                decoding="async"
+              />
               {closing.message && <Paragraphs text={closing.message} className={styles.lead} />}
               <p className={styles.farewell}>
                 <Message context={context} id="template.closing.farewell" />

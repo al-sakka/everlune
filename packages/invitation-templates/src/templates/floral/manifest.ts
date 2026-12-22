@@ -68,6 +68,25 @@ export const floralManifest: TemplateManifestInput = {
       decoration: { ornament: 'rich' },
     },
     presets: {
+      /*
+       * Dark mode: the same garden at night. Plum-black paper, moonlit rose blossoms and pale
+       * sage leaves. Every Floral colour derives from these tokens, so no stylesheet changes.
+       */
+      dark: {
+        name: { en: 'Dark', ar: 'داكن' },
+        tokens: {
+          colors: {
+            background: '#1b1417',
+            surface: '#2a1f24',
+            text: '#f4e8ea',
+            textMuted: '#c8b2b8',
+            primary: '#93b298',
+            onPrimary: '#1b1417',
+            accent: '#e6a5b4',
+            border: '#45343a',
+          },
+        },
+      },
       lavender: {
         name: { en: 'Lavender', ar: 'لافندر' },
         tokens: {

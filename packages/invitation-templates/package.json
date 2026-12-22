@@ -5,7 +5,8 @@
   "description": "Everlune invitation templates and their registry.",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./opening-navigation": "./src/templates/floral/opening-navigation.ts"
   },
   "scripts": {
     "styles": "node scripts/build-styles.mjs",

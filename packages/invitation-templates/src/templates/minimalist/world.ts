@@ -46,6 +46,33 @@ const storyLayers = (
       enter: rise(0.08, 0.32, 4),
       exit: leaveUp(0.8, 1),
     },
+    // A milestone with a photograph: the photo as a framed plate beside (landscape) or above
+    // (portrait) its year and text. Same beats, so pictured and plain milestones interleave.
+    {
+      id: `moment-photo${suffix}`,
+      box: {
+        landscape: { x: 31, y: 56, w: 22, aspect: 0.8 },
+        portrait: { x: 50, y: 41, w: 58, h: 34 },
+      },
+      beats: { ...milestones, overlap: 0.2 },
+      enter: { preset: 'reveal-up', from: 0.06, to: 0.34, ease: 'out' },
+      exit: leaveUp(0.8, 1),
+      drift: { zoom: 0.04, ease: 'linear' },
+    },
+    {
+      id: `year-pictured${suffix}`,
+      box: { landscape: { x: 64, y: 42, w: 40 }, portrait: { x: 50, y: 65, w: 88 } },
+      beats: { ...milestones, overlap: 0.2 },
+      enter: { preset: 'reveal-up', from: 0.14, to: 0.4, ease: 'out' },
+      exit: { preset: 'fade', from: 0.66, to: 0.84, ease: 'in' },
+    },
+    {
+      id: `milestone-pictured${suffix}`,
+      box: { landscape: { x: 64, y: 61, w: 40 }, portrait: { x: 50, y: 77, w: 86 } },
+      beats: { ...milestones, overlap: 0.2 },
+      enter: rise(0.18, 0.4, 4),
+      exit: leaveUp(0.8, 1),
+    },
   ] as const;
 
 /** The opening: no photograph (centred type) or with the hero photograph as a plate. */
@@ -153,7 +180,10 @@ export const minimalistWorld = defineScrollWorld({
           id: 'intro',
           box: { landscape: { x: 50, y: 50, w: 54 }, portrait: { x: 50, y: 50, w: 86 } },
           enter: rise(0.04, 0.18),
-          exit: { preset: 'fade', from: 0.28, to: 0.36, ease: 'in' },
+          exit: {
+            landscape: { preset: 'fade', from: 0.28, to: 0.36, ease: 'in' },
+            portrait: { preset: 'fade', from: 0.27, to: 0.32, ease: 'in' },
+          },
         },
         {
           id: 'ampersand',
@@ -169,9 +199,9 @@ export const minimalistWorld = defineScrollWorld({
           },
           enter: {
             landscape: { preset: 'slide-start', from: 0.3, to: 0.5, amount: 14, ease: 'out' },
-            portrait: { preset: 'rise', from: 0.32, to: 0.44, ease: 'out' },
+            portrait: { preset: 'rise', from: 0.3, to: 0.38, ease: 'out' },
           },
-          exit: { portrait: { preset: 'drop', from: 0.6, to: 0.68, ease: 'in' } },
+          exit: { portrait: { preset: 'drop', from: 0.46, to: 0.52, ease: 'in' } },
           drift: { landscape: { y: -2 }, portrait: { zoom: 0.03 } },
         },
         {
@@ -179,9 +209,9 @@ export const minimalistWorld = defineScrollWorld({
           box: { landscape: { x: 29, y: 78, w: 30 }, portrait: { x: 50, y: 74, w: 88 } },
           enter: {
             landscape: rise(0.38, 0.54, 4),
-            portrait: rise(0.36, 0.48, 4),
+            portrait: rise(0.32, 0.4, 4),
           },
-          exit: { portrait: leaveUp(0.6, 0.68) },
+          exit: { portrait: leaveUp(0.46, 0.52) },
         },
         {
           id: 'photo-2',
@@ -191,7 +221,7 @@ export const minimalistWorld = defineScrollWorld({
           },
           enter: {
             landscape: { preset: 'slide-end', from: 0.32, to: 0.52, amount: 14, ease: 'out' },
-            portrait: { preset: 'rise', from: 0.68, to: 0.8, ease: 'out' },
+            portrait: { preset: 'rise', from: 0.5, to: 0.58, ease: 'out' },
           },
           drift: { landscape: { y: 2 }, portrait: { zoom: 0.03 } },
         },
@@ -200,7 +230,7 @@ export const minimalistWorld = defineScrollWorld({
           box: { landscape: { x: 71, y: 78, w: 30 }, portrait: { x: 50, y: 74, w: 88 } },
           enter: {
             landscape: rise(0.4, 0.56, 4),
-            portrait: rise(0.72, 0.84, 4),
+            portrait: rise(0.52, 0.6, 4),
           },
         },
       ],
@@ -223,9 +253,9 @@ export const minimalistWorld = defineScrollWorld({
           enter: { preset: 'reveal-start', from: 0.02, to: 0.1, ease: 'out' },
         },
         // Both kinds of beats: paragraphs, then milestones.
-        ...storyLayers({ from: 0.05, to: 0.52 }, { from: 0.5, to: 0.98 }, ''),
+        ...storyLayers({ from: 0.05, to: 0.52 }, { from: 0.5, to: 0.9 }, ''),
         // Only paragraphs, or only milestones: one kind owns the whole scene.
-        ...storyLayers({ from: 0.05, to: 0.98 }, { from: 0.05, to: 0.98 }, '-solo'),
+        ...storyLayers({ from: 0.05, to: 0.98 }, { from: 0.05, to: 0.9 }, '-solo'),
       ],
     },
     {
@@ -282,7 +312,7 @@ export const minimalistWorld = defineScrollWorld({
             landscape: { preset: 'slide-start', from: 0.04, to: 0.28, ease: 'out' },
             portrait: { preset: 'slide-start', from: 0.02, to: 0.18, ease: 'out' },
           },
-          exit: { portrait: leaveUp(0.42, 0.5) },
+          exit: { portrait: leaveUp(0.36, 0.42) },
         },
         {
           id: 'divider',
@@ -295,7 +325,7 @@ export const minimalistWorld = defineScrollWorld({
           box: { landscape: { x: 72, y: 54, w: 36 }, portrait: { x: 50, y: 54, w: 88 } },
           enter: {
             landscape: { preset: 'slide-end', from: 0.1, to: 0.34, ease: 'out' },
-            portrait: { preset: 'slide-end', from: 0.5, to: 0.66, ease: 'out' },
+            portrait: { preset: 'slide-end', from: 0.42, to: 0.54, ease: 'out' },
           },
         },
       ],
@@ -343,7 +373,7 @@ export const minimalistWorld = defineScrollWorld({
             landscape: { x: 33, y: 54, w: 34, h: 72 },
             portrait: { x: 50, y: 32, w: 84, h: 38 },
           },
-          beats: { from: 0.02, to: 0.9, overlap: 0.18 },
+          beats: { from: 0.14, to: 0.86, overlap: 0.18 },
           enter: { preset: 'zoom-in', from: 0, to: 0.3, ease: 'out', amount: 0.3 },
           exit: { preset: 'zoom-out', from: 0.76, to: 1, ease: 'in', amount: 0.25 },
           drift: { landscape: { y: -3 }, portrait: { x: -2 } },
@@ -354,7 +384,7 @@ export const minimalistWorld = defineScrollWorld({
             landscape: { x: 67, y: 54, w: 34, h: 72 },
             portrait: { x: 50, y: 74, w: 84, h: 38 },
           },
-          beats: { from: 0.1, to: 0.98, overlap: 0.18 },
+          beats: { from: 0.18, to: 0.88, overlap: 0.18 },
           enter: { preset: 'zoom-in', from: 0, to: 0.3, ease: 'out', amount: 0.3 },
           exit: { preset: 'zoom-out', from: 0.76, to: 1, ease: 'in', amount: 0.25 },
           drift: { landscape: { y: 3 }, portrait: { x: 2 } },

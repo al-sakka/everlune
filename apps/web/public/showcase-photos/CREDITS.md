@@ -1,0 +1,29 @@
+# Showcase photo credits
+
+Photos are from [StockSnap](https://stocksnap.io), released under
+[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (public domain dedication:
+commercial use allowed, no attribution required), except where the table says otherwise. Unsplash photos are
+under the [Unsplash License](https://unsplash.com/license) (free commercial use, no
+attribution required; the photos may not be sold unaltered or used to build a competing
+photo service). StockSnap photos were downloaded at 960 px width (mozjpeg q82); the others are
+resized to at most 1920 px width (mozjpeg q85). Metadata is stripped from all.
+
+The people pictured are not related to each other; the "same couple" across childhood and
+wedding photos is fictional, for demonstration only. Neither licence covers model
+releases: before using these in paid advertising, replace them with commissioned or
+model-released photography.
+
+| File               | Source                                                    |
+| ------------------ | --------------------------------------------------------- |
+| hero.jpg           | Supplied by the owner — source and licence to be recorded |
+| childhood-her.jpg  | StockSnap UVMSNICYEU                                      |
+| childhood-him.jpg  | StockSnap SVJE4G0VUO                                      |
+| bride.jpg          | Unsplash 14P-6ySPm2Q, photo by Ola Szkolda                |
+| groom.jpg          | Supplied by the owner — source and licence to be recorded |
+| couple-sunset.jpg  | StockSnap GI154PSYGF                                      |
+| gallery-rings.jpg  | StockSnap NABNCHL6PX                                      |
+| gallery-hands.jpg  | Supplied by the owner — source and licence to be recorded |
+| gallery-window.jpg | StockSnap B5WTUK5EVS                                      |
+| gallery-island.jpg | StockSnap 42CCSLBXA7                                      |
+| gallery-lake.jpg   | StockSnap V8TGHH7O8U                                      |
+| gallery-veil.jpg   | Supplied by the owner — source and licence to be recorded |

@@ -212,19 +212,47 @@ function Story({ sections, scene }: WorldSceneProps) {
         ))}
         {milestones.length > 0 && (
           <ol className={styles.milestones}>
-            {milestones.map((milestone, index) => (
-              <li key={`m${String(index)}`} className={styles.milestone}>
-                <Layer scene={scene} id={`year${solo}`} beat={index} of={milestones.length}>
-                  <bdi className={styles.year}>{milestone.label}</bdi>
-                </Layer>
-                <Layer scene={scene} id={`milestone${solo}`} beat={index} of={milestones.length}>
-                  <h3 className={styles.milestoneTitle} dir="auto">
-                    {milestone.title}
-                  </h3>
-                  {milestone.text && <Paragraphs text={milestone.text} className={styles.muted} />}
-                </Layer>
-              </li>
-            ))}
+            {milestones.map((milestone, index) => {
+              const pictured = milestone.photo ? '-pictured' : '';
+              return (
+                <li key={`m${String(index)}`} className={styles.milestone}>
+                  {milestone.photo && (
+                    <Layer
+                      scene={scene}
+                      id={`moment-photo${solo}`}
+                      beat={index}
+                      of={milestones.length}
+                    >
+                      {/* The frame sits inside the layer so it is revealed with the photo. */}
+                      <div className={cx(styles.plate, styles.momentPlate)}>
+                        <Photo image={milestone.photo} sizes="(min-aspect-ratio: 4/5) 24vw, 60vw" />
+                      </div>
+                    </Layer>
+                  )}
+                  <Layer
+                    scene={scene}
+                    id={`year${pictured}${solo}`}
+                    beat={index}
+                    of={milestones.length}
+                  >
+                    <bdi className={styles.year}>{milestone.label}</bdi>
+                  </Layer>
+                  <Layer
+                    scene={scene}
+                    id={`milestone${pictured}${solo}`}
+                    beat={index}
+                    of={milestones.length}
+                  >
+                    <h3 className={styles.milestoneTitle} dir="auto">
+                      {milestone.title}
+                    </h3>
+                    {milestone.text && (
+                      <Paragraphs text={milestone.text} className={styles.muted} />
+                    )}
+                  </Layer>
+                </li>
+              );
+            })}
           </ol>
         )}
       </Plane>

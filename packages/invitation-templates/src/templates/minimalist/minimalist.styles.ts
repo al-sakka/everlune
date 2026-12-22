@@ -31,6 +31,7 @@ const classes = {
   "milestone": "ZjfbeW_milestone",
   "milestones": "ZjfbeW_milestones",
   "milestoneTitle": "ZjfbeW_milestoneTitle",
+  "momentPlate": "ZjfbeW_momentPlate",
   "monogramJoin": "ZjfbeW_monogramJoin",
   "muted": "ZjfbeW_muted",
   "name": "ZjfbeW_name",

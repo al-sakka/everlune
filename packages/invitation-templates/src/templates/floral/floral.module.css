@@ -11,6 +11,18 @@
 
 .page {
   display: block;
+  /*
+   * Keepsake, not a document: text cannot be selected or copied and photographs cannot be
+   * dragged out or saved from a context/long-press menu (they ignore the pointer). Links and
+   * buttons still work; screen readers still read everything.
+   */
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.page img {
+  pointer-events: none;
+  -webkit-user-drag: none;
 }
 
 .scene {
@@ -19,6 +31,12 @@
   --fs-body: clamp(0.95rem, 0.55rem + 0.75cqi, 1.125rem);
   --fs-lead: clamp(1.1rem, 0.6rem + 1.15cqi, 1.55rem);
   --fs-heading: clamp(1.8rem, min(4.6cqi, 7.5cqb), 3.4rem);
+  /*
+   * Figures (years, countdown, times) are set in Jost, the clean geometric sans of the
+   * brand: the host's figures-only subset when it provides one, else the full face. Glyphs it
+   * lacks (Arabic-Indic digits) fall back to the theme.
+   */
+  --numerals: var(--el-font-figures, var(--el-font-src-jost, system-ui)), var(--el-font-heading);
   background:
     radial-gradient(120% 80% at 50% 0%, var(--el-color-surface) 0%, transparent 60%),
     radial-gradient(
@@ -151,6 +169,13 @@
   text-wrap: pretty;
 }
 
+/* The couple's opening words, set inside the wreath: sized with the stage so they always fit. */
+.intro {
+  font-size: clamp(0.92rem, 0.3rem + 1.2cqi, 1.4rem);
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
 .lead p + p,
 .muted p + p,
 .bio p + p {
@@ -279,20 +304,34 @@
 }
 
 /* Arched photo frame: a soft outline hugging an arch-topped mask. */
-.arch {
-  border-radius: 999px 999px var(--el-radius) var(--el-radius);
-  outline: 1px solid var(--el-color-border);
-  outline-offset: clamp(0.35rem, 0.9cqi, 0.8rem);
-  box-shadow: 0 1.5rem 3rem -1.5rem color-mix(in oklab, var(--el-color-accent) 45%, transparent);
+/*
+ * Keepsake prints: every photograph is an instant print on warm photo paper (deep lower
+ * margin), tilted as if pinned by hand; the tilt alternates. The print stays inside the layer
+ * box (scaled down to leave room for the tilt).
+ */
+.arch,
+.oval,
+.window {
+  --paper: color-mix(in oklab, #fffaf1 90%, var(--el-color-background));
+  box-sizing: border-box;
+  padding: 7% 6% 22%;
+  border-radius: 3px;
+  background: linear-gradient(165deg, #fff, var(--paper) 40%);
+  box-shadow:
+    0 1px 2px rgb(40 22 12 / 0.18),
+    0 0.8rem 1.4rem -0.7rem rgb(40 22 12 / 0.45);
+  scale: 0.93;
+  rotate: -2.5deg;
+}
+
+[data-sw-layer='photo-2'] .oval,
+.windowAlt,
+[data-sw-layer^='snap'][data-sw-beat^='1/'] .window,
+[data-sw-layer^='snap'][data-sw-beat^='3/'] .window {
+  rotate: 2.5deg;
 }
 
 /* ---------- couple ---------- */
-
-.oval {
-  border-radius: 50%;
-  outline: 1px solid var(--el-color-border);
-  outline-offset: clamp(0.3rem, 0.7cqi, 0.6rem);
-}
 
 .oval [data-sw-fallback],
 .window [data-sw-fallback] {
@@ -342,9 +381,11 @@
 
 .year {
   display: block;
-  font-family: var(--el-font-accent);
-  font-size: clamp(2.6rem, min(7cqi, 11cqb), 6rem);
-  line-height: 1.1;
+  font-family: var(--numerals);
+  font-weight: 300;
+  font-size: clamp(2.1rem, min(5.2cqi, 8cqb), 4.2rem);
+  letter-spacing: 0.06em;
+  line-height: 1.15;
   color: var(--names-color);
 }
 
@@ -363,7 +404,7 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: clamp(0.6rem, 2cqi, 1.5rem);
+  gap: clamp(0.5rem, 1cqi, 1rem);
 }
 
 .countdownUnit {
@@ -371,7 +412,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  inline-size: clamp(4.4rem, min(10cqi, 16cqb), 8rem);
+  inline-size: clamp(3.5rem, min(6cqi, 9.5cqb), 6rem);
   aspect-ratio: 1;
   border-radius: 50%;
   background: color-mix(in oklab, var(--el-color-surface) 80%, var(--el-color-background));
@@ -379,15 +420,28 @@
 }
 
 .countdownValue {
-  font-family: var(--el-font-heading);
-  font-size: clamp(1.6rem, min(4cqi, 6.5cqb), 3.2rem);
+  font-family: var(--numerals);
+  font-weight: 300;
+  font-size: clamp(1.3rem, min(2.6cqi, 4.2cqb), 2.4rem);
   line-height: 1;
   font-variant-numeric: tabular-nums lining-nums;
 }
 
+/* Portrait stages (phones, tablets): the ring scales with the width, so the timer does too.
+ * Unnamed query: the nearest size container is the stage (a named one would be hashed). */
+@container (aspect-ratio < 0.8) {
+  .countdownUnit {
+    inline-size: clamp(3.5rem, 15cqi, 7rem);
+  }
+
+  .countdownValue {
+    font-size: clamp(1.3rem, 5.4cqi, 2.4rem);
+  }
+}
+
 .countdownLabel {
-  margin-block-start: 0.3rem;
-  font-size: calc(var(--fs-body) * 0.72);
+  margin-block-start: 0.25rem;
+  font-size: calc(var(--fs-body) * 0.6);
   letter-spacing: var(--el-tracking-caps);
   text-transform: uppercase;
   color: var(--muted);
@@ -498,8 +552,8 @@
 }
 
 .scheduleTime {
-  font-family: var(--el-font-heading);
-  font-style: italic;
+  font-family: var(--numerals);
+  letter-spacing: 0.04em;
   font-size: var(--fs-body);
   color: var(--names-color);
   font-variant-numeric: lining-nums;
@@ -511,17 +565,6 @@
 }
 
 /* ---------- gallery ---------- */
-
-.window {
-  border-radius: 999px 999px calc(var(--el-radius) * 0.6) calc(var(--el-radius) * 0.6);
-  outline: 1px solid var(--el-color-border);
-  outline-offset: clamp(0.3rem, 0.7cqi, 0.6rem);
-  box-shadow: 0 1.5rem 3rem -1.5rem color-mix(in oklab, var(--el-color-accent) 45%, transparent);
-}
-
-.windowAlt {
-  border-radius: 50%;
-}
 
 /* ---------- invitation ---------- */
 
@@ -552,6 +595,14 @@
 .closing {
   display: grid;
   gap: 0.5rem;
+}
+
+.rings {
+  justify-self: center;
+  inline-size: clamp(96px, 26cqi, 150px);
+  block-size: auto;
+  margin-block-end: 0.25rem;
+  filter: drop-shadow(0 5px 6px rgb(60 35 10 / 0.22));
 }
 
 .farewell {

@@ -1,0 +1,74 @@
+{
+  "hero": {
+    "src": "/showcase-photos/hero.jpg",
+    "width": 1200,
+    "height": 1203,
+    "placeholderColor": "#d5d4cf"
+  },
+  "childhood-her": {
+    "src": "/showcase-photos/childhood-her.jpg",
+    "width": 960,
+    "height": 1200,
+    "placeholderColor": "#61635e"
+  },
+  "childhood-him": {
+    "src": "/showcase-photos/childhood-him.jpg",
+    "width": 960,
+    "height": 1440,
+    "placeholderColor": "#826a46"
+  },
+  "bride": {
+    "src": "/showcase-photos/bride.jpg",
+    "width": 1920,
+    "height": 2880,
+    "placeholderColor": "#af9c8f"
+  },
+  "groom": {
+    "src": "/showcase-photos/groom.jpg",
+    "width": 1920,
+    "height": 2880,
+    "placeholderColor": "#595946"
+  },
+  "couple-sunset": {
+    "src": "/showcase-photos/couple-sunset.jpg",
+    "width": 960,
+    "height": 640,
+    "placeholderColor": "#7e6f63"
+  },
+  "gallery-rings": {
+    "src": "/showcase-photos/gallery-rings.jpg",
+    "width": 960,
+    "height": 640,
+    "placeholderColor": "#918380"
+  },
+  "gallery-hands": {
+    "src": "/showcase-photos/gallery-hands.jpg",
+    "width": 1280,
+    "height": 1920,
+    "placeholderColor": "#696d6c"
+  },
+  "gallery-window": {
+    "src": "/showcase-photos/gallery-window.jpg",
+    "width": 960,
+    "height": 640,
+    "placeholderColor": "#dbc7ac"
+  },
+  "gallery-island": {
+    "src": "/showcase-photos/gallery-island.jpg",
+    "width": 960,
+    "height": 639,
+    "placeholderColor": "#67576c"
+  },
+  "gallery-lake": {
+    "src": "/showcase-photos/gallery-lake.jpg",
+    "width": 960,
+    "height": 540,
+    "placeholderColor": "#43545a"
+  },
+  "gallery-veil": {
+    "src": "/showcase-photos/gallery-veil.jpg",
+    "width": 1920,
+    "height": 1280,
+    "placeholderColor": "#4f453e"
+  }
+}

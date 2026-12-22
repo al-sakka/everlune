@@ -27,6 +27,7 @@ const classes = {
   "facts": "sX54Ga_facts",
   "families": "sX54Ga_families",
   "family": "sX54Ga_family",
+  "fill": "sX54Ga_fill",
   "frame": "sX54Ga_frame",
   "frameInner": "sX54Ga_frameInner",
   "glow": "sX54Ga_glow",

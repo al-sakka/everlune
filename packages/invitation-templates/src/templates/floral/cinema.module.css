@@ -1,0 +1,286 @@
+/*
+ * Floral, shot like a film. Layered on top of the scroll-world engine, cinematic mode only:
+ *
+ *   hand-overs  the outgoing scene racks out of focus and over-exposes, the incoming one pulls
+ *               into focus (a lens change rather than a plain cross-fade)
+ *   layers      fading entrances pull focus from soft to sharp; fading exits go soft
+ *   opening     a widescreen curtain opens on load while the title focuses in, the names
+ *               tracking together and the hero print slowly pushing in
+ *   lens        vignette, a warm light leak drifting with the scroll and large
+ *               out-of-focus petals sweeping past the edges of the frame
+ *
+ * The engine's hand-over window (--sw-t-a/b) is defined on both shot wrappers, the incoming
+ * one nested in the outgoing one; copying it per side lets the scene's set see both windows.
+ * Missing windows fall back to ranges outside the timeline, where the fill mode keeps the
+ * neutral state.
+ */
+.page {
+  view-timeline: --fl-page block;
+}
+
+.lens {
+  display: none;
+}
+
+/*
+ * First visit: the page waits, hidden and paused, behind the envelope (opening.tsx). After it
+ * opens, the card has already filled the screen, so the curtain is skipped.
+ */
+:root[data-envelope] {
+  overflow: hidden;
+}
+
+:root[data-envelope] .page > :not([data-opening]) {
+  visibility: hidden;
+}
+
+:root[data-envelope] .page > :not([data-opening]),
+:root[data-envelope] .page > :not([data-opening]) * {
+  animation-play-state: paused !important;
+}
+
+:root[data-opened] .lens b {
+  display: none;
+}
+
+@supports (animation-timeline: view()) and (container-type: size) {
+  @media screen and (prefers-reduced-motion: no-preference) and (min-height: 30rem) {
+    .page :global(.sw-shot[data-sw-t$='-in']) {
+      --fl-ia: var(--sw-t-a);
+      --fl-ib: var(--sw-t-b);
+    }
+
+    .page :global(.sw-shot[data-sw-t$='-out']) {
+      --fl-oa: var(--sw-t-a);
+      --fl-ob: var(--sw-t-b);
+    }
+
+    .page :global(.sw-world[data-sw-motion='full'] .sw-set) {
+      animation:
+        lens-in linear backwards,
+        lens-out linear forwards;
+      animation-timeline: --sw-world, --sw-world;
+      animation-range:
+        contain var(--fl-ia, -2%) contain var(--fl-ib, -1%),
+        contain var(--fl-oa, 101%) contain var(--fl-ob, 102%);
+    }
+
+    .page
+      :global(
+        .sw-world[data-sw-motion='full']
+          .sw-layer:not([data-sw-decor])
+          :is(.sw-in, .sw-out, .sw-drift)
+          > :not(.sw-in, .sw-out, .sw-drift)
+      ) {
+      animation:
+        focus-in backwards,
+        focus-out forwards;
+      animation-timing-function: var(--sw-ie, linear), var(--sw-ue, linear);
+      animation-timeline: --sw-world, --sw-world;
+      animation-range:
+        contain var(--sw-ia, -2%) contain var(--sw-ib, -1%),
+        contain var(--sw-ua, 101%) contain var(--sw-ub, 102%);
+    }
+
+    /* Opening titles, on load. Decorative layers keep their idle motion (opening.island.css). */
+    .page
+      :global(
+        :where(.sw-world[data-sw-motion='full'])
+          [data-sw-scene^='opening']
+          [data-sw-layer]:not([data-sw-decor])
+      ) {
+      animation: title 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.9s both;
+    }
+
+    .page :global([data-sw-scene^='opening'] [data-sw-layer='names']) {
+      animation-name: title-names;
+      animation-duration: 2.2s;
+      animation-delay: 0.5s;
+    }
+
+    .page
+      :global([data-sw-scene^='opening'] :is([data-sw-layer='invite'], [data-sw-layer='meta'])) {
+      animation-delay: 1.4s;
+    }
+
+    .page
+      :global(
+        :where(.sw-world[data-sw-motion='full'])
+          [data-sw-scene^='opening']
+          [data-sw-layer='arch']
+          .sw-photo
+      ) {
+      animation: push 3s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+
+    .page :global([data-sw-scene^='opening'] [data-sw-layer='arch']) {
+      animation: none;
+    }
+
+    /* The lens: a zero-height sticky layer carrying a viewport-sized frame. */
+    .lens {
+      display: block;
+      position: sticky;
+      z-index: 6;
+      inset-block-start: 0;
+      block-size: 0;
+      pointer-events: none;
+    }
+
+    .lens > div {
+      position: absolute;
+      inset-inline: 0;
+      block-size: 100svh;
+      overflow: clip;
+      background: radial-gradient(farthest-corner, transparent 55%, rgb(24 10 14 / 0.3));
+    }
+
+    .lens > div::after {
+      content: '';
+      position: absolute;
+      inset: -40%;
+    }
+
+    .lens > div::after {
+      background: radial-gradient(closest-side at 35% 45%, rgb(255 190 150 / 0.32), transparent);
+      animation: leak linear 7 alternate both;
+      animation-timeline: --fl-page;
+    }
+
+    /*
+     * Out-of-focus petals sweeping past the lens, kept to the outer edges (mostly off-frame) so
+     * they never cross the text. Each waits off-frame, then falls past.
+     */
+    .lens i {
+      position: absolute;
+      inset-inline-start: -9vmin;
+      inline-size: 14vmin;
+      aspect-ratio: 0.7;
+      border-radius: 80% 10%;
+      background: color-mix(in oklab, var(--el-color-accent) 75%, transparent);
+      filter: blur(6px);
+      animation: bokeh linear 5 both;
+      animation-timeline: --fl-page;
+      animation-range: contain 3% contain 100%;
+    }
+
+    .lens i + i {
+      inset-inline-start: calc(100% - 5vmin);
+      filter: blur(9px);
+      animation-iteration-count: 4;
+      animation-range: contain 10% contain 96%;
+    }
+
+    /* Widescreen curtain that opens on the first frame. */
+    .lens b {
+      position: absolute;
+      inset-inline: 0;
+      block-size: 51%;
+      background: #0e0a0c;
+      transform-origin: 50% 0;
+      animation: curtain 1.8s cubic-bezier(0.76, 0, 0.24, 1) 0.25s both;
+    }
+
+    .lens b + b {
+      inset-block-end: 0;
+      transform-origin: 50% 100%;
+    }
+  }
+}
+
+@keyframes lens-in {
+  from {
+    filter: blur(14px) brightness(1.25);
+  }
+  70%,
+  to {
+    filter: none;
+  }
+}
+
+@keyframes lens-out {
+  0%,
+  30% {
+    filter: none;
+  }
+  to {
+    filter: blur(12px) brightness(1.25);
+  }
+}
+
+/*
+ * Focus pulls scale with how far the motion fades (--sw-io/--sw-uo, the engine's hidden
+ * opacity) and follow the layer's own easing, finishing sharp ahead of the fade. A real fade
+ * gets the full pull; the neutral stand-in the engine emits for a composition where the layer
+ * stays put (and clip reveals, which have no opacity) stay sharp.
+ */
+@keyframes focus-in {
+  from {
+    filter: blur(calc((1 - var(--sw-io, 1)) * 10px));
+  }
+  60%,
+  to {
+    filter: none;
+  }
+}
+
+@keyframes focus-out {
+  0%,
+  40% {
+    filter: none;
+  }
+  to {
+    filter: blur(calc((1 - var(--sw-uo, 1)) * 8px));
+  }
+}
+
+@keyframes title {
+  from {
+    filter: blur(12px);
+    transform: translateY(0.6em);
+  }
+}
+
+@keyframes title-names {
+  from {
+    filter: blur(16px);
+    letter-spacing: 0.3em;
+    transform: scale(1.08);
+  }
+  to {
+    letter-spacing: 0;
+  }
+}
+
+@keyframes push {
+  from {
+    transform: scale(1.1);
+  }
+}
+
+@keyframes leak {
+  from {
+    opacity: 0.25;
+    transform: translateX(-22%) rotate(-8deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(22%) rotate(8deg);
+  }
+}
+
+@keyframes bokeh {
+  0%,
+  62% {
+    transform: translateY(-60svh) rotate(0);
+  }
+  to {
+    transform: translateY(130svh) rotate(150deg);
+  }
+}
+
+@keyframes curtain {
+  to {
+    transform: scaleY(0);
+  }
+}

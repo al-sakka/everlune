@@ -99,6 +99,26 @@ const storyLayers = (
       enter: rise(0.14, 0.38),
       exit: fade(0.72, 0.92, 'in'),
     },
+    // A milestone with a photo: the photograph emerges from depth in a gold arch, its caption
+    // beside it (landscape) or beneath it (portrait). Same beat timing as `moment`.
+    {
+      id: `moment-photo${suffix}`,
+      box: {
+        landscape: { x: 35, y: 58, w: 22, h: 66 },
+        portrait: { x: 50, y: 43, w: 58, h: 38 },
+      },
+      beats: { ...moments, overlap: 0.15 },
+      enter: emerge(0.02, 0.34, 0.25),
+      exit: pass(0.72, 0.96, 0.2),
+      drift: { zoom: 0.05 },
+    },
+    {
+      id: `moment-pictured${suffix}`,
+      box: { landscape: { x: 64, y: 58, w: 32 }, portrait: { x: 50, y: 77, w: 86 } },
+      beats: { ...moments, overlap: 0.15 },
+      enter: rise(0.16, 0.4),
+      exit: fade(0.72, 0.92, 'in'),
+    },
   ] as const;
 
 const prologue = (withPhoto: boolean) =>
@@ -186,14 +206,15 @@ const prologue = (withPhoto: boolean) =>
  * the camera before the portraits emerge; without one, the portraits arrive straight away.
  */
 const couple = (withIntro: boolean) => {
-  // Partner timings start after the intro has passed; without it they are rescaled to begin
-  // almost immediately (the scene is also shorter).
+  // Timings are written for the full scene (intro first, then the partners). Without the
+  // intro the partner timings are mapped onto the shorter scene. Every content layer is whole
+  // between the two hand-overs; on phones the partners take turns (portrait 1, then 2).
   const t = (u: number) =>
-    withIntro ? u : Math.round((0.06 + ((u - 0.3) / 0.7) * 0.94) * 1000) / 1000;
+    withIntro ? u : Math.round((0.18 + ((u - 0.38) * 0.48) / 0.37) * 1000) / 1000;
   return {
     id: withIntro ? 'couple' : 'couple-brief',
-    length: withIntro ? 2.8 : 2.1,
-    rest: withIntro ? 0.62 : 0.55,
+    length: withIntro ? 3.6 : 2.8,
+    rest: withIntro ? 0.7 : 0.6,
     camera: {
       landscape: { from: { zoom: 1.06 }, to: { zoom: 1 }, ease: 'linear' },
       portrait: { from: { zoom: 1.05 }, to: { zoom: 1 }, ease: 'linear' },
@@ -211,14 +232,14 @@ const couple = (withIntro: boolean) => {
       {
         id: 'intro',
         box: { landscape: { x: 50, y: 50, w: 50 }, portrait: { x: 50, y: 50, w: 86 } },
-        enter: emerge(0.04, 0.18, 0.1),
-        exit: pass(0.26, 0.36, 0.25),
+        enter: emerge(0.16, 0.25, 0.1),
+        exit: pass(0.34, 0.4, 0.25),
       },
       {
         id: 'ampersand',
         box: { x: 50, y: 43, w: 12 },
         hide: 'portrait',
-        enter: emerge(t(0.48), t(0.64), 0.6),
+        enter: emerge(t(0.52), t(0.64), 0.6),
       },
       {
         id: 'portrait-1',
@@ -227,17 +248,17 @@ const couple = (withIntro: boolean) => {
           portrait: { x: 50, y: 34, w: 54, aspect: 0.75 },
         },
         enter: {
-          landscape: emerge(t(0.32), t(0.54), 0.6),
-          portrait: emerge(t(0.34), t(0.46), 0.6),
+          landscape: emerge(t(0.4), t(0.54), 0.6),
+          portrait: emerge(t(0.4), t(0.47), 0.6),
         },
-        exit: { portrait: pass(t(0.58), t(0.66)) },
+        exit: { portrait: pass(t(0.58), t(0.62)) },
         drift: { landscape: { x: 3 }, portrait: { zoom: 0.04 } },
       },
       {
         id: 'about-1',
         box: { landscape: { x: 32, y: 78, w: 28 }, portrait: { x: 50, y: 74, w: 88 } },
-        enter: { landscape: rise(t(0.42), t(0.58)), portrait: rise(t(0.38), t(0.5)) },
-        exit: { portrait: fade(t(0.56), t(0.64), 'in') },
+        enter: { landscape: rise(t(0.46), t(0.58)), portrait: rise(t(0.42), t(0.49)) },
+        exit: { portrait: fade(t(0.57), t(0.61), 'in') },
       },
       {
         id: 'portrait-2',
@@ -245,13 +266,16 @@ const couple = (withIntro: boolean) => {
           landscape: { x: 68, y: 43, w: 16, aspect: 0.75 },
           portrait: { x: 50, y: 34, w: 54, aspect: 0.75 },
         },
-        enter: { landscape: emerge(t(0.36), t(0.58), 0.6), portrait: emerge(t(0.66), t(0.8), 0.6) },
+        enter: {
+          landscape: emerge(t(0.42), t(0.56), 0.6),
+          portrait: emerge(t(0.62), t(0.68), 0.6),
+        },
         drift: { landscape: { x: -3 }, portrait: { zoom: 0.04 } },
       },
       {
         id: 'about-2',
         box: { landscape: { x: 68, y: 78, w: 28 }, portrait: { x: 50, y: 74, w: 88 } },
-        enter: { landscape: rise(t(0.46), t(0.62)), portrait: rise(t(0.7), t(0.84)) },
+        enter: { landscape: rise(t(0.5), t(0.62)), portrait: rise(t(0.64), t(0.7)) },
       },
     ],
   } as const;
@@ -316,8 +340,8 @@ export const luxuryWorld = defineScrollWorld({
         dust,
         heading(14),
         ornament(21),
-        ...storyLayers({ from: 0.05, to: 0.52 }, { from: 0.5, to: 0.98 }, ''),
-        ...storyLayers({ from: 0.05, to: 0.98 }, { from: 0.05, to: 0.98 }, '-solo'),
+        ...storyLayers({ from: 0.05, to: 0.52 }, { from: 0.5, to: 0.9 }, ''),
+        ...storyLayers({ from: 0.05, to: 0.9 }, { from: 0.05, to: 0.9 }, '-solo'),
       ],
     },
     {
@@ -446,7 +470,7 @@ export const luxuryWorld = defineScrollWorld({
             landscape: { x: 50, y: 55, w: 46, h: 74 },
             portrait: { x: 50, y: 53, w: 88, h: 64 },
           },
-          beats: { from: 0.04, to: 0.98, overlap: 0.3 },
+          beats: { from: 0.14, to: 0.88, overlap: 0.3 },
           enter: emerge(0, 0.3, 0.45),
           exit: pass(0.74, 1, 0.35),
           drift: { zoom: 0.05 },

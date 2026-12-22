@@ -9,6 +9,7 @@ import {
   createRenderPipeline,
   isVisibleAt,
   localTime,
+  motionFor,
   scenesAt,
   type Composition,
   type RenderContext,
@@ -140,6 +141,46 @@ describe.each(templates.map((t) => [t.id] as const))('scroll-world "%s"', (templ
           expect(visibleAt(layer, def, timeline, 1, composition), `${layer.id} at end`).toBe(true);
         }
       }
+    });
+
+    it('shows every content layer whole before a neighbouring scene covers it', async () => {
+      // Scenes overlap by design and sequences flow through the hand-overs, but a layer that
+      // only finishes arriving once the next scene is well on its way (or that leaves before
+      // the previous scene has cleared) is never seen whole, and its keyboard rest point lands
+      // mid-transition. Allowed: the first or last tenth of a hand-over.
+      const { context, template } = await prepare(sampleId, templateId);
+      if (!template.world) return;
+      const { timeline } = planWorld(template.world, context);
+      const html = renderToStaticMarkup(<InvitationView context={context} template={template} />);
+      const covered: string[] = [];
+      for (const layer of renderedLayers(html).filter((l) => !l.decor)) {
+        const scene = timeline.scenes.find((s) => s.id === layer.scene);
+        const def = scene?.definition.layers.find((l) => l.id === layer.id);
+        if (!scene || !def) continue;
+        const window =
+          def.beats && layer.beat
+            ? beatWindow(def.beats, layer.beat.index, layer.beat.count)
+            : { from: 0, to: 1 };
+        const inEnd = (scene.transitionIn?.overlap ?? 0) / scene.length;
+        const outStart = 1 - (scene.transitionOut?.overlap ?? 0) / scene.length;
+        const lo = inEnd * 0.9;
+        const hi = outStart + (1 - outStart) * 0.1;
+        for (const composition of COMPOSITIONS) {
+          if (def.hide === composition) continue;
+          const span = window.to - window.from;
+          const shown = window.from + span * (motionFor(def.enter, composition)?.to ?? 0);
+          const leaves = window.from + span * (motionFor(def.exit, composition)?.from ?? 1);
+          if (Math.max(shown, lo) > Math.min(leaves, hi) + 1e-9) {
+            const beat = layer.beat
+              ? ` beat ${String(layer.beat.index + 1)}/${String(layer.beat.count)}`
+              : '';
+            covered.push(
+              `${layer.scene}/${layer.id}${beat} ${composition}: whole ${shown.toFixed(2)}–${leaves.toFixed(2)}, clear ${lo.toFixed(2)}–${hi.toFixed(2)}`,
+            );
+          }
+        }
+      }
+      expect(covered).toEqual([]);
     });
 
     it('keeps content layers inside the stage horizontally in both compositions', async () => {

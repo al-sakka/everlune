@@ -15,7 +15,12 @@ pnpm install
 pnpm dev                      # http://localhost:3000
 ```
 
-- `http://localhost:3000/`: sample invitations served through the public route `/i/[slug]`
+- `http://localhost:3000/`: the homepage. Value proposition with the real invitation playing in a
+  phone, a then-and-now slider, template cards, how it works, pricing and FAQ
+- `http://localhost:3000/showcase/<minimalist|luxury|floral>`: each template's full live example,
+  with a template switcher that keeps the visitor's place and a "Use this template" bar
+- `http://localhost:3000/create`: placeholder until the editor ships
+- `http://localhost:3000/samples`: sample invitations served through the public route `/i/[slug]`
 - `http://localhost:3000/preview`: every template × every sample × every preset, with engine diagnostics
 - `http://localhost:3000/preview/studio`: scroll-world studio. Switch template, sample, language
   and device frame, scrub the timeline, jump to scenes and outline layers
@@ -80,3 +85,4 @@ docs/                            Architecture, engine API, template guide, perfo
 | ------------------------- | ----------------------- | -------------------------------------------------------- |
 | `EVERLUNE_SITE_URL`       | `http://localhost:3000` | Absolute URLs for Open Graph images and calendar exports |
 | `EVERLUNE_ENABLE_PREVIEW` | unset                   | `1` includes the preview tool in production builds       |
+| `EVERLUNE_WHATSAPP`       | unset                   | Homepage "chat with us" number, e.g. `201001234567`      |

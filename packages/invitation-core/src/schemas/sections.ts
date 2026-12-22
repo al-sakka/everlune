@@ -60,6 +60,8 @@ export const storySectionSchema = z.strictObject({
           label: text({ max: 40 }),
           title: text({ max: 80 }),
           text: text({ max: 400, multiline: true }).optional(),
+          /** A moment in the couple's timeline, e.g. a childhood photo that opens the story. */
+          photo: imageAssetSchema.optional(),
         }),
       )
       .max(12)

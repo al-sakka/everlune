@@ -42,6 +42,14 @@ export const en = {
   'rsvp.action.whatsapp': 'Reply on WhatsApp',
   'rsvp.emailSubject': 'RSVP — {names}',
 
+  'opening.invited': 'You are invited',
+  'opening.dear': 'Dear {guest}',
+  'opening.hint': 'Tap to open',
+  'opening.action': 'Open the invitation',
+  'opening.scroll': 'Scroll',
+  'music.play': 'Play music',
+  'music.pause': 'Pause music',
+
   'gallery.label': 'Photo gallery',
   'meta.title': '{names} — {date}',
   'meta.description': 'You are invited to the wedding of {names} on {date} at {venue}.',

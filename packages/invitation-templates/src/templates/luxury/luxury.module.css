@@ -333,6 +333,11 @@
   border-radius: 999px 999px 0 0;
 }
 
+.fill {
+  box-sizing: border-box;
+  block-size: 100%;
+}
+
 .arch::after {
   content: '';
   position: absolute;

@@ -1,0 +1,33 @@
+import type { Metadata } from 'next';
+import type { ReactNode } from 'react';
+import { siteUrl } from '@/lib/env';
+import { fontVariables } from '@/lib/fonts';
+import '../globals.css';
+
+export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
+  title: { default: 'Everlune · Cinematic wedding invitations', template: '%s · Everlune' },
+  description:
+    'Wedding invitations that unfold like a film as your guests scroll. Your names, your story, your photos.',
+};
+
+/**
+ * The homepage showcase is an English invitation; its background is set per template.
+ * `suppressHydrationWarning`: the Floral opening script marks <html> before hydration.
+ * `data-showcase`: template examples open with Floral's envelope on every load, and its
+ * scroll cue makes room for the examples' floating call to action.
+ */
+export default function ShowcaseLayout({ children }: { children: ReactNode }) {
+  return (
+    <html
+      lang="en"
+      dir="ltr"
+      className={fontVariables}
+      suppressHydrationWarning
+      data-scroll-behavior="smooth"
+      data-showcase=""
+    >
+      <body>{children}</body>
+    </html>
+  );
+}
