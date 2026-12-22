@@ -1,0 +1,1219 @@
+/*
+ * Everlune homepage: "midnight moon". A deep midnight sky, champagne gold and soft rose, lit by
+ * moonlike glows, so the invitations glow on the page like the moon the brand is named after.
+ * Numerals are Jost (the same figures as the invitations): `--site-font-digits` covers only
+ * the digits, so it leads the serif stack without touching its letters.
+ */
+.page {
+  --ink: #070814;
+  --ink-2: #0e1026;
+  --ink-3: #161a3d;
+  --cream: #f6f0e6;
+  --muted: rgb(246 240 230 / 0.7);
+  --gold: #e5c992;
+  --rose: #eab0bd;
+  --violet: #7c5cd6;
+  --line: rgb(229 201 146 / 0.2);
+  --hairline: rgb(246 240 230 / 0.08);
+  --glass: linear-gradient(180deg, rgb(255 255 255 / 0.045), rgb(255 255 255 / 0.015));
+  --shine: linear-gradient(120deg, #f8e9c8 0%, var(--gold) 45%, var(--rose) 100%);
+  --serif: var(--site-font-digits), var(--el-font-src-cormorant-garamond), Georgia, serif;
+  --sans: var(--el-font-src-jost), system-ui, sans-serif;
+
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+  min-block-size: 100svh;
+  font-family: var(--sans);
+  line-height: 1.6;
+  color: var(--cream);
+  background:
+    radial-gradient(80rem 45rem at 85% -12%, rgb(124 92 214 / 0.26), transparent 62%),
+    radial-gradient(60rem 40rem at -12% 28%, rgb(234 176 189 / 0.1), transparent 60%),
+    radial-gradient(70rem 50rem at 50% 108%, rgb(124 92 214 / 0.16), transparent 60%),
+    linear-gradient(180deg, #070814 0%, #0a0b1d 45%, #070814 100%);
+}
+
+/* A faint field of stars over the first screen. */
+.page::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  block-size: 110svh;
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, rgb(255 255 255 / 0.7) 50%, transparent 51%),
+    radial-gradient(1px 1px at 27% 62%, rgb(255 255 255 / 0.45) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 41% 9%, rgb(255 244 220 / 0.8) 50%, transparent 51%),
+    radial-gradient(1px 1px at 58% 44%, rgb(255 255 255 / 0.4) 50%, transparent 51%),
+    radial-gradient(1px 1px at 69% 14%, rgb(255 255 255 / 0.6) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 82% 71%, rgb(255 236 240 / 0.6) 50%, transparent 51%),
+    radial-gradient(1px 1px at 93% 33%, rgb(255 255 255 / 0.55) 50%, transparent 51%),
+    radial-gradient(1px 1px at 7% 84%, rgb(255 255 255 / 0.4) 50%, transparent 51%),
+    radial-gradient(1px 1px at 35% 88%, rgb(255 255 255 / 0.35) 50%, transparent 51%),
+    radial-gradient(1px 1px at 75% 92%, rgb(255 255 255 / 0.35) 50%, transparent 51%);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  pointer-events: none;
+}
+
+.page a:focus-visible,
+.page input:focus-visible {
+  outline: 2px solid var(--cream);
+  outline-offset: 3px;
+}
+
+/* ---------------------------------------------------------------- header */
+.header {
+  position: sticky;
+  z-index: 40;
+  inset-block-start: 0;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 0.85rem clamp(1rem, 4vw, 3rem);
+  background: rgb(7 8 20 / 0.7);
+  backdrop-filter: blur(14px) saturate(1.3);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  border-block-end: 1px solid var(--hairline);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--serif);
+  font-size: 1.5rem;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  color: var(--cream);
+}
+
+/* A crescent moon before the name. */
+.brand::before {
+  content: '';
+  inline-size: 0.95rem;
+  block-size: 0.95rem;
+  border-radius: 50%;
+  box-shadow: inset -0.28rem 0.12rem 0 0 var(--gold);
+  rotate: -20deg;
+}
+
+.nav {
+  display: none;
+  gap: 1.5rem;
+  margin-inline-start: auto;
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+}
+
+.nav a {
+  text-decoration: none;
+  color: var(--muted);
+}
+
+.nav a:hover {
+  color: var(--cream);
+}
+
+.headerCta {
+  margin-inline-start: auto;
+  padding: 0.5rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--cream);
+}
+
+@media (min-width: 52rem) {
+  .nav {
+    display: flex;
+  }
+
+  .headerCta {
+    margin-inline-start: 0;
+  }
+}
+
+/* ---------------------------------------------------------------- shared */
+.section {
+  max-inline-size: 72rem;
+  margin-inline: auto;
+  padding: clamp(4rem, 10vw, 7.5rem) clamp(1.25rem, 5vw, 3rem);
+  border-block-start: 1px solid var(--hairline);
+}
+
+.eyebrow {
+  margin: 0 0 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.title {
+  margin: 0 0 1rem;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(2.25rem, 5.5vw, 3.75rem);
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.text {
+  margin: 0;
+  max-inline-size: 36rem;
+  font-size: clamp(1rem, 2vw, 1.1rem);
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+.note {
+  margin: 1rem 0 0;
+  font-size: 0.85rem;
+  color: rgb(246 240 230 / 0.6);
+}
+
+.primary,
+.secondary {
+  display: inline-block;
+  padding: 0.95rem 1.75rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-align: center;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: transform 200ms ease;
+}
+
+.primary {
+  color: #14111f;
+  background: var(--shine);
+  box-shadow:
+    0 12px 40px -8px rgb(229 201 146 / 0.45),
+    inset 0 1px 0 rgb(255 255 255 / 0.55);
+}
+
+.secondary {
+  border: 1px solid var(--line);
+  color: var(--cream);
+  background: rgb(255 255 255 / 0.03);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.primary:hover,
+.secondary:hover {
+  transform: translateY(-2px);
+}
+
+.split {
+  display: grid;
+  gap: clamp(2.5rem, 6vw, 5rem);
+  align-items: center;
+}
+
+@media (min-width: 52rem) {
+  .split {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* ---------------------------------------------------------------- hero */
+.hero {
+  display: grid;
+  gap: clamp(2.5rem, 6vw, 4rem);
+  align-items: center;
+  max-inline-size: 72rem;
+  margin-inline: auto;
+  padding: clamp(2.5rem, 7vw, 5rem) clamp(1.25rem, 5vw, 3rem) clamp(3.5rem, 8vw, 6rem);
+}
+
+@media (min-width: 52rem) {
+  .hero {
+    grid-template-columns: 1.15fr 1fr;
+    min-block-size: calc(100svh - 4rem);
+    padding-block: 3rem;
+  }
+}
+
+.heroTitle {
+  margin: 0 0 1.25rem;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(2.75rem, 7.5vw, 5.25rem);
+  line-height: 1;
+  text-wrap: balance;
+}
+
+/* The promise, in moonlit gold. */
+.heroAccent {
+  font-style: italic;
+  background: var(--shine);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.heroLead {
+  margin: 0 0 2rem;
+  max-inline-size: 34rem;
+  font-size: clamp(1.05rem, 2.2vw, 1.2rem);
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.heroVisual {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+/* Moonlight behind the phone. */
+.heroVisual::before {
+  content: '';
+  position: absolute;
+  inset: 50% auto auto 50%; /* rtl-ok: centring a glow, direction-neutral */
+  z-index: -1;
+  inline-size: min(36rem, 120vw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgb(234 176 189 / 0.22),
+    rgb(124 92 214 / 0.16) 45%,
+    transparent 72%
+  );
+  translate: -50% -50%;
+  pointer-events: none;
+}
+
+/*
+ * The phone: a modern iPhone in natural titanium. A polished titanium band (::before) around
+ * a thin black bezel, side buttons, and on the screen a status bar with the Dynamic Island.
+ * The invitation renders at 390×844 and is scaled to the screen width.
+ */
+.phone {
+  position: relative;
+  isolation: isolate;
+  padding: 0.42rem;
+  border-radius: 3.05rem;
+  background: #030304;
+  box-shadow:
+    0 50px 90px -24px rgb(0 0 0 / 0.75),
+    0 0 0 1px rgb(255 255 255 / 0.06),
+    0 0 140px -10px rgb(124 92 214 / 0.35);
+}
+
+.phone::before {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  z-index: -1;
+  border-radius: calc(3.05rem + 3px);
+  background: linear-gradient(
+    145deg,
+    #8e9097 0%,
+    #3c3e44 20%,
+    #b9bbc1 40%,
+    #45474d 58%,
+    #85878e 80%,
+    #2f3136 100%
+  );
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.25);
+}
+
+/* Side buttons: action and volume on the start edge, side button on the end edge. */
+.phoneButtons::before,
+.phoneButtons::after {
+  content: '';
+  position: absolute;
+  z-index: -2;
+  inline-size: 0.28rem;
+  border-radius: 0.2rem;
+  background: linear-gradient(90deg, #5c5e65, #a7a9ae 50%, #5c5e65);
+}
+
+.phoneButtons::before {
+  inset-inline-start: calc(-3px - 0.24rem);
+  inset-block-start: 18%;
+  block-size: 1.7rem;
+  box-shadow:
+    0 2.6rem 0 0 #7f8187,
+    0 5.6rem 0 0 #7f8187;
+}
+
+.phoneButtons::after {
+  inset-inline-end: calc(-3px - 0.24rem);
+  inset-block-start: 27%;
+  block-size: 4.2rem;
+}
+
+.phoneScreen {
+  --scale: 0.6667;
+
+  position: relative;
+  overflow: hidden;
+  container-type: inline-size;
+  inline-size: 260px;
+  aspect-ratio: 390 / 844;
+  border-radius: 2.65rem;
+  background: #120f0c;
+}
+
+/* A whisper of glass. */
+.phoneScreen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  background: linear-gradient(118deg, rgb(255 255 255 / 0.07) 0%, transparent 32%);
+  pointer-events: none;
+}
+
+@media (min-width: 64rem) and (min-height: 50rem) {
+  .phoneScreen {
+    --scale: 0.7692;
+
+    inline-size: 300px;
+  }
+}
+
+.phonePoster {
+  object-fit: cover;
+}
+
+.phoneFrame {
+  position: absolute;
+  inset: 0;
+  inline-size: 390px;
+  block-size: 844px;
+  border: 0;
+  transform: scale(var(--scale));
+  transform-origin: 0 0;
+  opacity: 0;
+  transition: opacity 700ms ease;
+  pointer-events: none;
+}
+
+.phoneFrame[data-ready] {
+  opacity: 1;
+}
+
+.statusBar {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  block-size: 14.5cqi;
+  padding-inline: 8cqi;
+  color: #1d1418;
+  pointer-events: none;
+  direction: ltr;
+}
+
+.statusTime {
+  justify-self: center;
+  font-family: var(--sans);
+  font-size: 4.6cqi;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.island {
+  inline-size: 32cqi;
+  block-size: 9.6cqi;
+  border-radius: 999px;
+  background:
+    radial-gradient(circle at 82% 50%, #1c2645 0 1.5cqi, #0b0f1e 1.6cqi 2.1cqi, transparent 2.2cqi),
+    #000;
+}
+
+.statusIcons {
+  justify-self: center;
+  display: flex;
+  align-items: center;
+  gap: 1.4cqi;
+}
+
+.statusIcon,
+.statusBattery {
+  block-size: 3.1cqi;
+  fill: currentColor;
+}
+
+.statusIcon {
+  inline-size: 4.6cqi;
+}
+
+.statusBattery {
+  inline-size: 7cqi;
+}
+
+.statusBattery rect:first-child {
+  fill: none;
+  stroke: currentColor;
+  stroke-opacity: 0.45;
+}
+
+/* ---------------------------------------------------------------- then & now */
+.splitCopy .text {
+  max-inline-size: 30rem;
+}
+
+.compare {
+  margin: 0;
+  justify-self: center;
+  inline-size: min(100%, 26rem);
+}
+
+.compareStage {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  background: var(--ink-2);
+  box-shadow:
+    0 30px 70px -25px rgb(0 0 0 / 0.7),
+    0 0 90px -20px rgb(234 176 189 / 0.22);
+}
+
+.compareImage {
+  object-fit: cover;
+}
+
+.compareImage[data-flip] {
+  transform: scaleX(-1);
+}
+
+.linkPhoto {
+  object-fit: cover;
+  object-position: 50% 22%;
+}
+
+.compareThen {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 calc(100% - var(--pos, 50%)) 0 0);
+  filter: sepia(0.25) saturate(0.85);
+}
+
+.compareHandle {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: var(--pos, 50%);
+  inline-size: 2px;
+  margin-inline-start: -1px;
+  background: var(--cream);
+  box-shadow: 0 0 12px rgb(0 0 0 / 0.4);
+  pointer-events: none;
+}
+
+.compareHandle::after {
+  content: '⟷';
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  display: grid;
+  place-items: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  border-radius: 999px;
+  font-size: 1rem;
+  color: var(--ink);
+  background: var(--cream);
+  transform: translate(-50%, -50%);
+}
+
+.compareLabel {
+  position: absolute;
+  inset-block-start: 0.85rem;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  font-family: var(--serif);
+  font-size: 1.1rem;
+  color: var(--cream);
+  background: rgb(7 8 20 / 0.55);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  pointer-events: none;
+}
+
+.compareLabel[data-side='then'] {
+  inset-inline-start: 0.85rem;
+}
+
+.compareLabel[data-side='now'] {
+  inset-inline-end: 0.85rem;
+}
+
+.compareRange {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+}
+
+/* The range is invisible; show its focus on the stage instead. */
+.compareStage:has(.compareRange:focus-visible) {
+  outline: 2px solid var(--cream);
+  outline-offset: 3px;
+}
+
+/* ---------------------------------------------------------------- templates */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  max-inline-size: 46rem;
+  gap: 1.25rem;
+  margin: 2.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cardLink {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  block-size: 100%;
+  border: 1px solid var(--hairline);
+  border-radius: 1.25rem;
+  text-decoration: none;
+  color: inherit;
+  background: var(--glass), var(--ink-2);
+  box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.7);
+  transition:
+    transform 250ms ease,
+    border-color 250ms ease;
+}
+
+.cardLink:hover {
+  border-color: rgb(229 201 146 / 0.55);
+  box-shadow:
+    0 30px 60px -30px rgb(0 0 0 / 0.7),
+    0 0 60px -12px rgb(234 176 189 / 0.3);
+  transform: translateY(-4px);
+}
+
+.cardMedia {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+}
+
+.cardImage {
+  object-fit: cover;
+  object-position: top;
+}
+
+.cardLink .cardImage {
+  transition: transform 1.2s ease;
+}
+
+.cardLink:hover .cardImage {
+  transform: scale(1.05);
+}
+
+.cardBody {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 1.25rem 1.25rem 1.5rem;
+}
+
+.cardTitle {
+  font-family: var(--serif);
+  font-size: 1.75rem;
+  line-height: 1.1;
+}
+
+.cardText {
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+
+.cardAction {
+  margin-block-start: 0.5rem;
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+/* ---------------------------------------------------------------- steps + chat */
+.steps {
+  display: grid;
+  gap: 1.5rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.step {
+  display: grid;
+  grid-template-columns: 2.75rem 1fr;
+  column-gap: 1rem;
+  counter-increment: step;
+}
+
+.step::before {
+  content: counter(step, decimal-leading-zero);
+  grid-row: span 2;
+  font-family: var(--serif);
+  font-size: 1.6rem;
+  font-weight: 300;
+  line-height: 1.25;
+  background: var(--shine);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.stepTitle {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 500;
+}
+
+.stepText {
+  margin: 0.25rem 0 0;
+  color: var(--muted);
+}
+
+/*
+ * The WhatsApp chat (dark theme) on the "how it works" phone. Everything is sized in
+ * screen points (--u: 1/390 of the screen width), so it scales with the phone.
+ */
+.chat {
+  justify-self: center;
+  margin: 0;
+}
+
+.wa {
+  --u: calc(100cqi / 390);
+  --wa-bar: #1f2c34;
+  --wa-in: #1f2c34;
+  --wa-out: #005c4b;
+  --wa-text: #e9edef;
+  --wa-muted: #8696a0;
+  --wa-blue: #53bdeb;
+
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, Helvetica, Arial,
+    sans-serif;
+  color: var(--wa-text);
+  background: #0b141a;
+}
+
+.statusBar[data-tone='light'] {
+  color: #fff;
+}
+
+/* Header: back, unread count, avatar, name and status, video and voice call. */
+.waHeader {
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--u));
+  padding: calc(57 * var(--u)) calc(14 * var(--u)) calc(9 * var(--u)) calc(10 * var(--u));
+  background: var(--wa-bar);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.04);
+}
+
+.waHeader svg {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.waBack {
+  inline-size: calc(11 * var(--u));
+  block-size: calc(19 * var(--u));
+  stroke-width: 2.4;
+}
+
+.waUnread {
+  margin-inline-start: calc(-3 * var(--u));
+  font-size: calc(16 * var(--u));
+}
+
+.waAvatar {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  inline-size: calc(36 * var(--u));
+  block-size: calc(36 * var(--u));
+  margin-inline-start: calc(4 * var(--u));
+  border-radius: 50%;
+}
+
+.waAvatar img {
+  object-fit: cover;
+}
+
+.waContact {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-inline-size: 0;
+  line-height: 1.2;
+}
+
+.waName {
+  overflow: hidden;
+  font-size: calc(16 * var(--u));
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.waStatus {
+  font-size: calc(12.5 * var(--u));
+  color: var(--wa-muted);
+}
+
+.waAction {
+  inline-size: calc(24 * var(--u));
+  block-size: calc(24 * var(--u));
+  margin-inline-start: calc(14 * var(--u));
+  stroke-width: 1.7;
+}
+
+/* The chat: a doodle wallpaper, messages gathered at the bottom. */
+.waBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: calc(4 * var(--u));
+  padding: calc(10 * var(--u)) calc(12 * var(--u)) calc(14 * var(--u));
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='132' height='132' fill='none' stroke='%23fff' stroke-opacity='.055' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 30s-9-5.5-11.5-11C8.7 15 11 10.5 15 10.5c2.5 0 4.2 1.4 5 3 .8-1.6 2.5-3 5-3 4 0 6.3 4.5 4.5 8.5C27 24.5 22 30 22 30Z'/%3E%3Ccircle cx='96' cy='26' r='9'/%3E%3Cpath d='m92 16 4-5 4 5'/%3E%3Cpath d='M60 64l3 7 7 3-7 3-3 7-3-7-7-3 7-3Z'/%3E%3Crect x='14' y='82' width='26' height='18' rx='2'/%3E%3Cpath d='m14 84 13 9 13-9'/%3E%3Ccircle cx='106' cy='96' r='4'/%3E%3Cpath d='M106 86v-4M106 110v-4M96 96h-4M120 96h-4M99 89l-3-3M116 106l-3-3M99 103l-3 3M116 86l-3 3'/%3E%3Cpath d='M70 118c4-8 12-8 16 0M78 112v-6'/%3E%3Cpath d='M118 50l2 4 4 2-4 2-2 4-2-4-4-2 4-2Z'/%3E%3C/svg%3E")
+      0 0 / calc(132 * var(--u)) repeat,
+    #0b141a;
+}
+
+.waDay {
+  align-self: center;
+  margin-block-end: calc(8 * var(--u));
+  padding: calc(5 * var(--u)) calc(12 * var(--u));
+  border-radius: calc(8 * var(--u));
+  font-size: calc(12.5 * var(--u));
+  font-weight: 500;
+  color: var(--wa-muted);
+  background: #182229;
+}
+
+.waIn,
+.waOut {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  max-inline-size: 80%;
+  padding: calc(3 * var(--u));
+  border-radius: calc(8 * var(--u));
+  box-shadow: 0 1px 0.5px rgb(11 20 26 / 0.13);
+}
+
+.waIn {
+  align-self: flex-start;
+  border-start-start-radius: 0;
+  background: var(--wa-in);
+}
+
+.waOut {
+  align-self: flex-end;
+  margin-block-start: calc(10 * var(--u));
+  border-start-end-radius: 0;
+  background: var(--wa-out);
+}
+
+/* Bubble tails, pointing at the sender's side. */
+.waIn::before,
+.waOut::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 0;
+  inline-size: calc(8 * var(--u));
+  block-size: calc(13 * var(--u));
+  background: inherit;
+}
+
+.waIn::before {
+  inset-inline-end: 100%;
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+}
+
+.waOut::before {
+  inset-inline-start: 100%;
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+
+.waIn:dir(rtl)::before,
+.waOut:dir(rtl)::before {
+  scale: -1 1;
+}
+
+/* The link preview: photo, title, description and site. */
+.waPreview {
+  display: block;
+  overflow: hidden;
+  border-radius: calc(6 * var(--u));
+  background: #18232a;
+}
+
+.waPreviewImage {
+  position: relative;
+  display: block;
+  aspect-ratio: 1.91;
+}
+
+.waPreviewPhoto {
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+
+.waPreviewText {
+  display: flex;
+  flex-direction: column;
+  gap: calc(2 * var(--u));
+  padding: calc(8 * var(--u)) calc(10 * var(--u)) calc(9 * var(--u));
+  border-inline-start: calc(4 * var(--u)) solid #00a884;
+  line-height: 1.3;
+}
+
+.waPreviewTitle {
+  font-size: calc(14 * var(--u));
+  font-weight: 600;
+}
+
+.waPreviewDesc {
+  font-size: calc(13 * var(--u));
+  color: rgb(233 237 239 / 0.75);
+}
+
+.waPreviewSite {
+  font-size: calc(12.5 * var(--u));
+  color: var(--wa-muted);
+}
+
+/* Message text; the time (and ticks) float at the end of the last line. */
+.waText {
+  display: block;
+  padding: calc(4 * var(--u)) calc(6 * var(--u)) calc(3 * var(--u));
+  font-size: calc(15.5 * var(--u));
+  line-height: 1.34;
+  overflow-wrap: break-word;
+}
+
+.waLink {
+  color: var(--wa-blue);
+}
+
+.waMeta {
+  display: inline-flex;
+  float: inline-end;
+  align-items: center;
+  gap: calc(3 * var(--u));
+  margin: calc(8 * var(--u)) calc(-2 * var(--u)) calc(-4 * var(--u)) calc(10 * var(--u));
+  font-size: calc(11 * var(--u));
+  line-height: 1;
+  color: var(--wa-muted);
+}
+
+.waOut .waMeta {
+  color: rgb(233 237 239 / 0.6);
+}
+
+.waTicks {
+  inline-size: calc(17 * var(--u));
+  block-size: calc(11 * var(--u));
+  fill: none;
+  stroke: var(--wa-blue);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* A heart reaction on the couple's message. */
+.waReaction {
+  position: absolute;
+  inset-block-end: calc(-15 * var(--u));
+  inset-inline-start: calc(10 * var(--u));
+  display: grid;
+  place-items: center;
+  inline-size: calc(26 * var(--u));
+  block-size: calc(22 * var(--u));
+  border: calc(2 * var(--u)) solid #0b141a;
+  border-radius: 999px;
+  background: var(--wa-in);
+}
+
+.waReaction svg {
+  inline-size: calc(13 * var(--u));
+  block-size: calc(13 * var(--u));
+  fill: #f15c6d;
+}
+
+/* The composer: attach, message field with sticker, camera, voice. */
+.waInput {
+  display: flex;
+  align-items: center;
+  gap: calc(14 * var(--u));
+  padding: calc(8 * var(--u)) calc(14 * var(--u)) calc(38 * var(--u));
+  background: var(--wa-bar);
+}
+
+.waInput svg {
+  flex: none;
+  fill: none;
+  stroke: var(--wa-text);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.waTool {
+  inline-size: calc(24 * var(--u));
+  block-size: calc(24 * var(--u));
+}
+
+.waField {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: flex-end;
+  block-size: calc(34 * var(--u));
+  padding-inline: calc(9 * var(--u));
+  border-radius: 999px;
+  background: #2a3942;
+}
+
+.waSticker {
+  inline-size: calc(20 * var(--u));
+  block-size: calc(20 * var(--u));
+}
+
+.waHome {
+  position: absolute;
+  inset-block-end: calc(9 * var(--u));
+  inset-inline-start: 50%;
+  inline-size: calc(134 * var(--u));
+  block-size: calc(5 * var(--u));
+  border-radius: 999px;
+  background: #fff;
+  translate: -50% 0;
+}
+
+/* The guest's reply arrives as the phone comes into view. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .waOut {
+      transform-origin: 100% 100%;
+      animation: wa-reply linear both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 100%;
+    }
+  }
+}
+
+@keyframes wa-reply {
+  from {
+    opacity: 0;
+    transform: translateY(calc(12 * var(--u))) scale(0.92);
+  }
+}
+
+/* ---------------------------------------------------------------- pricing */
+.pricing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-inline-size: 34rem;
+  margin-inline: auto;
+  padding: clamp(2rem, 5vw, 3rem);
+  border: 1px solid transparent;
+  border-radius: 1.75rem;
+  text-align: center;
+  /* A gradient hairline border: champagne, rose and violet. */
+  background:
+    radial-gradient(ellipse at 50% 0%, rgb(229 201 146 / 0.14), transparent 60%) padding-box,
+    linear-gradient(var(--ink-2), var(--ink-2)) padding-box,
+    linear-gradient(140deg, rgb(229 201 146 / 0.75), rgb(234 176 189 / 0.3), rgb(124 92 214 / 0.6))
+      border-box;
+  box-shadow: 0 40px 100px -40px rgb(124 92 214 / 0.45);
+}
+
+.price {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin: 0.5rem 0 1.5rem;
+}
+
+.priceAmount {
+  font-family: var(--serif);
+  font-size: clamp(4rem, 12vw, 5.5rem);
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  background: linear-gradient(180deg, #fff 10%, var(--gold));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.priceCurrency {
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  color: var(--gold);
+}
+
+.included {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0 0 2rem;
+  padding: 0;
+  list-style: none;
+  text-align: start;
+  color: var(--muted);
+}
+
+.included li {
+  display: grid;
+  grid-template-columns: 1.25rem 1fr;
+  gap: 0.5rem;
+}
+
+.included li::before {
+  content: '✓';
+  color: var(--gold);
+}
+
+/* ---------------------------------------------------------------- end */
+.end {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  padding: clamp(5rem, 12vw, 8rem) clamp(1.25rem, 5vw, 3rem);
+  text-align: center;
+  background:
+    radial-gradient(ellipse at 50% 110%, rgb(234 176 189 / 0.18), transparent 55%),
+    radial-gradient(ellipse at 50% 100%, rgb(124 92 214 / 0.22), transparent 70%);
+  border-block-start: 1px solid var(--hairline);
+}
+
+.endTitle {
+  margin: 0 0 0.5rem;
+  max-inline-size: 40rem;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(2.25rem, 6vw, 4rem);
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.footer {
+  display: flex;
+  justify-content: center;
+  gap: 1.5rem;
+  padding: 2rem 1rem calc(2rem + 4rem);
+  font-size: 0.85rem;
+  color: rgb(246 240 230 / 0.45);
+}
+
+/* ---------------------------------------------------------------- sticky cta (phones) */
+.sticky {
+  position: fixed;
+  z-index: 45;
+  inset-inline: 0;
+  inset-block-end: 0;
+  padding: 0.75rem 1rem max(0.75rem, env(safe-area-inset-bottom));
+  background: linear-gradient(to top, rgb(7 8 20 / 0.95), rgb(7 8 20 / 0));
+  opacity: 0;
+  transform: translateY(100%);
+  visibility: hidden;
+  transition:
+    opacity 250ms ease,
+    transform 250ms ease,
+    visibility 0s linear 250ms;
+}
+
+.sticky[data-shown] {
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+  transition:
+    opacity 250ms ease,
+    transform 250ms ease,
+    visibility 0s linear 0s;
+}
+
+.stickyLink {
+  display: block;
+  padding: 0.95rem 1rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-align: center;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: #14111f;
+  background: var(--shine);
+}
+
+@media (min-width: 52rem) {
+  .sticky {
+    display: none;
+  }
+
+  .footer {
+    padding-block-end: 2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .primary,
+  .secondary,
+  .cardLink,
+  .cardLink .cardImage,
+  .sticky,
+  .sticky[data-shown] {
+    transition: none;
+  }
+
+  .primary:hover,
+  .secondary:hover,
+  .cardLink:hover,
+  .cardLink:hover .cardImage {
+    transform: none;
+  }
+}

@@ -41,6 +41,14 @@ export const ar = {
   'rsvp.action.whatsapp': 'الرد عبر واتساب',
   'rsvp.emailSubject': 'تأكيد الحضور — {names}',
 
+  'opening.invited': 'أنتم مدعوون',
+  'opening.dear': 'إلى {guest}',
+  'opening.hint': 'اضغط لفتح الدعوة',
+  'opening.action': 'افتح الدعوة',
+  'opening.scroll': 'مرّر للأسفل',
+  'music.play': 'تشغيل الموسيقى',
+  'music.pause': 'إيقاف الموسيقى',
+
   'gallery.label': 'معرض الصور',
   'meta.title': '{names} — {date}',
   'meta.description': 'ندعوكم لحضور حفل زفاف {names} يوم {date} في {venue}.',

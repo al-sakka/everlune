@@ -6,7 +6,7 @@ import type { TemplateManifestInput } from '@everlune/invitation-core';
  */
 export const luxuryManifest: TemplateManifestInput = {
   id: 'luxury',
-  version: '1.0.0',
+  version: '2.0.0',
   name: { en: 'Luxury', ar: 'فخامة' },
   description: {
     en: 'A ceremonial evening card: deep tones, gold hairline frames, ornaments and grand display typography.',

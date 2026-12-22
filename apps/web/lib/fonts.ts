@@ -9,6 +9,7 @@ import {
   Lora,
   Playfair_Display,
 } from 'next/font/google';
+import localFont from 'next/font/local';
 
 /**
  * Self-hosted fonts (downloaded at build time by next/font; no runtime requests to Google).
@@ -77,6 +78,36 @@ const arefRuqaa = Aref_Ruqaa({
   preload: false,
 });
 
+/**
+ * Jost figures only (digits, separators, AM/PM): templates set years, countdowns and times in it.
+ * A 5 KB subset of the Jost Latin file (SIL OFL 1.1, see fonts/OFL-jost.md) instead of the
+ * 26 KB full face. No metric fallback: missing glyphs (e.g. Arabic-Indic digits) must fall
+ * through to the template's own font stack, not to Arial.
+ */
+const jostFigures = localFont({
+  src: './fonts/jost-figures.woff2',
+  weight: '100 900',
+  variable: '--el-font-figures',
+  display: 'swap',
+  preload: false,
+  adjustFontFallback: false,
+});
+
+/**
+ * The same figures for the site's own pages (homepage, examples' chrome): limited to the ten
+ * digits by `unicode-range`, so putting it first in a font stack changes the numerals only —
+ * every letter and punctuation mark keeps the stack's own face.
+ */
+const jostDigits = localFont({
+  src: './fonts/jost-figures.woff2',
+  weight: '100 900',
+  variable: '--site-font-digits',
+  display: 'swap',
+  preload: false,
+  adjustFontFallback: false,
+  declarations: [{ prop: 'unicode-range', value: 'U+0030-0039' }],
+});
+
 /** Typed against the engine catalog: adding a catalog font without loading it fails to compile. */
 const FONTS: Record<FontId, { readonly variable: string }> = {
   'cormorant-garamond': cormorantGaramond,
@@ -90,6 +121,6 @@ const FONTS: Record<FontId, { readonly variable: string }> = {
 };
 
 /** Class names defining every `--el-font-src-*` variable; apply to <html>. */
-export const fontVariables = Object.values(FONTS)
+export const fontVariables = [...Object.values(FONTS), jostFigures, jostDigits]
   .map((font) => font.variable)
   .join(' ');

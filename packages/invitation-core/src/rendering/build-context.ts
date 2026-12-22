@@ -111,6 +111,7 @@ const resolveSection = (
           label: m.label,
           title: m.title,
           ...optional('text', m.text),
+          ...optional('photo', m.photo && image(m.photo)),
         })),
       };
     case 'countdown':

@@ -69,3 +69,6 @@ export { buildRenderContext } from './rendering/build-context';
 export { passthroughImageResolver, resolveImage, type ImageResolver } from './rendering/images';
 export { buildCalendarFile, type CalendarOptions } from './rendering/calendar';
 export { mapSearchUrl, rsvpHref } from './rendering/links';
+
+// Scroll-World engine
+export * from './scroll-world/index';

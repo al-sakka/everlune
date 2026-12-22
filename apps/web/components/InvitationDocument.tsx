@@ -20,6 +20,9 @@ export function InvitationDocument({ context, children }: InvitationDocumentProp
   const background = context?.theme.tokens.colors.background;
   return (
     <html
+      // The opening script (Floral's envelope) marks <html> before hydration.
+      suppressHydrationWarning
+      data-scroll-behavior="smooth"
       lang={lang}
       dir={dir}
       className={fontVariables}

@@ -1,5 +1,6 @@
 import type { ImageAsset, InvitationInput, SectionInput } from '@everlune/invitation-core';
 import images from './images.json' with { type: 'json' };
+import { SHOWCASE_INVITATION } from './showcase';
 
 /**
  * Sample invitations. They exercise the engine's edge cases (locales, long names, missing
@@ -486,6 +487,13 @@ export const SAMPLES: readonly Sample[] = [
         { type: 'rsvp', data: { action: { kind: 'whatsapp', phone: '+201001234567' } } },
       ],
     },
+  },
+  {
+    id: 'en-showcase',
+    label: 'English — homepage showcase',
+    description:
+      'Real photography: a story timeline that opens with childhood photos and ends in wedding clothes.',
+    invitation: SHOWCASE_INVITATION,
   },
 ];
 

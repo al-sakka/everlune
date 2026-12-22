@@ -144,3 +144,37 @@ registry.versions('luxury'); // ['1.1.0', '1.0.0']
 | `countdownLabels(context)`                         | function          | Serialisable labels for `Countdown`                                                                                      |
 | `remainingTime`, `countdownPhase`, `nextTickDelay` | functions         | Pure countdown math                                                                                                      |
 | `visuallyHiddenClass`                              | string            | Screen-reader-only utility class                                                                                         |
+
+## Scroll-World engine
+
+Full guide: [SCROLL_WORLD.md](./SCROLL_WORLD.md).
+
+### Core (`@everlune/invitation-core`)
+
+| Export                                                                        | Purpose                                                                      |
+| ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `defineScrollWorld(input)`                                                    | Validates a definition (Zod) and applies defaults; throws on invalid input   |
+| `scrollWorldDefinitionSchema`, `sceneSchema`, `layerSchema`, …                | Schemas, for tooling                                                         |
+| `resolveTimeline(definition, instances)`                                      | Lays out scenes `{scene, beats}` → `Timeline` (`TimelineError` on bad input) |
+| `progressAt`, `scrollTopFor`                                                  | Scroll position ↔ global progress                                            |
+| `localTime`, `globalProgress`, `scenesAt`, `beatWindow`                       | Timeline queries                                                             |
+| `sceneRestTime`, `layerRestTime`, `restProgress`                              | When a scene or a layer is fully composed                                    |
+| `cameraAt`, `planeCamera`, `planeDepth`, `projectPoint`                       | Camera model                                                                 |
+| `layerStateAt`, `isVisibleAt`, `driftAt`, `presetHiddenState`, `motionFor`    | Layer motion model (per composition)                                         |
+| `worldVars`, `sceneVars`, `transitionStyle`, `planeVars`, `layerStyle`        | Compiler: CSS custom properties                                              |
+| `SCROLL_WORLD_CSS`, `PORTRAIT_BELOW`, `CINEMATIC_SUPPORTS`, `CINEMATIC_MEDIA` | Engine stylesheet and its conditions                                         |
+| `EASINGS`, `ease`, `easingCss`, `cubicBezier`                                 | Named easing curves                                                          |
+
+### React (`@everlune/invitation-react`)
+
+| Export                                  | Purpose                                                                      |
+| --------------------------------------- | ---------------------------------------------------------------------------- |
+| `ReactTemplate.world` (`TemplateWorld`) | `{ definition, scenes: WorldScene[] }`; rendered by `InvitationView`         |
+| `WorldScene`                            | `{ id, covers, when?, beats?, Component }`                                   |
+| `ScrollWorld`                           | Renders a world (used by `InvitationView`; emits the engine stylesheet once) |
+| `Scene`, `Plane`, `Layer`, `Photo`      | Scene building blocks                                                        |
+| `planWorld(world, context)`             | Deterministic scene selection and timeline for an invitation                 |
+| `SCROLL_WORLD_STYLESHEET_ID`            | Content-hashed id of the engine stylesheet                                   |
+
+`validateReactTemplate` checks worlds too: the definition is valid, scene ids exist and are
+unique, and every manifest section is covered.

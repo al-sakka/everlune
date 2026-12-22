@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 /** Routing-level 404 (required because the app has multiple root layouts). Zero JavaScript. */
 export default function GlobalNotFound() {
   return (
-    <html lang="en" dir="ltr">
+    <html lang="en" dir="ltr" data-scroll-behavior="smooth">
       <body>
         <main
           style={{
