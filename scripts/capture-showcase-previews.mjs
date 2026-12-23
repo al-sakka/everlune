@@ -2,8 +2,9 @@
 /* global document, window -- referenced only inside callbacks Playwright evaluates in the page. */
 /**
  * Captures each template's opening frame at a phone viewport from the real showcase rendering
- * (/embed/<template>). Used as the homepage phone poster and the template card images, so they
- * can never drift from the implementation.
+ * (/embed/<template>): the sealed envelope (<template>-envelope.webp, the homepage phone poster)
+ * and the opened page (<template>.webp, the template cards), so they can never drift from the
+ * implementation.
  *
  * Usage (with a dev or production server running):
  *   node scripts/capture-showcase-previews.mjs [--base http://localhost:3000]
@@ -41,6 +42,14 @@ for (const template of values.templates.split(',')) {
     () => false,
   );
   if (sealed) {
+    // The homepage phone starts on the sealed envelope: its poster is that first frame.
+    await page.evaluate(() => document.fonts.ready);
+    await page.addStyleTag({ content: 'nextjs-portal{display:none!important}' });
+    await page.waitForTimeout(1800);
+    const sealedPng = await page.screenshot({ type: 'png' });
+    const sealedFile = join(outDir, `${template}-envelope.webp`);
+    const sealedInfo = await sharp(sealedPng).webp({ quality: 78 }).toFile(sealedFile);
+    console.log(`${template}-envelope: ${Math.round(sealedInfo.size / 1024)} KB`);
     await page.keyboard.press('Enter');
     await envelope.waitFor({ state: 'detached', timeout: 8000 });
   }
@@ -56,8 +65,11 @@ for (const template of values.templates.split(',')) {
     );
     await Promise.race([settled, new Promise((resolve) => setTimeout(resolve, 10_000))]);
   });
-  // Hide the dev server's overlay badge when capturing from `next dev`.
-  await page.addStyleTag({ content: 'nextjs-portal{display:none!important}' });
+  // Hide the dev server's overlay badge (`next dev`), and the scroll hint and music toggle,
+  // which belong to the live page, not a still.
+  await page.addStyleTag({
+    content: 'nextjs-portal,[data-opening]{display:none!important}',
+  });
   // Let the opening curtain and title focus-pull (floral cinema.module.css) settle.
   await page.waitForTimeout(2600);
   const png = await page.screenshot({ type: 'png' });

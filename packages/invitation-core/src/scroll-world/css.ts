@@ -90,10 +90,27 @@ const STATIC = `
 .sw-photo>[data-sw-fallback]{display:grid;place-items:center;inline-size:100%;block-size:100%}
 `;
 
+/*
+ * Phones: the browser's toolbars collapse and return as the guest scrolls, so the viewport
+ * height changes mid-scroll. Everything that shapes the timeline is sized to the small
+ * viewport (svh), which never changes: the world's length, the sticky stage (the container
+ * that layers and cq units resolve against) and the scene flow. Nothing re-lays out when the
+ * toolbars move, and a screen of scroll always equals the stage height. Only the scene's set
+ * (its background) extends down to the large viewport (lvh), so the area uncovered when the
+ * toolbars hide is painted; its planes stay inside the always-visible small viewport.
+ * On desktops svh = lvh and both insets are zero.
+ *
+ * Paced scrolling (WorldSnap.tsx) glides between rest points; a screen of scroll is exactly
+ * 100svh, the stage height, so `n` screens down the world is where that moment plays.
+ * While scrolling (`data-sw-scrolling`), time-based ambient motion on decorative layers is
+ * paused: on its own it is cheap, but alongside the scroll-driven animations it forces a
+ * style pass on every frame.
+ */
 const CINEMATIC = `
 ${W}{block-size:calc(var(--sw-screens) * 100svh);overflow:clip;view-timeline:--sw-world block}
-${W} .sw-stage{position:sticky;top:0;block-size:100svh;block-size:100dvh;container:sw-stage/size;overflow:visible}
-${W} .sw-set{position:absolute;inset:0;display:block;min-block-size:0;padding:0;gap:0;isolation:auto}
+${W} .sw-stage{position:sticky;top:0;block-size:100svh;container:sw-stage/size;overflow:visible}
+${W}[data-sw-scrolling] [data-sw-decor]{animation-play-state:paused}
+${W} .sw-set{position:absolute;inset:0 0 calc(100svh - 100lvh);display:block;min-block-size:0;padding:0;gap:0;isolation:auto}
 ${W} .sw-scene{position:absolute;inset:0;overflow:visible;isolation:auto;pointer-events:none;--sw-pe:none;animation:sw-pre linear backwards,sw-post linear forwards,sw-live linear none;animation-timeline:--sw-world,--sw-world,--sw-world;animation-range:contain 0% contain var(--sw-s),contain var(--sw-e) contain 100%,contain var(--sw-s) contain var(--sw-e)}
 ${W} .sw-shot{position:absolute;inset:0;display:block;transform-origin:calc(50% + (var(--sw-t-ox,50) - 50) * ${DIR_X} * 1%) calc(var(--sw-t-oy,50) * 1%)}
 ${W} .sw-shot[data-sw-t]{animation:sw-dissolve-in linear both;animation-timeline:--sw-world;animation-range:contain var(--sw-t-a) contain var(--sw-t-b)}
@@ -107,7 +124,7 @@ ${W} .sw-shot[data-sw-t='rise-in']{animation-name:sw-rise-in;animation-timing-fu
 ${W} .sw-shot[data-sw-t='rise-out']{animation-name:sw-rise-out;animation-timing-function:cubic-bezier(0.65,0,0.35,1)}
 ${W} .sw-shot[data-sw-t='veil-in']{animation-name:sw-veil-in}
 ${W} .sw-shot[data-sw-t='veil-out']{animation-name:sw-veil-out}
-${W} .sw-plane{position:absolute;inset:0;display:block;transform-origin:50% 50%;${cameraVars('c')};--sw-ease:var(--sw-ce);animation:sw-cam linear both;animation-timeline:--sw-world;animation-range:contain var(--sw-s) contain var(--sw-e);animation-timing-function:var(--sw-ease)}
+${W} .sw-plane{position:absolute;inset:0 0 calc(100lvh - 100svh);display:block;transform-origin:50% 50%;${cameraVars('c')};--sw-ease:var(--sw-ce);animation:sw-cam linear both;animation-timeline:--sw-world;animation-range:contain var(--sw-s) contain var(--sw-e);animation-timing-function:var(--sw-ease)}
 ${W} .sw-plane[data-sw-still]{animation:none}
 ${W} .sw-plane{pointer-events:none}
 ${W} .sw-plane>:not(.sw-layer){display:block;inline-size:0;block-size:0;margin:0;padding:0}

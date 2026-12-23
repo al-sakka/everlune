@@ -253,6 +253,25 @@
   font-size: clamp(1.7rem, min(6cqi, 5cqb), 3.6rem);
 }
 
+/*
+ * Phones: the names sit in a fixed band under the print (world.ts), so their size follows
+ * the stage height as well; a wide, short screen can no longer push them into the lines above
+ * and below.
+ */
+@container sw-stage (aspect-ratio < 0.8) {
+  .withPhoto .names {
+    font-size: clamp(2.2rem, min(12cqi, 6.6cqb), 6.5rem);
+  }
+
+  .withPhoto .names[data-length='long'] {
+    font-size: clamp(1.9rem, min(8cqi, 5cqb), 4.8rem);
+  }
+
+  .withPhoto .names[data-length='longer'] {
+    font-size: clamp(1.6rem, min(6cqi, 4cqb), 3.6rem);
+  }
+}
+
 .name {
   display: block;
   max-inline-size: 100%;

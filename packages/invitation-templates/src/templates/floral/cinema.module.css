@@ -55,31 +55,38 @@
       --fl-ob: var(--sw-t-b);
     }
 
-    .page :global(.sw-world[data-sw-motion='full'] .sw-set) {
-      animation:
-        lens-in linear backwards,
-        lens-out linear forwards;
-      animation-timeline: --sw-world, --sw-world;
-      animation-range:
-        contain var(--fl-ia, -2%) contain var(--fl-ib, -1%),
-        contain var(--fl-oa, 101%) contain var(--fl-ob, 102%);
-    }
+    /*
+     * Focus pulls (blurring whole scenes and layers on every scroll frame) only where there is
+     * GPU headroom: devices with a fine pointer. Phones and tablets keep the camera moves, fades
+     * and hand-overs, so scrolling stays smooth at full frame rate.
+     */
+    @media (hover: hover) and (pointer: fine) {
+      .page :global(.sw-world[data-sw-motion='full'] .sw-set) {
+        animation:
+          lens-in linear backwards,
+          lens-out linear forwards;
+        animation-timeline: --sw-world, --sw-world;
+        animation-range:
+          contain var(--fl-ia, -2%) contain var(--fl-ib, -1%),
+          contain var(--fl-oa, 101%) contain var(--fl-ob, 102%);
+      }
 
-    .page
-      :global(
-        .sw-world[data-sw-motion='full']
-          .sw-layer:not([data-sw-decor])
-          :is(.sw-in, .sw-out, .sw-drift)
-          > :not(.sw-in, .sw-out, .sw-drift)
-      ) {
-      animation:
-        focus-in backwards,
-        focus-out forwards;
-      animation-timing-function: var(--sw-ie, linear), var(--sw-ue, linear);
-      animation-timeline: --sw-world, --sw-world;
-      animation-range:
-        contain var(--sw-ia, -2%) contain var(--sw-ib, -1%),
-        contain var(--sw-ua, 101%) contain var(--sw-ub, 102%);
+      .page
+        :global(
+          .sw-world[data-sw-motion='full']
+            .sw-layer:not([data-sw-decor])
+            :is(.sw-in, .sw-out, .sw-drift)
+            > :not(.sw-in, .sw-out, .sw-drift)
+        ) {
+        animation:
+          focus-in backwards,
+          focus-out forwards;
+        animation-timing-function: var(--sw-ie, linear), var(--sw-ue, linear);
+        animation-timeline: --sw-world, --sw-world;
+        animation-range:
+          contain var(--sw-ia, -2%) contain var(--sw-ib, -1%),
+          contain var(--sw-ua, 101%) contain var(--sw-ub, 102%);
+      }
     }
 
     /* Opening titles, on load. Decorative layers keep their idle motion (opening.island.css). */
@@ -113,8 +120,39 @@
       animation: push 3s cubic-bezier(0.2, 0.7, 0.2, 1) both;
     }
 
-    .page :global([data-sw-scene^='opening'] [data-sw-layer='arch']) {
+    /* The print stays sharp (it pushes in instead); as specific as the titles rule above. */
+    .page :global([data-sw-scene^='opening'] [data-sw-layer='arch']:not([data-sw-decor])) {
       animation: none;
+    }
+
+    /*
+     * After the envelope, the card has already filled the screen: the titles settle quickly as
+     * it lifts, rather than starting a slow focus pull behind it.
+     */
+    :root[data-opened]
+      .page
+      :global(
+        :where(.sw-world[data-sw-motion='full'])
+          [data-sw-scene^='opening']
+          [data-sw-layer]:not([data-sw-decor])
+      ) {
+      animation-duration: 0.9s;
+      animation-delay: 0s;
+    }
+
+    :root[data-opened]
+      .page
+      :global([data-sw-scene^='opening'] [data-sw-layer='names']:not([data-sw-decor])) {
+      animation-duration: 1.2s;
+    }
+
+    :root[data-opened]
+      .page
+      :global(
+        [data-sw-scene^='opening']
+          :is([data-sw-layer='invite'], [data-sw-layer='meta']):not([data-sw-decor])
+      ) {
+      animation-delay: 0.2s;
     }
 
     /* The lens: a zero-height sticky layer carrying a viewport-sized frame. */
@@ -130,7 +168,7 @@
     .lens > div {
       position: absolute;
       inset-inline: 0;
-      block-size: 100svh;
+      block-size: 100lvh;
       overflow: clip;
       background: radial-gradient(farthest-corner, transparent 55%, rgb(24 10 14 / 0.3));
     }
@@ -157,8 +195,12 @@
       inline-size: 14vmin;
       aspect-ratio: 0.7;
       border-radius: 80% 10%;
-      background: color-mix(in oklab, var(--el-color-accent) 75%, transparent);
-      filter: blur(6px);
+      /* Out of focus by painting, not filtering: a soft-edged fill costs nothing per frame. */
+      background: radial-gradient(
+        closest-side,
+        color-mix(in oklab, var(--el-color-accent) 75%, transparent) 55%,
+        transparent
+      );
       animation: bokeh linear 5 both;
       animation-timeline: --fl-page;
       animation-range: contain 3% contain 100%;
@@ -166,7 +208,6 @@
 
     .lens i + i {
       inset-inline-start: calc(100% - 5vmin);
-      filter: blur(9px);
       animation-iteration-count: 4;
       animation-range: contain 10% contain 96%;
     }
