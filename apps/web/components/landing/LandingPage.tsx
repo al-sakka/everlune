@@ -96,7 +96,7 @@ export function LandingPage({ whatsapp }: { readonly whatsapp?: string | undefin
             <PhonePreview
               // `?envelope`: the phone opens the invitation's envelope, as a guest would.
               src={`${embedHref(lead)}?envelope`}
-              poster={previewOf(lead)}
+              poster={`/showcase-photos/previews/${lead}-envelope.webp`}
               label="Example invitation for Layla and Omar, playing on a phone"
             />
           </div>

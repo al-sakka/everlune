@@ -70,5 +70,11 @@
     "width": 1920,
     "height": 1280,
     "placeholderColor": "#4f453e"
+  },
+  "childhood-together": {
+    "src": "/showcase-photos/childhood-together-seed7.webp",
+    "width": 1024,
+    "height": 768,
+    "placeholderColor": "#a5987d"
   }
 }

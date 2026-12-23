@@ -162,8 +162,9 @@ export function Opening({ storageKey, envelope, names, initials, date, labels }:
   useLayoutEffect(() => {
     if (phase === 'closed') {
       document.documentElement.dataset['envelope'] = 'on';
-      // Focus moves into the dialog (announcing it); Tab reaches the envelope button.
-      hostRef.current?.focus({ preventScroll: true });
+      // Focus moves into the dialog (announcing it); Tab reaches the envelope button. Not when
+      // framed (the homepage phone preview): that would pull focus out of the host page.
+      if (window.self === window.top) hostRef.current?.focus({ preventScroll: true });
     }
   }, [phase]);
 

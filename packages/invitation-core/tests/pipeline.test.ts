@@ -244,6 +244,30 @@ describe('render pipeline', () => {
     expect(story.milestones[0]?.photo).toMatchObject({ src: '/kid.jpg', alt: 'As a child' });
     expect(story.milestones[1]).not.toHaveProperty('photo');
   });
+
+  it('resolves the optional childhood photo that opens the story', () => {
+    const pipeline = createRenderPipeline({ registry: testRegistry() });
+    const storyWith = (data: Record<string, unknown>) =>
+      testInvitation({
+        sections: [
+          { type: 'hero', data: {} },
+          { type: 'story', data: { paragraphs: ['Once upon a time.'], ...data } },
+        ],
+      });
+    const read = (input: ReturnType<typeof storyWith>) => {
+      const result = pipeline.prepareContext(input);
+      if (!result.ok) throw result.error;
+      const story = result.value.context.sections.find((s) => s.type === 'story');
+      if (story?.type !== 'story') throw new Error('story missing');
+      return story;
+    };
+    const childhood = { src: '/kids.webp', width: 1024, height: 768, alt: 'The two of us' };
+    expect(read(storyWith({ childhood })).childhood).toMatchObject({
+      src: '/kids.webp',
+      alt: 'The two of us',
+    });
+    expect(read(storyWith({}))).not.toHaveProperty('childhood');
+  });
 });
 
 describe('buildCalendarFile', () => {

@@ -2,6 +2,7 @@ import { SCROLL_WORLD_CSS, worldVars, type RenderContext } from '@everlune/invit
 import { planWorld } from './select';
 import type { TemplateWorld } from './types';
 import { WorldFocus } from './WorldFocus';
+import { WorldSnap } from './WorldSnap';
 
 /** FNV-1a, so the stylesheet id changes whenever the engine CSS does. */
 const hash = (text: string): string => {
@@ -24,7 +25,8 @@ export interface ScrollWorldProps {
 /**
  * Renders an invitation as a scroll-world: a sticky stage on which the chosen scenes play
  * against native scroll. All motion is declarative CSS compiled from the definition; the only
- * script is a tiny keyboard-focus helper. Without support for scroll-driven animations, with
+ * scripts are a tiny keyboard-focus helper and the scroll stops that keep sections from being
+ * skipped. Without support for scroll-driven animations, with
  * reduced motion, or on short viewports the same markup renders as a static sequence of
  * full-height scenes.
  */
@@ -64,7 +66,12 @@ export function ScrollWorld({ world, context, className }: ScrollWorldProps) {
             );
           })}
         </div>
-        {motion === 'full' ? <WorldFocus /> : null}
+        {motion === 'full' ? (
+          <>
+            <WorldFocus />
+            <WorldSnap />
+          </>
+        ) : null}
       </div>
     </>
   );

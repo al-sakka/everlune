@@ -208,6 +208,51 @@ for (const template of TEMPLATES) {
       }
     });
 
+    test('scrolling is paced: each step glides to the next stop and never skips a scene', async ({
+      page,
+    }) => {
+      await page.goto(previewUrl(template, 'en-classic'), { waitUntil: 'networkidle' });
+      const all = await scenes(page);
+      const { rests, screen } = await page.evaluate(
+        (rests) => {
+          const world = document.querySelector<HTMLElement>('.sw-world');
+          const stage = world?.querySelector<HTMLElement>('.sw-stage');
+          if (!world || !stage) return { rests: [], screen: 0 };
+          const top = world.getBoundingClientRect().top + window.scrollY;
+          const max = document.documentElement.scrollHeight - window.innerHeight;
+          return {
+            rests: rests.map((rest) => Math.round(Math.min(top + rest * stage.clientHeight, max))),
+            screen: stage.clientHeight,
+          };
+        },
+        all.map((scene) => scene.rest),
+      );
+      // The first few scenes: every rest point must be a landing, in order.
+      const goal = rests[Math.min(3, rests.length - 1)] ?? 0;
+      const landings: number[] = [];
+      let last = await page.evaluate(() => Math.round(window.scrollY));
+      while (last < goal - 2 && landings.length < 30) {
+        await page.keyboard.press('ArrowDown');
+        await expect
+          .poll(() => page.evaluate(() => Math.round(window.scrollY)), { timeout: 4000 })
+          .toBeGreaterThan(last);
+        // Settled: unchanged across two checks a moment apart.
+        let previous = -1;
+        let now = await page.evaluate(() => Math.round(window.scrollY));
+        while (now !== previous) {
+          previous = now;
+          await page.waitForTimeout(250);
+          now = await page.evaluate(() => Math.round(window.scrollY));
+        }
+        landings.push(now);
+        last = now;
+      }
+      // Stops closer than a third of a screen are one stop (WorldSnap's MIN_GAP).
+      for (const rest of rests.filter((rest) => rest > 0 && rest <= goal)) {
+        expect(landings.some((y) => Math.abs(y - rest) <= screen * 0.35 + 2)).toBe(true);
+      }
+    });
+
     test('keyboard focus brings each action on stage, fully visible', async ({ page }) => {
       await page.goto(previewUrl(template, 'en-classic'));
       const links = page.locator('[data-template] a');

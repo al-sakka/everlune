@@ -806,7 +806,11 @@
   font-size: 0.66rem;
   letter-spacing: 0.28em;
   text-transform: uppercase;
-  opacity: 0.8;
+  /* Readable over whatever scrolls behind it: full strength, on a soft paper halo. */
+  color: color-mix(in oklab, var(--el-color-accent) 30%, var(--el-color-text));
+  text-shadow:
+    0 0 0.4em var(--el-color-background),
+    0 0 0.8em var(--el-color-background);
 }
 
 .cue:lang(ar) .cueLabel {
@@ -934,5 +938,38 @@
   to {
     transform: scale(1.04);
     opacity: 1;
+  }
+}
+
+/* ── After the envelope ────────────────────────────────────────────────────────────────────── */
+
+/*
+ * The card has already filled the screen: the opening titles (cinema.module.css) settle quickly
+ * as it lifts, rather than starting their slow focus pull behind it. Only needed once the
+ * envelope has opened, so it loads with the envelope instead of the page's inline CSS.
+ */
+@supports (animation-timeline: view()) and (container-type: size) {
+  @media screen and (prefers-reduced-motion: no-preference) and (min-height: 30rem) {
+    :root[data-opened]
+      :global(.sw-world)[data-sw-motion='full']
+      [data-sw-scene^='opening']
+      [data-sw-layer]:not([data-sw-decor]) {
+      animation-duration: 0.9s;
+      animation-delay: 0s;
+    }
+
+    :root[data-opened]
+      :global(.sw-world)[data-sw-motion='full']
+      [data-sw-scene^='opening']
+      [data-sw-layer='names']:not([data-sw-decor]) {
+      animation-duration: 1.2s;
+    }
+
+    :root[data-opened]
+      :global(.sw-world)[data-sw-motion='full']
+      [data-sw-scene^='opening']
+      :is([data-sw-layer='invite'], [data-sw-layer='meta']):not([data-sw-decor]) {
+      animation-delay: 0.2s;
+    }
   }
 }

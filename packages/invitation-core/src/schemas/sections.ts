@@ -50,6 +50,11 @@ export const storySectionSchema = z.strictObject({
   visible,
   data: z.strictObject({
     title: text({ max: 80 }).optional(),
+    /**
+     * The two of you as children, side by side: opens the story, with the paragraphs beneath.
+     * Typically generated from each partner's childhood photo (apps/web/lib/ai).
+     */
+    childhood: imageAssetSchema.optional(),
     paragraphs: z
       .array(text({ max: 1200, multiline: true }))
       .min(1)

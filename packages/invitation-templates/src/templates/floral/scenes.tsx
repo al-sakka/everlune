@@ -220,11 +220,20 @@ function Story({ sections, scene }: WorldSceneProps) {
         <Layer scene={scene} id="heading">
           <Heading>{story.title}</Heading>
         </Layer>
+        {story.childhood && (
+          <Layer scene={scene} id={`childhood${solo}`}>
+            <Photo
+              image={story.childhood}
+              className={styles.window}
+              sizes="(min-aspect-ratio: 4/5) 30vw, 72vw"
+            />
+          </Layer>
+        )}
         {pages.map((page, index) => (
           <Layer
             key={`p${String(index)}`}
             scene={scene}
-            id={`para${solo}`}
+            id={`${story.childhood ? 'para-under' : 'para'}${solo}`}
             beat={index}
             of={pages.length}
           >

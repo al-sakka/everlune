@@ -58,6 +58,10 @@ export const SHOWCASE_INVITATION: InvitationInput = {
       type: 'story',
       data: {
         title: 'Our story',
+        childhood: photo(
+          'childhood-together',
+          'Layla and Omar as children, sitting side by side on a garden bench',
+        ),
         paragraphs: [
           'Long before we met, we were two children growing up a few streets apart, chasing autumn leaves and summer afternoons.',
           'It took twenty years, one rainy bookshop and the last copy of the same novel for our paths to finally cross.',

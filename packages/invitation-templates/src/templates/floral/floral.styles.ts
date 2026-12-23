@@ -64,6 +64,7 @@ const classes = {
   "signature": "BGIgXW_signature",
   "stem": "BGIgXW_stem",
   "stemLine": "BGIgXW_stemLine",
+  "sw-stage": "BGIgXW_sw-stage",
   "tagline": "BGIgXW_tagline",
   "window": "BGIgXW_window",
   "windowAlt": "BGIgXW_windowAlt",

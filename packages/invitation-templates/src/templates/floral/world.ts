@@ -163,7 +163,7 @@ const opening = (withPhoto: boolean) =>
         box: withPhoto
           ? {
               landscape: { x: 33, y: 50, w: 56, aspect: 1 },
-              portrait: { x: 50, y: 32, w: 150, aspect: 1 },
+              portrait: { x: 50, y: 28, w: 150, aspect: 1 },
             }
           : {
               landscape: { x: 50, y: 48, w: 62, aspect: 1 },
@@ -178,21 +178,22 @@ const opening = (withPhoto: boolean) =>
               id: 'arch',
               box: {
                 landscape: { x: 33, y: 52, w: 27, aspect: 0.74 },
-                portrait: { x: 50, y: 30, w: 62, aspect: 0.78 },
+                // On phones the print leaves the lower half to the type, which stacks below it.
+                portrait: { x: 50, y: 26, w: 54, aspect: 0.78 },
               },
               drift: { zoom: 0.06, y: -1 },
             },
             {
               id: 'eyebrow',
-              box: { landscape: { x: 67, y: 24, w: 46 }, portrait: { x: 50, y: 56.5, w: 88 } },
+              box: { landscape: { x: 67, y: 24, w: 46 }, portrait: { x: 50, y: 48.5, w: 88 } },
             },
             {
               id: 'names',
-              box: { landscape: { x: 67, y: 44, w: 48 }, portrait: { x: 50, y: 66, w: 92 } },
+              box: { landscape: { x: 67, y: 44, w: 48 }, portrait: { x: 50, y: 61.5, w: 92 } },
             },
             {
               id: 'invite',
-              box: { landscape: { x: 67, y: 62, w: 40 }, portrait: { x: 50, y: 75.5, w: 84 } },
+              box: { landscape: { x: 67, y: 62, w: 40 }, portrait: { x: 50, y: 74, w: 84 } },
             },
             {
               id: 'meta',
@@ -292,6 +293,39 @@ const storyLayers = (
     },
   ] as const;
 
+/**
+ * The story's opening print: the couple as children, side by side, with the paragraphs set
+ * beneath it on phones (beside it on wider screens). It stays while the paragraphs play and,
+ * when moments follow, floats away as they begin.
+ */
+const childhoodLayers = (
+  paragraphs: { from: number; to: number },
+  suffix: string,
+  leaves: boolean,
+) =>
+  [
+    {
+      id: `childhood${suffix}`,
+      box: {
+        // A 4:3 photograph inside the print's paper margins (floral.module.css `.window`).
+        landscape: { x: 30, y: 54, w: 30, aspect: 1.1 },
+        portrait: { x: 50, y: 35, w: 72, aspect: 1.1 },
+      },
+      enter: rise(0.02, paragraphs.from + 0.05, 8),
+      // Gone just before the first moment's print starts to rise (its beat opens at
+      // `paragraphs.to - 0.02` and it enters from 4% in), leaving together with the last page.
+      ...(leaves ? { exit: floatAway(paragraphs.to - 0.06, paragraphs.to - 0.015, 8) } : {}),
+      drift: { landscape: { y: -2, rotate: -0.5 }, portrait: { zoom: 0.03 } },
+    },
+    {
+      id: `para-under${suffix}`,
+      box: { landscape: { x: 69, y: 54, w: 38 }, portrait: { x: 50, y: 73, w: 86 } },
+      beats: { ...paragraphs, overlap: 0.22 },
+      enter: rise(0.08, 0.3, 7),
+      exit: floatAway(0.72, 0.92, 7),
+    },
+  ] as const;
+
 /** The couple: an optional introduction inside a wreath, then two portrait prints, in turn. */
 const couple = (withIntro: boolean) => {
   /** Without an introduction the portraits arrive straight away. */
@@ -299,9 +333,12 @@ const couple = (withIntro: boolean) => {
     withIntro ? t : Math.max(0.02, Math.round((t - 0.26) * 1.3 * 100) / 100);
   return {
     id: withIntro ? 'couple' : 'couple-brief',
-    // Long enough that, on phones, each partner has a moment fully clear of both hand-overs.
-    length: withIntro ? 3 : 2.4,
-    rest: withIntro ? 0.7 : 0.58,
+    /*
+     * Long enough that, on phones, the introduction and each partner get about a screen of
+     * scroll of their own: each is a scroll stop, and stops closer than one swipe get skipped.
+     */
+    length: withIntro ? 4.2 : 3.4,
+    rest: withIntro ? 0.78 : 0.66,
     camera: descend(6, 0.03),
     transition: zoomThrough(1.8, 46),
     layers: [
@@ -343,14 +380,14 @@ const couple = (withIntro: boolean) => {
           landscape: rise(o(0.36), o(0.52), 8),
           portrait: rise(o(0.33), o(0.41), 8),
         },
-        exit: { portrait: floatAway(o(0.53), o(0.59), 8) },
+        exit: { portrait: floatAway(o(0.55), o(0.61), 8) },
         drift: { landscape: { y: -2, rotate: -1.5 }, portrait: { zoom: 0.03 } },
       },
       {
         id: 'about-1',
         box: { landscape: { x: 29, y: 77, w: 30 }, portrait: { x: 50, y: 74, w: 88 } },
         enter: { landscape: rise(o(0.4), o(0.54)), portrait: rise(o(0.35), o(0.43)) },
-        exit: { portrait: floatAway(o(0.53), o(0.59)) },
+        exit: { portrait: floatAway(o(0.55), o(0.61)) },
       },
       {
         id: 'photo-2',
@@ -360,14 +397,14 @@ const couple = (withIntro: boolean) => {
         },
         enter: {
           landscape: rise(o(0.4), o(0.56), 8),
-          portrait: rise(o(0.57), o(0.65), 8),
+          portrait: rise(o(0.6), o(0.68), 8),
         },
         drift: { landscape: { y: 2, rotate: 1.5 }, portrait: { zoom: 0.03 } },
       },
       {
         id: 'about-2',
         box: { landscape: { x: 71, y: 77, w: 30 }, portrait: { x: 50, y: 74, w: 88 } },
-        enter: { landscape: rise(o(0.44), o(0.58)), portrait: rise(o(0.59), o(0.67)) },
+        enter: { landscape: rise(o(0.44), o(0.58)), portrait: rise(o(0.62), o(0.7)) },
       },
       ...petals(2),
     ],
@@ -386,7 +423,8 @@ export const floralWorld = defineScrollWorld({
     {
       id: 'story',
       length: 1,
-      perBeat: 1,
+      // About a screen per beat: every paragraph, moment and milestone is a scroll stop.
+      perBeat: 1.2,
       rest: 0.14,
       camera: {
         landscape: { from: { y: -10 }, to: { y: 10 }, ease: 'linear' },
@@ -402,8 +440,11 @@ export const floralWorld = defineScrollWorld({
           },
         },
         { id: 'heading', box: head, enter: fadeIn(0, 0.06) },
-        ...storyLayers({ from: 0.05, to: 0.52 }, { from: 0.5, to: 0.88 }, ''),
+        // Paragraphs are few, moments and milestones many: share the scene so beats pace evenly.
+        ...storyLayers({ from: 0.05, to: 0.36 }, { from: 0.34, to: 0.9 }, ''),
         ...storyLayers({ from: 0.05, to: 0.88 }, { from: 0.05, to: 0.88 }, '-solo'),
+        ...childhoodLayers({ from: 0.05, to: 0.36 }, '', true),
+        ...childhoodLayers({ from: 0.05, to: 0.88 }, '-solo', false),
         ...petals(3),
       ],
     },
@@ -448,8 +489,9 @@ export const floralWorld = defineScrollWorld({
     },
     {
       id: 'celebration',
-      length: 2.3,
-      rest: 0.56,
+      // On phones the date and the venue arrive in turn, each with about a screen of its own.
+      length: 3.6,
+      rest: 0.62,
       camera: descend(5),
       transition: zoomThrough(1.8, 56),
       layers: [
@@ -461,7 +503,7 @@ export const floralWorld = defineScrollWorld({
             portrait: { x: 50, y: 55, w: 88, rotate: -1.5 },
           },
           enter: { landscape: rise(0.04, 0.28, 8), portrait: rise(0.02, 0.18, 8) },
-          exit: { portrait: floatAway(0.42, 0.5, 8) },
+          exit: { portrait: floatAway(0.36, 0.44, 8) },
           drift: { landscape: { y: -1.5, rotate: -1 }, portrait: { rotate: -1 } },
         },
         {
@@ -470,7 +512,7 @@ export const floralWorld = defineScrollWorld({
             landscape: { x: 70, y: 56, w: 34, rotate: 2 },
             portrait: { x: 50, y: 55, w: 88, rotate: 1.5 },
           },
-          enter: { landscape: rise(0.12, 0.36, 8), portrait: rise(0.5, 0.66, 8) },
+          enter: { landscape: rise(0.12, 0.36, 8), portrait: rise(0.46, 0.6, 8) },
           drift: { landscape: { y: 1.5, rotate: 1 }, portrait: { rotate: 1 } },
         },
         ...petals(5),
@@ -506,7 +548,8 @@ export const floralWorld = defineScrollWorld({
     {
       id: 'gallery',
       length: 1,
-      perBeat: 0.6,
+      // About a screen per pair of prints, so no pair is scrolled past.
+      perBeat: 1.3,
       rest: 0.2,
       camera: {
         landscape: { from: { y: -6, zoom: 1.04 }, to: { y: 6, zoom: 1 }, ease: 'linear' },
