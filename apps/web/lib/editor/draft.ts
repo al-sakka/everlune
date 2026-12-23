@@ -1,0 +1,225 @@
+import { z } from 'zod';
+
+/**
+ * The editor's working copy of an invitation: exactly what the form edits, as the customer
+ * typed it (strings, possibly empty or invalid). It is saved as they go and only becomes an
+ * invitation document, validated by the engine's schema, through `toInvitation`.
+ *
+ * Persisted drafts are untrusted input, so this schema bounds every string and list. Photos
+ * are stored by media key only; their URL and true dimensions come from the server.
+ */
+
+export const DRAFT_VERSION = 1;
+
+/** Generous caps: the engine schema enforces the real limits with friendly messages. */
+const str = (max = 2000) => z.string().max(max).catch('');
+
+const photoSchema = z.strictObject({
+  key: z
+    .string()
+    .max(200)
+    .regex(/^inv\/[a-z0-9]+\/[a-z0-9]+\.(?:jpg|png|webp)$/),
+  width: z.int().min(1).max(12000),
+  height: z.int().min(1).max(12000),
+  /** Average colour, painted while the photo loads. */
+  color: z
+    .string()
+    .regex(/^#[0-9a-f]{6}$/)
+    .optional(),
+  /** Point (in %) kept in frame when the photo is cropped. */
+  focus: z
+    .strictObject({ x: z.number().min(0).max(100), y: z.number().min(0).max(100) })
+    .optional(),
+});
+export type DraftPhoto = z.output<typeof photoSchema>;
+
+/** The generated portrait, with the two childhood photos it was made from ("bride|groom"). */
+const portraitSchema = photoSchema.extend({ source: z.string().max(420) });
+export type DraftPortrait = z.output<typeof portraitSchema>;
+
+const personSchema = z.strictObject({
+  fullName: str(200),
+  /** No longer edited: both come from the full name (see to-invitation). Kept so older drafts load. */
+  displayName: str(120),
+  family: str(240),
+});
+
+const listItemId = z.string().max(40);
+
+export const RSVP_METHODS = ['whatsapp', 'phone', 'email', 'link', 'none'] as const;
+export type RsvpMethod = (typeof RSVP_METHODS)[number];
+
+export const draftSchema = z.strictObject({
+  v: z.literal(DRAFT_VERSION),
+  mood: z.enum(['light', 'dark']).catch('light'),
+  bride: personSchema,
+  groom: personSchema,
+  event: z.strictObject({
+    date: str(10),
+    startTime: str(5),
+    endTime: str(5),
+    timeZone: str(64),
+    venueName: str(200),
+    address: str(600),
+    mapUrl: str(2048),
+  }),
+  hero: z.strictObject({ photo: photoSchema.optional(), tagline: str(240) }),
+  couple: z.strictObject({
+    intro: str(1200),
+    bridePhoto: photoSchema.optional(),
+    brideBio: str(800),
+    groomPhoto: photoSchema.optional(),
+    groomBio: str(800),
+  }),
+  story: z.strictObject({
+    title: str(120),
+    paragraphs: z.array(str(2400)).max(8),
+    milestones: z
+      .array(
+        z.strictObject({
+          id: listItemId,
+          label: str(80),
+          title: str(160),
+          text: str(800),
+          photo: photoSchema.optional(),
+        }),
+      )
+      .max(12),
+  }),
+  /**
+   * Childhood photos for the AI portrait that opens the story. The photos are private and never
+   * published; `portrait` is the generated photo, written only by the server when publishing.
+   */
+  childhood: z.strictObject({
+    bride: photoSchema.optional(),
+    groom: photoSchema.optional(),
+    consent: z.boolean().catch(false),
+    portrait: portraitSchema.optional(),
+  }),
+  details: z.strictObject({ dressCode: str(240), notes: str(1200) }),
+  schedule: z
+    .array(z.strictObject({ id: listItemId, time: str(5), title: str(160), description: str(480) }))
+    .max(20),
+  location: z.strictObject({ directions: str(1200) }),
+  gallery: z.array(photoSchema).max(24),
+  rsvp: z.strictObject({
+    method: z.enum(RSVP_METHODS).catch('whatsapp'),
+    dialCode: str(6),
+    phone: str(24),
+    email: str(254),
+    url: str(2048),
+    message: str(800),
+    whatsappText: str(600),
+    deadline: str(10),
+  }),
+  closing: z.strictObject({ message: str(1200), signature: str(240) }),
+  countdown: z.boolean().catch(true),
+});
+
+export type Draft = z.output<typeof draftSchema>;
+
+const emptyPerson = { fullName: '', displayName: '', family: '' };
+
+export const emptyDraft = (timeZone = 'Asia/Dubai'): Draft => ({
+  v: DRAFT_VERSION,
+  mood: 'light',
+  bride: { ...emptyPerson },
+  groom: { ...emptyPerson },
+  event: {
+    date: '',
+    startTime: '',
+    endTime: '',
+    timeZone,
+    venueName: '',
+    address: '',
+    mapUrl: '',
+  },
+  hero: { tagline: '' },
+  couple: { intro: '', brideBio: '', groomBio: '' },
+  story: { title: '', paragraphs: [''], milestones: [] },
+  childhood: { consent: false },
+  details: { dressCode: '', notes: '' },
+  schedule: [],
+  location: { directions: '' },
+  gallery: [],
+  rsvp: {
+    method: 'whatsapp',
+    dialCode: dialCodeFor(timeZone),
+    phone: '',
+    email: '',
+    url: '',
+    message: '',
+    whatsappText: '',
+    deadline: '',
+  },
+  closing: { message: '', signature: '' },
+  countdown: true,
+});
+
+/** Parses a stored draft, falling back to an empty one if it is unreadable. */
+export const readDraft = (value: unknown): Draft => {
+  const parsed = draftSchema.safeParse(value);
+  return parsed.success ? parsed.data : emptyDraft();
+};
+
+/** Identifies the pair of childhood photos a portrait is made from. */
+export const portraitSource = (draft: Draft): string =>
+  `${draft.childhood.bride?.key ?? ''}|${draft.childhood.groom?.key ?? ''}`;
+
+/** The generated portrait, while it still matches the childhood photos and consent. */
+export const currentPortrait = (draft: Draft): DraftPortrait | undefined => {
+  const { portrait, consent } = draft.childhood;
+  return portrait && consent && portrait.source === portraitSource(draft) ? portrait : undefined;
+};
+
+/** Every media key a draft references, including private childhood photos. */
+export const draftMediaKeys = (draft: Draft): { public: string[]; private: string[] } => {
+  const pub = [
+    draft.hero.photo,
+    draft.couple.bridePhoto,
+    draft.couple.groomPhoto,
+    ...draft.story.milestones.map((m) => m.photo),
+    ...draft.gallery,
+    draft.childhood.portrait,
+  ];
+  const priv = [draft.childhood.bride, draft.childhood.groom];
+  const keys = (photos: (DraftPhoto | undefined)[]) =>
+    photos.filter((p): p is DraftPhoto => p !== undefined).map((p) => p.key);
+  return { public: keys(pub), private: keys(priv) };
+};
+
+/** Common dialling codes for the venues we serve first, by venue time zone. */
+export const DIAL_CODES = [
+  { code: '+20', country: 'Egypt', zones: ['Africa/Cairo'] },
+  { code: '+971', country: 'UAE', zones: ['Asia/Dubai'] },
+  { code: '+966', country: 'Saudi Arabia', zones: ['Asia/Riyadh'] },
+  { code: '+974', country: 'Qatar', zones: ['Asia/Qatar'] },
+  { code: '+965', country: 'Kuwait', zones: ['Asia/Kuwait'] },
+  { code: '+973', country: 'Bahrain', zones: ['Asia/Bahrain'] },
+  { code: '+968', country: 'Oman', zones: ['Asia/Muscat'] },
+  { code: '+962', country: 'Jordan', zones: ['Asia/Amman'] },
+  { code: '+961', country: 'Lebanon', zones: ['Asia/Beirut'] },
+  { code: '+44', country: 'UK', zones: ['Europe/London'] },
+  { code: '+1', country: 'US / Canada', zones: [] as string[] },
+] as const;
+
+export function dialCodeFor(timeZone: string): string {
+  return (
+    DIAL_CODES.find((entry) => (entry.zones as readonly string[]).includes(timeZone))?.code ??
+    '+971'
+  );
+}
+
+/** Venue time zones offered first; any IANA zone is accepted. */
+export const COMMON_TIME_ZONES = [
+  { id: 'Africa/Cairo', label: 'Cairo' },
+  { id: 'Asia/Dubai', label: 'Dubai, Abu Dhabi' },
+  { id: 'Asia/Riyadh', label: 'Riyadh, Jeddah' },
+  { id: 'Asia/Qatar', label: 'Doha' },
+  { id: 'Asia/Kuwait', label: 'Kuwait City' },
+  { id: 'Asia/Bahrain', label: 'Manama' },
+  { id: 'Asia/Muscat', label: 'Muscat' },
+  { id: 'Asia/Amman', label: 'Amman' },
+  { id: 'Asia/Beirut', label: 'Beirut' },
+  { id: 'Europe/London', label: 'London' },
+] as const;

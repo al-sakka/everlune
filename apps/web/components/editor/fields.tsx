@@ -1,0 +1,295 @@
+'use client';
+
+import type { ReactNode } from 'react';
+import { fieldId, getIn, useEditor } from './state';
+import styles from './Editor.module.css';
+
+/**
+ * Form fields bound to the draft by path. Each renders a visible label, an optional hint, a
+ * live character count near the limit and its error (announced, and linked with
+ * aria-describedby), and marks itself touched on blur so errors appear once it is left.
+ */
+
+interface FieldShellProps {
+  readonly field: string;
+  readonly label: string;
+  readonly hint?: ReactNode;
+  readonly optional?: boolean | undefined;
+  readonly count?: { readonly value: string; readonly max: number };
+  readonly children: (props: {
+    id: string;
+    describedBy: string | undefined;
+    invalid: boolean;
+  }) => ReactNode;
+}
+
+export function FieldShell({ field, label, hint, optional, count, children }: FieldShellProps) {
+  const { visibleError } = useEditor();
+  const id = fieldId(field);
+  const error = visibleError(field);
+  const near = count && count.value.length > count.max * 0.8;
+  const describedBy =
+    [hint ? `${id}-hint` : '', error ? `${id}-error` : '', near ? `${id}-count` : '']
+      .filter(Boolean)
+      .join(' ') || undefined;
+  return (
+    <div className={styles['field']} data-invalid={error ? '' : undefined}>
+      <div className={styles['labelRow']}>
+        <label className={styles['label']} htmlFor={id}>
+          {label}
+          {optional && <span className={styles['optional']}>Optional</span>}
+        </label>
+        {near && (
+          <span
+            id={`${id}-count`}
+            className={styles['count']}
+            data-over={count.value.length > count.max ? '' : undefined}
+          >
+            {count.value.length}/{count.max}
+          </span>
+        )}
+      </div>
+      {hint && (
+        <p id={`${id}-hint`} className={styles['hint']}>
+          {hint}
+        </p>
+      )}
+      {children({ id, describedBy, invalid: Boolean(error) })}
+      {error && (
+        <p id={`${id}-error`} className={styles['error']} role="alert">
+          <svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14">
+            <circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" strokeWidth="1.5" />
+            <path
+              d="M8 4.5v4.2M8 11.2v.3"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+            />
+          </svg>
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
+interface TextProps {
+  readonly field: string;
+  readonly label: string;
+  readonly hint?: ReactNode;
+  readonly optional?: boolean | undefined;
+  readonly placeholder?: string | undefined;
+  readonly max?: number | undefined;
+  readonly type?: 'text' | 'email' | 'url' | 'tel' | 'date' | 'time' | undefined;
+  readonly autoComplete?: string | undefined;
+  readonly inputMode?: 'text' | 'email' | 'url' | 'tel' | 'numeric' | undefined;
+  readonly min?: string | undefined;
+}
+
+export function TextField({
+  field,
+  label,
+  hint,
+  optional,
+  placeholder,
+  max,
+  type = 'text',
+  autoComplete = 'off',
+  inputMode,
+  min,
+}: TextProps) {
+  const { draft, update, touch } = useEditor();
+  const raw = getIn(draft, field);
+  const value = typeof raw === 'string' ? raw : '';
+  return (
+    <FieldShell
+      field={field}
+      label={label}
+      hint={hint}
+      optional={optional}
+      {...(max ? { count: { value, max } } : {})}
+    >
+      {({ id, describedBy, invalid }) => (
+        <input
+          id={id}
+          className={styles['input']}
+          type={type}
+          value={value}
+          placeholder={placeholder}
+          autoComplete={autoComplete}
+          inputMode={inputMode}
+          min={min}
+          aria-invalid={invalid || undefined}
+          aria-describedby={describedBy}
+          aria-required={optional ? undefined : true}
+          onChange={(event) => {
+            update(field, event.target.value);
+          }}
+          onBlur={() => {
+            touch(field);
+          }}
+        />
+      )}
+    </FieldShell>
+  );
+}
+
+export function TextArea({
+  field,
+  label,
+  hint,
+  optional,
+  placeholder,
+  max,
+  rows = 3,
+}: Omit<TextProps, 'type' | 'autoComplete' | 'inputMode' | 'min'> & { readonly rows?: number }) {
+  const { draft, update, touch } = useEditor();
+  const raw = getIn(draft, field);
+  const value = typeof raw === 'string' ? raw : '';
+  return (
+    <FieldShell
+      field={field}
+      label={label}
+      hint={hint}
+      optional={optional}
+      {...(max ? { count: { value, max } } : {})}
+    >
+      {({ id, describedBy, invalid }) => (
+        <textarea
+          id={id}
+          className={styles['textarea']}
+          value={value}
+          rows={rows}
+          placeholder={placeholder}
+          aria-invalid={invalid || undefined}
+          aria-describedby={describedBy}
+          aria-required={optional ? undefined : true}
+          onChange={(event) => {
+            update(field, event.target.value);
+          }}
+          onBlur={() => {
+            touch(field);
+          }}
+        />
+      )}
+    </FieldShell>
+  );
+}
+
+export function SelectField({
+  field,
+  label,
+  hint,
+  options,
+}: {
+  readonly field: string;
+  readonly label: string;
+  readonly hint?: ReactNode;
+  readonly options: readonly { readonly value: string; readonly label: string }[];
+}) {
+  const { draft, update, touch } = useEditor();
+  const raw = getIn(draft, field);
+  const value = typeof raw === 'string' ? raw : '';
+  return (
+    <FieldShell field={field} label={label} hint={hint}>
+      {({ id, describedBy, invalid }) => (
+        <select
+          id={id}
+          className={styles['select']}
+          value={value}
+          aria-invalid={invalid || undefined}
+          aria-describedby={describedBy}
+          onChange={(event) => {
+            update(field, event.target.value);
+          }}
+          onBlur={() => {
+            touch(field);
+          }}
+        >
+          {options.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      )}
+    </FieldShell>
+  );
+}
+
+export function Toggle({
+  field,
+  label,
+  hint,
+}: {
+  readonly field: string;
+  readonly label: string;
+  readonly hint?: ReactNode;
+}) {
+  const { draft, update, visibleError } = useEditor();
+  const id = fieldId(field);
+  const checked = getIn(draft, field) === true;
+  const error = visibleError(field);
+  return (
+    <div className={styles['toggleRow']} data-invalid={error ? '' : undefined}>
+      <input
+        id={id}
+        type="checkbox"
+        role="switch"
+        className={styles['switch']}
+        checked={checked}
+        aria-describedby={
+          [hint ? `${id}-hint` : '', error ? `${id}-error` : ''].filter(Boolean).join(' ') ||
+          undefined
+        }
+        aria-invalid={error ? true : undefined}
+        onChange={(event) => {
+          update(field, event.target.checked);
+        }}
+      />
+      <div>
+        <label htmlFor={id} className={styles['toggleLabel']}>
+          {label}
+        </label>
+        {hint && (
+          <p id={`${id}-hint`} className={styles['hint']}>
+            {hint}
+          </p>
+        )}
+        {error && (
+          <p id={`${id}-error`} className={styles['error']} role="alert">
+            {error}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** A titled group of fields. */
+export function Card({
+  title,
+  description,
+  children,
+  aside,
+}: {
+  readonly title?: string | undefined;
+  readonly description?: ReactNode;
+  readonly children: ReactNode;
+  readonly aside?: ReactNode;
+}) {
+  return (
+    <section className={styles['card']}>
+      {(title ?? aside) && (
+        <header className={styles['cardHeader']}>
+          <div>
+            {title && <h3 className={styles['cardTitle']}>{title}</h3>}
+            {description && <p className={styles['cardDescription']}>{description}</p>}
+          </div>
+          {aside}
+        </header>
+      )}
+      {children}
+    </section>
+  );
+}

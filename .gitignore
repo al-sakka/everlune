@@ -20,3 +20,6 @@ reports/performance/raw/
 !.env.example
 .DS_Store
 *.log
+
+# Local stand-ins for D1/R2 (apps/web/lib/server/platform/local.ts)
+apps/web/.data/

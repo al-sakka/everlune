@@ -1,0 +1,61 @@
+/**
+ * Small Web Crypto helpers (available in Node and Cloudflare Workers alike).
+ */
+
+const encoder = new TextEncoder();
+
+const hex = (buffer: ArrayBuffer): string =>
+  Array.from(new Uint8Array(buffer), (byte) => byte.toString(16).padStart(2, '0')).join('');
+
+const base64url = (bytes: Uint8Array): string =>
+  btoa(String.fromCharCode(...bytes))
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/, '');
+
+/** A random secret (session tokens, editor keys): 32 bytes, URL-safe. */
+export const randomToken = (): string => base64url(crypto.getRandomValues(new Uint8Array(32)));
+
+/** A random lowercase id, `length` characters of [a-z0-9] (unbiased). */
+export const randomId = (length = 16): string => {
+  const alphabet = 'abcdefghijklmnopqrstuvwxyz0123456789';
+  let id = '';
+  while (id.length < length) {
+    for (const byte of crypto.getRandomValues(new Uint8Array(length * 2))) {
+      // 252 = 7 × 36: discard the tail so every character is equally likely.
+      if (byte < 252 && id.length < length) id += alphabet.charAt(byte % 36);
+    }
+  }
+  return id;
+};
+
+/** A random six-digit code, zero-padded (unbiased). */
+export const randomCode = (): string => {
+  for (;;) {
+    const [value = 0] = crypto.getRandomValues(new Uint32Array(1));
+    // Reject the top sliver of the range so each code is equally likely.
+    if (value < 4_294_000_000) return String(value % 1_000_000).padStart(6, '0');
+  }
+};
+
+export const sha256 = async (value: string): Promise<string> =>
+  hex(await crypto.subtle.digest('SHA-256', encoder.encode(value)));
+
+export const hmacSha256 = async (secret: string, value: string): Promise<string> => {
+  const key = await crypto.subtle.importKey(
+    'raw',
+    encoder.encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign'],
+  );
+  return hex(await crypto.subtle.sign('HMAC', key, encoder.encode(value)));
+};
+
+/** Compares two strings in time independent of where they differ. */
+export const safeEqual = (a: string, b: string): boolean => {
+  if (a.length !== b.length) return false;
+  let difference = 0;
+  for (let i = 0; i < a.length; i += 1) difference |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return difference === 0;
+};

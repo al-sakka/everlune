@@ -291,7 +291,7 @@ test.describe('template examples', () => {
     await cta.click();
     await expect(page).toHaveURL(/\/create\?template=floral$/);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-      'Your invitation is coming soon',
+      'Let’s create your invitation',
     );
   });
 
@@ -333,14 +333,11 @@ test.describe('site pages', () => {
     expect(homeCsp).toContain("frame-ancestors 'none'");
   });
 
-  test('published invitations credit Everlune with a link home', async ({ page }) => {
+  test('published invitations end with the couple, not an Everlune credit', async ({ page }) => {
     await page.goto('/i/layla-and-omar');
-    const credit = page.getByRole('contentinfo').filter({ hasText: 'Made with' });
-    await expect(credit).toContainText('Everlune');
-    await expect(credit.getByRole('link', { name: 'Create yours' })).toHaveAttribute(
-      'href',
-      '/?utm_source=invitation',
-    );
+    await expect(page.locator('[data-template]')).toBeVisible();
+    await expect(page.getByText('Made with')).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Create yours' })).toHaveCount(0);
   });
 
   test('the sample list lives at /samples', async ({ page }) => {
