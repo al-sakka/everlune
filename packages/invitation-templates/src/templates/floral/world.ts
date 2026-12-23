@@ -293,6 +293,39 @@ const storyLayers = (
     },
   ] as const;
 
+/**
+ * The story's opening print: the couple as children, side by side, with the paragraphs set
+ * beneath it on phones (beside it on wider screens). It stays while the paragraphs play and,
+ * when moments follow, floats away as they begin.
+ */
+const childhoodLayers = (
+  paragraphs: { from: number; to: number },
+  suffix: string,
+  leaves: boolean,
+) =>
+  [
+    {
+      id: `childhood${suffix}`,
+      box: {
+        // A 4:3 photograph inside the print's paper margins (floral.module.css `.window`).
+        landscape: { x: 30, y: 54, w: 30, aspect: 1.1 },
+        portrait: { x: 50, y: 35, w: 72, aspect: 1.1 },
+      },
+      enter: rise(0.02, paragraphs.from + 0.05, 8),
+      // Gone just before the first moment's print starts to rise (its beat opens at
+      // `paragraphs.to - 0.02` and it enters from 4% in), leaving together with the last page.
+      ...(leaves ? { exit: floatAway(paragraphs.to - 0.06, paragraphs.to - 0.015, 8) } : {}),
+      drift: { landscape: { y: -2, rotate: -0.5 }, portrait: { zoom: 0.03 } },
+    },
+    {
+      id: `para-under${suffix}`,
+      box: { landscape: { x: 69, y: 54, w: 38 }, portrait: { x: 50, y: 73, w: 86 } },
+      beats: { ...paragraphs, overlap: 0.22 },
+      enter: rise(0.08, 0.3, 7),
+      exit: floatAway(0.72, 0.92, 7),
+    },
+  ] as const;
+
 /** The couple: an optional introduction inside a wreath, then two portrait prints, in turn. */
 const couple = (withIntro: boolean) => {
   /** Without an introduction the portraits arrive straight away. */
@@ -410,6 +443,8 @@ export const floralWorld = defineScrollWorld({
         // Paragraphs are few, moments and milestones many: share the scene so beats pace evenly.
         ...storyLayers({ from: 0.05, to: 0.36 }, { from: 0.34, to: 0.9 }, ''),
         ...storyLayers({ from: 0.05, to: 0.88 }, { from: 0.05, to: 0.88 }, '-solo'),
+        ...childhoodLayers({ from: 0.05, to: 0.36 }, '', true),
+        ...childhoodLayers({ from: 0.05, to: 0.88 }, '-solo', false),
         ...petals(3),
       ],
     },

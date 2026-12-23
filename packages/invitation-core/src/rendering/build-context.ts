@@ -106,6 +106,7 @@ const resolveSection = (
       return {
         type: 'story',
         title: section.data.title ?? translate(messages, 'section.story.title'),
+        ...optional('childhood', section.data.childhood && image(section.data.childhood)),
         paragraphs: section.data.paragraphs,
         milestones: section.data.milestones.map((m) => ({
           label: m.label,

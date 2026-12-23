@@ -19,6 +19,7 @@
     "test:e2e": "pnpm --filter @everlune/web test:e2e",
     "bench": "vitest bench --run --reporter=verbose",
     "perf": "node scripts/perf/lighthouse.mjs",
+    "ai:childhood": "node scripts/generate-childhood-portrait.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test"

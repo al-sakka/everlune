@@ -164,6 +164,72 @@ test.describe('template examples', () => {
     expect(errors).toEqual([]);
   });
 
+  test('the story opens with the couple as children, the story told beneath the photo', async ({
+    page,
+  }, testInfo) => {
+    await openExample(page, '/showcase/floral');
+    const photo = page.getByAltText(
+      'Layla and Omar as children, sitting side by side on a garden bench',
+    );
+    await expect(photo).toHaveCount(1);
+    // Scroll to the story's rest point, where the photo and the first paragraph are on stage.
+    await page.evaluate(() => {
+      const world = document.querySelector<HTMLElement>('.sw-world');
+      const stage = world?.querySelector<HTMLElement>('.sw-stage');
+      const story = document.querySelector<HTMLElement>('[data-sw-scene="story"]');
+      if (!world || !stage || !story) throw new Error('no story');
+      const top = world.getBoundingClientRect().top + window.scrollY;
+      const rest = Number(story.dataset['swRest']);
+      window.scrollTo({ top: top + rest * stage.clientHeight, behavior: 'instant' });
+    });
+    const print = page.locator('[data-sw-scene="story"] [data-sw-layer^="childhood"]');
+    const text = page.locator('[data-sw-scene="story"] [data-sw-layer^="para-under"]').first();
+    await expect(text).toContainText('Long before we met');
+    await expect
+      .poll(() =>
+        print.evaluate((el) => Number(getComputedStyle(el.querySelector('.sw-in') ?? el).opacity)),
+      )
+      .toBeGreaterThan(0.95);
+    const [a, b] = await Promise.all([print.boundingBox(), text.boundingBox()]);
+    if (!a || !b) throw new Error('not laid out');
+    const viewport = page.viewportSize();
+    expect(a.y).toBeGreaterThanOrEqual(0);
+    if (testInfo.project.name === 'mobile') {
+      // Phones: the story is set beneath the print.
+      expect(b.y).toBeGreaterThanOrEqual(a.y + a.height - 1);
+      expect(b.y + b.height).toBeLessThanOrEqual(viewport?.height ?? Infinity);
+    } else {
+      // Wider screens: beside it.
+      expect(b.x).toBeGreaterThanOrEqual(a.x + a.width - 1);
+    }
+
+    // At the first moment's stop the childhood print has left: no print is stacked behind it.
+    await page.evaluate((portrait) => {
+      const world = document.querySelector<HTMLElement>('.sw-world');
+      const stage = world?.querySelector<HTMLElement>('.sw-stage');
+      const snap = document.querySelector<HTMLElement>(
+        '[data-sw-scene="story"] [data-sw-layer="snap"][data-sw-at]',
+      );
+      if (!world || !stage || !snap) throw new Error('no moment print');
+      const at = Number((snap.dataset['swAt'] ?? '').split(' ')[portrait ? 1 : 0]);
+      const top = world.getBoundingClientRect().top + window.scrollY;
+      window.scrollTo({ top: top + at * stage.clientHeight, behavior: 'instant' });
+    }, testInfo.project.name === 'mobile');
+    const seen = (el: Element) => {
+      let opacity = 1;
+      for (let node: Element | null = el; node; node = node.parentElement) {
+        opacity *= Number(getComputedStyle(node).opacity);
+      }
+      return opacity;
+    };
+    await expect
+      .poll(() =>
+        page.locator('[data-sw-scene="story"] [data-sw-layer="snap"] img').first().evaluate(seen),
+      )
+      .toBeGreaterThan(0.95);
+    expect(await photo.evaluate(seen)).toBeLessThan(0.02);
+  });
+
   test('switching between light and dark keeps the visitor at the same point in the story', async ({
     page,
   }) => {

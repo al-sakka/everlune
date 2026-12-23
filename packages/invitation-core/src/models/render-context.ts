@@ -74,6 +74,8 @@ export interface CoupleSection extends SectionBase<'couple'> {
 }
 
 export interface StorySection extends SectionBase<'story'> {
+  /** The couple as children, side by side; opens the story. */
+  readonly childhood?: ResolvedImage;
   readonly paragraphs: readonly string[];
   readonly milestones: readonly {
     readonly label: string;

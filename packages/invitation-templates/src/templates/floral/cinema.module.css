@@ -125,36 +125,6 @@
       animation: none;
     }
 
-    /*
-     * After the envelope, the card has already filled the screen: the titles settle quickly as
-     * it lifts, rather than starting a slow focus pull behind it.
-     */
-    :root[data-opened]
-      .page
-      :global(
-        :where(.sw-world[data-sw-motion='full'])
-          [data-sw-scene^='opening']
-          [data-sw-layer]:not([data-sw-decor])
-      ) {
-      animation-duration: 0.9s;
-      animation-delay: 0s;
-    }
-
-    :root[data-opened]
-      .page
-      :global([data-sw-scene^='opening'] [data-sw-layer='names']:not([data-sw-decor])) {
-      animation-duration: 1.2s;
-    }
-
-    :root[data-opened]
-      .page
-      :global(
-        [data-sw-scene^='opening']
-          :is([data-sw-layer='invite'], [data-sw-layer='meta']):not([data-sw-decor])
-      ) {
-      animation-delay: 0.2s;
-    }
-
     /* The lens: a zero-height sticky layer carrying a viewport-sized frame. */
     .lens {
       display: block;
