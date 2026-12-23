@@ -2,7 +2,6 @@ import { isNotFoundError } from '@everlune/invitation-core';
 import { InvitationView } from '@everlune/invitation-react';
 import type { Metadata, Viewport } from 'next';
 import { notFound } from 'next/navigation';
-import { MadeWith } from '@/components/MadeWith';
 import { invitationMetadata, invitationViewport, unavailableMetadata } from '@/lib/metadata';
 import { staticInvitationSlugs } from '@/lib/invitation-source';
 import { loadInvitation, reportInvitationError } from '@/lib/pipeline';
@@ -34,10 +33,5 @@ export default async function InvitationPage({ params }: PageProps) {
     throw new Error('Invitation unavailable');
   }
   const { context, template } = result.value;
-  return (
-    <>
-      <InvitationView context={context} template={template} />
-      <MadeWith context={context} />
-    </>
-  );
+  return <InvitationView context={context} template={template} />;
 }
