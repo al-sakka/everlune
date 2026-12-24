@@ -1,0 +1,283 @@
+/*
+ * Sign-in and payment pages. They sit inside the studio (Editor.module.css), so its midnight
+ * palette (--gold, --cream, --hairline…) applies. Paymob's form keeps its own light design, so it
+ * sits on a paper-white card rather than on the night sky.
+ */
+
+/* ---------------------------------------------------------------- progress */
+.progress {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.1rem;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  list-style: none;
+  font-size: 0.82rem;
+  color: var(--faint);
+}
+
+.progressStep {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.progressStep[data-state='current'] {
+  color: var(--cream);
+}
+
+.progressStep[data-state='done'] {
+  color: var(--muted);
+}
+
+.progressDot {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.4rem;
+  block-size: 1.4rem;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  font-size: 0.72rem;
+  line-height: 1;
+}
+
+.progressStep[data-state='current'] .progressDot {
+  border-color: transparent;
+  background: var(--shine);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.progressStep[data-state='done'] .progressDot {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+/* ------------------------------------------------------------------ sign in */
+.signInCard {
+  justify-items: stretch;
+}
+
+/* Google's sign-in branding: white button, the multicolour mark, "Continue with Google". */
+.google {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-block-size: 3.25rem;
+  padding: 0 1.5rem;
+  border: 1px solid #dadce0;
+  border-radius: 999px;
+  background: #fff;
+  color: #1f1f1f;
+  font-family: Roboto, var(--sans);
+  font-size: 1rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    background-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.google:hover {
+  background: #f8f9fa;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
+}
+
+.google:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+
+/* ------------------------------------------------------------------ payment */
+.page {
+  gap: 1.25rem;
+}
+
+.page > section {
+  inline-size: 100%;
+}
+
+.summary {
+  gap: 0.9rem;
+}
+
+.line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.item {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 1.4rem;
+  font-weight: 400;
+}
+
+.price {
+  margin: 0;
+  font-size: 1.05rem;
+  white-space: nowrap;
+}
+
+.included {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+
+.included li {
+  position: relative;
+  padding-inline-start: 1.5rem;
+}
+
+.included li::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 0.45em;
+  inset-inline-start: 0.2rem;
+  inline-size: 0.55rem;
+  block-size: 0.3rem;
+  border-block-end: 1.5px solid var(--gold);
+  border-inline-start: 1.5px solid var(--gold);
+  rotate: -45deg;
+}
+
+.total {
+  padding-block-start: 0.9rem;
+  border-block-start: 1px solid var(--hairline);
+  font-weight: 500;
+}
+
+.payCard {
+  display: grid;
+  gap: 0.75rem;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border-radius: calc(var(--radius) + 4px);
+  background: #fbf8f3;
+  color: #14163a;
+  color-scheme: light;
+}
+
+.payCard:has(> [role='alert']) {
+  border: 1px solid var(--hairline);
+  background: var(--glass);
+  color: var(--cream);
+  color-scheme: dark;
+}
+
+.status {
+  margin: 0;
+  font-size: 0.92rem;
+}
+
+.status:empty {
+  display: none;
+}
+
+.pixel {
+  min-block-size: 1px;
+}
+
+.pixel:empty {
+  display: none;
+}
+
+.skeleton {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.skeleton span {
+  display: block;
+  block-size: 3rem;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #efe9df 0%, #f7f3ec 50%, #efe9df 100%) 0 0 / 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+.skeleton span:last-child {
+  block-size: 3.25rem;
+  background-color: #e6dfd3;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton span {
+    animation: none;
+  }
+}
+
+.secure {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* ---------------------------------------------------------------- referral */
+.referralToggle {
+  justify-self: start;
+}
+
+.referral {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.referralRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.referralInput {
+  flex: 1 1 12rem;
+  inline-size: auto;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.referralInput::placeholder {
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.discount {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.6rem;
+  color: var(--muted);
+}
+
+.discount strong {
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--gold);
+}
+
+.line > [role='alert'] {
+  flex-basis: 100%;
+}
+
+.line:has(> [role='alert']) {
+  flex-wrap: wrap;
+}
+
+.freeCard {
+  justify-items: start;
+}

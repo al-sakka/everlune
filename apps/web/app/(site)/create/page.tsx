@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { StartForm } from '@/components/editor/StartForm';
 import styles from '@/components/editor/Editor.module.css';
 import { readDraft } from '@/lib/editor/draft';
 import { coupleNames } from '@/lib/editor/to-invitation';
 import { PRICE } from '@/lib/pricing';
-import { currentUser, draftCookie, editableInvitation } from '@/lib/server/request';
+import { listInvitations } from '@/lib/server/invitations';
+import { getPlatform } from '@/lib/server/platform';
+import { currentUser } from '@/lib/server/request';
 
 export const metadata: Metadata = {
   title: 'Create your invitation',
@@ -27,14 +28,15 @@ const NEEDS = [
   },
 ];
 
-export default async function CreatePage({
-  searchParams,
-}: {
-  searchParams: Promise<{ busy?: string }>;
-}) {
-  const [{ busy }, user, draft] = await Promise.all([searchParams, currentUser(), draftCookie()]);
-  const existing = draft ? await editableInvitation(draft.id) : null;
-  const names = existing ? coupleNames(readDraft(existing.invitation.draft)) : '';
+export default async function CreatePage() {
+  const user = await currentUser();
+  // A paid invitation that is not live yet: offer to continue it.
+  const existing = user
+    ? (await listInvitations((await getPlatform()).db, user.id)).find((item) => !item.publishedAt)
+    : undefined;
+  const names = existing ? coupleNames(readDraft(existing.draft)) : '';
+  // Signed out, Begin goes to sign-in first; then (or when signed in) to the payment.
+  const begin = user ? '/checkout' : '/sign-in?next=/checkout';
 
   return (
     <div className={styles['studio']}>
@@ -65,28 +67,27 @@ export default async function CreatePage({
         <p className={styles['eyebrow']}>Floral · {PRICE.label}</p>
         <h1 className={styles['welcomeTitle']}>Let’s create your invitation</h1>
         <p className={styles['lead']}>
-          About ten minutes. Everything saves as you go, so you can stop and come back whenever you
-          like.
+          Sign in, pay once, then about ten minutes of details. Everything saves as you go, so you
+          can stop and come back whenever you like.
         </p>
-        {busy && (
-          <p className={styles['error']} role="alert">
-            Too many new invitations from this connection. Please try again in a little while.
-          </p>
-        )}
         {existing ? (
           <div className={styles['resume']}>
             <p className={styles['hint']}>
               You have an invitation in progress{names ? ` for ${names}` : ''}.
             </p>
             <div className={styles['shareRow']}>
-              <Link className={styles['primary']} href={`/create/${existing.invitation.id}`}>
+              <Link className={styles['primary']} href={`/create/${existing.id}`}>
                 Continue where you left off
               </Link>
-              <StartForm label="Start a new one" fresh variant="secondary" />
+              <Link className={styles['secondary']} href={begin} prefetch={false}>
+                Start a new one
+              </Link>
             </div>
           </div>
         ) : (
-          <StartForm label="Begin" />
+          <Link className={styles['primary']} href={begin} prefetch={false}>
+            Begin
+          </Link>
         )}
         <h2 className={styles['needsTitle']}>What you’ll need</h2>
         <ul className={styles['needs']}>
@@ -98,7 +99,8 @@ export default async function CreatePage({
           ))}
         </ul>
         <p className={styles['note']}>
-          Nothing is shared until you publish. You can change everything afterwards.
+          {PRICE.label} for one invitation. Nothing is shared until you publish, and you can change
+          everything afterwards.
         </p>
       </main>
     </div>

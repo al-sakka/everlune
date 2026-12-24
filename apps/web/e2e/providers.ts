@@ -1,0 +1,25 @@
+/**
+ * Google sign-in and Paymob point at local stand-ins (e2e/mocks/providers.mjs), so the real
+ * sign-in and payment code runs without real accounts. playwright.config.ts passes these to the
+ * server (they override .env.local); the specs use them to sign Paymob notifications.
+ */
+export const MOCK_PORT = Number(process.env['E2E_MOCK_PORT'] ?? 3299);
+export const MOCKS = `http://localhost:${String(MOCK_PORT)}`;
+export const PAYMOB_HMAC_SECRET = 'e2e-paymob-hmac';
+export const CARD_INTEGRATION = 4001;
+
+export const PROVIDERS = {
+  GOOGLE_CLIENT_ID: 'e2e-google-client',
+  GOOGLE_CLIENT_SECRET: 'e2e-google-secret',
+  GOOGLE_AUTHORIZE_URL: `${MOCKS}/google/auth`,
+  GOOGLE_TOKEN_URL: `${MOCKS}/google/token`,
+  PAYMOB_API_BASE: `${MOCKS}/paymob`,
+  PAYMOB_SECRET_KEY: 'e2e-paymob-secret',
+  PAYMOB_PUBLIC_KEY: 'egy_pk_test_e2e',
+  PAYMOB_HMAC_SECRET,
+  PAYMOB_CARD_INTEGRATION_ID: String(CARD_INTEGRATION),
+  PAYMOB_APPLE_PAY_INTEGRATION_ID: '',
+  PAYMOB_GOOGLE_PAY_INTEGRATION_ID: '',
+  PAYMOB_API_KEY: '',
+  EVERLUNE_PUBLIC_URL: '',
+};

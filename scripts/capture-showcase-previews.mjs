@@ -27,7 +27,7 @@ const { values } = parseArgs({
   },
 });
 
-const outDir = join(root, 'apps/web/public/showcase-photos/previews');
+const outDir = join(root, 'apps/web/.site-photos/showcase-photos/previews'); // Not committed: upload with `node scripts/site-photos.mjs upload apps/web/.site-photos`.
 await mkdir(outDir, { recursive: true });
 
 const browser = await chromium.launch();

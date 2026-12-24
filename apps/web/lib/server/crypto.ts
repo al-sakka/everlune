@@ -13,7 +13,7 @@ const base64url = (bytes: Uint8Array): string =>
     .replace(/\//g, '_')
     .replace(/=+$/, '');
 
-/** A random secret (session tokens, editor keys): 32 bytes, URL-safe. */
+/** A random secret (session tokens, OAuth state and PKCE verifiers): 32 bytes, URL-safe. */
 export const randomToken = (): string => base64url(crypto.getRandomValues(new Uint8Array(32)));
 
 /** A random lowercase id, `length` characters of [a-z0-9] (unbiased). */
@@ -29,23 +29,19 @@ export const randomId = (length = 16): string => {
   return id;
 };
 
-/** A random six-digit code, zero-padded (unbiased). */
-export const randomCode = (): string => {
-  for (;;) {
-    const [value = 0] = crypto.getRandomValues(new Uint32Array(1));
-    // Reject the top sliver of the range so each code is equally likely.
-    if (value < 4_294_000_000) return String(value % 1_000_000).padStart(6, '0');
-  }
-};
-
 export const sha256 = async (value: string): Promise<string> =>
   hex(await crypto.subtle.digest('SHA-256', encoder.encode(value)));
 
-export const hmacSha256 = async (secret: string, value: string): Promise<string> => {
+/** PKCE's S256 code challenge (RFC 7636): base64url(SHA-256(verifier)). */
+export const pkceChallenge = async (verifier: string): Promise<string> =>
+  base64url(new Uint8Array(await crypto.subtle.digest('SHA-256', encoder.encode(verifier))));
+
+/** HMAC-SHA512 as lowercase hex (Paymob signs its payment notifications this way). */
+export const hmacSha512 = async (secret: string, value: string): Promise<string> => {
   const key = await crypto.subtle.importKey(
     'raw',
     encoder.encode(secret),
-    { name: 'HMAC', hash: 'SHA-256' },
+    { name: 'HMAC', hash: 'SHA-512' },
     false,
     ['sign'],
   );

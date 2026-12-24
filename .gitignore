@@ -23,3 +23,10 @@ reports/performance/raw/
 
 # Local stand-ins for D1/R2 (apps/web/lib/server/platform/local.ts)
 apps/web/.data/
+
+# Cloudflare build output and Wrangler's local state
+apps/web/.open-next/
+apps/web/.wrangler/
+
+# Site photos live in Cloudflare KV (scripts/site-photos.mjs); this is only a staging folder
+apps/web/.site-photos/

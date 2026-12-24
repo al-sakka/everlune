@@ -1,7 +1,7 @@
 {
   "name": "everlune",
   "private": true,
-  "description": "Everlune — wedding invitation platform monorepo",
+  "description": "Everlune \u2014 wedding invitation platform monorepo",
   "packageManager": "pnpm@12.30.1",
   "engines": {
     "node": ">=22.12.0"
@@ -22,7 +22,9 @@
     "ai:childhood": "node scripts/generate-childhood-portrait.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test"
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
+    "photos": "node scripts/site-photos.mjs",
+    "referrals": "node scripts/referrals.mjs"
   },
   "devDependencies": {
     "@eslint/js": "9.39.5",

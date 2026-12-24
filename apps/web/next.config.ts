@@ -1,4 +1,61 @@
 import type { NextConfig } from 'next';
+import { PHASE_DEVELOPMENT_SERVER } from 'next/constants';
+
+/**
+ * `next dev` connects to the real Cloudflare D1 database and KV photo store (Wrangler remote
+ * bindings, wrangler.jsonc), so photos and invitations made while developing are stored in the
+ * cloud. Set EVERLUNE_PLATFORM=local to work offline on the SQLite + files stand-in instead.
+ * Production builds don't start Wrangler: the deployed Worker provides the bindings itself.
+ */
+declare global {
+  var __everluneCloudflareDev: Promise<void> | undefined;
+}
+
+interface DevBindings {
+  readonly DB?: { prepare(query: string): { first(): Promise<unknown> } };
+}
+
+const answers = (query: Promise<unknown>, ms: number) =>
+  Promise.race([
+    query.then(() => true),
+    new Promise<boolean>((resolve) => setTimeout(resolve, ms, false)),
+  ]);
+
+/**
+ * Wrangler's remote connection drops the first request of each session (it never resolves),
+ * so a throwaway query goes first, retried until D1 answers, before any real request.
+ */
+const warmUp = async (env: DevBindings) => {
+  if (!env.DB) return;
+  for (let attempt = 0; attempt < 6; attempt += 1) {
+    if (await answers(env.DB.prepare('SELECT 1').first(), 5000)) return;
+  }
+  throw new Error('Cloudflare D1 did not answer within 30 seconds');
+};
+
+const connectCloudflareForDev = async () => {
+  if (process.env['EVERLUNE_PLATFORM'] === 'local') return;
+  const { getCloudflareContext, initOpenNextCloudflareForDev } =
+    await import('@opennextjs/cloudflare');
+  try {
+    await initOpenNextCloudflareForDev();
+    let env: DevBindings | undefined;
+    try {
+      // Only the process that serves requests holds the context (see the adapter's docs).
+      env = getCloudflareContext().env as DevBindings;
+    } catch {
+      return;
+    }
+    await warmUp(env);
+  } catch (error) {
+    console.warn(
+      '\n[everlune] Could not connect to Cloudflare D1/KV, so this dev server stores data locally in .data/.',
+      '\n  Check the CLOUDFLARE_API_TOKEN permissions (Workers Scripts, D1 and Workers KV Storage: Edit)',
+      'and the database_id in wrangler.jsonc, or set EVERLUNE_PLATFORM=local to silence this.',
+      `\n  ${error instanceof Error ? error.message : String(error)}\n`,
+    );
+  }
+};
 
 const isProduction = process.env.NODE_ENV === 'production';
 
@@ -20,6 +77,24 @@ const csp = [
   "form-action 'self'",
   "object-src 'none'",
 ].join('; ');
+
+/**
+ * The payment page also runs Paymob's Pixel SDK: its card fields are frames from Paymob, it calls
+ * Paymob's API, loads Google Pay's script and embeds its fonts as data URIs. Only that page is
+ * loosened, and only for Paymob and Google Pay.
+ */
+const checkoutCsp = csp
+  .replace(
+    "script-src 'self' 'unsafe-inline'",
+    "script-src 'self' 'unsafe-inline' https://pay.google.com",
+  )
+  .replace("font-src 'self'", "font-src 'self' data:")
+  .replace(
+    "connect-src 'self'",
+    "connect-src 'self' https://*.paymob.com https://pay.google.com https://google.com https://www.google.com",
+  )
+  .replace("form-action 'self'", "form-action 'self' https://*.paymob.com")
+  .concat('; frame-src https://*.paymob.com https://pay.google.com');
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
@@ -67,20 +142,24 @@ const nextConfig: NextConfig = {
           }
         : header,
     );
+    const checkoutSecurity = security.map((header) =>
+      header.key === 'Content-Security-Policy' ? { ...header, value: checkoutCsp } : header,
+    );
     return Promise.resolve([
-      { source: '/((?!embed/).*)', headers: security },
+      { source: '/((?!embed/|checkout$).*)', headers: security },
       { source: '/embed/:path*', headers: embedSecurity },
-      // `:file+` (not `*`): `/samples` itself is a page and must not be cached as immutable.
-      {
-        source: '/samples/:file+',
-        headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
-      },
-      {
-        source: '/showcase-photos/:file+',
-        headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
-      },
+      { source: '/checkout', headers: checkoutSecurity },
+      // Site photos (/samples/…, /showcase-photos/…, /templates/…) set their own caching:
+      // lib/server/site-photos.ts.
     ]);
   },
 };
 
-export default nextConfig;
+export default async function config(phase: string): Promise<NextConfig> {
+  // The config is evaluated more than once per dev server: connect once.
+  if (phase === PHASE_DEVELOPMENT_SERVER) {
+    globalThis.__everluneCloudflareDev ??= connectCloudflareForDev();
+    await globalThis.__everluneCloudflareDev;
+  }
+  return nextConfig;
+}

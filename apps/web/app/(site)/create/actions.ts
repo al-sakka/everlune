@@ -1,6 +1,5 @@
 'use server';
 
-import { email as emailSchema } from '@everlune/invitation-core';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import {
@@ -8,24 +7,14 @@ import {
   type DraftPortrait,
   draftMediaKeys,
   draftSchema,
-  emptyDraft,
   readDraft,
 } from '@/lib/editor/draft';
 import { displayNameOf } from '@/lib/editor/to-invitation';
 import { validateDraft, type FieldErrors } from '@/lib/editor/validate';
-import {
-  allow,
-  createSession,
-  deleteSession,
-  issueLoginCode,
-  normalizeEmail,
-  verifyLoginCode,
-} from '@/lib/server/auth';
-import { randomToken, sha256 } from '@/lib/server/crypto';
+import { deleteSession } from '@/lib/server/auth';
+import { type CheckoutSession, startCheckout } from '@/lib/server/checkout';
 import {
   checkSlug,
-  claimInvitation,
-  createInvitation,
   getInvitation,
   listMedia,
   publishInvitation,
@@ -35,20 +24,12 @@ import {
 } from '@/lib/server/invitations';
 import { getPlatform } from '@/lib/server/platform';
 import { ensurePortrait } from '@/lib/server/portrait';
-import type { SqlDatabase } from '@/lib/server/platform/types';
 import {
-  clearDraftCookie,
   clearSessionCookie,
-  clientAddress,
   currentUser,
-  draftCookie,
   editableInvitation,
   FIXTURE_IDS,
-  sendLoginCode,
   sessionToken,
-  setDraftCookie,
-  setSessionCookie,
-  signingSecret,
 } from '@/lib/server/request';
 import { pipeline } from '@/lib/pipeline';
 
@@ -57,51 +38,22 @@ import { pipeline } from '@/lib/pipeline';
  * public endpoints), validates its input and returns plain, serialisable results.
  */
 
-const HOUR = 60 * 60 * 1000;
-
-/** Starts a new invitation (or continues this browser's draft) and opens the editor. */
 /**
- * Per-address limits. Without a proxy address header (local development, tests) every visitor
- * shares one loopback address, so the limit is skipped; Cloudflare always sends cf-connecting-ip.
+ * Opens the payment for a new invitation (or resumes the one in progress). The browser's time
+ * zone becomes the new invitation's default. `referral`: omitted keeps the open payment's code,
+ * '' removes it, anything else applies that code.
  */
-const LOCAL_ADDRESSES = new Set(['local', '::1', '127.0.0.1', '::ffff:127.0.0.1']);
-
-const allowAddress = async (db: SqlDatabase, scope: string, limit: number) => {
-  const address = await clientAddress();
-  return LOCAL_ADDRESSES.has(address) || allow(db, `${scope}:${address}`, limit, HOUR, Date.now());
-};
-
-export async function startInvitation(formData: FormData): Promise<void> {
-  const timeZone = ((value) => (typeof value === 'string' ? value : ''))(formData.get('timeZone'));
-  const fresh = formData.get('fresh') === '1';
+export async function startCheckoutAction(
+  timeZone: string,
+  referral?: string,
+): Promise<CheckoutSession> {
   const user = await currentUser();
-  const existing = await draftCookie();
-  if (!fresh && existing && (await editableInvitation(existing.id)))
-    redirect(`/create/${existing.id}`);
-
-  const { db } = await getPlatform();
-  if (!(await allowAddress(db, 'start', 20))) {
-    redirect('/create?busy=1');
-  }
-  const draft = emptyDraft(/^[A-Za-z_]+\/[A-Za-z_]+$/.test(timeZone) ? timeZone : undefined);
-  if (user) {
-    const id = await createInvitation(db, {
-      draft,
-      ownerId: user.id,
-      editorKeyHash: null,
-      now: Date.now(),
-    });
-    redirect(`/create/${id}`);
-  }
-  const key = randomToken();
-  const id = await createInvitation(db, {
-    draft,
-    ownerId: null,
-    editorKeyHash: await sha256(key),
-    now: Date.now(),
+  if (!user) redirect('/sign-in?next=/checkout');
+  const zone = /^[A-Za-z_]+(?:\/[A-Za-z0-9_+-]+)+$/.test(timeZone) ? timeZone : undefined;
+  return startCheckout(user, {
+    ...(zone ? { timeZone: zone } : {}),
+    ...(typeof referral === 'string' ? { referral: referral.slice(0, 64) } : {}),
   });
-  await setDraftCookie(id, key);
-  redirect(`/create/${id}`);
 }
 
 export type SaveResult =
@@ -127,71 +79,6 @@ export async function saveDraftAction(id: string, input: unknown): Promise<SaveR
   const now = Date.now();
   await saveDraft((await getPlatform()).db, id, parsed.data, now);
   return { ok: true, savedAt: now };
-}
-
-export type CodeRequestResult =
-  { readonly ok: true } | { readonly ok: false; readonly message: string };
-
-export async function requestCodeAction(rawEmail: string): Promise<CodeRequestResult> {
-  const parsed = emailSchema.safeParse(normalizeEmail(rawEmail));
-  if (!parsed.success) return { ok: false, message: 'Enter a valid email address' };
-  const email = parsed.data;
-  const { db } = await getPlatform();
-  if (!(await allowAddress(db, 'code-ip', 20))) {
-    return { ok: false, message: 'Too many attempts. Please try again in a little while.' };
-  }
-  const issued = await issueLoginCode(db, {
-    email,
-    secret: await signingSecret(),
-    now: Date.now(),
-  });
-  if (!issued.ok) {
-    return issued.reason === 'too-soon'
-      ? { ok: false, message: 'We just sent you a code. Wait a few seconds before asking again.' }
-      : { ok: false, message: 'Too many codes requested. Please try again in an hour.' };
-  }
-  try {
-    await sendLoginCode(email, issued.code);
-  } catch (error) {
-    console.error(
-      '[everlune] sign-in email failed',
-      error instanceof Error ? error.message : error,
-    );
-    return { ok: false, message: 'We could not send the email. Please try again.' };
-  }
-  return { ok: true };
-}
-
-export type VerifyResult =
-  { readonly ok: true; readonly email: string } | { readonly ok: false; readonly message: string };
-
-/** Signs in and, if this browser has an anonymous draft, moves it to the account. */
-export async function verifyCodeAction(rawEmail: string, code: string): Promise<VerifyResult> {
-  const email = normalizeEmail(rawEmail);
-  const { db } = await getPlatform();
-  const result = await verifyLoginCode(db, {
-    email,
-    code: code.replace(/\s/g, ''),
-    secret: await signingSecret(),
-    now: Date.now(),
-  });
-  if (!result.ok) {
-    return {
-      ok: false,
-      message:
-        result.reason === 'invalid'
-          ? 'That code is not right. Check the email and try again.'
-          : 'That code has expired. Ask for a new one.',
-    };
-  }
-  const draft = await draftCookie();
-  if (draft) {
-    const access = await editableInvitation(draft.id);
-    if (access?.viaEditorKey) await claimInvitation(db, draft.id, result.user.id);
-    await clearDraftCookie();
-  }
-  await setSessionCookie(await createSession(db, result.user.id, Date.now()));
-  return { ok: true, email: result.user.email };
 }
 
 export async function signOutAction(): Promise<void> {
@@ -247,27 +134,28 @@ export type PublishResult =
       readonly url: string;
       readonly portrait: PortraitResult;
     }
-  | { readonly ok: false; readonly reason: 'sign-in' }
   | { readonly ok: false; readonly reason: 'invalid'; readonly errors: FieldErrors }
   | { readonly ok: false; readonly reason: 'slug'; readonly message: string }
   | { readonly ok: false; readonly reason: 'forbidden' | 'error'; readonly message: string };
 
 /**
- * Publishes the saved draft at `slug` (fixed after the first publish). Requires an account.
- * Photo dimensions are taken from the uploads themselves, never from the draft.
+ * Publishes the saved draft at `slug` (fixed after the first publish). Only the paid
+ * invitation's owner may. Photo dimensions are taken from the uploads, never from the draft.
  */
 export async function publishAction(
   id: string,
   requestedSlug: string,
   today: string,
 ): Promise<PublishResult> {
-  const user = await currentUser();
-  if (!user) return { ok: false, reason: 'sign-in' };
   const access = await editableInvitation(id);
-  if (!access)
-    return { ok: false, reason: 'forbidden', message: 'You cannot publish this invitation.' };
+  if (!access) {
+    return {
+      ok: false,
+      reason: 'forbidden',
+      message: 'You are signed out. Sign in again to publish your invitation.',
+    };
+  }
   const { db, media } = await getPlatform();
-  if (access.viaEditorKey) await claimInvitation(db, id, user.id);
 
   const slug = access.invitation.slug ?? requestedSlug;
   const problem = await checkSlug(db, slug, { exceptId: id, fixtureIds: FIXTURE_IDS });
