@@ -24,3 +24,25 @@ export const trackErrors = (page: Page): string[] => {
 
 export const hasHorizontalOverflow = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+
+/**
+ * Waits for the page's one-off animations (entrance fades, transitions) to finish, so an audit
+ * measures the colours a reader actually sees rather than a frame in the middle of a fade.
+ * Looping animations (spinners, scroll-linked effects) are left running.
+ */
+export const settleAnimations = (page: Page) =>
+  page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((animation) => {
+          const timing = animation.effect?.getComputedTiming();
+          return (
+            animation.timeline === document.timeline &&
+            timing?.iterations !== Infinity &&
+            animation.playState === 'running'
+          );
+        })
+        .map((animation) => animation.finished.catch(() => undefined)),
+    ),
+  );

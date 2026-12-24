@@ -129,13 +129,27 @@ export const planeVars = (
   };
 };
 
+/**
+ * Portrait compositions are drawn on a 390×844 phone stage. A phone browser with its toolbars
+ * showing leaves a shorter stage (about 390×660 in Safari on an iPhone 14) where positions,
+ * which are percentages of the height, draw closer together while width-sized prints keep
+ * their size, so they run into the text around them. Boxes marked `fitHeight` are therefore
+ * also capped by the stage height: never larger than on the reference stage.
+ */
+export const PORTRAIT_REFERENCE_ASPECT = 390 / 844;
+
 const boxVars = (prefix: 'l' | 'p', box: Box): Record<`--${string}`, string> => ({
+  ...(prefix === 'p' && box.fitHeight && box.aspect !== undefined
+    ? { '--sw-pk': num(PORTRAIT_REFERENCE_ASPECT) }
+    : {}),
   [`--sw-${prefix}x`]: num(box.x),
   [`--sw-${prefix}y`]: num(box.y),
   [`--sw-${prefix}w`]: num(box.w),
-  [`--sw-${prefix}h`]: box.h === undefined ? 'auto' : `${num(box.h)}%`,
-  [`--sw-${prefix}a`]: box.aspect === undefined ? 'auto' : num(box.aspect),
-  [`--sw-${prefix}r`]: num(box.rotate),
+  // Height, aspect and rotation are left out at their defaults (auto, auto, 0), which the
+  // stylesheet sets on every layer (css.ts LAYER_DEFAULTS); most layers use them.
+  ...(box.h === undefined ? {} : { [`--sw-${prefix}h`]: `${num(box.h)}%` }),
+  ...(box.aspect === undefined ? {} : { [`--sw-${prefix}a`]: num(box.aspect) }),
+  ...(box.rotate === 0 ? {} : { [`--sw-${prefix}r`]: num(box.rotate) }),
 });
 
 const staticAspect = (box: Box): string => {
@@ -252,11 +266,12 @@ const driftVars = (
     '--sw-dr-ease': easingCss(d.ease),
     '--sw-dr-lx': num(d.x / 2),
     '--sw-dr-ly': num(d.y / 2),
-    '--sw-dr-lz': num(d.zoom / 2),
+    // Zoom is left out at 0 (the stylesheet's default, see boxVars).
+    ...(d.zoom === 0 ? {} : { '--sw-dr-lz': num(d.zoom / 2) }),
     '--sw-dr-lr': num(d.rotate / 2),
     '--sw-dr-px': num(p.x / 2),
     '--sw-dr-py': num(p.y / 2),
-    '--sw-dr-pz': num(p.zoom / 2),
+    ...(p.zoom === 0 ? {} : { '--sw-dr-pz': num(p.zoom / 2) }),
     '--sw-dr-pr': num(p.rotate / 2),
   };
 };

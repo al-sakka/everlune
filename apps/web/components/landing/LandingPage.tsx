@@ -5,14 +5,12 @@ import { PRICE } from '@/lib/pricing';
 import {
   createHref,
   DEFAULT_SHOWCASE_TEMPLATE,
-  embedHref,
   SHOWCASE_TEMPLATES,
   showcaseHref,
 } from '@/lib/showcase-templates';
 import styles from './Landing.module.css';
 import { PhonePreview } from './PhonePreview';
 import { StickyCta } from './StickyCta';
-import { ThenNow } from './ThenNow';
 import { WhatsAppChat } from './WhatsAppChat';
 
 /** Opening frame of each style, captured from the real rendering (scripts/capture-showcase-previews.mjs). */
@@ -87,50 +85,26 @@ export function LandingPage({ whatsapp }: { readonly whatsapp?: string | undefin
               <Link href={createHref()} className={styles['primary']} prefetch={false}>
                 Create yours · {PRICE.label}
               </Link>
-              <Link href={showcaseHref(lead)} className={styles['secondary']}>
+              <Link href={showcaseHref(lead)} className={styles['textLink']}>
                 Watch a full example
               </Link>
             </div>
           </div>
           <div className={styles['heroVisual']}>
             <PhonePreview
-              // `?envelope`: the phone opens the invitation's envelope, as a guest would.
-              src={`${embedHref(lead)}?envelope`}
+              // The real invitation, recorded from its envelope to RSVP (scripts/record-showcase-tour.mjs).
+              video={`/showcase-photos/previews/${lead}-tour-v3.mp4`}
               poster={`/showcase-photos/previews/${lead}-envelope.webp`}
               label="Example invitation for Layla and Omar, playing on a phone"
             />
           </div>
         </section>
 
-        <section className={styles['section']} aria-labelledby="ai-title">
-          <div className={styles['split']}>
-            <div className={styles['splitCopy']}>
-              <p className={styles['eyebrow']}>From your photos</p>
-              <h2 id="ai-title" className={styles['title']}>
-                Then and now, in one story.
-              </h2>
-              <p className={styles['text']}>
-                Upload a few photos of the two of you. We imagine you as children and on your
-                wedding day, and your invitation opens with where it all began.
-              </p>
-              <p className={styles['note']}>Example images. Drag to compare.</p>
-            </div>
-            <ThenNow
-              then={{
-                src: '/showcase-photos/childhood-her.jpg',
-                alt: 'A little girl in a polka-dot dress',
-                label: '1996',
-              }}
-              now={{
-                src: '/showcase-photos/bride.jpg',
-                alt: 'A bride beneath a cloud of tulle veil',
-                label: '2027',
-              }}
-            />
-          </div>
-        </section>
-
-        <section id="templates" className={styles['section']} aria-labelledby="templates-title">
+        <section
+          id="templates"
+          className={`${styles['section']} ${styles['sectionAlt']}`}
+          aria-labelledby="templates-title"
+        >
           <p className={styles['eyebrow']}>Moods</p>
           <h2 id="templates-title" className={styles['title']}>
             Choose your mood.
@@ -154,7 +128,7 @@ export function LandingPage({ whatsapp }: { readonly whatsapp?: string | undefin
                   <span className={styles['cardBody']}>
                     <span className={styles['cardTitle']}>{style.name}</span>
                     <span className={styles['cardText']}>{STYLE_BLURBS[style.id]}</span>
-                    <span className={styles['cardAction']}>Watch the example →</span>
+                    <span className={styles['cardAction']}>Watch the example</span>
                   </span>
                 </Link>
               </li>
@@ -217,7 +191,7 @@ export function LandingPage({ whatsapp }: { readonly whatsapp?: string | undefin
           {whatsapp && (
             <a
               href={`https://wa.me/${whatsapp}`}
-              className={styles['secondary']}
+              className={styles['endLink']}
               rel="noopener noreferrer"
               target="_blank"
             >

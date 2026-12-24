@@ -50,13 +50,24 @@ const boxShape = z.strictObject({
    * proportions (circles, arches, portrait frames).
    */
   aspect: finite(0.2, 5).optional(),
+  /**
+   * Portrait compositions only, with `aspect`: on a stage shorter than the 390×844 phone the
+   * composition is drawn on (a phone browser with its toolbars showing), shrink with the height
+   * too, so a print never grows into the text above and below it. Leave it off for frames that
+   * text sits inside (wreaths, rings): the text keeps its size, so its frame must too.
+   */
+  fitHeight: z.boolean().default(false),
   /** Static rotation in degrees (mirrored in RTL). */
   rotate: finite(-45, 45).default(0),
 });
 
-export const boxSchema = boxShape.refine((box) => box.h === undefined || box.aspect === undefined, {
-  error: 'a box sets either h or aspect, not both',
-});
+export const boxSchema = boxShape
+  .refine((box) => box.h === undefined || box.aspect === undefined, {
+    error: 'a box sets either h or aspect, not both',
+  })
+  .refine((box) => !box.fitHeight || box.aspect !== undefined, {
+    error: 'fitHeight needs an aspect',
+  });
 
 /**
  * A value that may differ between the landscape (desktop, tablet landscape) and portrait

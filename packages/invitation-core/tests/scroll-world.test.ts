@@ -45,7 +45,7 @@ const definitionInput: ScrollWorldDefinitionInput = {
           id: 'photo',
           box: {
             landscape: { x: 70, y: 50, w: 30, h: 60 },
-            portrait: { x: 50, y: 35, w: 80, aspect: 0.8 },
+            portrait: { x: 50, y: 35, w: 80, aspect: 0.8, fitHeight: true },
           },
           exit: { preset: 'fade', from: 0.6, to: 0.9 },
           drift: { zoom: 0.1 },
@@ -124,6 +124,11 @@ describe('scroll-world definitions', () => {
     expect(
       invalid((d) => {
         d.scenes[0]!.layers![0]!.box = { x: 50, y: 50, w: 40, h: 40, aspect: 1 };
+      }).success,
+    ).toBe(false);
+    expect(
+      invalid((d) => {
+        d.scenes[0]!.layers![0]!.box = { x: 50, y: 50, w: 40, fitHeight: true };
       }).success,
     ).toBe(false);
     expect(
@@ -415,10 +420,19 @@ describe('compiled animation parameters', () => {
     const photo = layerStyle(opening.definition.layers[1]!, opening, timeline);
     expect(photo.vars).toMatchObject({
       '--sw-lh': '60%',
-      '--sw-la': 'auto',
       '--sw-pa': '0.8',
-      '--sw-ph': 'auto',
+      // A print marked fitHeight is also capped by the stage height in portrait.
+      '--sw-pk': '0.4621',
     });
+    // Defaults (auto height and aspect, no rotation) come from the stylesheet, not the layer.
+    for (const name of ['--sw-la', '--sw-ph', '--sw-lr', '--sw-pr']) {
+      expect(photo.vars[name as `--${string}`]).toBeUndefined();
+      expect(SCROLL_WORLD_CSS).toContain(`${name}:${name.endsWith('r') ? '0' : 'auto'}`);
+    }
+    // Only there: not in landscape, nor for boxes without it.
+    expect(photo.vars['--sw-lk']).toBeUndefined();
+    const title = layerStyle(opening.definition.layers[0]!, opening, timeline);
+    expect(title.vars['--sw-pk']).toBeUndefined();
     expect(photo.exit).toBe('move');
     expect(photo.drift).toBe(true);
     expect(photo.vars['--sw-dr-lz']).toBe('0.05');
@@ -477,7 +491,7 @@ describe('engine stylesheet', () => {
     const style = layerStyle(
       {
         id: 'r',
-        box: { x: 1, y: 1, w: 1, rotate: 0 },
+        box: { x: 1, y: 1, w: 1, rotate: 0, fitHeight: false },
         enter: { portrait: { preset: 'rise', from: 0.5, to: 1, ease: 'gentle' } },
       },
       timeline.scenes[0]!,
@@ -540,7 +554,7 @@ describe('engine stylesheet', () => {
     const enterMove = layerStyle(
       {
         id: 'x',
-        box: { x: 1, y: 1, w: 1, rotate: 0 },
+        box: { x: 1, y: 1, w: 1, rotate: 0, fitHeight: false },
         enter: { preset: 'rise', from: 0, to: 0.5, ease: 'gentle' },
         exit: { preset: 'iris', from: 0.6, to: 1, ease: 'gentle' },
       },
@@ -562,7 +576,7 @@ describe('engine stylesheet', () => {
       const responsive = layerStyle(
         {
           id: 'r',
-          box: { x: 1, y: 1, w: 1, rotate: 0 },
+          box: { x: 1, y: 1, w: 1, rotate: 0, fitHeight: false },
           enter: { portrait: enter },
           exit: { landscape: exit, portrait: exit },
         },

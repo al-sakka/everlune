@@ -1,7 +1,7 @@
 /*
- * Sign-in and payment pages. They sit inside the studio (Editor.module.css), so its midnight
- * palette (--gold, --cream, --hairline…) applies. Paymob's form keeps its own light design, so it
- * sits on a paper-white card rather than on the night sky.
+ * Sign-in and payment pages. They sit inside the studio (Editor.module.css), so its light
+ * palette (--gold is the accent blue, --cream the text, --hairline…) applies. Paymob's form
+ * keeps its own design, on a plain white card.
  */
 
 /* ---------------------------------------------------------------- progress */
@@ -112,13 +112,18 @@
 .item {
   margin: 0;
   font-family: var(--serif);
-  font-size: 1.4rem;
-  font-weight: 400;
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
 
 .price {
   margin: 0;
   font-size: 1.05rem;
+  white-space: nowrap;
+}
+
+.amount {
   white-space: nowrap;
 }
 
@@ -160,8 +165,9 @@
   gap: 0.75rem;
   padding: clamp(1rem, 3vw, 1.5rem);
   border-radius: calc(var(--radius) + 4px);
-  background: #fbf8f3;
-  color: #14163a;
+  border: 1px solid var(--hairline);
+  background: #fff;
+  color: #1d1d1f;
   color-scheme: light;
 }
 
@@ -169,7 +175,6 @@
   border: 1px solid var(--hairline);
   background: var(--glass);
   color: var(--cream);
-  color-scheme: dark;
 }
 
 .status {
@@ -198,13 +203,13 @@
   display: block;
   block-size: 3rem;
   border-radius: 12px;
-  background: linear-gradient(90deg, #efe9df 0%, #f7f3ec 50%, #efe9df 100%) 0 0 / 200% 100%;
+  background: linear-gradient(90deg, #f0f0f3 0%, #f8f8fa 50%, #f0f0f3 100%) 0 0 / 200% 100%;
   animation: shimmer 1.4s linear infinite;
 }
 
 .skeleton span:last-child {
   block-size: 3.25rem;
-  background-color: #e6dfd3;
+  background-color: #e8e8ed;
 }
 
 @keyframes shimmer {

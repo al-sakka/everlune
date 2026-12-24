@@ -54,7 +54,7 @@ const zoomThrough = (strength: number, y: number, length = 0.8) =>
 
 const head = { landscape: { x: 50, y: 13, w: 64 }, portrait: { x: 50, y: 10, w: 88 } } as const;
 
-/** Descending "garden path" camera, softer on phones. */
+/** Descending "garden path" camera. */
 const descend = (amount: number, zoom = 0) =>
   ({
     landscape: {
@@ -63,8 +63,8 @@ const descend = (amount: number, zoom = 0) =>
       ease: 'linear',
     },
     portrait: {
-      from: { y: -amount / 3, zoom: 1 + zoom },
-      to: { y: amount / 3, zoom: 1 },
+      from: { y: -amount / 2, zoom: 1 + zoom },
+      to: { y: amount / 2, zoom: 1 },
       ease: 'linear',
     },
   }) as const;
@@ -72,7 +72,7 @@ const descend = (amount: number, zoom = 0) =>
 /**
  * Falling petals: a handful of small shapes on the front plane, each drifting down with its own
  * spin. They keep to the side margins, alternating sides, with only a slight sway, so they never
- * cross the text. Deterministic positions (no randomness), fewer on phones.
+ * cross the text. Deterministic positions (no randomness).
  */
 export const PETALS = 4;
 const petals = (seed: number) =>
@@ -89,18 +89,17 @@ const petals = (seed: number) =>
         landscape: { x: edge(2 + (k % 6)), y, w, aspect: 0.7 },
         portrait: { x: edge(2 + (k % 2)), y, w, aspect: 0.7 },
       },
-      ...(index >= 3 ? { hide: 'portrait' as const } : {}),
       drift: {
         landscape: {
-          x: sway * 2,
-          y: 34 + (k % 4) * 8,
-          rotate: 40 + (k % 6) * 8,
+          x: sway * 3,
+          y: 42 + (k % 4) * 9,
+          rotate: 60 + (k % 6) * 10,
           ease: 'linear' as const,
         },
         portrait: {
-          x: sway,
-          y: 22 + (k % 4) * 5,
-          rotate: 40 + (k % 6) * 8,
+          x: sway * 2,
+          y: 32 + (k % 4) * 7,
+          rotate: 60 + (k % 6) * 10,
           ease: 'linear' as const,
         },
       },
@@ -116,7 +115,7 @@ const branches = [
       portrait: { x: 14, y: 6, w: 70, aspect: 1.78, rotate: 20 },
     },
     exit: { preset: 'slide-start', from: 0.08, to: 0.75, ease: 'in', amount: 30 },
-    drift: { rotate: 6, y: -2 },
+    drift: { rotate: 9, y: -3 },
   },
   {
     id: 'branch-2',
@@ -125,7 +124,7 @@ const branches = [
       portrait: { x: 88, y: 5, w: 62, aspect: 1.78, rotate: -24 },
     },
     exit: { preset: 'slide-end', from: 0.06, to: 0.7, ease: 'in', amount: 30 },
-    drift: { rotate: -6, y: -2 },
+    drift: { rotate: -9, y: -3 },
   },
   {
     id: 'branch-3',
@@ -134,7 +133,7 @@ const branches = [
       portrait: { x: 10, y: 99, w: 58, aspect: 1.78, rotate: 12 },
     },
     exit: { preset: 'slide-start', from: 0.1, to: 0.8, ease: 'in', amount: 30 },
-    drift: { rotate: -5, y: 2 },
+    drift: { rotate: -8, y: 3 },
   },
   {
     id: 'branch-4',
@@ -143,7 +142,7 @@ const branches = [
       portrait: { x: 90, y: 100, w: 60, aspect: 1.78, rotate: -10 },
     },
     exit: { preset: 'slide-end', from: 0.12, to: 0.8, ease: 'in', amount: 30 },
-    drift: { rotate: 5, y: 2 },
+    drift: { rotate: 8, y: 3 },
   },
 ] as const;
 
@@ -179,7 +178,7 @@ const opening = (withPhoto: boolean) =>
               box: {
                 landscape: { x: 33, y: 52, w: 27, aspect: 0.74 },
                 // On phones the print leaves the lower half to the type, which stacks below it.
-                portrait: { x: 50, y: 26, w: 54, aspect: 0.78 },
+                portrait: { x: 50, y: 26, w: 54, aspect: 0.78, fitHeight: true },
               },
               drift: { zoom: 0.06, y: -1 },
             },
@@ -248,7 +247,7 @@ const storyLayers = (
   [
     {
       id: `para${suffix}`,
-      box: { landscape: { x: 50, y: 56, w: 46 }, portrait: { x: 50, y: 55, w: 86 } },
+      box: { landscape: { x: 50, y: 56, w: 46 }, portrait: { x: 50, y: 55, w: 72 } },
       beats: { ...paragraphs, overlap: 0.22 },
       enter: rise(0.08, 0.3, 7),
       exit: floatAway(0.72, 0.92, 7),
@@ -262,11 +261,11 @@ const storyLayers = (
       beats: { ...milestones, overlap: 0.22 },
       enter: { preset: 'iris', from: 0, to: 0.3, ease: 'out' },
       exit: fadeOut(0.76, 0.96),
-      drift: { rotate: 30 },
+      drift: { rotate: 45 },
     },
     {
       id: `milestone${suffix}`,
-      box: { landscape: { x: 50, y: 58, w: 46 }, portrait: { x: 50, y: 58, w: 86 } },
+      box: { landscape: { x: 50, y: 58, w: 46 }, portrait: { x: 50, y: 58, w: 72 } },
       beats: { ...milestones, overlap: 0.22 },
       enter: rise(0.16, 0.38, 7),
       exit: floatAway(0.72, 0.92, 7),
@@ -277,16 +276,16 @@ const storyLayers = (
       id: `snap${suffix}`,
       box: {
         landscape: { x: 32, y: 56, w: 23, aspect: 0.78 },
-        portrait: { x: 50, y: 39, w: 56, aspect: 0.8 },
+        portrait: { x: 50, y: 39, w: 56, aspect: 0.8, fitHeight: true },
       },
       beats: { ...milestones, overlap: 0.22 },
       enter: rise(0.04, 0.32, 8),
       exit: floatAway(0.72, 0.94, 8),
-      drift: { landscape: { y: -3, rotate: -1.5 }, portrait: { zoom: 0.03 } },
+      drift: { landscape: { y: -3, rotate: -1.5 }, portrait: { zoom: 0.05 } },
     },
     {
       id: `moment${suffix}`,
-      box: { landscape: { x: 66, y: 56, w: 36 }, portrait: { x: 50, y: 71, w: 86 } },
+      box: { landscape: { x: 66, y: 56, w: 36 }, portrait: { x: 50, y: 71, w: 72 } },
       beats: { ...milestones, overlap: 0.22 },
       enter: rise(0.16, 0.38, 7),
       exit: floatAway(0.72, 0.92, 7),
@@ -309,17 +308,17 @@ const childhoodLayers = (
       box: {
         // A 4:3 photograph inside the print's paper margins (floral.module.css `.window`).
         landscape: { x: 30, y: 54, w: 30, aspect: 1.1 },
-        portrait: { x: 50, y: 35, w: 72, aspect: 1.1 },
+        portrait: { x: 50, y: 35, w: 72, aspect: 1.1, fitHeight: true },
       },
       enter: rise(0.02, paragraphs.from + 0.05, 8),
       // Gone just before the first moment's print starts to rise (its beat opens at
       // `paragraphs.to - 0.02` and it enters from 4% in), leaving together with the last page.
       ...(leaves ? { exit: floatAway(paragraphs.to - 0.06, paragraphs.to - 0.015, 8) } : {}),
-      drift: { landscape: { y: -2, rotate: -0.5 }, portrait: { zoom: 0.03 } },
+      drift: { landscape: { y: -2, rotate: -0.5 }, portrait: { zoom: 0.05 } },
     },
     {
       id: `para-under${suffix}`,
-      box: { landscape: { x: 69, y: 54, w: 38 }, portrait: { x: 50, y: 73, w: 86 } },
+      box: { landscape: { x: 69, y: 54, w: 38 }, portrait: { x: 50, y: 73, w: 72 } },
       beats: { ...paragraphs, overlap: 0.22 },
       enter: rise(0.08, 0.3, 7),
       exit: floatAway(0.72, 0.92, 7),
@@ -354,7 +353,7 @@ const couple = (withIntro: boolean) => {
               },
               enter: bloom(0.02, 0.2, 0.3),
               exit: { preset: 'zoom-out', from: 0.3, to: 0.4, ease: 'in', amount: 0.6 },
-              drift: { rotate: 12 },
+              drift: { rotate: 18 },
             },
             {
               id: 'intro',
@@ -374,18 +373,18 @@ const couple = (withIntro: boolean) => {
         id: 'photo-1',
         box: {
           landscape: { x: 29, y: 40, w: 18, aspect: 0.74 },
-          portrait: { x: 50, y: 33, w: 56, aspect: 0.76 },
+          portrait: { x: 50, y: 35.5, w: 56, aspect: 0.76, fitHeight: true },
         },
         enter: {
           landscape: rise(o(0.36), o(0.52), 8),
           portrait: rise(o(0.33), o(0.41), 8),
         },
         exit: { portrait: floatAway(o(0.55), o(0.61), 8) },
-        drift: { landscape: { y: -2, rotate: -1.5 }, portrait: { zoom: 0.03 } },
+        drift: { landscape: { y: -2, rotate: -1.5 }, portrait: { zoom: 0.05 } },
       },
       {
         id: 'about-1',
-        box: { landscape: { x: 29, y: 77, w: 30 }, portrait: { x: 50, y: 74, w: 88 } },
+        box: { landscape: { x: 29, y: 77, w: 30 }, portrait: { x: 50, y: 70, w: 88 } },
         enter: { landscape: rise(o(0.4), o(0.54)), portrait: rise(o(0.35), o(0.43)) },
         exit: { portrait: floatAway(o(0.55), o(0.61)) },
       },
@@ -393,17 +392,17 @@ const couple = (withIntro: boolean) => {
         id: 'photo-2',
         box: {
           landscape: { x: 71, y: 40, w: 18, aspect: 0.74 },
-          portrait: { x: 50, y: 33, w: 56, aspect: 0.76 },
+          portrait: { x: 50, y: 35.5, w: 56, aspect: 0.76, fitHeight: true },
         },
         enter: {
           landscape: rise(o(0.4), o(0.56), 8),
           portrait: rise(o(0.6), o(0.68), 8),
         },
-        drift: { landscape: { y: 2, rotate: 1.5 }, portrait: { zoom: 0.03 } },
+        drift: { landscape: { y: 2, rotate: 1.5 }, portrait: { zoom: 0.05 } },
       },
       {
         id: 'about-2',
-        box: { landscape: { x: 71, y: 77, w: 30 }, portrait: { x: 50, y: 74, w: 88 } },
+        box: { landscape: { x: 71, y: 77, w: 30 }, portrait: { x: 50, y: 70, w: 88 } },
         enter: { landscape: rise(o(0.44), o(0.58)), portrait: rise(o(0.62), o(0.7)) },
       },
       ...petals(2),
@@ -436,7 +435,8 @@ export const floralWorld = defineScrollWorld({
           id: 'path',
           box: {
             landscape: { x: 15, y: 50, w: 22, h: 150 },
-            portrait: { x: 10, y: 50, w: 40, h: 150 },
+            // In the margin: the captions (72% wide) never cross its curves.
+            portrait: { x: 0, y: 50, w: 40, h: 150 },
           },
         },
         { id: 'heading', box: head, enter: fadeIn(0, 0.06) },
@@ -467,7 +467,7 @@ export const floralWorld = defineScrollWorld({
             portrait: { x: 50, y: 50, w: 80, aspect: 1 },
           },
           enter: bloom(0.02, 0.3, 0.35),
-          drift: { rotate: 24 },
+          drift: { rotate: 36 },
         },
         {
           id: 'heading',
@@ -566,7 +566,7 @@ export const floralWorld = defineScrollWorld({
           id: 'window-a',
           box: {
             landscape: { x: 32, y: 55, w: 25, aspect: 0.72 },
-            portrait: { x: 36, y: 38, w: 60, aspect: 0.72 },
+            portrait: { x: 36, y: 38, w: 60, aspect: 0.72, fitHeight: true },
           },
           beats: { from: 0.12, to: 0.78, overlap: 0.2 },
           enter: rise(0, 0.3, 8),
@@ -577,7 +577,7 @@ export const floralWorld = defineScrollWorld({
           id: 'window-b',
           box: {
             landscape: { x: 68, y: 52, w: 22, aspect: 0.72 },
-            portrait: { x: 64, y: 70, w: 54, aspect: 0.72 },
+            portrait: { x: 64, y: 70, w: 54, aspect: 0.72, fitHeight: true },
           },
           beats: { from: 0.14, to: 0.8, overlap: 0.2 },
           enter: rise(0, 0.3, 8),
@@ -603,7 +603,7 @@ export const floralWorld = defineScrollWorld({
             portrait: { x: 50, y: 37, w: 108, aspect: 1 },
           },
           enter: bloom(0.02, 0.36, 0.4),
-          drift: { rotate: 10 },
+          drift: { rotate: 15 },
         },
         {
           id: 'reply',
@@ -612,7 +612,8 @@ export const floralWorld = defineScrollWorld({
         },
         {
           id: 'closing',
-          box: { landscape: { x: 50, y: 81, w: 56 }, portrait: { x: 50, y: 81, w: 88 } },
+          // On phones, clear of the music button in the bottom corner, even on a short screen.
+          box: { landscape: { x: 50, y: 81, w: 56 }, portrait: { x: 50, y: 76, w: 88 } },
           enter: rise(0.24, 0.5),
         },
         ...petals(8),

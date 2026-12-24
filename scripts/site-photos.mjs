@@ -9,6 +9,7 @@
  *   node scripts/site-photos.mjs upload <folder>   # every photo under <folder>, keyed by its path
  *   node scripts/site-photos.mjs pull [folder]      # download them all (default apps/web/.site-photos)
  *   node scripts/site-photos.mjs list
+ *   node scripts/site-photos.mjs delete <path>...    # e.g. /showcase-photos/previews/old.mp4
  *
  * Give a changed photo a new file name: photos are served with a one-year immutable cache.
  * Reads CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN from the environment or apps/web/.env.local.
@@ -32,6 +33,7 @@ const TYPES = {
   '.avif': 'image/avif',
   '.gif': 'image/gif',
   '.svg': 'image/svg+xml',
+  '.mp4': 'video/mp4',
 };
 
 const account = process.env.CLOUDFLARE_ACCOUNT_ID;
@@ -132,10 +134,30 @@ const list = async () => {
   console.log(`${keys.length} site photos.`);
 };
 
-const [command, folder] = process.argv.slice(2);
-const commands = { upload, pull, list };
+/** Removes photos no page uses any more, by their site path. */
+const remove = async (...paths) => {
+  if (paths.length === 0) throw new Error('Usage: delete <path>...');
+  const ns = await namespaceId();
+  const keys = paths.map((path) => `${PREFIX}${path.replace(/^\//, '')}`);
+  const existing = new Set((await listKeys(ns)).map(({ name }) => name));
+  const missing = keys.filter((key) => !existing.has(key));
+  if (missing.length > 0) throw new Error(`Not found: ${missing.join(', ')}`);
+  await json(
+    await fetch(`${api}/${ns}/bulk/delete`, {
+      method: 'POST',
+      headers: { ...auth, 'Content-Type': 'application/json' },
+      body: JSON.stringify(keys),
+    }),
+  );
+  for (const key of keys) console.log(`deleted  /${key.slice(PREFIX.length)}`);
+};
+
+const [command, ...args] = process.argv.slice(2);
+const commands = { upload, pull, list, delete: remove };
 if (!commands[command]) {
-  console.error('Usage: node scripts/site-photos.mjs upload <folder> | pull [folder] | list');
+  console.error(
+    'Usage: node scripts/site-photos.mjs upload <folder> | pull [folder] | list | delete <path>...',
+  );
   process.exit(2);
 }
-await commands[command](folder);
+await commands[command](...args);

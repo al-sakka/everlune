@@ -1,4 +1,5 @@
 import 'server-only';
+import { byteRange } from './byte-range';
 import { getPlatform, usesCloudflare } from './platform';
 import type { ObjectBucket, StoredObject } from './platform/types';
 
@@ -24,10 +25,12 @@ const TYPES: Readonly<Record<string, string>> = {
   webp: 'image/webp',
   avif: 'image/avif',
   gif: 'image/gif',
+  mp4: 'video/mp4',
 };
 
-/** Lowercase path segments of letters, digits, dashes and underscores, ending in a photo type. */
-const SAFE_PATH = /^(?:[a-z0-9][a-z0-9_-]*\/)*[a-z0-9][a-z0-9._-]*\.(?:jpe?g|png|webp|avif|gif)$/i;
+/** Lowercase path segments of letters, digits, dashes and underscores, ending in a known type. */
+const SAFE_PATH =
+  /^(?:[a-z0-9][a-z0-9_-]*\/)*[a-z0-9][a-z0-9._-]*\.(?:jpe?g|png|webp|avif|gif|mp4)$/i;
 
 const notFound = () => new Response('Not found', { status: 404 });
 
@@ -99,10 +102,44 @@ const read = async (media: ObjectBucket, key: string, type: string) => {
   return (await cacheFromCloud(media, key, type)) ? media.get(key) : null;
 };
 
+const CACHE = 'public, max-age=31536000, immutable';
+
 /**
- * Serves `/<path>` from `site/<path>`. Photo names never change, so they are cached for a year.
+ * A video answers byte ranges: Safari on iPhone asks for one before it plays anything, and
+ * refuses a video served without them.
  */
-export const serveSitePhoto = async (segments: readonly string[]): Promise<Response> => {
+const serveVideo = async (object: StoredObject, type: string, range: string | null) => {
+  const bytes = new Uint8Array(await new Response(object.body).arrayBuffer());
+  const size = bytes.byteLength;
+  const wanted = byteRange(range, size);
+  const common = { 'Content-Type': type, 'Accept-Ranges': 'bytes', 'Cache-Control': CACHE };
+  if (wanted === 'unsatisfiable') {
+    return new Response(null, {
+      status: 416,
+      headers: { ...common, 'Content-Range': `bytes */${String(size)}` },
+    });
+  }
+  if (!wanted) {
+    return new Response(bytes, { headers: { ...common, 'Content-Length': String(size) } });
+  }
+  const { start, end } = wanted;
+  return new Response(bytes.slice(start, end + 1), {
+    status: 206,
+    headers: {
+      ...common,
+      'Content-Length': String(end - start + 1),
+      'Content-Range': `bytes ${String(start)}-${String(end)}/${String(size)}`,
+    },
+  });
+};
+
+/**
+ * Serves `/<path>` from `site/<path>`. File names never change, so they are cached for a year.
+ */
+export const serveSitePhoto = async (
+  segments: readonly string[],
+  request?: Request,
+): Promise<Response> => {
   const path = segments.join('/');
   if (!SAFE_PATH.test(path)) return notFound();
   const type = TYPES[path.slice(path.lastIndexOf('.') + 1).toLowerCase()];
@@ -110,11 +147,14 @@ export const serveSitePhoto = async (segments: readonly string[]): Promise<Respo
   const { media } = await getPlatform();
   const object: StoredObject | null = await read(media, `${PREFIX}${path}`, type);
   if (!object) return notFound();
+  if (type.startsWith('video/')) {
+    return serveVideo(object, type, request?.headers.get('range') ?? null);
+  }
   return new Response(object.body, {
     headers: {
       'Content-Type': type,
       ...(object.size > 0 ? { 'Content-Length': String(object.size) } : {}),
-      'Cache-Control': 'public, max-age=31536000, immutable',
+      'Cache-Control': CACHE,
     },
   });
 };

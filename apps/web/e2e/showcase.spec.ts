@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { hasHorizontalOverflow, trackErrors } from './helpers';
+import { hasHorizontalOverflow, settleAnimations, trackErrors } from './helpers';
 
 /** Position as a fraction of the scroll world, the unit the switcher preserves. */
 const worldProgress = (page: Page) =>
@@ -40,6 +40,7 @@ const audit = async (page: Page, url: string) => {
   if (url.startsWith('/showcase/')) await openExample(page, url);
   else await page.goto(url);
   await page.evaluate(() => document.fonts.ready);
+  await settleAnimations(page);
   const results = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
     .analyze();
@@ -67,19 +68,28 @@ test.describe('homepage', () => {
     expect(errors).toEqual([]);
   });
 
-  test('the phone plays the real invitation: envelope, then scene to scene', async ({ page }) => {
+  test('the phone plays the real invitation, recorded from the envelope to RSVP', async ({
+    page,
+    request,
+  }) => {
     const errors = trackErrors(page);
     await page.goto('/');
-    const frame = page.locator('iframe[src="/embed/floral?envelope"]');
-    await expect(frame).toHaveAttribute('data-ready', 'true', { timeout: 15_000 });
-    const inFrame = page.frameLocator('iframe[src="/embed/floral?envelope"]');
-    // It opens with the envelope, which the phone opens itself.
-    await expect(inFrame.getByRole('dialog')).toBeVisible();
-    await expect(inFrame.getByRole('dialog')).toHaveCount(0, { timeout: 10_000 });
-    // Then the story glides on (slowly, holding on each moment).
-    const scrollOf = () =>
-      frame.evaluate((el: HTMLIFrameElement) => el.contentWindow?.scrollY ?? 0);
-    await expect.poll(scrollOf, { timeout: 15_000 }).toBeGreaterThan(100);
+    const video = page.locator('video[src="/showcase-photos/previews/floral-tour-v3.mp4"]');
+    // Inline, silent and looping: what iPhones need to play it in the page by themselves.
+    await expect(video).toHaveAttribute('playsinline', '');
+    await expect(video).toHaveAttribute('loop', '');
+    expect(await video.evaluate((el: HTMLVideoElement) => el.muted)).toBe(true);
+    await expect(video).toHaveAttribute('data-ready', 'true', { timeout: 15_000 });
+    await expect
+      .poll(() => video.evaluate((el: HTMLVideoElement) => el.currentTime), { timeout: 10_000 })
+      .toBeGreaterThan(1);
+    // Safari asks for byte ranges before it plays a video.
+    const range = await request.get('/showcase-photos/previews/floral-tour-v3.mp4', {
+      headers: { Range: 'bytes=0-1' },
+    });
+    expect(range.status()).toBe(206);
+    expect(range.headers()['content-range']).toMatch(/^bytes 0-1\/\d+$/);
+    expect((await range.body()).length).toBe(2);
     expect(errors).toEqual([]);
   });
 
@@ -90,18 +100,9 @@ test.describe('homepage', () => {
     const page = await context.newPage();
     await page.goto('/');
     await page.waitForTimeout(3000);
-    await expect(page.locator('iframe')).toHaveCount(0);
+    await expect(page.locator('video')).toHaveCount(0);
     await expect(page.getByAltText(/Example invitation for Layla and Omar/)).toBeVisible();
     await context.close();
-  });
-
-  test('the then-and-now slider works with the keyboard', async ({ page }) => {
-    await page.goto('/');
-    const slider = page.getByRole('slider', { name: 'Compare 1996 and 2027' });
-    await slider.focus();
-    await page.keyboard.press('ArrowLeft');
-    await page.keyboard.press('ArrowLeft');
-    await expect(slider).toHaveValue('48');
   });
 
   test('light and dark cards open each full example', async ({ page }) => {
@@ -274,25 +275,21 @@ test.describe('template examples', () => {
     expect(errors).toEqual([]);
   });
 
-  test('the example ends with a call to create one', async ({ page }) => {
+  test('the example ends on its final scene, with the call to action still at hand', async ({
+    page,
+  }) => {
     await openExample(page, '/showcase/floral');
     await page.evaluate(() => {
       window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
     });
-    await expect(
-      page.getByRole('heading', { name: 'Want an invitation like this?' }),
-    ).toBeVisible();
-    // The floating controls step aside so they never cover the call to action.
-    await expect(switcher(page)).toBeHidden();
-    await expect(page.getByRole('link', { name: /Use this template/ })).toBeHidden();
-    await expect(page.locator('[data-showcase-ending]')).toContainText('199 EGP');
-    const cta = page.getByRole('link', { name: 'Create your invitation' });
-    await expect(cta).toBeInViewport();
-    await cta.click();
-    await expect(page).toHaveURL(/\/create\?template=floral$/);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-      'Let’s create your invitation',
+    // No closing sales section after the invitation: its own last scene is the end.
+    await expect(page.locator('[data-showcase-ending]')).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Want an invitation like this?' })).toHaveCount(
+      0,
     );
+    // "Use this template" stays through every scene, RSVP included.
+    await expect(page.getByRole('link', { name: /Use this template/ })).toBeInViewport();
+    await expect(switcher(page)).toBeVisible();
   });
 
   test('with reduced motion the example is a static, readable page', async ({ browser }) => {
@@ -301,8 +298,10 @@ test.describe('template examples', () => {
     await page.goto('/showcase/floral-dark');
     await expect(page.locator('.sw-stage')).toHaveCSS('position', 'relative');
     await expect(switcher(page)).toBeVisible();
-    await page.getByRole('link', { name: 'Create your invitation' }).scrollIntoViewIfNeeded();
-    await expect(page.getByRole('link', { name: 'Create your invitation' })).toBeInViewport();
+    await expect(page.getByRole('link', { name: /Use this template/ })).toHaveAttribute(
+      'href',
+      '/create?template=floral&mode=dark',
+    );
     await context.close();
   });
 });

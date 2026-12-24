@@ -215,7 +215,7 @@ function Referral({
             Remove
           </button>
         </span>
-        <span>−{money(price.list - price.total, price.currency)}</span>
+        <span className={styles['amount']}>−{money(price.list - price.total, price.currency)}</span>
         {error && (
           <p className={editor['error']} role="alert">
             {error}
@@ -323,9 +323,9 @@ function PaymentForm({ session }: { readonly session: Paying }) {
           },
           customStyle: {
             Font_Family: 'inherit',
-            Color_Primary: '#14163a',
-            Color_Border_Payment_Button: '#14163a',
-            Text_Color_For_Payment_Button: '#f6f0e6',
+            Color_Primary: '#0071e3',
+            Color_Border_Payment_Button: '#0071e3',
+            Text_Color_For_Payment_Button: '#ffffff',
             Radius_Border: '12',
             Width_of_Container: '100%',
           },

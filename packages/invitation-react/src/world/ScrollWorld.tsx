@@ -2,6 +2,7 @@ import { SCROLL_WORLD_CSS, worldVars, type RenderContext } from '@everlune/invit
 import { planWorld } from './select';
 import type { TemplateWorld } from './types';
 import { WorldFocus } from './WorldFocus';
+import { WorldPreload } from './WorldPreload';
 import { WorldSnap } from './WorldSnap';
 
 /** FNV-1a, so the stylesheet id changes whenever the engine CSS does. */
@@ -70,6 +71,7 @@ export function ScrollWorld({ world, context, className }: ScrollWorldProps) {
           <>
             <WorldFocus />
             <WorldSnap />
+            <WorldPreload />
           </>
         ) : null}
       </div>

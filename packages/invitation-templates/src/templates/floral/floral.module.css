@@ -256,9 +256,10 @@
 /*
  * Phones: the names sit in a fixed band under the print (world.ts), so their size follows
  * the stage height as well; a wide, short screen can no longer push them into the lines above
- * and below.
+ * and below. Unnamed query: the nearest size container is the stage (a named one would be
+ * hashed).
  */
-@container sw-stage (aspect-ratio < 0.8) {
+@container (aspect-ratio < 0.8) {
   .withPhoto .names {
     font-size: clamp(2.2rem, min(12cqi, 6.6cqb), 6.5rem);
   }

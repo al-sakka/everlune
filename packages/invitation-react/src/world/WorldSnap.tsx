@@ -13,8 +13,8 @@ const WHEEL_PX = 40;
 /** A pause this long (ms) separates wheel gestures; shorter gaps are one gesture's momentum. */
 const WHEEL_GESTURE_GAP_MS = 140;
 
-/** How long a glide takes: unhurried enough to watch the motion, longer for longer moves. */
-const glideMs = (screens: number) => Math.min(2200, 1000 + 450 * screens);
+/** How long a glide takes: brisk, yet long enough to see the motion; longer for longer moves. */
+const glideMs = (screens: number) => Math.min(1400, 650 + 300 * screens);
 /** Gentle in and out, like a camera dolly. */
 const ease = (t: number) => -(Math.cos(Math.PI * t) - 1) / 2;
 

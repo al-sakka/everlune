@@ -34,6 +34,7 @@ import {
   ORDER_CURRENCY,
 } from './payments';
 import { findReferral, normalizeCode } from './referrals';
+import { byteRange } from './byte-range';
 import {
   billingName,
   HMAC_FIELDS,
@@ -671,6 +672,25 @@ describe('photos in Workers KV', () => {
 
     await bucket.delete(['inv/a/b.webp', 'inv/a/c.webp']);
     expect(store.size).toBe(0);
+  });
+});
+
+describe('video byte ranges', () => {
+  it('reads the ranges Safari asks for', () => {
+    expect(byteRange('bytes=0-1', 100)).toEqual({ start: 0, end: 1 });
+    expect(byteRange('bytes=10-', 100)).toEqual({ start: 10, end: 99 });
+    expect(byteRange('bytes=90-500', 100)).toEqual({ start: 90, end: 99 });
+    expect(byteRange('bytes=-20', 100)).toEqual({ start: 80, end: 99 });
+    expect(byteRange('bytes=-500', 100)).toEqual({ start: 0, end: 99 });
+  });
+
+  it('serves the whole file without a usable range, and refuses one outside it', () => {
+    expect(byteRange(null, 100)).toBeUndefined();
+    expect(byteRange('bytes=-', 100)).toBeUndefined();
+    expect(byteRange('bytes=0-1,5-6', 100)).toBeUndefined();
+    expect(byteRange('items=0-1', 100)).toBeUndefined();
+    expect(byteRange('bytes=100-', 100)).toBe('unsatisfiable');
+    expect(byteRange('bytes=5-2', 100)).toBe('unsatisfiable');
   });
 });
 
