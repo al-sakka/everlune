@@ -1,31 +1,47 @@
+import { createHmac } from 'node:crypto';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 import { emptyDraft } from '../editor/draft';
 import {
-  CODE_ATTEMPTS,
-  CODE_TTL_MS,
   allow,
-  authSecret,
   createSession,
   deleteSession,
-  issueLoginCode,
+  type ProviderProfile,
+  signInWithProvider,
   userForSession,
-  verifyLoginCode,
 } from './auth';
-import { randomCode, randomId, safeEqual } from './crypto';
+import { pkceChallenge, randomId, safeEqual } from './crypto';
+import { authorizationUrl, profileFromIdToken } from './google';
 import { imageInfo } from './image-info';
 import {
   checkSlug,
-  claimInvitation,
   createInvitation,
   findPublished,
   getInvitation,
+  listInvitations,
   publishInvitation,
   suggestSlug,
 } from './invitations';
+import {
+  applyTransaction,
+  attachIntention,
+  openCheckout,
+  ORDER_AMOUNT,
+  ORDER_CURRENCY,
+} from './payments';
+import {
+  billingName,
+  HMAC_FIELDS,
+  type PaymobConfig,
+  type Transaction,
+  verifyRedirect,
+  verifyTransaction,
+} from './paymob';
+import { type KvNamespace, KvBucket } from './platform/kv';
 import { createLocalPlatform } from './platform/local';
+import type { SqlDatabase } from './platform/types';
 
 const platform = () =>
   createLocalPlatform({
@@ -34,94 +50,68 @@ const platform = () =>
     inMemory: true,
   });
 
-const SECRET = 'x'.repeat(40);
 const fixtureIds = new Set(['en-showcase']);
 
-describe('sign-in codes', () => {
-  it('signs in with the emailed code, once', async () => {
+const google = (overrides: Partial<ProviderProfile> = {}): ProviderProfile => ({
+  provider: 'google',
+  subject: 'google-sub-1',
+  email: 'Layla@Example.com',
+  name: 'Layla Haddad',
+  ...overrides,
+});
+
+describe('accounts and sessions', () => {
+  it('creates an account on first sign-in and finds it again by provider id', async () => {
     const { db } = platform();
-    const issued = await issueLoginCode(db, { email: 'a@b.co', secret: SECRET, now: 0 });
-    if (!issued.ok) throw new Error('not issued');
-    expect(issued.code).toMatch(/^\d{6}$/);
-    const first = await verifyLoginCode(db, {
-      email: 'a@b.co',
-      code: issued.code,
-      secret: SECRET,
-      now: 1,
-    });
-    expect(first.ok && first.user.email).toBe('a@b.co');
-    const again = await verifyLoginCode(db, {
-      email: 'a@b.co',
-      code: issued.code,
-      secret: SECRET,
-      now: 2,
-    });
-    expect(again).toEqual({ ok: false, reason: 'expired' });
+    const first = await signInWithProvider(db, google(), 0);
+    expect(first).toMatchObject({ email: 'layla@example.com', name: 'Layla Haddad' });
+    // Same Google account, new email and name: same user, details follow Google.
+    const again = await signInWithProvider(
+      db,
+      google({ email: 'layla.h@example.com', name: 'Layla H.' }),
+      1,
+    );
+    expect(again).toEqual({ id: first.id, email: 'layla.h@example.com', name: 'Layla H.' });
   });
 
-  it('rejects wrong codes, then locks the code after too many attempts', async () => {
+  it('links a provider to the existing account with the same verified email', async () => {
     const { db } = platform();
-    const issued = await issueLoginCode(db, { email: 'a@b.co', secret: SECRET, now: 0 });
-    if (!issued.ok) throw new Error('not issued');
-    const wrong = issued.code === '000000' ? '111111' : '000000';
-    for (let i = 0; i < CODE_ATTEMPTS; i += 1) {
-      expect(
-        await verifyLoginCode(db, { email: 'a@b.co', code: wrong, secret: SECRET, now: 1 }),
-      ).toEqual({
-        ok: false,
-        reason: 'invalid',
-      });
-    }
-    const right = await verifyLoginCode(db, {
-      email: 'a@b.co',
-      code: issued.code,
-      secret: SECRET,
-      now: 2,
-    });
-    expect(right).toEqual({ ok: false, reason: 'expired' });
+    await db
+      .prepare('INSERT INTO users (id, email, created_at) VALUES (?, ?, ?)')
+      .bind('olduser', 'omar@example.com', 0)
+      .run();
+    const user = await signInWithProvider(
+      db,
+      google({ subject: 'g-omar', email: 'omar@example.com', name: 'Omar' }),
+      1,
+    );
+    expect(user.id).toBe('olduser');
+    const other = await signInWithProvider(
+      db,
+      google({ subject: 'g-other', email: 'other@example.com' }),
+      2,
+    );
+    expect(other.id).not.toBe('olduser');
   });
 
-  it('expires codes and throttles requests', async () => {
+  it('never moves an email onto a second account', async () => {
     const { db } = platform();
-    const issued = await issueLoginCode(db, { email: 'a@b.co', secret: SECRET, now: 0 });
-    if (!issued.ok) throw new Error('not issued');
-    expect(await issueLoginCode(db, { email: 'a@b.co', secret: SECRET, now: 1000 })).toEqual({
-      ok: false,
-      reason: 'too-soon',
-    });
-    const late = await verifyLoginCode(db, {
-      email: 'a@b.co',
-      code: issued.code,
-      secret: SECRET,
-      now: CODE_TTL_MS + 1,
-    });
-    expect(late).toEqual({ ok: false, reason: 'expired' });
+    const a = await signInWithProvider(db, google({ subject: 'a', email: 'a@example.com' }), 0);
+    await signInWithProvider(db, google({ subject: 'b', email: 'b@example.com' }), 0);
+    // Google account "a" now reports b's address: a keeps its own.
+    const again = await signInWithProvider(db, google({ subject: 'a', email: 'b@example.com' }), 1);
+    expect(again).toMatchObject({ id: a.id, email: 'a@example.com' });
   });
 
   it('keeps sessions until they expire or are deleted', async () => {
     const { db } = platform();
-    const issued = await issueLoginCode(db, { email: 'a@b.co', secret: SECRET, now: 0 });
-    if (!issued.ok) throw new Error('not issued');
-    const result = await verifyLoginCode(db, {
-      email: 'a@b.co',
-      code: issued.code,
-      secret: SECRET,
-      now: 0,
-    });
-    if (!result.ok) throw new Error('not verified');
-    const token = await createSession(db, result.user.id, 0);
-    expect(await userForSession(db, token, 1)).toEqual(result.user);
+    const user = await signInWithProvider(db, google(), 0);
+    const token = await createSession(db, user.id, 0);
+    expect(await userForSession(db, token, 1)).toEqual(user);
     expect(await userForSession(db, `${token}x`, 1)).toBeNull();
+    expect(await userForSession(db, token, 31 * 24 * 60 * 60 * 1000)).toBeNull();
     await deleteSession(db, token);
     expect(await userForSession(db, token, 2)).toBeNull();
-  });
-
-  it('generates and keeps a signing secret when none is configured', async () => {
-    const { db } = platform();
-    const secret = await authSecret(db);
-    expect(secret.length).toBeGreaterThanOrEqual(40);
-    expect(await authSecret(db)).toBe(secret);
-    expect(await authSecret(db, SECRET)).toBe(SECRET);
   });
 
   it('rate-limits in fixed windows', async () => {
@@ -133,29 +123,90 @@ describe('sign-in codes', () => {
   });
 });
 
+const idToken = (claims: Record<string, unknown>) =>
+  [
+    Buffer.from(JSON.stringify({ alg: 'RS256' })).toString('base64url'),
+    Buffer.from(JSON.stringify(claims)).toString('base64url'),
+    'signature',
+  ].join('.');
+
+describe('Google sign-in', () => {
+  const now = 1_800_000_000_000;
+  const valid = {
+    iss: 'https://accounts.google.com',
+    aud: 'client-id',
+    exp: now / 1000 + 600,
+    nonce: 'n0nce',
+    sub: '1234567890',
+    email: 'layla@gmail.com',
+    email_verified: true,
+    name: 'Layla Haddad',
+  };
+  const check = (claims: Record<string, unknown>) =>
+    profileFromIdToken(idToken(claims), { clientId: 'client-id', nonce: 'n0nce', now });
+
+  it('accepts a valid ID token', () => {
+    expect(check(valid)).toEqual({
+      provider: 'google',
+      subject: '1234567890',
+      email: 'layla@gmail.com',
+      name: 'Layla Haddad',
+    });
+  });
+
+  it('refuses tokens for another app, another attempt, expired or unverified', () => {
+    expect(check({ ...valid, aud: 'someone-else' })).toBe('wrong-audience');
+    expect(check({ ...valid, iss: 'https://evil.example' })).toBe('invalid-token');
+    expect(check({ ...valid, nonce: 'replayed' })).toBe('invalid-token');
+    expect(check({ ...valid, exp: now / 1000 - 1 })).toBe('expired');
+    expect(check({ ...valid, email_verified: false })).toBe('unverified-email');
+    expect(check({ ...valid, sub: '' })).toBe('invalid-token');
+    expect(profileFromIdToken('not-a-token', { clientId: 'client-id', nonce: 'n', now })).toBe(
+      'invalid-token',
+    );
+  });
+
+  it('sends Google a PKCE challenge, state and nonce', async () => {
+    const url = new URL(
+      await authorizationUrl(
+        {
+          clientId: 'client-id',
+          clientSecret: 's',
+          authorizeUrl: 'https://accounts.google.com/o/oauth2/v2/auth',
+          tokenUrl: 'https://oauth2.googleapis.com/token',
+        },
+        {
+          redirectUri: 'https://everlune.test/auth/google/callback',
+          state: 'st',
+          nonce: 'no',
+          verifier: 'dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk',
+        },
+      ),
+    );
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      client_id: 'client-id',
+      redirect_uri: 'https://everlune.test/auth/google/callback',
+      response_type: 'code',
+      scope: 'openid email profile',
+      state: 'st',
+      nonce: 'no',
+      // RFC 7636 appendix B test vector.
+      code_challenge: 'E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM',
+      code_challenge_method: 'S256',
+      prompt: 'select_account',
+    });
+  });
+});
+
 describe('invitations', () => {
-  it('creates, claims and publishes at a unique link', async () => {
+  it('lists only paid invitations and publishes at a unique link', async () => {
     const { db } = platform();
-    const id = await createInvitation(db, {
-      draft: emptyDraft(),
-      ownerId: null,
-      editorKeyHash: 'h',
-      now: 0,
-    });
-    const issued = await issueLoginCode(db, { email: 'a@b.co', secret: SECRET, now: 0 });
-    if (!issued.ok) throw new Error('not issued');
-    const signedIn = await verifyLoginCode(db, {
-      email: 'a@b.co',
-      code: issued.code,
-      secret: SECRET,
-      now: 0,
-    });
-    if (!signedIn.ok) throw new Error('not verified');
-    await claimInvitation(db, id, signedIn.user.id);
-    expect(await getInvitation(db, id)).toMatchObject({
-      ownerId: signedIn.user.id,
-      editorKeyHash: null,
-    });
+    const user = await signInWithProvider(db, google(), 0);
+    const id = await createInvitation(db, { draft: emptyDraft(), ownerId: user.id, now: 0 });
+    expect(await getInvitation(db, id)).toMatchObject({ ownerId: user.id, paidAt: null });
+    expect(await listInvitations(db, user.id)).toEqual([]);
+    await db.prepare('UPDATE invitations SET paid_at = 1 WHERE id = ?').bind(id).run();
+    expect((await listInvitations(db, user.id)).map((item) => item.id)).toEqual([id]);
 
     expect(await checkSlug(db, 'layla-and-omar', { fixtureIds })).toBeNull();
     await publishInvitation(db, { id, slug: 'layla-and-omar', document: { hello: 1 }, now: 5 });
@@ -170,9 +221,280 @@ describe('invitations', () => {
     expect(await checkSlug(db, 'Layla & Omar', { fixtureIds })).toBe('format');
     expect(await checkSlug(db, 'ab', { fixtureIds })).toBe('format');
     expect(await checkSlug(db, 'create', { fixtureIds })).toBe('reserved');
+    expect(await checkSlug(db, 'checkout', { fixtureIds })).toBe('reserved');
     expect(await checkSlug(db, 'en-showcase', { fixtureIds })).toBe('reserved');
     expect(await suggestSlug(db, ['Zoë', 'José'], { fixtureIds })).toBe('zoe-and-jose');
     expect(await suggestSlug(db, ['ليلى', ''], { fixtureIds })).toBe('our-wedding');
+  });
+});
+
+const CARD = 4001;
+const integrations = new Set([CARD]);
+
+/** A checkout with its intention, as the server leaves it before the payment. */
+const checkout = async (db: SqlDatabase, userId: string, now = 0, providerOrderId = '9001') => {
+  const opened = await openCheckout(db, { userId, timeZone: 'Africa/Cairo', now });
+  return attachIntention(
+    db,
+    opened.order.id,
+    {
+      id: `pi_${providerOrderId}`,
+      clientSecret: `csk_${providerOrderId}`,
+      orderId: providerOrderId,
+    },
+    now,
+  );
+};
+
+const paid = (providerOrderId: string, overrides: Partial<Transaction> = {}): Transaction => ({
+  id: `tx-${providerOrderId}`,
+  providerOrderId,
+  merchantReference: null,
+  amount: ORDER_AMOUNT,
+  currency: ORDER_CURRENCY,
+  integrationId: CARD,
+  success: true,
+  pending: false,
+  refunded: false,
+  voided: false,
+  ...overrides,
+});
+
+describe('payments', () => {
+  it('charges the listed price for a new, locked invitation', async () => {
+    const { db } = platform();
+    const user = await signInWithProvider(db, google(), 0);
+    const order = await checkout(db, user.id);
+    expect(ORDER_AMOUNT).toBe(19900);
+    expect(order).toMatchObject({ amount: 19900, currency: 'EGP', status: 'pending' });
+    const invitation = await getInvitation(db, order.invitationId);
+    expect(invitation).toMatchObject({ ownerId: user.id, paidAt: null });
+  });
+
+  it('resumes the open payment instead of starting a second one', async () => {
+    const { db } = platform();
+    const user = await signInWithProvider(db, google(), 0);
+    const order = await checkout(db, user.id);
+    const again = await openCheckout(db, { userId: user.id, now: 60_000 });
+    expect(again).toMatchObject({ kind: 'reuse', order: { id: order.id } });
+    // After the payment session runs out, a new order is opened for the same invitation.
+    const later = await openCheckout(db, { userId: user.id, now: 50 * 60_000 });
+    expect(later.kind).toBe('new');
+    expect(later.order.id).not.toBe(order.id);
+    expect(later.order.invitationId).toBe(order.invitationId);
+  });
+
+  it('unlocks the invitation once, however often Paymob repeats itself', async () => {
+    const { db } = platform();
+    const user = await signInWithProvider(db, google(), 0);
+    const order = await checkout(db, user.id);
+    const first = await applyTransaction(db, paid('9001'), { integrations, now: 10 });
+    expect(first).toMatchObject({ outcome: 'paid', order: { status: 'paid' } });
+    expect((await getInvitation(db, order.invitationId))?.paidAt).toBe(10);
+    const repeat = await applyTransaction(db, paid('9001'), { integrations, now: 20 });
+    expect(repeat).toMatchObject({ outcome: 'paid', order: { invitationId: order.invitationId } });
+    expect((await getInvitation(db, order.invitationId))?.paidAt).toBe(10);
+  });
+
+  it('ignores declined, pending, unknown and mismatched payments', async () => {
+    const { db } = platform();
+    const user = await signInWithProvider(db, google(), 0);
+    const order = await checkout(db, user.id);
+    const opts = { integrations, now: 10 };
+    expect((await applyTransaction(db, paid('9001', { success: false }), opts)).outcome).toBe(
+      'not-paid',
+    );
+    expect((await applyTransaction(db, paid('9001', { pending: true }), opts)).outcome).toBe(
+      'not-paid',
+    );
+    expect((await applyTransaction(db, paid('404'), opts)).outcome).toBe('unknown-order');
+    expect((await applyTransaction(db, paid('9001', { amount: 100 }), opts)).outcome).toBe(
+      'mismatch',
+    );
+    expect((await applyTransaction(db, paid('9001', { currency: 'USD' }), opts)).outcome).toBe(
+      'mismatch',
+    );
+    expect((await applyTransaction(db, paid('9001', { integrationId: 1 }), opts)).outcome).toBe(
+      'mismatch',
+    );
+    // Our order id as the merchant reference only counts with the matching Paymob order.
+    expect(
+      (await applyTransaction(db, paid('777', { merchantReference: order.id }), opts)).outcome,
+    ).toBe('unknown-order');
+    expect((await getInvitation(db, order.invitationId))?.paidAt).toBeNull();
+  });
+
+  it('records refunds', async () => {
+    const { db } = platform();
+    const user = await signInWithProvider(db, google(), 0);
+    await checkout(db, user.id);
+    await applyTransaction(db, paid('9001'), { integrations, now: 10 });
+    const refund = await applyTransaction(db, paid('9001', { refunded: true }), {
+      integrations,
+      now: 20,
+    });
+    expect(refund).toMatchObject({ outcome: 'refunded', order: { status: 'refunded' } });
+  });
+
+  it('gives a second payment for the same invitation an invitation of its own', async () => {
+    const { db } = platform();
+    const user = await signInWithProvider(db, google(), 0);
+    const first = await checkout(db, user.id, 0, '1');
+    const second = await checkout(db, user.id, 50 * 60_000, '2');
+    expect(second.invitationId).toBe(first.invitationId);
+    await applyTransaction(db, paid('2'), { integrations, now: 51 * 60_000 });
+    const late = await applyTransaction(db, paid('1'), { integrations, now: 52 * 60_000 });
+    if (late.outcome !== 'paid') throw new Error(late.outcome);
+    expect(late.order.invitationId).not.toBe(first.invitationId);
+    expect((await getInvitation(db, late.order.invitationId))?.paidAt).not.toBeNull();
+    expect(await listInvitations(db, user.id)).toHaveLength(2);
+  });
+});
+
+describe('Paymob signatures', () => {
+  const config: PaymobConfig = {
+    apiBase: 'https://accept.paymob.com',
+    secretKey: 'sk',
+    publicKey: 'pk',
+    hmacSecret: 'hmac-secret',
+    apiKey: null,
+    integrations: new Map([['card', CARD]]),
+  };
+  const obj = {
+    id: 192036465,
+    pending: false,
+    amount_cents: 19900,
+    success: true,
+    is_auth: false,
+    is_capture: false,
+    is_standalone_payment: true,
+    is_voided: false,
+    is_refunded: false,
+    is_3d_secure: true,
+    integration_id: CARD,
+    has_parent_transaction: false,
+    order: { id: 217503754, merchant_order_id: 'ourorder' },
+    created_at: '2026-12-24T10:00:00.000000',
+    currency: 'EGP',
+    error_occured: false,
+    owner: 302852,
+    source_data: { type: 'card', pan: '2346', sub_type: 'MasterCard' },
+  };
+  // Computed independently with Node's crypto, from Paymob's documented field order.
+  const sign = (values: Record<string, unknown>) =>
+    createHmac('sha512', config.hmacSecret)
+      .update(
+        [
+          values['amount_cents'],
+          values['created_at'],
+          values['currency'],
+          values['error_occured'],
+          values['has_parent_transaction'],
+          values['id'],
+          values['integration_id'],
+          values['is_3d_secure'],
+          values['is_auth'],
+          values['is_capture'],
+          values['is_refunded'],
+          values['is_standalone_payment'],
+          values['is_voided'],
+          values['order.id'],
+          values['owner'],
+          values['pending'],
+          values['source_data.pan'],
+          values['source_data.sub_type'],
+          values['source_data.type'],
+          values['success'],
+        ]
+          .map(String)
+          .join(''),
+      )
+      .digest('hex');
+  const flat = {
+    ...obj,
+    'order.id': obj.order.id,
+    'source_data.pan': obj.source_data.pan,
+    'source_data.sub_type': obj.source_data.sub_type,
+    'source_data.type': obj.source_data.type,
+  };
+
+  it('signs the documented twenty fields', () => {
+    expect(HMAC_FIELDS).toHaveLength(20);
+  });
+
+  it('accepts a correctly signed notification', async () => {
+    const transaction = await verifyTransaction(config, { type: 'TRANSACTION', obj }, sign(flat));
+    expect(transaction).toEqual({
+      id: '192036465',
+      providerOrderId: '217503754',
+      merchantReference: 'ourorder',
+      amount: 19900,
+      currency: 'EGP',
+      integrationId: CARD,
+      success: true,
+      pending: false,
+      refunded: false,
+      voided: false,
+    });
+  });
+
+  it('refuses a tampered or unsigned notification', async () => {
+    const hmac = sign(flat);
+    const cheaper = { ...obj, amount_cents: 100 };
+    expect(await verifyTransaction(config, { type: 'TRANSACTION', obj: cheaper }, hmac)).toBeNull();
+    expect(await verifyTransaction(config, { type: 'TRANSACTION', obj }, null)).toBeNull();
+    expect(
+      await verifyTransaction(config, { type: 'TRANSACTION', obj }, 'ab'.repeat(64)),
+    ).toBeNull();
+    expect(
+      await verifyTransaction(
+        { ...config, hmacSecret: 'other' },
+        { type: 'TRANSACTION', obj },
+        hmac,
+      ),
+    ).toBeNull();
+  });
+
+  it('verifies the signed redirect back from Paymob', async () => {
+    const query = new URLSearchParams({
+      id: String(obj.id),
+      pending: 'false',
+      amount_cents: '19900',
+      success: 'true',
+      is_auth: 'false',
+      is_capture: 'false',
+      is_standalone_payment: 'true',
+      is_voided: 'false',
+      is_refunded: 'false',
+      is_3d_secure: 'true',
+      integration_id: String(CARD),
+      has_parent_transaction: 'false',
+      order: String(obj.order.id),
+      merchant_order_id: 'ourorder',
+      created_at: obj.created_at,
+      currency: 'EGP',
+      error_occured: 'false',
+      owner: String(obj.owner),
+      'source_data.type': 'card',
+      'source_data.pan': '2346',
+      'source_data.sub_type': 'MasterCard',
+    });
+    query.set('hmac', sign(flat));
+    expect(await verifyRedirect(config, query)).toMatchObject({
+      providerOrderId: '217503754',
+      amount: 19900,
+      success: true,
+    });
+    query.set('amount_cents', '100');
+    expect(await verifyRedirect(config, query)).toBeNull();
+  });
+
+  it('splits a name for billing', () => {
+    expect(billingName('Layla Al Haddad', 'l@x.co')).toEqual({
+      first_name: 'Layla',
+      last_name: 'Al Haddad',
+    });
+    expect(billingName(null, 'omar@x.co')).toEqual({ first_name: 'omar', last_name: 'omar' });
   });
 });
 
@@ -212,10 +534,55 @@ describe('uploaded images', () => {
   });
 });
 
+describe('photos in Workers KV', () => {
+  /** In-memory stand-in for a KV namespace binding. */
+  const fakeKv = () => {
+    const store = new Map<string, { bytes: Uint8Array; metadata: unknown }>();
+    const kv: KvNamespace = {
+      put: (key, value, options) => {
+        const bytes = new Uint8Array(ArrayBuffer.isView(value) ? value.buffer.slice(0) : value);
+        store.set(key, { bytes, metadata: options?.metadata ?? null });
+        return Promise.resolve();
+      },
+      getWithMetadata: (key) => {
+        const entry = store.get(key);
+        return Promise.resolve({
+          value: entry ? new Response(entry.bytes.slice().buffer).body : null,
+          metadata: (entry?.metadata ?? null) as never,
+        });
+      },
+      delete: (key) => {
+        store.delete(key);
+        return Promise.resolve();
+      },
+    };
+    return { kv, store };
+  };
+
+  it('stores, reads back and deletes photos with their type and size', async () => {
+    const { kv, store } = fakeKv();
+    const bucket = new KvBucket(kv);
+    const bytes = new Uint8Array([1, 2, 3, 4, 5]);
+    await bucket.put('inv/a/b.webp', bytes, { httpMetadata: { contentType: 'image/webp' } });
+    await bucket.put('inv/a/c.webp', bytes);
+
+    const object = await bucket.get('inv/a/b.webp');
+    expect(object?.size).toBe(5);
+    expect(object?.httpMetadata?.contentType).toBe('image/webp');
+    expect(new Uint8Array(await new Response(object?.body).arrayBuffer())).toEqual(bytes);
+    expect(await bucket.get('inv/a/missing.webp')).toBeNull();
+
+    await bucket.delete(['inv/a/b.webp', 'inv/a/c.webp']);
+    expect(store.size).toBe(0);
+  });
+});
+
 describe('crypto helpers', () => {
-  it('makes codes and ids of the right shape', () => {
-    expect(randomCode()).toMatch(/^\d{6}$/);
+  it('makes ids of the right shape and PKCE challenges', async () => {
     expect(randomId(12)).toMatch(/^[a-z0-9]{12}$/);
+    expect(await pkceChallenge('dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk')).toBe(
+      'E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM',
+    );
     expect(safeEqual('abc', 'abc')).toBe(true);
     expect(safeEqual('abc', 'abd')).toBe(false);
   });

@@ -1,8 +1,9 @@
 import { SAMPLES } from '@everlune/fixtures';
 import { defineConfig, devices } from '@playwright/test';
+import { MOCK_PORT, MOCKS, PROVIDERS } from './e2e/providers';
 
 const PORT = Number(process.env['E2E_PORT'] ?? 3210);
-const baseURL = process.env['E2E_BASE_URL'] ?? `http://localhost:${PORT}`;
+const baseURL = process.env['E2E_BASE_URL'] ?? `http://localhost:${String(PORT)}`;
 
 /**
  * Specs exercise the invitation itself, so the browser is a returning guest: every fixture
@@ -46,12 +47,20 @@ export default defineConfig({
   ...(process.env['E2E_BASE_URL']
     ? {}
     : {
-        webServer: {
-          command: `pnpm exec next build && pnpm exec next start -p ${PORT}`,
-          url: `${baseURL}/`,
-          timeout: 600_000,
-          reuseExistingServer: !process.env['CI'],
-          env: { EVERLUNE_ENABLE_PREVIEW: '1', NEXT_TELEMETRY_DISABLED: '1' },
-        },
+        webServer: [
+          {
+            command: `node e2e/mocks/providers.mjs`,
+            url: `${MOCKS}/`,
+            reuseExistingServer: !process.env['CI'],
+            env: { E2E_MOCK_PORT: String(MOCK_PORT) },
+          },
+          {
+            command: `pnpm exec next build && pnpm exec next start -p ${String(PORT)}`,
+            url: `${baseURL}/`,
+            timeout: 600_000,
+            reuseExistingServer: !process.env['CI'],
+            env: { EVERLUNE_ENABLE_PREVIEW: '1', NEXT_TELEMETRY_DISABLED: '1', ...PROVIDERS },
+          },
+        ],
       }),
 });

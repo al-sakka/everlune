@@ -1,10 +1,10 @@
+import { randomUUID } from 'node:crypto';
 import { mkdirSync, readdirSync, readFileSync } from 'node:fs';
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve, sep } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import type {
   ObjectBucket,
-  Outbox,
   Platform,
   SqlDatabase,
   SqlStatement,
@@ -89,11 +89,14 @@ class LocalBucket implements ObjectBucket {
   ): Promise<void> {
     const path = this.path(key);
     await mkdir(dirname(path), { recursive: true });
-    await writeFile(path, value instanceof Uint8Array ? value : new Uint8Array(value));
+    // Write beside the target and rename, so a concurrent read never sees a half-written file.
+    const temp = `${path}.${String(process.pid)}-${randomUUID()}.tmp`;
     await writeFile(
       `${path}.meta.json`,
       JSON.stringify({ contentType: options?.httpMetadata?.contentType }),
     );
+    await writeFile(temp, value instanceof Uint8Array ? value : new Uint8Array(value));
+    await rename(temp, path);
   }
 
   async get(key: string): Promise<StoredObject | null> {
@@ -119,18 +122,6 @@ class LocalBucket implements ObjectBucket {
       await rm(path, { force: true });
       await rm(`${path}.meta.json`, { force: true });
     }
-  }
-}
-
-class LocalOutbox implements Outbox {
-  constructor(private readonly root: string) {}
-
-  async deliver(message: { to: string; subject: string; text: string }): Promise<void> {
-    await mkdir(this.root, { recursive: true });
-    // One file per address (latest message), so tests and developers can read the code.
-    const file = join(this.root, `${message.to.replace(/[^a-z0-9@._-]/gi, '_')}.json`);
-    await writeFile(file, JSON.stringify({ ...message, sentAt: Date.now() }, null, 2));
-    console.warn(`[everlune] email to ${message.to} (not sent, local outbox):\n${message.text}`);
   }
 }
 
@@ -163,7 +154,7 @@ export const applyMigrations = (database: DatabaseSync, directory: string): void
 };
 
 export interface LocalPlatformOptions {
-  /** Folder for the database, objects and outbox. `:memory:` keeps the database in memory. */
+  /** Folder for the database and objects. `:memory:` keeps the database in memory. */
   readonly dataDir: string;
   readonly migrationsDir: string;
   readonly inMemory?: boolean;
@@ -183,6 +174,5 @@ export const createLocalPlatform = ({
   return {
     db: new LocalDatabase(database),
     media: new LocalBucket(join(root, 'media')),
-    outbox: new LocalOutbox(join(root, 'outbox')),
   };
 };

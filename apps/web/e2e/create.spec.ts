@@ -1,22 +1,21 @@
-import { existsSync, readFileSync } from 'node:fs';
-import path from 'node:path';
+import { writeFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { type APIRequestContext, expect, test, type Page } from '@playwright/test';
+import { confirmPayment, signIn, signInAndPay } from './checkout';
 import { hasHorizontalOverflow, trackErrors } from './helpers';
 
 /*
- * The invitation form end to end: a couple fills in every step, signs in with an emailed
- * code and gets a live link that guests can open. Runs against the local platform (SQLite and
- * files under apps/web/.data), whose outbox stores sign-in emails instead of sending them.
+ * The invitation form end to end: a couple signs in with Google, pays, fills in every step and
+ * gets a live link that guests can open. Runs against the local platform (SQLite and files under
+ * apps/web/.data), with Google and Paymob replaced by local stand-ins (e2e/mocks).
  */
-
-const PHOTOS = path.resolve('public/showcase-photos');
-const OUTBOX = path.resolve(process.env['EVERLUNE_DATA_DIR'] ?? '.data', 'outbox');
 
 const audit = async (page: Page) => {
   await page.evaluate(() => document.fonts.ready);
   const results = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    // Paymob's own payment form is a third-party widget.
+    .exclude('#paymob-pixel')
     .analyze();
   return results.violations.map(
     (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
@@ -28,19 +27,29 @@ const next = (page: Page) => page.getByRole('button', { name: 'Continue' }).clic
 const step = (page: Page, title: string) =>
   expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
 
-const readCode = async (email: string) => {
-  const file = path.join(OUTBOX, `${email}.json`);
-  await expect.poll(() => existsSync(file), { timeout: 10_000 }).toBe(true);
-  const message = JSON.parse(readFileSync(file, 'utf8')) as { text: string };
-  const code = /\b(\d{6})\b/.exec(message.text)?.[1];
-  if (!code) throw new Error('No code in the sign-in email');
-  return code;
+/** The site's showcase photos are served from the cloud, not the repo: download one to upload. */
+const showcasePhoto = async (request: APIRequestContext, name: string) => {
+  const response = await request.get(`/showcase-photos/${name}`);
+  expect(response.status(), `/showcase-photos/${name}`).toBe(200);
+  const file = test.info().outputPath(name);
+  writeFileSync(file, await response.body());
+  return file;
 };
 
-test('the welcome screen and first step are accessible', async ({ page }) => {
+test('the welcome, sign-in, payment and first step are accessible', async ({ page, request }) => {
   await page.goto('/create');
   expect(await audit(page)).toEqual([]);
-  await page.getByRole('button', { name: 'Begin' }).click();
+  await page.getByRole('link', { name: 'Begin' }).click();
+  await page.waitForURL(/\/sign-in/);
+  expect(await audit(page)).toEqual([]);
+  expect(await hasHorizontalOverflow(page)).toBe(false);
+
+  const email = await signIn(page);
+  expect(await audit(page)).toEqual([]);
+  expect(await hasHorizontalOverflow(page)).toBe(false);
+  await confirmPayment(request, email);
+  await page.waitForURL(/\/create\/[a-z0-9]+$/, { timeout: 20_000 });
+
   await step(page, 'The couple');
   await next(page);
   await expect(page.getByRole('alert').first()).toBeVisible();
@@ -51,14 +60,15 @@ test('the welcome screen and first step are accessible', async ({ page }) => {
   expect(await hasHorizontalOverflow(page)).toBe(false);
 });
 
-test('a couple can create an invitation and publish its link', async ({ page, browser }) => {
+test('a couple can create an invitation and publish its link', async ({
+  page,
+  browser,
+  request,
+}) => {
   test.setTimeout(120_000);
+  await signInAndPay(page, request);
+  // From the editor on: Paymob's widget on the payment page is a third party, with its own logs.
   const errors = trackErrors(page);
-  const email = `e2e-${String(Date.now())}-${String(test.info().parallelIndex)}@example.com`;
-
-  await page.goto('/create');
-  await page.getByRole('button', { name: 'Begin' }).click();
-  await page.waitForURL(/\/create\/[a-z0-9]+/);
 
   await step(page, 'The couple');
   await page.getByLabel('Full name').first().fill('Layla Haddad');
@@ -73,9 +83,9 @@ test('a couple can create an invitation and publish its link', async ({ page, br
   await next(page);
 
   await step(page, 'Photos');
-  await page.setInputFiles('#f-hero-photo', `${PHOTOS}/hero.jpg`);
-  await page.setInputFiles('#f-couple-bridePhoto', `${PHOTOS}/bride.jpg`);
-  await page.setInputFiles('#f-couple-groomPhoto', `${PHOTOS}/groom.jpg`);
+  await page.setInputFiles('#f-hero-photo', await showcasePhoto(request, 'hero.jpg'));
+  await page.setInputFiles('#f-couple-bridePhoto', await showcasePhoto(request, 'bride.jpg'));
+  await page.setInputFiles('#f-couple-groomPhoto', await showcasePhoto(request, 'groom.jpg'));
   await expect(page.locator('main img[src^="/media/"]')).toHaveCount(3, { timeout: 30_000 });
   await next(page);
 
@@ -102,12 +112,6 @@ test('a couple can create an invitation and publish its link', async ({ page, br
   await expect(page.getByText('This link is available.')).toBeVisible({ timeout: 10_000 });
 
   await page.getByRole('button', { name: 'Publish invitation' }).click();
-  await page.getByLabel('Your email').fill(email);
-  await page.getByRole('button', { name: 'Email me a code' }).click();
-  await page.getByLabel(/Enter the code/).fill(await readCode(email));
-  await page.getByRole('button', { name: 'Continue' }).click();
-
-  // Signing in publishes straight away and keeps the couple on the success screen.
   await expect(page.getByRole('heading', { name: 'Your invitation is live' })).toBeVisible({
     timeout: 20_000,
   });

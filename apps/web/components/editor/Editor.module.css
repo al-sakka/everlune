@@ -1095,31 +1095,6 @@
   }
 }
 
-/* ------------------------------------------------------------------ sign-in */
-.signIn {
-  display: grid;
-  gap: 0.6rem;
-}
-
-.inline {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-}
-
-.inline .input {
-  flex: 1 1 14rem;
-  inline-size: auto;
-}
-
-.code {
-  max-inline-size: 12rem;
-  font-family: var(--site-font-digits), var(--sans);
-  font-size: 1.4rem;
-  letter-spacing: 0.4em;
-  text-align: center;
-}
-
 /* ------------------------------------------------------------------- review */
 .checklist {
   display: grid;

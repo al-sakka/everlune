@@ -1,0 +1,38 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Everlune on Cloudflare Workers (built with @opennextjs/cloudflare).
+  "name": "everlune",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS",
+  },
+  "services": [
+    // Self-reference used by the adapter for caching; must match "name".
+    { "binding": "WORKER_SELF_REFERENCE", "service": "everlune" },
+  ],
+  "d1_databases": [
+    {
+      // Accounts, invitations, orders and the photo records (lib/server).
+      "binding": "DB",
+      "database_name": "everlune",
+      "database_id": "631ae0ea-29fb-4a0c-be2a-f5bf74080e8d",
+      "migrations_dir": "migrations",
+      // `next dev` uses the real cloud database, not a local copy.
+      "remote": true,
+    },
+  ],
+  "kv_namespaces": [
+    {
+      // Every photo: uploads, private childhood photos and the generated portraits
+      // (lib/server/platform/kv.ts). R2 needs a card on file; to move to it later, add an
+      // r2_buckets entry with binding "MEDIA" and copy the photos across.
+      "binding": "MEDIA_KV",
+      "id": "798f0ec3a9ef44b79907057853db2a35",
+      "remote": true,
+    },
+  ],
+  "observability": { "enabled": true },
+}

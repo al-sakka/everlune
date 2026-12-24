@@ -7,7 +7,7 @@
  *   node scripts/generate-childhood-portrait.mjs \
  *     --first  path/to/partner1-as-a-child.jpg \
  *     --second path/to/partner2-as-a-child.jpg \
- *     --out    apps/web/public/showcase-photos/childhood-together-seed7.webp \
+ *     --out    apps/web/.site-photos/showcase-photos/childhood-together-seed7.webp \
  *     [--seed 7]
  *
  * Give every generated image a new file name: photos are served with a one-year cache, so a
@@ -100,7 +100,8 @@ const hex = (n) => Math.round(n).toString(16).padStart(2, '0');
 await mkdir(dirname(values.out), { recursive: true });
 await writeFile(values.out, await output.webp({ quality: 86 }).toBuffer());
 
-const publicDir = join(root, 'apps/web/public');
+// Site photos are staged here, then uploaded: node scripts/site-photos.mjs upload apps/web/.site-photos
+const publicDir = join(root, 'apps/web/.site-photos');
 const rel = relative(publicDir, values.out);
 const src = rel.startsWith('..') ? values.out : `/${rel.split('\\').join('/')}`;
 console.log(`Saved ${values.out} (${String(width)}×${String(height)}).`);

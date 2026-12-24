@@ -13,15 +13,12 @@ import { coupleNames } from '@/lib/editor/to-invitation';
 import { errorsByStep, localDate } from '@/lib/editor/validate';
 import { Card } from './fields';
 import { photoUrl } from './photos';
-import { SignInForm } from './SignInForm';
 import { fieldId, useEditor } from './state';
 import styles from './Editor.module.css';
 
 interface ReviewProps {
-  readonly email: string | null;
+  readonly email: string;
   readonly publishedSlug: string | null;
-  readonly localOutbox: boolean;
-  readonly onSignedIn: (email: string) => void;
   readonly goTo: (step: StepId, field?: string) => void;
 }
 
@@ -33,11 +30,10 @@ type SlugState =
   | { readonly kind: 'ok' }
   | { readonly kind: 'error'; readonly message: string };
 
-export function ReviewStep({ email, publishedSlug, localOutbox, onSignedIn, goTo }: ReviewProps) {
+export function ReviewStep({ email, publishedSlug, goTo }: ReviewProps) {
   const { id, draft, errors, revealAll, flush, replace } = useEditor();
   const [slug, setSlug] = useState(publishedSlug ?? '');
   const [slugState, setSlugState] = useState<SlugState>({ kind: 'idle' });
-  const [needsSignIn, setNeedsSignIn] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [live, setLive] = useState<string | null>(null);
@@ -97,17 +93,12 @@ export function ReviewStep({ email, publishedSlug, localOutbox, onSignedIn, goTo
     };
   }, [id, slug, slugState.kind, publishedSlug]);
 
-  /** `signedIn`: called right after signing in, before the `email` prop catches up. */
-  const publish = async (signedIn = false) => {
+  const publish = async () => {
     setProblem(null);
     revealAll();
     if (Object.keys(errors).length > 0) {
       checklist.current?.focus();
       checklist.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      return;
-    }
-    if (!email && !signedIn) {
-      setNeedsSignIn(true);
       return;
     }
     setPublishing(true);
@@ -129,8 +120,7 @@ export function ReviewStep({ email, publishedSlug, localOutbox, onSignedIn, goTo
         setLive(result.url);
         return;
       }
-      if (result.reason === 'sign-in') setNeedsSignIn(true);
-      else if (result.reason === 'slug') setSlugState({ kind: 'error', message: result.message });
+      if (result.reason === 'slug') setSlugState({ kind: 'error', message: result.message });
       else if (result.reason === 'invalid')
         setProblem('A few details still need attention. See the list above.');
       else setProblem(result.message);
@@ -288,24 +278,8 @@ export function ReviewStep({ email, publishedSlug, localOutbox, onSignedIn, goTo
         )}
       </Card>
 
-      {needsSignIn && !email ? (
-        <Card
-          title="Save it to your account"
-          description="Sign in with your email so you can come back and edit your invitation any time."
-        >
-          <SignInForm
-            localOutbox={localOutbox}
-            onSignedIn={(signedIn) => {
-              onSignedIn(signedIn);
-              setNeedsSignIn(false);
-              void publish(true);
-            }}
-          />
-        </Card>
-      ) : null}
-
       <div className={styles['publishBar']}>
-        {email && <p className={styles['hint']}>Signed in as {email}</p>}
+        <p className={styles['hint']}>Signed in as {email}</p>
         {problem && (
           <p className={styles['error']} role="alert">
             {problem}

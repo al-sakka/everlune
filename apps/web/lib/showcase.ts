@@ -7,7 +7,7 @@ import { showcaseStyle, type ShowcaseTemplateId } from './showcase-templates';
 
 /**
  * The showcase couple. Its story opens with childhood photos and ends in wedding clothes.
- * Real CC0 photography (public/showcase-photos/CREDITS.md); replace with model-released or
+ * Real CC0 photography (docs/PHOTO_CREDITS.md); replace with model-released or
  * customer photography by replacing those files.
  */
 export const SHOWCASE_SAMPLE_ID = 'en-showcase';

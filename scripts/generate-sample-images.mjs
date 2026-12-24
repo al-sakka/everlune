@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const outDir = join(root, 'apps/web/public/samples');
+const outDir = join(root, 'apps/web/.site-photos/samples'); // Not committed: upload with `node scripts/site-photos.mjs upload apps/web/.site-photos`.
 
 /** Mulberry32 PRNG — tiny, seedable, good enough for art. */
 const prng = (seed) => () => {

@@ -37,14 +37,7 @@ export interface ObjectBucket {
   delete(keys: string | string[]): Promise<void>;
 }
 
-/** Where outgoing email goes when no provider is configured. */
-export interface Outbox {
-  deliver(message: { to: string; subject: string; text: string }): Promise<void>;
-}
-
 export interface Platform {
   readonly db: SqlDatabase;
   readonly media: ObjectBucket;
-  /** Set on the local stand-in: emails are written to disk and the console instead of sent. */
-  readonly outbox?: Outbox;
 }

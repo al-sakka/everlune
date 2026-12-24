@@ -4,7 +4,7 @@ import images from './showcase-images.json' with { type: 'json' };
 /**
  * The homepage showcase: a fictional couple whose story opens with childhood photos and ends
  * in wedding clothes, the flow the product will generate from customers' own photos.
- * Photos are CC0 (StockSnap) or Unsplash-licensed; see apps/web/public/showcase-photos/CREDITS.md.
+ * Photos are CC0 (StockSnap) or Unsplash-licensed; see docs/PHOTO_CREDITS.md.
  */
 
 type ShowcaseImage = keyof typeof images;

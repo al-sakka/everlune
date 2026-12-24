@@ -21,6 +21,8 @@ export default tseslint.config(
     ignores: [
       '**/node_modules/**',
       '**/.next/**',
+      '**/.open-next/**',
+      '**/.wrangler/**',
       '**/.turbo/**',
       '**/coverage/**',
       '**/next-env.d.ts',

@@ -6,25 +6,28 @@ import type { SqlDatabase } from './platform/types';
 /**
  * Invitation records: the editable draft and, once published, the validated document guests
  * see at `/i/<slug>`. Plus the photos uploaded for each.
+ *
+ * An invitation is created at checkout and can only be edited once it is paid for
+ * (`paidAt`, set by ./payments when the payment is confirmed).
  */
 
 export interface InvitationRecord {
   readonly id: string;
   readonly ownerId: string | null;
-  readonly editorKeyHash: string | null;
   readonly draft: unknown;
   readonly slug: string | null;
   readonly publishedAt: number | null;
+  readonly paidAt: number | null;
   readonly updatedAt: number;
 }
 
 interface Row {
   id: string;
   owner_id: string | null;
-  editor_key_hash: string | null;
   draft: string;
   slug: string | null;
   published_at: number | null;
+  paid_at: number | null;
   updated_at: number;
 }
 
@@ -39,36 +42,27 @@ const parse = (text: string): unknown => {
 const record = (row: Row): InvitationRecord => ({
   id: row.id,
   ownerId: row.owner_id,
-  editorKeyHash: row.editor_key_hash,
   draft: parse(row.draft),
   slug: row.slug,
   publishedAt: row.published_at,
+  paidAt: row.paid_at,
   updatedAt: row.updated_at,
 });
 
-const COLUMNS = 'id, owner_id, editor_key_hash, draft, slug, published_at, updated_at';
+const COLUMNS = 'id, owner_id, draft, slug, published_at, paid_at, updated_at';
 
+/** A new, not yet paid invitation for an account. */
 export const createInvitation = async (
   db: SqlDatabase,
-  {
-    draft,
-    ownerId,
-    editorKeyHash,
-    now,
-  }: {
-    draft: Draft;
-    ownerId: string | null;
-    editorKeyHash: string | null;
-    now: number;
-  },
+  { draft, ownerId, now }: { draft: Draft; ownerId: string; now: number },
 ): Promise<string> => {
   const id = randomId(14);
   await db
     .prepare(
-      `INSERT INTO invitations (id, owner_id, editor_key_hash, draft, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO invitations (id, owner_id, draft, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?)`,
     )
-    .bind(id, ownerId, editorKeyHash, JSON.stringify(draft), now, now)
+    .bind(id, ownerId, JSON.stringify(draft), now, now)
     .run();
   return id;
 };
@@ -81,9 +75,13 @@ export const getInvitation = async (db: SqlDatabase, id: string) => {
   return row ? record(row) : null;
 };
 
+/** An account's paid invitations, most recently edited first. */
 export const listInvitations = async (db: SqlDatabase, ownerId: string) => {
   const { results } = await db
-    .prepare(`SELECT ${COLUMNS} FROM invitations WHERE owner_id = ? ORDER BY updated_at DESC`)
+    .prepare(
+      `SELECT ${COLUMNS} FROM invitations WHERE owner_id = ? AND paid_at IS NOT NULL
+       ORDER BY updated_at DESC`,
+    )
     .bind(ownerId)
     .all<Row>();
   return results.map(record);
@@ -93,16 +91,6 @@ export const saveDraft = async (db: SqlDatabase, id: string, draft: Draft, now: 
   await db
     .prepare('UPDATE invitations SET draft = ?, updated_at = ? WHERE id = ?')
     .bind(JSON.stringify(draft), now, id)
-    .run();
-};
-
-/** Gives an anonymous draft to an account and retires its editor key. */
-export const claimInvitation = async (db: SqlDatabase, id: string, ownerId: string) => {
-  await db
-    .prepare(
-      'UPDATE invitations SET owner_id = ?, editor_key_hash = NULL WHERE id = ? AND owner_id IS NULL',
-    )
-    .bind(ownerId, id)
     .run();
 };
 
@@ -121,6 +109,8 @@ const RESERVED = new Set([
   'api',
   'app',
   'account',
+  'auth',
+  'checkout',
   'create',
   'draft',
   'edit',
@@ -135,6 +125,7 @@ const RESERVED = new Set([
   'preview',
   'samples',
   'showcase',
+  'sign-in',
   'signin',
   'support',
   'test',

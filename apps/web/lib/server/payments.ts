@@ -1,0 +1,255 @@
+import { emptyDraft } from '../editor/draft';
+import { PRICE } from '../pricing';
+import { randomId } from './crypto';
+import { createInvitation } from './invitations';
+import type { Transaction } from './paymob';
+import type { SqlDatabase } from './platform/types';
+
+/**
+ * Orders: one per checkout attempt, for one invitation.
+ *
+ *  - The amount and currency are fixed here, from the price list, never from the browser.
+ *  - A payment counts only when the provider reports a successful, settled transaction for
+ *    exactly that amount and currency through a configured integration.
+ *  - Applying a transaction is idempotent (providers retry notifications) and atomic: the
+ *    order is marked paid and its invitation unlocked in one database transaction.
+ */
+
+/** The invitation's price in the smallest currency unit (piastres). */
+export const ORDER_AMOUNT = Math.round(Number(PRICE.amount) * 100);
+export const ORDER_CURRENCY = PRICE.currency;
+export const ORDER_ITEM = 'Everlune wedding invitation';
+
+/** A Paymob client secret lasts an hour; reuse it only while it has time to spare. */
+const REUSE_MS = 45 * 60 * 1000;
+
+export type OrderStatus = 'pending' | 'paid' | 'refunded';
+
+export interface Order {
+  readonly id: string;
+  readonly userId: string;
+  readonly invitationId: string;
+  readonly amount: number;
+  readonly currency: string;
+  readonly status: OrderStatus;
+  readonly clientSecret: string | null;
+  readonly providerOrderId: string | null;
+  readonly createdAt: number;
+}
+
+interface OrderRow {
+  id: string;
+  user_id: string;
+  invitation_id: string;
+  amount: number;
+  currency: string;
+  status: OrderStatus;
+  client_secret: string | null;
+  provider_order_id: string | null;
+  created_at: number;
+}
+
+const COLUMNS =
+  'id, user_id, invitation_id, amount, currency, status, client_secret, provider_order_id, created_at';
+
+const order = (row: OrderRow): Order => ({
+  id: row.id,
+  userId: row.user_id,
+  invitationId: row.invitation_id,
+  amount: row.amount,
+  currency: row.currency,
+  status: row.status,
+  clientSecret: row.client_secret,
+  providerOrderId: row.provider_order_id,
+  createdAt: row.created_at,
+});
+
+export const getOrder = async (db: SqlDatabase, id: string): Promise<Order | null> => {
+  const row = await db
+    .prepare(`SELECT ${COLUMNS} FROM orders WHERE id = ?`)
+    .bind(id)
+    .first<OrderRow>();
+  return row ? order(row) : null;
+};
+
+export type Checkout =
+  | { readonly kind: 'reuse'; readonly order: Order }
+  | { readonly kind: 'new'; readonly order: Order };
+
+/**
+ * The order to pay now: the account's recent unpaid order while its payment session is still
+ * valid (a reload or a second tab must not start a second payment), else a new order for the
+ * account's unpaid invitation (created if needed). A new order still needs its intention.
+ */
+export const openCheckout = async (
+  db: SqlDatabase,
+  { userId, timeZone, now }: { userId: string; timeZone?: string; now: number },
+): Promise<Checkout> => {
+  const recent = await db
+    .prepare(
+      `SELECT ${COLUMNS} FROM orders
+       WHERE user_id = ? AND status = 'pending' AND client_secret IS NOT NULL AND created_at > ?
+       ORDER BY created_at DESC LIMIT 1`,
+    )
+    .bind(userId, now - REUSE_MS)
+    .first<OrderRow>();
+  if (recent) return { kind: 'reuse', order: order(recent) };
+
+  const unpaid = await db
+    .prepare(
+      `SELECT id FROM invitations WHERE owner_id = ? AND paid_at IS NULL
+       ORDER BY created_at DESC LIMIT 1`,
+    )
+    .bind(userId)
+    .first<{ id: string }>();
+  const invitationId =
+    unpaid?.id ??
+    (await createInvitation(db, { draft: emptyDraft(timeZone), ownerId: userId, now }));
+  const id = randomId(20);
+  await db
+    .prepare(
+      `INSERT INTO orders (id, user_id, invitation_id, amount, currency, status, provider,
+         created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, 'pending', 'paymob', ?, ?)`,
+    )
+    .bind(id, userId, invitationId, ORDER_AMOUNT, ORDER_CURRENCY, now, now)
+    .run();
+  const created = await getOrder(db, id);
+  if (!created) throw new Error('Order was not created');
+  return { kind: 'new', order: created };
+};
+
+/** Records the provider's payment intention for an order. */
+export const attachIntention = async (
+  db: SqlDatabase,
+  orderId: string,
+  intention: { id: string; clientSecret: string; orderId: string },
+  now: number,
+): Promise<Order> => {
+  await db
+    .prepare(
+      `UPDATE orders SET intention_id = ?, client_secret = ?, provider_order_id = ?, updated_at = ?
+       WHERE id = ? AND status = 'pending'`,
+    )
+    .bind(intention.id, intention.clientSecret, intention.orderId, now, orderId)
+    .run();
+  const updated = await getOrder(db, orderId);
+  if (!updated) throw new Error('Order not found');
+  return updated;
+};
+
+export type ApplyResult =
+  | { readonly outcome: 'paid'; readonly order: Order }
+  | { readonly outcome: 'not-paid' | 'refunded'; readonly order: Order }
+  | { readonly outcome: 'unknown-order' | 'mismatch' };
+
+const findOrder = async (db: SqlDatabase, transaction: Transaction) => {
+  const byProvider = await db
+    .prepare(`SELECT ${COLUMNS} FROM orders WHERE provider_order_id = ?`)
+    .bind(transaction.providerOrderId)
+    .first<OrderRow>();
+  if (byProvider) return order(byProvider);
+  // Our order id travels as the merchant reference; accept it only if the provider ids agree.
+  if (!transaction.merchantReference) return null;
+  const byReference = await getOrder(db, transaction.merchantReference);
+  return byReference &&
+    (byReference.providerOrderId === null ||
+      byReference.providerOrderId === transaction.providerOrderId)
+    ? byReference
+    : null;
+};
+
+/**
+ * Applies a verified transaction to its order. Safe to call any number of times, from the
+ * notification, the redirect and the status check alike.
+ */
+export const applyTransaction = async (
+  db: SqlDatabase,
+  transaction: Transaction,
+  { integrations, now }: { integrations: ReadonlySet<number>; now: number },
+): Promise<ApplyResult> => {
+  const found = await findOrder(db, transaction);
+  if (!found) {
+    console.warn('[everlune] payment for an unknown order', transaction.providerOrderId);
+    return { outcome: 'unknown-order' };
+  }
+
+  if (transaction.refunded || transaction.voided) {
+    if (found.status === 'paid') {
+      await db
+        .prepare(`UPDATE orders SET status = 'refunded', updated_at = ? WHERE id = ?`)
+        .bind(now, found.id)
+        .run();
+      console.warn('[everlune] payment refunded or voided', found.id);
+    }
+    return { outcome: 'refunded', order: (await getOrder(db, found.id)) ?? found };
+  }
+  if (!transaction.success || transaction.pending) return { outcome: 'not-paid', order: found };
+
+  if (
+    transaction.amount !== found.amount ||
+    transaction.currency !== found.currency ||
+    !integrations.has(transaction.integrationId)
+  ) {
+    console.error('[everlune] payment does not match its order', {
+      order: found.id,
+      amount: transaction.amount,
+      currency: transaction.currency,
+      integration: transaction.integrationId,
+    });
+    return { outcome: 'mismatch' };
+  }
+
+  if (found.status === 'pending') {
+    // One database transaction: the order becomes paid and, if this call made it so, its
+    // invitation unlocks. A repeated notification changes nothing.
+    await db.batch([
+      db
+        .prepare(
+          `UPDATE orders SET status = 'paid', paid_at = ?1, transaction_id = ?2,
+             provider_order_id = COALESCE(provider_order_id, ?3), updated_at = ?1
+           WHERE id = ?4 AND status = 'pending'`,
+        )
+        .bind(now, transaction.id, transaction.providerOrderId, found.id),
+      db
+        .prepare(
+          `UPDATE invitations SET paid_at = ?1
+           WHERE id = ?2 AND paid_at IS NULL AND EXISTS (
+             SELECT 1 FROM orders WHERE id = ?3 AND status = 'paid' AND transaction_id = ?4)`,
+        )
+        .bind(now, found.invitationId, found.id, transaction.id),
+    ]);
+  }
+  const paid = (await getOrder(db, found.id)) ?? found;
+  if (paid.status !== 'paid') return { outcome: 'not-paid', order: paid };
+  return { outcome: 'paid', order: await separateDuplicate(db, paid, now) };
+};
+
+/**
+ * Two paid orders for one invitation (an old payment session paid after a new one was opened)
+ * must not leave the customer with nothing for the second payment: the later order gets an
+ * invitation of its own.
+ */
+const separateDuplicate = async (db: SqlDatabase, paid: Order, now: number): Promise<Order> => {
+  const first = await db
+    .prepare(
+      `SELECT id FROM orders WHERE invitation_id = ? AND status IN ('paid', 'refunded')
+       ORDER BY paid_at, id LIMIT 1`,
+    )
+    .bind(paid.invitationId)
+    .first<{ id: string }>();
+  if (!first || first.id === paid.id) return paid;
+  const invitationId = await createInvitation(db, {
+    draft: emptyDraft(),
+    ownerId: paid.userId,
+    now,
+  });
+  await db.batch([
+    db.prepare('UPDATE invitations SET paid_at = ? WHERE id = ?').bind(now, invitationId),
+    db
+      .prepare('UPDATE orders SET invitation_id = ?, updated_at = ? WHERE id = ?')
+      .bind(invitationId, now, paid.id),
+  ]);
+  console.warn('[everlune] second payment for one invitation: gave it its own', paid.id);
+  return (await getOrder(db, paid.id)) ?? paid;
+};

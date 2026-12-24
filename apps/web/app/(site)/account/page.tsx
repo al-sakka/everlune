@@ -1,14 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { AccountSignIn } from '@/components/editor/AccountSignIn';
+import { redirect } from 'next/navigation';
 import styles from '@/components/editor/Editor.module.css';
-import { StartForm } from '@/components/editor/StartForm';
 import { signOutAction } from '@/app/(site)/create/actions';
 import { readDraft } from '@/lib/editor/draft';
 import { coupleNames } from '@/lib/editor/to-invitation';
 import { listInvitations } from '@/lib/server/invitations';
 import { getPlatform } from '@/lib/server/platform';
-import { currentUser, usesLocalOutbox } from '@/lib/server/request';
+import { currentUser } from '@/lib/server/request';
 
 export const metadata: Metadata = {
   title: 'My invitations',
@@ -22,17 +21,10 @@ const formatDate = (date: string) => {
   );
 };
 
-/** Only in-app paths are followed after sign-in (no open redirects). */
-const safeNext = (value: string | undefined) =>
-  value && /^\/create\/[a-z0-9]{8,32}$/.test(value) ? value : null;
-
-export default async function AccountPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ next?: string }>;
-}) {
-  const [{ next }, user] = await Promise.all([searchParams, currentUser()]);
-  const invitations = user ? await listInvitations((await getPlatform()).db, user.id) : [];
+export default async function AccountPage() {
+  const user = await currentUser();
+  if (!user) redirect('/sign-in?next=/account');
+  const invitations = await listInvitations((await getPlatform()).db, user.id);
 
   return (
     <div className={styles['studio']}>
@@ -44,70 +36,58 @@ export default async function AccountPage({
           <span className={styles['brandText']}>Everlune</span>
         </Link>
         <span className={styles['headerTitle']} />
-        {user && (
-          <form action={signOutAction}>
-            <button type="submit" className={styles['account']}>
-              Sign out
-            </button>
-          </form>
-        )}
+        <form action={signOutAction}>
+          <button type="submit" className={styles['account']}>
+            Sign out
+          </button>
+        </form>
       </header>
       <main className={styles['welcome']}>
-        {user ? (
-          <>
-            <p className={styles['eyebrow']}>{user.email}</p>
-            <h1 className={styles['welcomeTitle']}>My invitations</h1>
-            {invitations.length === 0 ? (
-              <p className={styles['lead']}>You have no invitations yet.</p>
-            ) : (
-              <ul className={styles['invitationList']}>
-                {invitations.map((invitation) => {
-                  const draft = readDraft(invitation.draft);
-                  return (
-                    <li key={invitation.id} className={styles['invitationItem']}>
-                      <div>
-                        <p className={styles['invitationNames']}>
-                          {coupleNames(draft) || 'Untitled invitation'}
-                        </p>
-                        <p className={styles['hint']}>
-                          {formatDate(draft.event.date)} ·{' '}
-                          {invitation.publishedAt ? (
-                            <span className={styles['live']}>Live</span>
-                          ) : (
-                            'Draft'
-                          )}
-                        </p>
-                      </div>
-                      <div className={styles['shareRow']}>
-                        {invitation.publishedAt && invitation.slug && (
-                          <Link
-                            className={styles['secondary']}
-                            href={`/i/${invitation.slug}`}
-                            target="_blank"
-                          >
-                            Open
-                          </Link>
-                        )}
-                        <Link className={styles['primary']} href={`/create/${invitation.id}`}>
-                          Edit
-                        </Link>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-            <StartForm label="Create a new invitation" fresh variant="secondary" />
-          </>
+        <p className={styles['eyebrow']}>{user.name ?? user.email}</p>
+        <h1 className={styles['welcomeTitle']}>My invitations</h1>
+        {invitations.length === 0 ? (
+          <p className={styles['lead']}>You have no invitations yet.</p>
         ) : (
-          <>
-            <h1 className={styles['welcomeTitle']}>Sign in</h1>
-            <p className={styles['lead']}>Use the email you published your invitation with.</p>
-            <div className={styles['card']}>
-              <AccountSignIn next={safeNext(next)} localOutbox={await usesLocalOutbox()} />
-            </div>
-          </>
+          <ul className={styles['invitationList']}>
+            {invitations.map((invitation) => {
+              const draft = readDraft(invitation.draft);
+              return (
+                <li key={invitation.id} className={styles['invitationItem']}>
+                  <div>
+                    <p className={styles['invitationNames']}>
+                      {coupleNames(draft) || 'Untitled invitation'}
+                    </p>
+                    <p className={styles['hint']}>
+                      {formatDate(draft.event.date)} ·{' '}
+                      {invitation.publishedAt ? (
+                        <span className={styles['live']}>Live</span>
+                      ) : (
+                        'Draft'
+                      )}
+                    </p>
+                  </div>
+                  <div className={styles['shareRow']}>
+                    {invitation.publishedAt && invitation.slug && (
+                      <Link
+                        className={styles['secondary']}
+                        href={`/i/${invitation.slug}`}
+                        target="_blank"
+                      >
+                        Open
+                      </Link>
+                    )}
+                    <Link className={styles['primary']} href={`/create/${invitation.id}`}>
+                      Edit
+                    </Link>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
         )}
+        <Link className={styles['secondary']} href="/checkout" prefetch={false}>
+          Create a new invitation
+        </Link>
       </main>
     </div>
   );

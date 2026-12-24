@@ -23,7 +23,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ key
   return new Response(object.body, {
     headers: {
       'Content-Type': record.contentType,
-      'Content-Length': String(object.size),
+      ...(object.size > 0 ? { 'Content-Length': String(object.size) } : {}),
       'Cache-Control': record.private ? 'private, no-store' : 'public, max-age=31536000, immutable',
     },
   });
