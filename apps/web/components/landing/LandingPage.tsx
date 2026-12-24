@@ -22,9 +22,6 @@ const SITE_HOST = siteUrl.includes('localhost') ? 'everlune.app' : new URL(siteU
 const STYLE_BLURBS: Record<string, string> = {
   floral: 'Soft blush paper, climbing vines and falling petals. Romantic and bright.',
   'floral-dark': 'The same garden by moonlight: deep plum, rose blossoms and pale sage.',
-  // Paused templates, for when they return:
-  // minimalist: 'Quiet, editorial and timeless. Generous white space and fine typography.',
-  // luxury: 'Black and gold, framed in arches. A grand evening in every scroll.',
 };
 
 const STEPS = [

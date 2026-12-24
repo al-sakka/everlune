@@ -110,11 +110,7 @@ const allSectionsEn = (heroImage?: ImageAsset): SectionInput[] => [
     data: {
       message: 'We would be honoured by your presence.',
       deadline: '2027-05-01',
-      action: {
-        kind: 'whatsapp',
-        phone: '+971501234567',
-        message: 'Hello! We would love to attend.',
-      },
+      action: { kind: 'form', maxGuests: 4 },
     },
   },
   {
@@ -189,7 +185,7 @@ const allSectionsAr = (heroImage?: ImageAsset): SectionInput[] => [
     data: {
       message: 'يشرفنا حضوركم.',
       deadline: '2027-05-01',
-      action: { kind: 'phone', phone: '+971501234567' },
+      action: { kind: 'form', maxGuests: 4 },
     },
   },
   { type: 'closing', data: { message: 'بانتظاركم لنحتفل معاً.', signature: 'مع الحب، ليلى وعمر' } },
@@ -210,7 +206,7 @@ export const SAMPLES: readonly Sample[] = [
     invitation: {
       schemaVersion: 1,
       id: 'layla-and-omar',
-      template: { id: 'luxury' },
+      template: { id: 'floral' },
       locale: 'en',
       couple: {
         partner1: {
@@ -242,7 +238,7 @@ export const SAMPLES: readonly Sample[] = [
     invitation: {
       schemaVersion: 1,
       id: 'layla-wa-omar',
-      template: { id: 'luxury' },
+      template: { id: 'floral' },
       locale: 'ar',
       couple: {
         partner1: {
@@ -267,7 +263,7 @@ export const SAMPLES: readonly Sample[] = [
     invitation: {
       schemaVersion: 1,
       id: 'sam-and-alex',
-      template: { id: 'minimalist' },
+      template: { id: 'floral' },
       locale: 'en',
       couple: { partner1: { fullName: 'Sam Rivera' }, partner2: { fullName: 'Alex Chen' } },
       event: {
@@ -285,7 +281,7 @@ export const SAMPLES: readonly Sample[] = [
     invitation: {
       schemaVersion: 1,
       id: 'maximiliana-and-bartholomew',
-      template: { id: 'minimalist' },
+      template: { id: 'floral' },
       locale: 'en',
       couple: {
         partner1: { fullName: 'Maximiliana Alexandrina Fitzgerald-Montgomery' },
@@ -428,7 +424,7 @@ export const SAMPLES: readonly Sample[] = [
     invitation: {
       schemaVersion: 1,
       id: 'yasmin-and-daniel',
-      template: { id: 'minimalist' },
+      template: { id: 'floral' },
       locale: 'en',
       couple: {
         partner1: { fullName: 'ياسمين العلي', displayName: 'ياسمين' },
@@ -459,7 +455,7 @@ export const SAMPLES: readonly Sample[] = [
     invitation: {
       schemaVersion: 1,
       id: 'sara-wa-karim',
-      template: { id: 'minimalist' },
+      template: { id: 'floral' },
       locale: 'ar',
       couple: { partner1: { fullName: 'سارة منصور' }, partner2: { fullName: 'كريم يوسف' } },
       event: {
@@ -499,7 +495,3 @@ export const SAMPLES: readonly Sample[] = [
 
 export const getSample = (id: string): Sample | undefined =>
   SAMPLES.find((sample) => sample.id === id);
-
-/** Look up a sample by the invitation id (the public URL slug). */
-export const getSampleByInvitationId = (invitationId: string): Sample | undefined =>
-  SAMPLES.find((sample) => sample.invitation.id === invitationId);

@@ -37,7 +37,7 @@ const { values } = parseArgs({
   options: {
     base: { type: 'string', default: 'http://localhost:3000' },
     runs: { type: 'string', default: '3' },
-    templates: { type: 'string', default: 'minimalist,luxury,floral' },
+    templates: { type: 'string', default: 'floral' },
     scenarios: { type: 'string' },
     desktop: { type: 'boolean', default: false },
   },

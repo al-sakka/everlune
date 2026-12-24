@@ -17,9 +17,9 @@ This document describes the system as implemented in this repository.
 ## Packages
 
 ```text
-apps/web                     Next.js adapter: routes, fonts, image optimisation, preview tool
+apps/web                     Next.js site: routes, fonts, image optimisation, editor, auth, payments, RSVP, preview tool
   │
-  ├── @everlune/invitation-templates   The three demo templates + registry (React + precompiled CSS Modules)
+  ├── @everlune/invitation-templates   The Floral template + registry (React + precompiled CSS Modules)
   │     │
   │     └── @everlune/invitation-react   React adapter: template contract, renderer, primitives,
   │           │                          the Countdown island
@@ -66,7 +66,7 @@ cannot drift.
 {
   schemaVersion: 1,                       // bump with a migration
   id: 'layla-and-omar',                    // URL slug
-  template: { id: 'luxury', version?: '1' | '1.0.0' },
+  template: { id: 'floral', version?: '2' | '2.0.0' },
   locale: 'en' | 'ar',
   couple: { partner1: Person, partner2: Person },     // fullName, displayName?, family?
   event: { date: 'YYYY-MM-DD', startTime: 'HH:mm', endTime?, timeZone: IANA, venue },
@@ -115,7 +115,7 @@ A template has two halves:
   customisable theme paths, and template messages.
 - **Implementation** (adapter-specific; for React a `ReactTemplate`): a `Frame` component plus
   either a **world** (a validated scroll-world definition and scene components that cover every
-  declared section; all three shipped templates) or one component per declared section (the
+  declared section; the shipped Floral template) or one component per declared section (the
   simpler legacy form, still supported). Loaded lazily.
 
 Manifests are validated at registration with both structural (Zod) and semantic rules: section
@@ -198,7 +198,8 @@ Precedence (lowest → highest):
 ```
 
 Customer overrides outside the template's `customizable` paths are dropped with a diagnostic, so
-a template can protect its design (Luxury, for example, locks most of its palette).
+a template can protect its design (Floral, for example, lets customers change colours, the
+heading and accent fonts, decoration and sections, but not spacing or shape).
 
 Output is **one declaration block of CSS custom properties** on the invitation root (~30
 `--el-*` variables, inherited by everything below) plus `data-ornament`/`data-density`
@@ -239,9 +240,11 @@ presets that fail are rejected at registration.
 - Invitation routes are **statically generated** at build time (`generateStaticParams`); unknown
   slugs render on demand. Layout, metadata, viewport and page share one pipeline run per request
   via React `cache()`.
-- Templates are synchronous React Server Components. They ship **no JavaScript**.
-- The only client component is `Countdown`. Its server render and first client render are
-  identical placeholders (no clock reads, no ICU-dependent strings), so hydration can never
+- Templates are synchronous React Server Components. Their only JavaScript is a few small client
+  islands: `Countdown`, the scroll-world snapping and focus helpers, the RSVP sheet (`RsvpForm`,
+  whose labels load on first use) and Floral's opening (envelope and music, with its CSS
+  injected by the island rather than the page stylesheet).
+- `Countdown`'s server render and first client render are identical placeholders (no clock reads, no ICU-dependent strings), so hydration can never
   mismatch and nothing shifts. Ticks align to minute boundaries (seconds only when enabled) and
   pause while the tab is hidden.
 - Scroll reveals use CSS scroll-driven animations (`animation-timeline: view()`). They need no
@@ -258,7 +261,7 @@ presets that fail are rejected at registration.
   dynamic `import()` per template. CSS needs more care: bundlers attach a module's imported CSS
   to every route that can _reach_ it, and the invitation route can reach every template (it
   picks one at request time). Measured on the first build, every invitation linked all three
-  templates' stylesheets, a cost that would grow with each template added. So template CSS
+  templates' stylesheets (the project then shipped three), a cost that would grow with each template added. So template CSS
   Modules are compiled ahead of time with Lightning CSS (the compiler Next uses, same browser
   targets) into a typed class map plus a `stylesheet` the implementation carries. `InvitationView`
   emits it as a React 19 hoisted `<style href precedence>`: inlined into `<head>`, once, only on
@@ -273,15 +276,44 @@ presets that fail are rejected at registration.
 - Fonts are self-hosted via `next/font` (no runtime third-party requests), with metric-adjusted
   fallbacks, `unicode-range` subsets and no preloading (each invitation uses 2–4 of 8 fonts).
 
+## The site: accounts, editor, payments and guests
+
+`apps/web` is also the product around the engine. The modules are in `apps/web/lib/server`:
+
+- **Storage** (`platform/`): Cloudflare D1 for data and Workers KV for photos on the deployed
+  Worker and in `next dev`. `next start`, the e2e tests and offline development use a SQLite and
+  filesystem stand-in in `apps/web/.data`, which applies `apps/web/migrations` automatically. The
+  cloud database is migrated with `pnpm --filter @everlune/web db:migrate`.
+- **Accounts** (`auth.ts`, `google.ts`): Google sign-in only. A session is a random 256-bit token
+  in an httpOnly cookie, and only its SHA-256 is stored.
+- **Checkout** (`payments.ts`, `paymob.ts`, `referrals.ts`, `checkout.ts`): one order per attempt,
+  priced on the server. A payment counts only when Paymob reports a settled transaction for that
+  exact amount. Applying it is idempotent, and it unlocks the invitation in the same transaction.
+  A referral code can discount the price, and a 100% code skips the payment provider.
+- **Editor and publishing** (`invitations.ts`, `lib/editor/`): the editor saves a draft, which
+  `to-invitation.ts` turns into a validated invitation document for the Floral template (light or
+  dark). Publishing makes it live at `/i/<slug>`, and also generates the AI childhood portrait
+  (`portrait.ts`, Cloudflare Workers AI) from the two private childhood photos.
+- **Guests** (`rsvps.ts`, `rsvp-endpoint.ts`): replies from the RSVP sheet, shown in the couple's
+  guest list at `/account/guests/[id]` with totals, search, filters and a CSV export.
+- **Site photos** (`site-photos.ts`): example and showcase photos live in KV, not in the
+  repository, and are managed with `pnpm photos`. Template artwork stays in
+  `apps/web/public/templates`.
+
 ## Security and data integrity
 
 - Validation on every render; malformed data never reaches templates.
 - Text: NFC-normalised, trimmed, length-bounded, control characters and bidi override characters
-  rejected (Trojan-Source-style spoofing), rendered only through React escaping. No
-  `dangerouslySetInnerHTML` anywhere.
+  rejected (Trojan-Source-style spoofing), rendered only through React escaping. The one
+  `dangerouslySetInnerHTML` is Floral's pre-paint opening script, built from a JSON-escaped
+  storage key and no customer text.
 - URLs: outbound links must be `https:` without credentials; media must be root-relative (no `..`,
-  no protocol-relative) or `https:`. RSVP `mailto:`/`tel:`/WhatsApp links are built by code with
-  encoded values.
+  no protocol-relative) or `https:`. RSVP `mailto:`/`tel:`/WhatsApp links (still supported by the
+  engine; the editor uses the built-in form) are built by code with encoded values.
+- RSVP replies (`POST /i/[slug]/rsvp`): same-origin check, an 8 KB body cap, a honeypot field and
+  a rate limit. Each reply is keyed by a random token that the guest's browser keeps, and only
+  its SHA-256 is stored. Replies close when the celebration ends. The couple's CSV export starts
+  with a byte-order mark and escapes spreadsheet formulas.
 - Remote images are not proxied through our optimiser (that would make it an open proxy).
 - Errors: public pages map error codes to generic bilingual copy (404 for missing, 500 for
   invalid); details go to server logs only. An e2e test asserts nothing leaks.

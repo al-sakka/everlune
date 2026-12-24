@@ -154,6 +154,7 @@ export function ReviewStep({ email, publishedSlug, goTo }: ReviewProps) {
       <Published
         url={`${origin}${live}`}
         names={coupleNames(draft)}
+        guestsHref={draft.rsvp.method === 'form' ? `/account/guests/${id}` : null}
         portrait={portrait}
         retrying={publishing}
         onRetry={() => void publish()}
@@ -375,6 +376,7 @@ function Creating({ names }: { names: string }) {
 function Published({
   url,
   names,
+  guestsHref,
   portrait,
   retrying,
   onRetry,
@@ -382,6 +384,8 @@ function Published({
 }: {
   url: string;
   names: string;
+  /** The couple's guest list, when guests reply in the invitation. */
+  guestsHref: string | null;
   portrait: PortraitResult | null;
   retrying: boolean;
   onRetry: () => void;
@@ -448,6 +452,17 @@ function Published({
           Open invitation
         </a>
       </div>
+      {guestsHref && (
+        <a className={styles['guestsLink']} href={guestsHref}>
+          <span className={styles['guestsLinkText']}>
+            <strong>Your guest list</strong>
+            <span>See who is coming as replies arrive</span>
+          </span>
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="m9 6 6 6-6 6" />
+          </svg>
+        </a>
+      )}
       {portrait?.status === 'ready' && (
         <figure className={styles['portraitResult']}>
           {/* eslint-disable-next-line @next/next/no-img-element -- uploaded media, sized by the record */}

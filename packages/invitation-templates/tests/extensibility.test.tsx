@@ -65,7 +65,11 @@ const postcard = defineReactTemplate({
     rsvp: ({ section }) => (
       <section>
         <h2>{section.title}</h2>
-        <a href={section.action.href}>{section.action.label}</a>
+        {section.action.kind === 'form' ? (
+          <button type="button">{section.action.label}</button>
+        ) : (
+          <a href={section.action.href}>{section.action.label}</a>
+        )}
       </section>
     ),
   },
@@ -80,7 +84,7 @@ const createRegistryWithPostcard = () => {
   return registry;
 };
 
-describe('adding a fourth template', () => {
+describe('adding a new template', () => {
   it('registers next to the built-in templates', () => {
     const ids = createRegistryWithPostcard()
       .list()

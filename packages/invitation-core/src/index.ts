@@ -2,6 +2,7 @@
 export * from './schemas/primitives';
 export { imageAssetSchema, type ImageAsset } from './schemas/image';
 export * from './schemas/sections';
+export * from './schemas/rsvp-reply';
 export * from './schemas/theme';
 export * from './schemas/invitation';
 export * from './schemas/manifest';

@@ -90,12 +90,6 @@ test.describe('first visit', () => {
       await expect(envelope(page)).toHaveCount(0);
     });
   });
-
-  test('other templates have no envelope', async ({ page }) => {
-    await page.goto(previewUrl('minimalist', 'en-classic'));
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    await expect(envelope(page)).toHaveCount(0);
-  });
 });
 
 test('returning guests go straight in, with a music toggle', async ({ page }) => {

@@ -221,14 +221,17 @@ export function Toggle({
   field,
   label,
   hint,
+  values = [true, false],
 }: {
   readonly field: string;
   readonly label: string;
   readonly hint?: ReactNode;
+  /** The field's value when on and when off (a boolean by default). */
+  readonly values?: readonly [on: unknown, off: unknown];
 }) {
   const { draft, update, visibleError } = useEditor();
   const id = fieldId(field);
-  const checked = getIn(draft, field) === true;
+  const checked = getIn(draft, field) === values[0];
   const error = visibleError(field);
   return (
     <div className={styles['toggleRow']} data-invalid={error ? '' : undefined}>
@@ -244,7 +247,7 @@ export function Toggle({
         }
         aria-invalid={error ? true : undefined}
         onChange={(event) => {
-          update(field, event.target.checked);
+          update(field, event.target.checked ? values[0] : values[1]);
         }}
       />
       <div>
@@ -262,6 +265,77 @@ export function Toggle({
           </p>
         )}
       </div>
+    </div>
+  );
+}
+
+/** A whole number chosen with − and + buttons (a party size, a count). */
+export function StepperField({
+  field,
+  label,
+  hint,
+  min,
+  max,
+  unit,
+}: {
+  readonly field: string;
+  readonly label: string;
+  readonly hint?: ReactNode;
+  readonly min: number;
+  readonly max: number;
+  /** Spoken with the number, e.g. "people". */
+  readonly unit: string;
+}) {
+  const { draft, update } = useEditor();
+  const id = fieldId(field);
+  const raw = getIn(draft, field);
+  const value = typeof raw === 'number' ? Math.min(Math.max(raw, min), max) : min;
+  return (
+    <div className={styles['field']}>
+      <span className={styles['label']} id={`${id}-label`}>
+        {label}
+      </span>
+      <div
+        className={styles['stepper']}
+        role="group"
+        aria-labelledby={`${id}-label`}
+        aria-describedby={hint ? `${id}-hint` : undefined}
+      >
+        <button
+          type="button"
+          className={styles['stepperButton']}
+          aria-label={`Fewer ${unit}`}
+          disabled={value <= min}
+          onClick={() => {
+            update(field, Math.max(min, value - 1));
+          }}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M6 12h12" />
+          </svg>
+        </button>
+        <output id={id} className={styles['stepperValue']} aria-live="polite">
+          {value} <span className={styles['visuallyHidden']}>{unit}</span>
+        </output>
+        <button
+          type="button"
+          className={styles['stepperButton']}
+          aria-label={`More ${unit}`}
+          disabled={value >= max}
+          onClick={() => {
+            update(field, Math.min(max, value + 1));
+          }}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M6 12h12M12 6v12" />
+          </svg>
+        </button>
+      </div>
+      {hint && (
+        <p id={`${id}-hint`} className={styles['hint']}>
+          {hint}
+        </p>
+      )}
     </div>
   );
 }

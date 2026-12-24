@@ -27,21 +27,6 @@ export const mergeTheme = (base: ThemeTokens, ...patches: readonly ThemePatch[])
     base as unknown as PlainObject,
   ) as unknown as ThemeTokens;
 
-/** Lists the dotted leaf paths set in a patch, e.g. `colors.primary`. */
-export const patchLeafPaths = (patch: ThemePatch): string[] => {
-  const paths: string[] = [];
-  const walk = (node: PlainObject, prefix: string): void => {
-    for (const [key, value] of Object.entries(node)) {
-      if (value === undefined) continue;
-      const path = prefix ? `${prefix}.${key}` : key;
-      if (isPlainObject(value)) walk(value, path);
-      else paths.push(path);
-    }
-  };
-  walk(patch, '');
-  return paths;
-};
-
 /** True when `path` is `rule` or nested under it (segment-aware prefix match). */
 export const pathMatchesRule = (path: string, rule: string): boolean =>
   path === rule || path.startsWith(`${rule}.`);

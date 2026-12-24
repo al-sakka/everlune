@@ -22,9 +22,6 @@ export const LOCALE_DEFINITIONS: Readonly<Record<Locale, LocaleDefinition>> = {
   ar: { code: 'ar', dir: 'rtl', script: 'arabic', nativeNumberingSystem: 'arab' },
 };
 
-export const isLocale = (value: string): value is Locale =>
-  (SUPPORTED_LOCALES as readonly string[]).includes(value);
-
 /**
  * BCP 47 tag passed to every Intl API. The Gregorian calendar is pinned explicitly:
  * some Arabic regional locales (e.g. ar-SA) default to the Islamic calendar.

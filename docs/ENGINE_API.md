@@ -85,10 +85,10 @@ const registry = createTemplateRegistry<ReactTemplate>({
   validateImplementation: validateReactTemplate,
 });
 registry.register({ manifest, load: () => import('./template').then((m) => m.default) });
-registry.resolve('luxury', '1'); // Result<TemplateManifest, InvitationError>
+registry.resolve('floral', '2'); // Result<TemplateManifest, InvitationError>
 await registry.load(manifest); // memoised; failures are not cached
 registry.list(); // TemplateSummary[] (latest version of each, by id)
-registry.versions('luxury'); // ['1.1.0', '1.0.0']
+registry.versions('floral'); // ['2.1.0', '2.0.0'] (newest first)
 ```
 
 ## Validation and schemas
@@ -143,7 +143,6 @@ registry.versions('luxury'); // ['1.1.0', '1.0.0']
 | `Countdown`                                        | **client island** | `targetEpochMs`, `intlLocale`, `showSeconds`, `labels`, `classNames?`                                                    |
 | `countdownLabels(context)`                         | function          | Serialisable labels for `Countdown`                                                                                      |
 | `remainingTime`, `countdownPhase`, `nextTickDelay` | functions         | Pure countdown math                                                                                                      |
-| `visuallyHiddenClass`                              | string            | Screen-reader-only utility class                                                                                         |
 
 ## Scroll-World engine
 
@@ -160,7 +159,7 @@ Full guide: [SCROLL_WORLD.md](./SCROLL_WORLD.md).
 | `localTime`, `globalProgress`, `scenesAt`, `beatWindow`                       | Timeline queries                                                             |
 | `sceneRestTime`, `layerRestTime`, `restProgress`                              | When a scene or a layer is fully composed                                    |
 | `cameraAt`, `planeCamera`, `planeDepth`, `projectPoint`                       | Camera model                                                                 |
-| `layerStateAt`, `isVisibleAt`, `driftAt`, `presetHiddenState`, `motionFor`    | Layer motion model (per composition)                                         |
+| `layerStateAt`, `isVisibleAt`, `presetHiddenState`, `motionFor`               | Layer motion model (per composition)                                         |
 | `worldVars`, `sceneVars`, `transitionStyle`, `planeVars`, `layerStyle`        | Compiler: CSS custom properties                                              |
 | `SCROLL_WORLD_CSS`, `PORTRAIT_BELOW`, `CINEMATIC_SUPPORTS`, `CINEMATIC_MEDIA` | Engine stylesheet and its conditions                                         |
 | `EASINGS`, `ease`, `easingCss`, `cubicBezier`                                 | Named easing curves                                                          |

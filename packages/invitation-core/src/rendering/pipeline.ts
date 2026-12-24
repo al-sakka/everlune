@@ -41,6 +41,11 @@ export interface PipelineOptions<TImpl> {
   readonly resolveImage?: ImageResolver;
   /** Builds the calendar (.ics) URL for an invitation, if the host serves one. */
   readonly calendarUrl?: (invitationId: string) => string;
+  /**
+   * Builds the URL the built-in reply form posts to, if the host stores replies for this
+   * invitation (`undefined` for examples: the form then works without saving).
+   */
+  readonly rsvpUrl?: (invitationId: string) => string | undefined;
   /** Observability hook, called after each stage with its duration in ms. */
   readonly onStage?: (stage: PipelineStage, durationMs: number) => void;
   /** Clock used only for stage timings. */
@@ -86,6 +91,10 @@ export const createRenderPipeline = <TImpl>(
   const { registry, onStage } = options;
   const imageResolver = options.resolveImage ?? passthroughImageResolver;
   const now = options.now ?? Date.now;
+  const rsvpUrlOf = (id: string): { rsvpUrl?: string } => {
+    const url = options.rsvpUrl?.(id);
+    return url === undefined ? {} : { rsvpUrl: url };
+  };
 
   const timed = <T>(stage: PipelineStage, run: () => T): T => {
     if (!onStage) return run();
@@ -141,6 +150,7 @@ export const createRenderPipeline = <TImpl>(
         diagnostics: [...themed.diagnostics, ...sectioned.diagnostics],
         resolveImage: imageResolver,
         ...(options.calendarUrl ? { calendarUrl: options.calendarUrl(invitation.id) } : {}),
+        ...rsvpUrlOf(invitation.id),
       }),
     );
     return ok({ context, manifest });

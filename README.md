@@ -2,9 +2,16 @@
 
 Wedding invitations in Arabic and English, rendered by a data-driven, framework-independent
 template engine. Every template is a cinematic, scroll-driven world (see
-[Scroll-World](docs/SCROLL_WORLD.md)). This repository contains the engineering foundation: the invitation engine,
-its React/Next.js adapters, three demonstration templates, a preview tool and the quality
-tooling around them.
+[Scroll-World](docs/SCROLL_WORLD.md)). This repository contains the whole product:
+
+- the invitation engine and its React/Next.js adapters
+- the Floral template, in light and dark moods
+- the website: homepage, live examples, the invitation editor, Google sign-in, Paymob checkout,
+  the couple's account with a live RSVP guest list
+- a preview tool and the quality tooling around them
+
+Data lives in Cloudflare D1 and photos in Workers KV. A local SQLite stand-in is used offline
+and in tests.
 
 ## Quick start
 
@@ -15,11 +22,14 @@ pnpm install
 pnpm dev                      # http://localhost:3000
 ```
 
-- `http://localhost:3000/`: the homepage. Value proposition with the real invitation playing in a
-  phone, a then-and-now slider, template cards, how it works, pricing and FAQ
-- `http://localhost:3000/showcase/<minimalist|luxury|floral>`: each template's full live example,
-  with a template switcher that keeps the visitor's place and a "Use this template" bar
-- `http://localhost:3000/create`: placeholder until the editor ships
+- `http://localhost:3000/`: the homepage. The real invitation playing in a phone, style cards,
+  how it works (with a WhatsApp example) and pricing
+- `http://localhost:3000/showcase/<floral|floral-dark>`: each style's full live example, with a
+  light/dark switch that keeps the visitor's place and a "Use this template" bar
+- `http://localhost:3000/create`: the invitation editor. After sign-in and payment (`/checkout`),
+  it publishes the invitation at `/i/[slug]`
+- `http://localhost:3000/account`: the couple's invitations and each one's guest list
+  (`/account/guests/[id]`: RSVP replies, totals, search, CSV export)
 - `http://localhost:3000/samples`: sample invitations served through the public route `/i/[slug]`
 - `http://localhost:3000/preview`: every template × every sample × every preset, with engine diagnostics
 - `http://localhost:3000/preview/studio`: scroll-world studio. Switch template, sample, language
@@ -38,7 +48,21 @@ pnpm dev                      # http://localhost:3000
 | `pnpm bench`                | Server-side pipeline + render benchmarks per template                                                   |
 | `pnpm perf`                 | Lighthouse suite (needs a running preview-enabled server, see below)                                    |
 | `pnpm format`               | Prettier                                                                                                |
+| `pnpm photos`               | Upload, list or delete the site's own photos in Workers KV (`scripts/site-photos.mjs`)                  |
+| `pnpm referrals`            | Manage referral (discount) codes (`scripts/referrals.mjs`)                                              |
+| `pnpm ai:childhood`         | Try the AI childhood portrait on a photo (`scripts/generate-childhood-portrait.mjs`)                    |
 | `pnpm check`                | format check + lint + typecheck + tests                                                                 |
+
+### Database
+
+Migrations live in `apps/web/migrations`. The local stand-in applies them automatically. For the
+Cloudflare D1 database, run `pnpm --filter @everlune/web db:migrate` (this changes the live
+database).
+
+### Deploy
+
+`pnpm --filter @everlune/web deploy` builds with OpenNext and deploys the Worker
+(`apps/web/wrangler.jsonc`).
 
 ### Browser tests
 
@@ -61,12 +85,12 @@ pnpm perf --base http://localhost:3000 --runs 3
 ## Repository layout
 
 ```text
-apps/web                         Next.js adapter: routes, fonts, image optimiser, preview tool, e2e tests
+apps/web                         Next.js site: routes, editor, auth, payments, RSVP, storage, preview tool, e2e
 packages/invitation-core         Domain model, validation, theming, i18n, registry, pipeline (no framework)
 packages/invitation-react        React adapter: template contract, renderer, primitives, Countdown island
-packages/invitation-templates    Minimalist, Luxury and Floral templates + registry + conformance tests
+packages/invitation-templates    The Floral template + registry + conformance tests
 packages/fixtures                Sample invitations (English, Arabic, long names, no images, …)
-scripts/                         RTL CSS guard, sample-image generator, preview capture, Lighthouse suite
+scripts/                         RTL CSS guard, image generators, preview capture, site photos, Lighthouse suite
 docs/                            Architecture, engine API, template guide, performance report
 ```
 
@@ -77,6 +101,8 @@ docs/                            Architecture, engine API, template guide, perfo
 - [Scroll-World engine](docs/SCROLL_WORLD.md): timeline, camera, scenes, layers, transitions,
   responsive composition, reduced motion, and how to build a new template
 - [Template development](docs/TEMPLATE_DEVELOPMENT.md): adding a template, step by step
+- [`everlune-moods` skill](.claude/skills/everlune-moods/SKILL.md): how a new template or mood
+  must match Floral, and how to offer it on the site
 - [Performance](docs/PERFORMANCE.md): budgets, measurements, guidelines, known limitations
 
 ## Configuration
@@ -86,3 +112,7 @@ docs/                            Architecture, engine API, template guide, perfo
 | `EVERLUNE_SITE_URL`       | `http://localhost:3000` | Absolute URLs for Open Graph images and calendar exports |
 | `EVERLUNE_ENABLE_PREVIEW` | unset                   | `1` includes the preview tool in production builds       |
 | `EVERLUNE_WHATSAPP`       | unset                   | Homepage "chat with us" number, e.g. `201001234567`      |
+
+Cloudflare, Google sign-in and Paymob keys, plus the optional storage and public-origin settings,
+are documented in [`apps/web/.env.example`](apps/web/.env.example). Copy it to
+`apps/web/.env.local`, which is never committed.

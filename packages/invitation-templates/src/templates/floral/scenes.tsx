@@ -12,7 +12,7 @@ import {
   type WorldScene,
   type WorldSceneProps,
 } from '@everlune/invitation-react';
-import { CoupleNames, externalLinkProps } from '../../shared';
+import { CoupleNames, externalLinkProps, RsvpAction } from '../../shared';
 import { chunk, initials, nameLength, pageText } from '../../shared/text';
 import styles from './floral.styles';
 import { BlossomRing, Bud, Divider, GardenPath, Sprig, Wreath } from './ornaments';
@@ -519,13 +519,7 @@ function Invitation({ context, sections, scene }: WorldSceneProps) {
                 />
               </p>
             )}
-            <a
-              className={styles.button}
-              href={rsvp.action.href}
-              {...externalLinkProps(rsvp.action.href)}
-            >
-              {rsvp.action.label}
-            </a>
+            <RsvpAction context={context} rsvp={rsvp} className={styles.button} />
           </Layer>
         )}
         {closing && (

@@ -99,7 +99,6 @@ export const themePatchSchema = z.strictObject({
 });
 
 export type ThemePatch = z.output<typeof themePatchSchema>;
-export type ThemePatchInput = z.input<typeof themePatchSchema>;
 
 /** The theme block stored on an invitation. */
 export const invitationThemeSchema = z

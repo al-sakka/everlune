@@ -89,5 +89,3 @@ export type InvitationInput = z.input<typeof invitationSchema>;
 /** Validated, normalised invitation. */
 export type Invitation = z.output<typeof invitationSchema>;
 export type Person = z.output<typeof personSchema>;
-export type InvitationEvent = z.output<typeof eventSchema>;
-export type InvitationSettings = z.output<typeof invitationSettingsSchema>;

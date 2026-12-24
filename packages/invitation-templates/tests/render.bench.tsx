@@ -46,7 +46,7 @@ for (const sampleId of ['en-minimal', 'en-classic', 'ar-classic']) {
 test('pipeline only (no React)', async ({ bench }) => {
   const run = (sampleId: string) => () => {
     const result = pipeline.prepareContext(input(sampleId), {
-      templateOverride: { id: 'minimalist' },
+      templateOverride: { id: 'floral' },
     });
     if (!result.ok) throw result.error;
   };

@@ -392,12 +392,6 @@
   }
 }
 
-.stack {
-  display: grid;
-  gap: 1rem;
-  align-content: start;
-}
-
 .row {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
@@ -413,13 +407,6 @@
   display: grid;
   grid-template-columns: minmax(7rem, 0.6fr) minmax(0, 1.4fr);
   gap: 1rem;
-}
-
-.phoneRow {
-  display: grid;
-  grid-template-columns: minmax(8rem, 0.8fr) minmax(0, 1.2fr);
-  gap: 1rem;
-  align-items: start;
 }
 
 /* ------------------------------------------------------------------- fields */
@@ -666,6 +653,60 @@
 .toggleLabel {
   font-weight: 500;
   cursor: pointer;
+}
+
+/* − value + : a whole number (people per reply). */
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.stepperButton {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--cream);
+  background: var(--field);
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    transform 150ms ease;
+}
+
+.stepperButton:hover:not(:disabled) {
+  border-color: var(--gold);
+}
+
+.stepperButton:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+.stepperButton:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.stepperButton svg {
+  inline-size: 1.1rem;
+  block-size: 1.1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.stepperValue {
+  min-inline-size: 2ch;
+  font-size: 1.5rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
 }
 
 /* Radio cards */
@@ -1444,6 +1485,49 @@
   font-size: 0.9rem;
 }
 
+/* From the published screen to the guest list. */
+.guestsLink {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  inline-size: 100%;
+  min-block-size: 4rem;
+  padding: 0.85rem 1rem 0.85rem 1.25rem;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  color: var(--cream);
+  text-align: start;
+  text-decoration: none;
+  background: var(--ink-2);
+  transition: border-color 150ms ease;
+}
+
+.guestsLink:hover {
+  border-color: var(--gold);
+}
+
+.guestsLinkText {
+  display: grid;
+  gap: 0.1rem;
+}
+
+.guestsLinkText span {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.guestsLink svg {
+  flex: none;
+  inline-size: 1.2rem;
+  block-size: 1.2rem;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .linkBox {
   display: flex;
   align-items: center;
@@ -1691,8 +1775,7 @@
     padding-inline-start: 0.9rem;
   }
 
-  .rowWide,
-  .phoneRow {
+  .rowWide {
     grid-template-columns: minmax(0, 1fr);
   }
 }

@@ -95,6 +95,18 @@ export const saveDraft = async (db: SqlDatabase, id: string, draft: Draft, now: 
     .run();
 };
 
+/** A published invitation's id and document at a link, or undefined. */
+export const findPublishedRecord = async (
+  db: SqlDatabase,
+  slug: string,
+): Promise<{ id: string; document: unknown } | undefined> => {
+  const row = await db
+    .prepare('SELECT id, published FROM invitations WHERE slug = ? AND published IS NOT NULL')
+    .bind(slug)
+    .first<{ id: string; published: string }>();
+  return row ? { id: row.id, document: parse(row.published) } : undefined;
+};
+
 /** The published document at a link, or undefined. */
 export const findPublished = async (db: SqlDatabase, slug: string): Promise<unknown> => {
   const row = await db

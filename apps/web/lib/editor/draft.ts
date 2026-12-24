@@ -1,3 +1,4 @@
+import { RSVP_MAX_GUESTS } from '@everlune/invitation-core';
 import { z } from 'zod';
 
 /**
@@ -46,8 +47,14 @@ const personSchema = z.strictObject({
 
 const listItemId = z.string().max(40);
 
-export const RSVP_METHODS = ['whatsapp', 'phone', 'email', 'link', 'none'] as const;
-export type RsvpMethod = (typeof RSVP_METHODS)[number];
+/**
+ * Guests reply in the invitation (`form`) or not at all. Earlier drafts could send replies to
+ * WhatsApp, a phone, an email or a website: those read as `form` now.
+ */
+export const RSVP_METHODS = ['form', 'none'] as const;
+
+/** How many people one reply may bring by default (the guest included). */
+export const DEFAULT_MAX_GUESTS = 4;
 
 export const draftSchema = z.strictObject({
   v: z.literal(DRAFT_VERSION),
@@ -102,14 +109,11 @@ export const draftSchema = z.strictObject({
     .max(20),
   location: z.strictObject({ directions: str(1200) }),
   gallery: z.array(photoSchema).max(24),
-  rsvp: z.strictObject({
-    method: z.enum(RSVP_METHODS).catch('whatsapp'),
-    dialCode: str(6),
-    phone: str(24),
-    email: str(254),
-    url: str(2048),
+  // Not strict: fields of the old reply methods (phone, email…) in earlier drafts are dropped.
+  rsvp: z.object({
+    method: z.enum(RSVP_METHODS).catch('form'),
+    maxGuests: z.number().int().min(1).max(RSVP_MAX_GUESTS).catch(DEFAULT_MAX_GUESTS),
     message: str(800),
-    whatsappText: str(600),
     deadline: str(10),
   }),
   closing: z.strictObject({ message: str(1200), signature: str(240) }),
@@ -142,16 +146,7 @@ export const emptyDraft = (timeZone = 'Asia/Dubai'): Draft => ({
   schedule: [],
   location: { directions: '' },
   gallery: [],
-  rsvp: {
-    method: 'whatsapp',
-    dialCode: dialCodeFor(timeZone),
-    phone: '',
-    email: '',
-    url: '',
-    message: '',
-    whatsappText: '',
-    deadline: '',
-  },
+  rsvp: { method: 'form', maxGuests: DEFAULT_MAX_GUESTS, message: '', deadline: '' },
   closing: { message: '', signature: '' },
   countdown: true,
 });

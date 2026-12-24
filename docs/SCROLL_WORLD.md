@@ -206,9 +206,14 @@ values and the focus helper need hydration.
 
 See [PERFORMANCE.md](PERFORMANCE.md) for measurements.
 
-## Creating a fourth template (no engine changes)
+## Creating a new template (no engine changes)
 
-1. **Manifest.** Copy a folder in `packages/invitation-templates/src/templates/` and edit
+New Everlune templates must keep Floral's sections, scenes and behaviour and change only the
+opening, colours, elements, positioning, animations and fonts. Follow the
+[`everlune-moods` skill](../.claude/skills/everlune-moods/SKILL.md), which builds on the steps
+below.
+
+1. **Manifest.** Copy `packages/invitation-templates/src/templates/floral/` and edit
    `manifest.ts` (sections, theme, messages).
 2. **World.** Write `world.ts` with `defineScrollWorld({ id, version, settings, scenes })`.
    Give each scene `length`, `camera`, `transition` and layers with landscape and portrait boxes.

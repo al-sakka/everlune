@@ -593,6 +593,10 @@
 }
 
 .button {
+  /* The reply form's trigger is a <button>: no native border, the page's own font. */
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;

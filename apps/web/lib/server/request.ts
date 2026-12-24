@@ -96,5 +96,9 @@ export const publicOrigin = async (): Promise<string> => {
 /** Where to go after signing in: only known in-app paths (no open redirects). */
 export const safeNext = (value: string | null | undefined): string => {
   if (!value) return '/checkout';
-  return /^\/(?:checkout|account|create|create\/[a-z0-9]{8,32})$/.test(value) ? value : '/checkout';
+  return /^\/(?:checkout|account|account\/guests\/[a-z0-9]{8,32}|create|create\/[a-z0-9]{8,32})$/.test(
+    value,
+  )
+    ? value
+    : '/checkout';
 };
