@@ -1,4 +1,4 @@
-export { SAMPLES, getSample, getSampleByInvitationId, type Sample } from './samples';
+export { SAMPLES, getSample, type Sample } from './samples';
 export { SHOWCASE_INVITATION } from './showcase';
 
 /**
@@ -8,7 +8,7 @@ export { SHOWCASE_INVITATION } from './showcase';
 export const BROKEN_INVITATION = {
   schemaVersion: 1,
   id: 'broken-invitation',
-  template: { id: 'minimalist' },
+  template: { id: 'floral' },
   locale: 'en',
   couple: { partner1: { fullName: 'Eve\u202E' }, partner2: { fullName: 'Mallory' } },
   event: {

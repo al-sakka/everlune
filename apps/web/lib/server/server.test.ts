@@ -34,6 +34,9 @@ import {
   ORDER_CURRENCY,
 } from './payments';
 import { findReferral, normalizeCode } from './referrals';
+import { receiveReply, REPLIES_PER_HOUR, type ReplySettings } from './rsvp-endpoint';
+import { deleteReply, listReplies, saveReply, totalsByInvitation, totalsOf } from './rsvps';
+import { guestsCsv } from '../guests-csv';
 import { byteRange } from './byte-range';
 import {
   billingName,
@@ -229,6 +232,198 @@ describe('invitations', () => {
     expect(await checkSlug(db, 'en-showcase', { fixtureIds })).toBe('reserved');
     expect(await suggestSlug(db, ['Zoë', 'José'], { fixtureIds })).toBe('zoe-and-jose');
     expect(await suggestSlug(db, ['ليلى', ''], { fixtureIds })).toBe('our-wedding');
+  });
+});
+
+describe('guest replies', () => {
+  /** A signed-in couple with a published invitation. */
+  const couple = async () => {
+    const { db } = platform();
+    const user = await signInWithProvider(db, google(), 0);
+    const id = await createInvitation(db, { draft: emptyDraft(), ownerId: user.id, now: 0 });
+    await publishInvitation(db, { id, slug: 'layla-and-omar', document: {}, now: 0 });
+    return { db, user, id };
+  };
+  const yes = { attending: true, name: 'Sara Ahmed', guests: 3, phone: '', note: '' };
+  const no = { attending: false, name: 'Omar Said', guests: 0, phone: '', note: '' };
+  const settings = (id: string, overrides: Partial<ReplySettings> = {}): ReplySettings => ({
+    invitationId: id,
+    maxGuests: 4,
+    closesAt: 1_000_000,
+    ...overrides,
+  });
+
+  it('saves a reply, and a second send with its token updates it instead of adding one', async () => {
+    const { db, id } = await couple();
+    const first = await receiveReply({
+      db,
+      settings: settings(id),
+      body: yes,
+      address: '1.1.1.1',
+      now: 10,
+    });
+    expect(first.status).toBe(200);
+    if (!first.body.ok) throw new Error('refused');
+    const { token } = first.body;
+    expect(token).toMatch(/^[A-Za-z0-9_-]{43}$/);
+
+    const again = await receiveReply({
+      db,
+      settings: settings(id),
+      body: { ...yes, guests: 2, note: 'See you there!', token },
+      address: '1.1.1.1',
+      now: 20,
+    });
+    expect(again.body).toEqual({ ok: true, token });
+    expect(await listReplies(db, id)).toEqual([
+      expect.objectContaining({
+        name: 'Sara Ahmed',
+        attending: true,
+        guests: 2,
+        note: 'See you there!',
+        updatedAt: 20,
+        createdAt: 10,
+      }),
+    ]);
+
+    // Changing their mind: a decline counts nobody.
+    await receiveReply({
+      db,
+      settings: settings(id),
+      body: { ...no, name: 'Sara Ahmed', token },
+      address: '1.1.1.1',
+      now: 30,
+    });
+    expect(await listReplies(db, id)).toEqual([
+      expect.objectContaining({ attending: false, guests: 0 }),
+    ]);
+  });
+
+  it('adds a new row for an unknown token rather than touching another guest’s reply', async () => {
+    const { db, id } = await couple();
+    await saveReply(db, { invitationId: id, reply: yes, now: 1 });
+    const outcome = await receiveReply({
+      db,
+      settings: settings(id),
+      body: { ...no, token: 'x'.repeat(43) },
+      address: 'a',
+      now: 2,
+    });
+    expect(outcome.body.ok && outcome.body.token).not.toBe('x'.repeat(43));
+    expect((await listReplies(db, id)).map((reply) => reply.name)).toEqual([
+      'Omar Said',
+      'Sara Ahmed',
+    ]);
+  });
+
+  it('keeps to the couple’s limit, the celebration’s end and published invitations only', async () => {
+    const { db, id } = await couple();
+    const send = (body: unknown, overrides: Partial<ReplySettings> | null = {}, now = 10) =>
+      receiveReply({
+        db,
+        settings: overrides === null ? undefined : settings(id, overrides),
+        body,
+        address: 'a',
+        now,
+      });
+    expect(await send({ ...yes, guests: 5 })).toEqual({
+      status: 400,
+      body: { ok: false, error: 'invalid' },
+    });
+    expect((await send({ ...yes, guests: 5 }, { maxGuests: 5 })).status).toBe(200);
+    expect(await send(yes, {}, 1_000_001)).toEqual({
+      status: 409,
+      body: { ok: false, error: 'closed' },
+    });
+    expect(await send(yes, null)).toEqual({
+      status: 404,
+      body: { ok: false, error: 'unavailable' },
+    });
+    expect((await send({ name: 'Sara' })).status).toBe(400);
+    expect((await send('not json')).status).toBe(400);
+  });
+
+  it('thanks bots that fill the hidden field and saves nothing', async () => {
+    const { db, id } = await couple();
+    const outcome = await receiveReply({
+      db,
+      settings: settings(id),
+      body: { ...yes, website: 'https://spam.example' },
+      address: 'a',
+      now: 1,
+    });
+    expect(outcome.body.ok).toBe(true);
+    expect(await listReplies(db, id)).toEqual([]);
+  });
+
+  it('limits replies from one address', async () => {
+    const { db, id } = await couple();
+    for (let i = 0; i < REPLIES_PER_HOUR; i += 1) {
+      const outcome = await receiveReply({
+        db,
+        settings: settings(id),
+        body: yes,
+        address: 'b',
+        now: 5,
+      });
+      expect(outcome.status).toBe(200);
+    }
+    expect(
+      await receiveReply({ db, settings: settings(id), body: yes, address: 'b', now: 6 }),
+    ).toEqual({
+      status: 429,
+      body: { ok: false, error: 'busy' },
+    });
+    expect(
+      (await receiveReply({ db, settings: settings(id), body: yes, address: 'c', now: 6 })).status,
+    ).toBe(200);
+  });
+
+  it('adds up who is coming, per invitation, and lets the couple remove a reply', async () => {
+    const { db, user, id } = await couple();
+    await saveReply(db, { invitationId: id, reply: yes, now: 1 });
+    await saveReply(db, { invitationId: id, reply: { ...yes, name: 'Huda', guests: 1 }, now: 2 });
+    await saveReply(db, { invitationId: id, reply: no, now: 3 });
+    const replies = await listReplies(db, id);
+    expect(replies.map((reply) => reply.name)).toEqual(['Omar Said', 'Huda', 'Sara Ahmed']);
+    expect(totalsOf(replies)).toEqual({ coming: 4, accepted: 2, declined: 1, replies: 3 });
+    expect((await totalsByInvitation(db, user.id)).get(id)).toEqual({
+      coming: 4,
+      accepted: 2,
+      declined: 1,
+      replies: 3,
+    });
+    const other = await signInWithProvider(
+      db,
+      google({ subject: 'someone-else', email: 'x@example.com' }),
+      0,
+    );
+    expect((await totalsByInvitation(db, other.id)).size).toBe(0);
+
+    const huda = replies.find((reply) => reply.name === 'Huda');
+    if (!huda) throw new Error('missing');
+    expect(await deleteReply(db, 'another-invitation', huda.id)).toBe(false);
+    expect(await deleteReply(db, id, huda.id)).toBe(true);
+    expect(totalsOf(await listReplies(db, id))).toMatchObject({ coming: 3, replies: 2 });
+  });
+
+  it('exports a spreadsheet that opens Arabic names and never runs formulas', async () => {
+    const { db, id } = await couple();
+    await saveReply(db, {
+      invitationId: id,
+      reply: { ...yes, name: 'ليلى', note: 'Hello, "friends"\nSee you' },
+      now: Date.UTC(2027, 0, 2, 10),
+    });
+    await saveReply(db, {
+      invitationId: id,
+      reply: { ...no, name: '=HYPERLINK("x")' },
+      now: Date.UTC(2027, 0, 3, 10),
+    });
+    const csv = guestsCsv(await listReplies(db, id), 'Asia/Dubai');
+    expect(csv.startsWith('\uFEFFName,Reply,People,Phone,Note,Replied\r\n')).toBe(true);
+    const lines = csv.slice(1).trim().split('\r\n');
+    expect(lines[1]).toBe('ليلى,Coming,3,,"Hello, ""friends""\nSee you","2 Jan 2027, 14:00"');
+    expect(lines[2]).toBe(`"'=HYPERLINK(""x"")",Not coming,0,,,"3 Jan 2027, 14:00"`);
   });
 });
 

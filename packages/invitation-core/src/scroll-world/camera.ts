@@ -1,10 +1,8 @@
 import { ease } from './easing';
 import type {
-  Box,
   CameraMove,
   CameraState,
   Composition,
-  Drift,
   Motion,
   MotionPreset,
   ScrollWorldSettings,
@@ -18,8 +16,6 @@ import { motionFor } from './schema';
  * the engine can both emit it as CSS animation parameters and sample it for tests, previews
  * and scroll targets.
  */
-
-export const NEUTRAL_CAMERA: CameraState = { x: 0, y: 0, zoom: 1, rotate: 0 };
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
@@ -167,15 +163,6 @@ export const layerStateAt = (
   return state;
 };
 
-/** Drift offsets travel from −½ to +½ of the drift so the scene's middle is the rest pose. */
-export const driftAt = (
-  drift: Drift,
-  u: number,
-): Omit<LayerState, 'opacity' | 'clip'> & { rotate: number } => {
-  const t = progressIn(drift, u) - 0.5;
-  return { x: drift.x * t, y: drift.y * t, scale: 1 + drift.zoom * t, rotate: drift.rotate * t };
-};
-
 export const isVisibleAt = (
   layer: Pick<SceneLayer, 'enter' | 'exit'>,
   u: number,
@@ -192,13 +179,3 @@ export const byComposition = <T extends object>(
   'landscape' in value && 'portrait' in value
     ? { landscape: value.landscape, portrait: value.portrait }
     : { landscape: value, portrait: value };
-
-/** Screen-space bounds of a box (stage percent), before camera and motion. */
-export const boxBounds = (
-  box: Box,
-): { left: number; right: number; top: number; bottom: number } => ({
-  left: box.x - box.w / 2,
-  right: box.x + box.w / 2,
-  top: box.y - (box.h ?? 0) / 2,
-  bottom: box.y + (box.h ?? 0) / 2,
-});

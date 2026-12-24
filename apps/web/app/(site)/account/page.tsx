@@ -6,6 +6,7 @@ import { signOutAction } from '@/app/(site)/create/actions';
 import { readDraft } from '@/lib/editor/draft';
 import { coupleNames } from '@/lib/editor/to-invitation';
 import { listInvitations } from '@/lib/server/invitations';
+import { totalsByInvitation } from '@/lib/server/rsvps';
 import { getPlatform } from '@/lib/server/platform';
 import { currentUser } from '@/lib/server/request';
 
@@ -24,7 +25,11 @@ const formatDate = (date: string) => {
 export default async function AccountPage() {
   const user = await currentUser();
   if (!user) redirect('/sign-in?next=/account');
-  const invitations = await listInvitations((await getPlatform()).db, user.id);
+  const { db } = await getPlatform();
+  const [invitations, totals] = await Promise.all([
+    listInvitations(db, user.id),
+    totalsByInvitation(db, user.id),
+  ]);
 
   return (
     <div className={styles['studio']}>
@@ -51,6 +56,7 @@ export default async function AccountPage() {
           <ul className={styles['invitationList']}>
             {invitations.map((invitation) => {
               const draft = readDraft(invitation.draft);
+              const replies = totals.get(invitation.id);
               return (
                 <li key={invitation.id} className={styles['invitationItem']}>
                   <div>
@@ -64,6 +70,12 @@ export default async function AccountPage() {
                       ) : (
                         'Draft'
                       )}
+                      {replies && (
+                        <>
+                          {' · '}
+                          {replies.coming} {replies.coming === 1 ? 'guest' : 'guests'} coming
+                        </>
+                      )}
                     </p>
                   </div>
                   <div className={styles['shareRow']}>
@@ -74,6 +86,14 @@ export default async function AccountPage() {
                         target="_blank"
                       >
                         Open
+                      </Link>
+                    )}
+                    {invitation.publishedAt && (
+                      <Link
+                        className={styles['secondary']}
+                        href={`/account/guests/${invitation.id}`}
+                      >
+                        Guests
                       </Link>
                     )}
                     <Link className={styles['primary']} href={`/create/${invitation.id}`}>

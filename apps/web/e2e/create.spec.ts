@@ -1,8 +1,8 @@
 import { writeFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
-import { type APIRequestContext, expect, test, type Page } from '@playwright/test';
+import { type APIRequestContext, devices, expect, test, type Page } from '@playwright/test';
 import { confirmPayment, signIn, signInAndPay } from './checkout';
-import { hasHorizontalOverflow, settleAnimations, trackErrors } from './helpers';
+import { hasHorizontalOverflow, revealRsvpButton, settleAnimations, trackErrors } from './helpers';
 
 /*
  * The invitation form end to end: a couple signs in with Google, pays, fills in every step and
@@ -98,7 +98,11 @@ test('a couple can create an invitation and publish its link', async ({
   await next(page);
 
   await step(page, 'RSVP & farewell');
-  await page.getByLabel('WhatsApp number').fill('050 123 4567');
+  // Guests reply in the invitation itself; this couple lets each guest bring up to 5 people.
+  await expect(page.getByRole('switch', { name: 'Ask guests to reply' })).toBeChecked();
+  await expect(page.getByRole('group', { name: 'People per reply' })).toContainText('4');
+  await page.getByRole('button', { name: 'More people' }).click();
+  await expect(page.getByRole('group', { name: 'People per reply' })).toContainText('5');
   await next(page);
 
   await step(page, 'The look');
@@ -121,13 +125,71 @@ test('a couple can create an invitation and publish its link', async ({
   const href = await link.getAttribute('href');
   if (!href) throw new Error('No invitation link');
 
-  const guest = await browser.newContext();
-  const response = await (await guest.newPage()).goto(href);
+  // A guest opens their personal link on a phone and replies for three people.
+  const { viewport, userAgent, deviceScaleFactor, isMobile, hasTouch } = devices['iPhone 13'];
+  const guest = await browser.newContext({
+    viewport,
+    userAgent,
+    deviceScaleFactor,
+    isMobile,
+    hasTouch,
+  });
+  const guestPage = await guest.newPage();
+  const guestErrors = trackErrors(guestPage);
+  const response = await guestPage.goto(`${href}?to=${encodeURIComponent('Sara Ahmed')}`);
   expect(response?.status()).toBe(200);
   expect(await response?.text()).toContain('Layla');
+  await guestPage.getByRole('button', { name: 'Open the invitation' }).click({ force: true });
+  await expect(guestPage.locator('.sw-world')).toBeVisible({ timeout: 6000 });
+
+  await (await revealRsvpButton(guestPage)).click();
+  // The sheet is named by its heading, which becomes the thank-you once the reply is sent.
+  const sheet = guestPage.getByRole('dialog');
+  await expect(sheet).toHaveAccessibleName('Will you join us?');
+  // The personal link fills in the name.
+  await expect(sheet.getByLabel('Your name')).toHaveValue('Sara Ahmed');
+  await sheet.getByRole('button', { name: 'Send reply' }).click();
+  await expect(sheet.getByRole('alert')).toHaveText('Please choose whether you can come.');
+  await sheet.getByText('Joyfully accept').click();
+  await sheet.getByRole('button', { name: 'One guest more' }).click();
+  await sheet.getByRole('button', { name: 'One guest more' }).click();
+  await expect(sheet.getByText('Including you, up to 5')).toBeVisible();
+  await sheet.getByLabel('A note for the couple').fill('So happy for you both!');
+  await sheet.getByRole('button', { name: 'Send reply' }).click();
+  await expect(sheet.getByText('Thank you, Sara Ahmed!')).toBeVisible({ timeout: 10_000 });
+  await expect(sheet.getByText('We have saved 3 seats.', { exact: false })).toBeVisible();
+  await sheet.getByRole('button', { name: 'Done' }).click();
+  await expect(sheet).toBeHidden();
+  await expect(guestPage.getByText('You are coming · 3')).toBeVisible();
+
+  // The same phone can change its reply: it updates the one row rather than adding another.
+  await guestPage.reload();
+  await (await revealRsvpButton(guestPage)).click();
+  await sheet.getByRole('button', { name: 'Change my reply' }).click();
+  await sheet.getByRole('button', { name: 'One guest fewer' }).click();
+  await sheet.getByRole('button', { name: 'Update reply' }).click();
+  await expect(sheet.getByText('We have saved 2 seats.', { exact: false })).toBeVisible({
+    timeout: 10_000,
+  });
+  expect(guestErrors).toEqual([]);
   await guest.close();
 
   await page.goto('/account');
   await expect(page.getByText('Live').first()).toBeVisible();
+  await expect(page.getByText('2 guests coming')).toBeVisible();
+  await page.getByRole('link', { name: 'Guests' }).first().click();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Layla');
+  const totals = page.getByRole('region', { name: 'Totals' });
+  await expect(totals).toContainText('2');
+  await expect(totals).toContainText('guests coming');
+  await expect(page.getByText('Sara Ahmed')).toHaveCount(1);
+  await expect(page.getByText('So happy for you both!')).toBeVisible();
+  expect(await audit(page)).toEqual([]);
+  expect(await hasHorizontalOverflow(page)).toBe(false);
+  const csv = await page.request.get(
+    (await page.getByRole('link', { name: 'Export' }).getAttribute('href')) ?? '',
+  );
+  expect(csv.headers()['content-type']).toContain('text/csv');
+  expect(await csv.text()).toContain('Sara Ahmed,Coming,2');
   expect(errors).toEqual([]);
 });

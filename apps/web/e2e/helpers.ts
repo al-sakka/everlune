@@ -1,7 +1,7 @@
 import { SAMPLES } from '@everlune/fixtures';
 import type { Page } from '@playwright/test';
 
-export const TEMPLATES = ['minimalist', 'luxury', 'floral'] as const;
+export const TEMPLATES = ['floral'] as const;
 
 export const publicSamples = SAMPLES.map((sample) => ({
   id: sample.id,
@@ -46,3 +46,30 @@ export const settleAnimations = (page: Page) =>
         .map((animation) => animation.finished.catch(() => undefined)),
     ),
   );
+
+/**
+ * Scrolls the invitation until its RSVP button is on screen and can be tapped. Scenes are pinned
+ * and revealed by scroll position, so Playwright's own scroll-into-view cannot reach it.
+ */
+export const revealRsvpButton = async (page: Page, name: string | RegExp = 'Reply now') => {
+  const button = page.getByRole('button', { name });
+  const height = await page.evaluate(() => document.documentElement.scrollHeight);
+  for (let top = 0; top < height; top += 150) {
+    await page.evaluate((y) => {
+      window.scrollTo({ top: y, behavior: 'instant' });
+    }, top);
+    await page.waitForTimeout(50);
+    const tappable = await button.evaluate((element) => {
+      const box = element.getBoundingClientRect();
+      if (box.top < 0 || box.bottom > window.innerHeight || box.width === 0) return false;
+      const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+      return hit?.closest('button') === element;
+    });
+    if (tappable) {
+      // Let the scene finish settling before tapping.
+      await page.waitForTimeout(600);
+      return button;
+    }
+  }
+  throw new Error('The RSVP button never came on screen');
+};

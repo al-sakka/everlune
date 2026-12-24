@@ -315,7 +315,7 @@ test.describe('site pages', () => {
     expect(violations).toEqual([]);
   });
 
-  test('paused templates are not offered', async ({ request }) => {
+  test('removed templates are not offered', async ({ request }) => {
     for (const url of ['/showcase/luxury', '/showcase/minimalist', '/embed/luxury']) {
       expect((await request.get(url)).status(), url).toBe(404);
     }

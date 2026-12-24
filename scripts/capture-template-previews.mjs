@@ -22,7 +22,7 @@ const { values } = parseArgs({
   options: {
     base: { type: 'string', default: 'http://localhost:3000' },
     sample: { type: 'string', default: 'en-classic' },
-    templates: { type: 'string', default: 'minimalist,luxury,floral' },
+    templates: { type: 'string', default: 'floral' },
   },
 });
 

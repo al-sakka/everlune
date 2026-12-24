@@ -60,7 +60,7 @@ export default tseslint.config(
     rules: { 'no-console': 'off' },
   },
   {
-    files: ['**/tests/**', '**/e2e/**', '**/*.test.{ts,tsx}', '**/*.bench.ts'],
+    files: ['**/tests/**', '**/e2e/**', '**/*.test.{ts,tsx}', '**/*.bench.{ts,tsx}'],
     rules: {
       '@typescript-eslint/no-non-null-assertion': 'off',
       '@typescript-eslint/require-await': 'off',

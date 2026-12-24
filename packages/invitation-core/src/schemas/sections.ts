@@ -141,7 +141,15 @@ export const scheduleSectionSchema = z.strictObject({
   options: z.strictObject({}).prefault({}),
 });
 
+/** Most guests one reply can bring (themselves included) for the built-in reply form. */
+export const RSVP_MAX_GUESTS = 20;
+
 export const rsvpActionSchema = z.discriminatedUnion('kind', [
+  // Guests reply in the invitation itself; the host stores the replies (see RenderContext rsvp).
+  z.strictObject({
+    kind: z.literal('form'),
+    maxGuests: z.number().int().min(1).max(RSVP_MAX_GUESTS),
+  }),
   z.strictObject({ kind: z.literal('link'), url: httpsUrl }),
   z.strictObject({ kind: z.literal('email'), email }),
   z.strictObject({ kind: z.literal('phone'), phone }),

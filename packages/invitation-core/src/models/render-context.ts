@@ -119,11 +119,25 @@ export interface ScheduleSection extends SectionBase<'schedule'> {
 export interface RsvpSection extends SectionBase<'rsvp'> {
   readonly message?: string;
   readonly deadline?: { readonly isoDate: string; readonly label: string };
-  readonly action: {
-    readonly kind: RsvpAction['kind'];
-    readonly href: string;
-    readonly label: string;
-  };
+  readonly action: RsvpLinkAction | RsvpFormAction;
+}
+
+/** A reply made elsewhere: a link, email, call or WhatsApp message. */
+export interface RsvpLinkAction {
+  readonly kind: Exclude<RsvpAction['kind'], 'form'>;
+  readonly href: string;
+  readonly label: string;
+}
+
+/**
+ * A reply made in the invitation: a form the guest fills in. `endpoint` is where the host
+ * receives replies (POST); without one (examples, previews) the form works but saves nothing.
+ */
+export interface RsvpFormAction {
+  readonly kind: 'form';
+  readonly label: string;
+  readonly maxGuests: number;
+  readonly endpoint?: string;
 }
 
 export interface ClosingSection extends SectionBase<'closing'> {

@@ -18,7 +18,7 @@ const photo = (name: ShowcaseImage, alt: string, extra: Partial<ImageAsset> = {}
 export const SHOWCASE_INVITATION: InvitationInput = {
   schemaVersion: 1,
   id: 'layla-and-omar-story',
-  template: { id: 'luxury' },
+  template: { id: 'floral' },
   locale: 'en',
   couple: {
     partner1: {
@@ -164,11 +164,7 @@ export const SHOWCASE_INVITATION: InvitationInput = {
       data: {
         message: 'We would be honoured by your presence.',
         deadline: '2027-05-01',
-        action: {
-          kind: 'whatsapp',
-          phone: '+971501234567',
-          message: 'Hello! We would love to attend.',
-        },
+        action: { kind: 'form', maxGuests: 4 },
       },
     },
     {

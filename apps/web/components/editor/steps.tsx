@@ -1,10 +1,11 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { COMMON_TIME_ZONES, currentPortrait, DIAL_CODES, RSVP_METHODS } from '@/lib/editor/draft';
+import { RSVP_MAX_GUESTS } from '@everlune/invitation-core';
+import { COMMON_TIME_ZONES, currentPortrait } from '@/lib/editor/draft';
 import { coupleNames, displayNameOf, familyLineOf } from '@/lib/editor/to-invitation';
 import { localDate } from '@/lib/editor/validate';
-import { Card, SelectField, TextArea, TextField, Toggle } from './fields';
+import { Card, SelectField, StepperField, TextArea, TextField, Toggle } from './fields';
 import { GalleryField } from './GalleryField';
 import { PhotoField } from './PhotoField';
 import { photoUrl } from './photos';
@@ -608,78 +609,31 @@ export function DetailsStep() {
 
 // ------------------------------------------------------------------------------- rsvp
 
-const METHOD_LABELS: Record<(typeof RSVP_METHODS)[number], { label: string; description: string }> =
-  {
-    whatsapp: { label: 'WhatsApp', description: 'Guests message you' },
-    phone: { label: 'Phone call', description: 'Guests call you' },
-    email: { label: 'Email', description: 'Guests email you' },
-    link: { label: 'Website', description: 'Your own RSVP form' },
-    none: { label: 'No replies', description: 'Hide the RSVP' },
-  };
-
 export function RsvpStep() {
   const { draft } = useEditor();
-  const { method } = draft.rsvp;
   const names = coupleNames(draft);
   return (
     <>
-      <Card title="Replies" description="How guests tell you they are coming.">
-        <Choices
+      <Card
+        title="Replies"
+        description="Guests reply in the invitation: whether they are coming, their name and how many people. Every reply lands in your guest list."
+      >
+        <Toggle
           field="rsvp.method"
-          legend="Guests reply by"
-          columns={3}
-          options={RSVP_METHODS.map((value) => ({ value, ...METHOD_LABELS[value] }))}
+          values={['form', 'none']}
+          label="Ask guests to reply"
+          hint="Turn off to leave the RSVP out of your invitation."
         />
-        {(method === 'whatsapp' || method === 'phone') && (
-          <div className={styles['phoneRow']}>
-            <SelectField
-              field="rsvp.dialCode"
-              label="Country"
-              options={DIAL_CODES.map((entry) => ({
-                value: entry.code,
-                label: `${entry.country} ${entry.code}`,
-              }))}
-            />
-            <TextField
-              field="rsvp.phone"
-              label={method === 'whatsapp' ? 'WhatsApp number' : 'Phone number'}
-              type="tel"
-              inputMode="tel"
-              autoComplete="tel-national"
-              placeholder="50 123 4567"
-            />
-          </div>
-        )}
-        {method === 'whatsapp' && (
-          <TextField
-            field="rsvp.whatsappText"
-            label="Message guests start with"
-            optional
-            placeholder="Hello! We would love to attend."
-            max={300}
-          />
-        )}
-        {method === 'email' && (
-          <TextField
-            field="rsvp.email"
-            label="Email address"
-            type="email"
-            inputMode="email"
-            autoComplete="email"
-            placeholder="you@example.com"
-          />
-        )}
-        {method === 'link' && (
-          <TextField
-            field="rsvp.url"
-            label="RSVP link"
-            type="url"
-            inputMode="url"
-            placeholder="https://…"
-          />
-        )}
-        {method !== 'none' && (
+        {draft.rsvp.method === 'form' && (
           <>
+            <StepperField
+              field="rsvp.maxGuests"
+              label="People per reply"
+              hint="The most one guest can reply for, themselves included."
+              unit="people"
+              min={1}
+              max={RSVP_MAX_GUESTS}
+            />
             <TextArea
               field="rsvp.message"
               label="Invitation to reply"

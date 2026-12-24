@@ -33,7 +33,6 @@ const complete = (): Draft => {
     address: 'Jumeirah Beach Road\nDubai',
     mapUrl: '',
   };
-  draft.rsvp.phone = '050 123 4567';
   return draft;
 };
 
@@ -87,6 +86,45 @@ describe('draft → invitation', () => {
     expect(story?.type === 'story' && story.data.paragraphs).toEqual(['We met in a bookshop.']);
     expect(story?.type === 'story' && story.data.milestones?.length).toBe(1);
     expect(invitation.theme).toEqual({ preset: 'dark' });
+  });
+
+  it('lets guests reply in the invitation, up to the couple’s party size', () => {
+    const draft = complete();
+    draft.rsvp.maxGuests = 6;
+    draft.rsvp.deadline = '2027-05-01';
+    const rsvp = toInvitation(draft, 'layla-and-omar').invitation.sections.find(
+      (section) => section.type === 'rsvp',
+    );
+    expect(rsvp?.type === 'rsvp' && rsvp.data).toEqual({
+      deadline: '2027-05-01',
+      action: { kind: 'form', maxGuests: 6 },
+    });
+    draft.rsvp.method = 'none';
+    expect(
+      toInvitation(draft, 'layla-and-omar').invitation.sections.some((s) => s.type === 'rsvp'),
+    ).toBe(false);
+  });
+
+  it('moves drafts that replied by WhatsApp, phone, email or link to the reply form', () => {
+    const old = JSON.parse(JSON.stringify(complete())) as Record<string, unknown>;
+    old['rsvp'] = {
+      method: 'whatsapp',
+      dialCode: '+971',
+      phone: '050 123 4567',
+      email: '',
+      url: '',
+      message: 'Please reply',
+      whatsappText: 'Hello!',
+      deadline: '',
+    };
+    const draft = readDraft(old);
+    expect(draft.rsvp).toEqual({
+      method: 'form',
+      maxGuests: 4,
+      message: 'Please reply',
+      deadline: '',
+    });
+    expect(draft.bride.fullName).toBe('Layla Haddad');
   });
 
   it('builds international numbers from a dialling code and a local number', () => {
@@ -174,8 +212,9 @@ describe('validation', () => {
       'event.startTime': 'Choose the time guests should arrive',
       'event.venueName': 'Enter the name of the venue',
       'event.address': 'Enter the venue’s address',
-      'rsvp.phone': 'Enter a valid phone number, for example 50 123 4567',
     });
+    // Replies need nothing from the couple: guests answer in the invitation itself.
+    expect(Object.keys(errors).filter((key) => key.startsWith('rsvp.'))).toEqual([]);
   });
 
   it('maps errors inside lists back to the right item', () => {

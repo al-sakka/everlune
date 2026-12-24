@@ -181,10 +181,6 @@ export const beatWindow = (
   return { from, to: Math.min(window.to, from + width) };
 };
 
-/** Maps a time inside a sub-window back to the enclosing (scene-local) time. */
-export const withinWindow = (window: { from: number; to: number }, t: number): number =>
-  window.from + (window.to - window.from) * t;
-
 const clamp = (value: number, lo: number, hi: number) => Math.min(Math.max(value, lo), hi);
 
 /**

@@ -1,10 +1,13 @@
 # Developing a template
 
-This guide walks through adding a fourth template. Nothing in `invitation-core`,
-`invitation-react` or `apps/web` changes: you create one folder and add one registry entry.
+This guide covers the engine side of adding a template. Nothing in `invitation-core` or
+`invitation-react` changes: you create one folder and add one registry entry. Offering it to
+customers (examples, editor, homepage) then takes a few changes in `apps/web`.
 
-Use [`templates/minimalist/`](../packages/invitation-templates/src/templates/minimalist) as the
-reference implementation.
+Use [`templates/floral/`](../packages/invitation-templates/src/templates/floral) as the
+reference implementation. New Everlune templates must keep Floral's sections, scenes and
+behaviour; the [`everlune-moods` skill](../.claude/skills/everlune-moods/SKILL.md) lists exactly
+what may change and walks through the site wiring.
 
 ## 1. Create the folder
 
@@ -79,7 +82,7 @@ Rules enforced at registration (you get a `TemplateContractError` listing _every
 > of `sections`, the implementation provides `world: { definition, scenes }`. Scenes are
 > components built from `Scene`, `Plane`, `Layer` and `Photo`, and their `covers` lists must
 > include every manifest section. The step-by-step guide is in
-> [SCROLL_WORLD.md, "Creating a fourth template"](./SCROLL_WORLD.md#creating-a-fourth-template-no-engine-changes).
+> [SCROLL_WORLD.md, "Creating a new template"](./SCROLL_WORLD.md#creating-a-new-template-no-engine-changes).
 > Everything below about data, building blocks and structure rules applies to scene components
 > too (with `WorldSceneProps` instead of `SectionProps`). The section form remains supported for
 > simple templates.
@@ -179,7 +182,7 @@ Layout rules:
 - Old-style figures (Cormorant, Playfair) look odd in countdowns: use `font-variant-numeric: lining-nums`.
 - Arabic faces usually ship only 400 and 700, and each Arabic weight is ~100 KB. A
   `font-weight: 600` silently downloads the bold file. Under `:lang(ar)`, prefer size or colour for
-  emphasis unless the design really needs bold (see the Luxury and Floral stylesheets).
+  emphasis unless the design really needs bold (see the Floral stylesheet).
 
 In `template.tsx`, attach the generated stylesheet:
 

@@ -6,7 +6,7 @@ import {
 } from '@everlune/invitation-core';
 import type { SectionMap, TemplateWorld, WorldScene } from './types';
 
-export const sectionMap = (sections: readonly ResolvedSection[]): SectionMap => {
+const sectionMap = (sections: readonly ResolvedSection[]): SectionMap => {
   const map: Record<string, ResolvedSection> = {};
   for (const section of sections) map[section.type] = section;
   return map;

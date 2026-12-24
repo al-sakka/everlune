@@ -1,0 +1,552 @@
+/*
+ * The reply form: a sheet that rises from the bottom on phones and a centred card on larger
+ * screens. Its layer (themedLayer in RsvpForm.tsx) carries the invitation's colours and fonts
+ * (--el-color-*, --el-font-*) and its direction; logical properties keep it right in RTL.
+ */
+
+/*
+ * Always on its own line under the button, centred, on every screen width. The doubled class
+ * outranks the templates' paragraph reset (`.scene :is(p, …) { margin: 0 }`).
+ */
+.status.status {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  inline-size: fit-content;
+  margin: 0.85rem auto 0;
+  font-family: var(--el-font-body);
+  font-size: 0.875rem;
+  color: var(--el-color-text-muted);
+}
+
+.statusMark {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  border-radius: 50%;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--el-color-on-primary);
+  background: var(--el-color-text-muted);
+}
+
+.status[data-attending] .statusMark {
+  background: var(--el-color-primary);
+}
+
+/* ── The sheet ─────────────────────────────────────────────────────────────────────────────── */
+
+.sheet {
+  --sheet-radius: 1.75rem;
+  --sheet-ease: cubic-bezier(0.32, 0.72, 0, 1);
+
+  position: fixed;
+  inset: auto 0 0;
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: 100%;
+  max-block-size: min(94svh, 100%);
+  margin: 0;
+  padding: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  border: 0;
+  border-radius: var(--sheet-radius) var(--sheet-radius) 0 0;
+  background: var(--el-color-surface);
+  color: var(--el-color-text);
+  font-family: var(--el-font-body);
+  font-size: 1rem;
+  line-height: 1.45;
+  text-align: start;
+  box-shadow: 0 -12px 48px rgb(0 0 0 / 0.18);
+  /* The form is always interactive, whatever the page around it inherits. */
+  pointer-events: auto;
+  visibility: visible;
+  -webkit-tap-highlight-color: transparent;
+  animation: sheet-up 420ms var(--sheet-ease) both;
+}
+
+.sheet::backdrop {
+  background: rgb(18 10 14 / 0.42);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  animation: fade 300ms ease both;
+}
+
+.sheet *,
+.sheet *::before,
+.sheet *::after {
+  box-sizing: border-box;
+}
+
+.panel {
+  position: relative;
+  padding: 0.6rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom));
+}
+
+.grabber {
+  display: block;
+  inline-size: 2.5rem;
+  block-size: 0.3rem;
+  margin: 0 auto 0.75rem;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--el-color-text) 18%, transparent);
+}
+
+.close {
+  position: absolute;
+  inset-block-start: 0.75rem;
+  inset-inline-end: 0.75rem;
+  display: grid;
+  place-items: center;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--el-color-text);
+  background: color-mix(in oklab, var(--el-color-text) 8%, transparent);
+  cursor: pointer;
+}
+
+.close svg,
+.step svg,
+.choiceIcon svg {
+  inline-size: 1.1rem;
+  block-size: 1.1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ── The form ──────────────────────────────────────────────────────────────────────────────── */
+
+.form {
+  display: grid;
+  gap: 1.1rem;
+}
+
+.head {
+  padding-inline: 2.5rem;
+  text-align: center;
+}
+
+.title {
+  margin: 0.35rem 0 0;
+  font-family: var(--el-font-accent);
+  font-size: 2.1rem;
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--el-color-primary);
+}
+
+.deadline {
+  margin: 0.25rem 0 0;
+  font-size: 0.9rem;
+  color: var(--el-color-text-muted);
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choice {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.45rem;
+  min-block-size: 6rem;
+  padding: 0.9rem 0.6rem;
+  border: 1.5px solid var(--el-color-border);
+  border-radius: 1.1rem;
+  text-align: center;
+  background: var(--el-color-background);
+  cursor: pointer;
+  transition:
+    border-color 200ms ease,
+    background-color 200ms ease,
+    transform 200ms ease;
+}
+
+.choice:active {
+  transform: scale(0.98);
+}
+
+.choice[data-checked] {
+  border-color: var(--el-color-primary);
+  background: color-mix(in oklab, var(--el-color-primary) 9%, var(--el-color-surface));
+}
+
+.choice:has(input:focus-visible) {
+  outline: 2px solid var(--el-color-primary);
+  outline-offset: 2px;
+}
+
+.choiceIcon {
+  display: grid;
+  place-items: center;
+  inline-size: 2.4rem;
+  block-size: 2.4rem;
+  border-radius: 50%;
+  color: var(--el-color-text-muted);
+  background: color-mix(in oklab, var(--el-color-text) 6%, transparent);
+  transition:
+    color 200ms ease,
+    background-color 200ms ease;
+}
+
+.choice[data-checked] .choiceIcon {
+  color: var(--el-color-on-primary);
+  background: var(--el-color-primary);
+}
+
+.choice[data-checked] .choiceIcon svg {
+  fill: currentColor;
+}
+
+.choiceText {
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.field {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.label {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.optional {
+  font-weight: 400;
+  color: var(--el-color-text-muted);
+}
+
+.input {
+  inline-size: 100%;
+  min-block-size: 3rem;
+  margin: 0;
+  padding: 0.7rem 0.95rem;
+  border: 1.5px solid var(--el-color-border);
+  border-radius: 0.9rem;
+  /* 16px or more: iOS zooms into smaller fields on focus. */
+  font: inherit;
+  font-size: max(1rem, 16px);
+  color: var(--el-color-text);
+  background: var(--el-color-background);
+  -webkit-appearance: none;
+  appearance: none;
+  transition: border-color 150ms ease;
+}
+
+textarea.input {
+  min-block-size: 4.5rem;
+  resize: vertical;
+}
+
+.input::placeholder {
+  color: color-mix(in oklab, var(--el-color-text-muted) 75%, transparent);
+}
+
+.input:focus {
+  border-color: var(--el-color-primary);
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--el-color-primary) 22%, transparent);
+}
+
+.input[aria-invalid] {
+  border-color: #c0392b;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.step {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  padding: 0;
+  border: 1.5px solid var(--el-color-border);
+  border-radius: 50%;
+  color: var(--el-color-text);
+  background: var(--el-color-background);
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    transform 150ms ease;
+}
+
+.step:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+.step:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.step:focus-visible,
+.primary:focus-visible,
+.link:focus-visible,
+.close:focus-visible {
+  outline: 2px solid var(--el-color-primary);
+  outline-offset: 2px;
+}
+
+.count {
+  min-inline-size: 2ch;
+  font-family: var(--el-font-heading);
+  font-size: 1.6rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.stepHint {
+  margin-inline-start: auto;
+  font-size: 0.8rem;
+  color: var(--el-color-text-muted);
+  text-align: end;
+}
+
+.problem {
+  min-block-size: 1.2em;
+  margin: -0.35rem 0 -0.5rem;
+  font-size: 0.875rem;
+  color: #b3261e;
+}
+
+.problem:empty {
+  min-block-size: 0;
+  margin: 0;
+}
+
+.primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 100%;
+  min-block-size: 3.25rem;
+  padding: 0.8rem 1.5rem;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--el-color-on-primary);
+  background: var(--el-color-primary);
+  box-shadow: 0 8px 22px color-mix(in oklab, var(--el-color-primary) 30%, transparent);
+  cursor: pointer;
+  transition:
+    transform 150ms ease,
+    opacity 150ms ease;
+}
+
+.primary:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.primary:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+.privacy {
+  margin: -0.35rem 0 0;
+  font-size: 0.8rem;
+  text-align: center;
+  color: var(--el-color-text-muted);
+}
+
+/* ── After sending ─────────────────────────────────────────────────────────────────────────── */
+
+.result {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  padding: 1rem 0.5rem 0;
+  text-align: center;
+}
+
+.seal {
+  display: grid;
+  place-items: center;
+  inline-size: 4.5rem;
+  block-size: 4.5rem;
+  margin-block-end: 0.4rem;
+  color: var(--el-color-text-muted);
+  animation: pop 500ms var(--sheet-ease) both;
+}
+
+.seal[data-attending] {
+  color: var(--el-color-primary);
+}
+
+.seal svg {
+  inline-size: 100%;
+  block-size: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.seal circle {
+  stroke-dasharray: 151;
+  stroke-dashoffset: 151;
+  animation: draw 700ms 100ms ease-out forwards;
+}
+
+.seal path {
+  stroke-dasharray: 40;
+  stroke-dashoffset: 40;
+  animation: draw 400ms 550ms ease-out forwards;
+}
+
+.resultTitle {
+  margin: 0;
+  font-family: var(--el-font-accent);
+  font-size: 2rem;
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--el-color-primary);
+  overflow-wrap: anywhere;
+}
+
+.resultText {
+  max-inline-size: 26rem;
+  margin: 0;
+  color: var(--el-color-text-muted);
+}
+
+.demo {
+  margin: 0;
+  padding: 0.5rem 0.85rem;
+  border-radius: 0.75rem;
+  font-size: 0.8rem;
+  color: var(--el-color-text-muted);
+  background: color-mix(in oklab, var(--el-color-text) 6%, transparent);
+}
+
+.actions {
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  inline-size: 100%;
+  margin-block-start: 0.9rem;
+}
+
+.link {
+  min-block-size: 2.75rem;
+  padding: 0.5rem 1rem;
+  border: 0;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--el-color-primary);
+  background: none;
+  cursor: pointer;
+}
+
+.hidden,
+.trap {
+  position: absolute !important;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.trap {
+  inset-inline-start: -100vw;
+}
+
+/* ── Larger screens: a centred card ────────────────────────────────────────────────────────── */
+
+@media (min-width: 40rem) {
+  .sheet {
+    inset: 0;
+    inline-size: min(30rem, calc(100% - 2rem));
+    max-block-size: calc(100svh - 3rem);
+    margin: auto;
+    border-radius: var(--sheet-radius);
+    box-shadow: 0 30px 80px rgb(0 0 0 / 0.25);
+    animation-name: card-in;
+  }
+
+  .panel {
+    padding: 2rem 2rem 1.75rem;
+  }
+
+  .grabber {
+    display: none;
+  }
+
+  .close {
+    inset-block-start: 1rem;
+    inset-inline-end: 1rem;
+  }
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(1rem) scale(0.97);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+}
+
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet,
+  .sheet::backdrop,
+  .seal {
+    animation: none;
+  }
+
+  .seal circle,
+  .seal path {
+    stroke-dashoffset: 0;
+    animation: none;
+  }
+}

@@ -17,6 +17,12 @@ first-build assumptions turned out wrong, and the fixes are listed under
 | JavaScript (compressed)                              | 141 KB, same on every page | 141 KB  |                  |
 | Server render (prepare + render, full invitation)    | 4.3–10.2 ms mean           |         |                  |
 
+> **Note (December 2026).** These measurements were taken when the project shipped three
+> templates (Minimalist, Luxury and Floral). Minimalist and Luxury have since been removed, and
+> the tables below keep only Floral's rows. The summary row is the worst page across all three at
+> the time. Since then the site has gained the editor, payments and the RSVP sheet. Re-run
+> `pnpm perf` to refresh the numbers; the e2e budgets below still pass.
+
 These are the Scroll-World templates (phase 2). The comparison with the phase 1 baseline is in
 [Scroll-World versus the phase 1 baseline](#scroll-world-versus-the-phase-1-baseline).
 
@@ -46,20 +52,12 @@ Each URL runs 3 times and the median performance run is reported.
 
 ### Mobile (Moto G Power profile: 150 ms RTT, 1.6 Mbps, 4× CPU slowdown)
 
-| Template   | Scenario        | Perf | A11y | LCP     | TBT   | CLS   | Transfer |
-| ---------- | --------------- | ---- | ---- | ------- | ----- | ----- | -------- |
-| minimalist | basic           | 100  | 100  | 909 ms  | 9 ms  | 0.004 | 264 KB   |
-| minimalist | gallery         | 100  | 100  | 1134 ms | 13 ms | 0.004 | 285 KB   |
-| minimalist | all-sections-en | 100  | 100  | 1091 ms | 10 ms | 0.004 | 287 KB   |
-| minimalist | all-sections-ar | 100  | 100  | 1105 ms | 14 ms | 0.002 | 358 KB   |
-| luxury     | basic           | 100  | 100  | 1060 ms | 38 ms | 0.009 | 310 KB   |
-| luxury     | gallery         | 100  | 100  | 1062 ms | 20 ms | 0.007 | 328 KB   |
-| luxury     | all-sections-en | 100  | 100  | 1102 ms | 17 ms | 0.010 | 333 KB   |
-| luxury     | all-sections-ar | 100  | 100  | 1061 ms | 18 ms | 0.006 | 369 KB   |
-| floral     | basic           | 100  | 100  | 1080 ms | 11 ms | 0.012 | 314 KB   |
-| floral     | gallery         | 100  | 100  | 1057 ms | 8 ms  | 0.004 | 329 KB   |
-| floral     | all-sections-en | 100  | 100  | 1059 ms | 13 ms | 0.006 | 334 KB   |
-| floral     | all-sections-ar | 100  | 100  | 1059 ms | 9 ms  | 0.008 | 370 KB   |
+| Template | Scenario        | Perf | A11y | LCP     | TBT   | CLS   | Transfer |
+| -------- | --------------- | ---- | ---- | ------- | ----- | ----- | -------- |
+| floral   | basic           | 100  | 100  | 1080 ms | 11 ms | 0.012 | 314 KB   |
+| floral   | gallery         | 100  | 100  | 1057 ms | 8 ms  | 0.004 | 329 KB   |
+| floral   | all-sections-en | 100  | 100  | 1059 ms | 13 ms | 0.006 | 334 KB   |
+| floral   | all-sections-ar | 100  | 100  | 1059 ms | 9 ms  | 0.008 | 370 KB   |
 
 ### Desktop
 
@@ -74,7 +72,7 @@ third-party request, and if a page carries a stylesheet other than its own templ
 
 | Resource             | Budget | Measured range (mobile project)                  |
 | -------------------- | ------ | ------------------------------------------------ |
-| HTML document        | 40 KB  | 5–18 KB (includes the template's inlined CSS)    |
+| HTML document        | 40 KB  | Floral en/ar classic 38.3–39.6 KB (Dec 2026)     |
 | JavaScript           | 150 KB | 135 KB on every page                             |
 | Linked CSS           | 20 KB  | 5 KB on every page                               |
 | Fonts (Latin pages)  | 160 KB | 101–142 KB                                       |
@@ -94,11 +92,11 @@ pnpm bench
 
 Mean time per call, in-process (Vitest bench, `packages/invitation-templates/tests/render.bench.tsx`):
 
-| Sample     | Minimalist (prepare + render) | Luxury  | Floral   |
-| ---------- | ----------------------------- | ------- | -------- |
-| en-minimal | 0.95 ms                       | 2.32 ms | 4.15 ms  |
-| en-classic | 4.83 ms                       | 7.00 ms | 10.15 ms |
-| ar-classic | 4.32 ms                       | 6.94 ms | 10.24 ms |
+| Sample     | Floral (prepare + render) |
+| ---------- | ------------------------- |
+| en-minimal | 4.15 ms                   |
+| en-classic | 10.15 ms                  |
+| ar-classic | 10.24 ms                  |
 
 Phase 1 (section templates) measured 2.0–4.1 ms for the full samples. The scroll-worlds render
 about twice as much markup (stage, shots, planes, layer wrappers, per-element custom
@@ -115,8 +113,8 @@ app logs a warning when any pipeline stage exceeds 50 ms.
   `nomodule`, so modern browsers never download it. Scripts are async, which is why TBT stays
   near zero even with 4× CPU throttling.
 - **CSS.** Two linked files are shared by every page: `@font-face` rules for the 8-font catalog
-  (4.4 KB) and the adapter/app styles (0.5 KB). Each template's own CSS (1.9 KB Minimalist, 3.0 KB
-  Luxury, 3.0 KB Floral) is inlined into `<head>`, only on that template's pages. React also
+  (4.4 KB) and the adapter/app styles (0.5 KB). Each template's own CSS (3.0 KB for Floral when
+  measured) is inlined into `<head>`, only on that template's pages. React also
   serialises it into the RSC payload (as with Next's `inlineCss`), adding 1.4–2.8 KB to the HTML.
   The trade saves a render-blocking round-trip, which suits invitation traffic (mostly first
   visits, one page).

@@ -26,9 +26,6 @@ const REQUIRED: Record<string, string> = {
   'event.timeZone': 'Choose the venue’s time zone',
   'event.venueName': 'Enter the name of the venue',
   'event.address': 'Enter the venue’s address',
-  'rsvp.phone': 'Enter the number guests should reply to',
-  'rsvp.email': 'Enter the email address guests should reply to',
-  'rsvp.url': 'Paste the link guests should reply on',
 };
 
 const requiredMessage = (field: string): string => {

@@ -293,39 +293,21 @@ export const toInvitation = (draft: Draft, id: string): Conversion => {
   }
 
   const { rsvp } = draft;
-  if (rsvp.method !== 'none') {
-    const action = (() => {
-      switch (rsvp.method) {
-        case 'whatsapp':
-          return {
-            kind: 'whatsapp' as const,
-            phone: internationalPhone(rsvp.dialCode, rsvp.phone),
-            ...(filled(rsvp.whatsappText) ? { message: rsvp.whatsappText } : {}),
-          };
-        case 'phone':
-          return { kind: 'phone' as const, phone: internationalPhone(rsvp.dialCode, rsvp.phone) };
-        case 'email':
-          return { kind: 'email' as const, email: rsvp.email.trim() };
-        case 'link':
-          return { kind: 'link' as const, url: rsvp.url.trim() };
-      }
-    })();
+  if (rsvp.method === 'form') {
     add(
       {
         type: 'rsvp',
         data: {
           ...(filled(rsvp.message) ? { message: rsvp.message } : {}),
           ...(filled(rsvp.deadline) ? { deadline: rsvp.deadline } : {}),
-          action,
+          // Guests reply in the invitation; their replies reach the couple's guest list.
+          action: { kind: 'form' as const, maxGuests: rsvp.maxGuests },
         },
       },
       {
         'data.message': 'rsvp.message',
         'data.deadline': 'rsvp.deadline',
-        'data.action.phone': 'rsvp.phone',
-        'data.action.email': 'rsvp.email',
-        'data.action.url': 'rsvp.url',
-        'data.action.message': 'rsvp.whatsappText',
+        'data.action.maxGuests': 'rsvp.maxGuests',
       },
     );
   }

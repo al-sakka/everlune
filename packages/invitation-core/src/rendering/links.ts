@@ -5,7 +5,10 @@ import type { RsvpAction } from '../schemas/sections';
 export const mapSearchUrl = (venueName: string, address: string): string =>
   `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${venueName}, ${address.replace(/\n/g, ', ')}`)}`;
 
-export const rsvpHref = (action: RsvpAction, emailSubject: string): string => {
+export const rsvpHref = (
+  action: Exclude<RsvpAction, { kind: 'form' }>,
+  emailSubject: string,
+): string => {
   switch (action.kind) {
     case 'link':
       return action.url;

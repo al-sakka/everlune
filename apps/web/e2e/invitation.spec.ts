@@ -187,7 +187,9 @@ test.describe('right-to-left layout', () => {
 test.describe('images', () => {
   test('hero is prioritised, below-the-fold images are lazy and sized', async ({ page }) => {
     await page.goto('/i/layla-and-omar');
-    const images = page.locator('[data-template] img');
+    // Customer photos; template artwork (e.g. Floral's rings) is a fixed asset served as is.
+    const photos = '[data-template] img:not([src^="/templates/"])';
+    const images = page.locator(photos);
     const count = await images.count();
     expect(count).toBeGreaterThan(5);
     for (let i = 0; i < count; i++) {
@@ -198,7 +200,7 @@ test.describe('images', () => {
     }
     await expect(images.first()).toHaveAttribute('fetchpriority', 'high');
     await expect(images.first()).toHaveAttribute('loading', 'eager');
-    await expect(page.locator('[data-template] img[loading="lazy"]')).toHaveCount(count - 1);
+    await expect(page.locator(`${photos}[loading="lazy"]`)).toHaveCount(count - 1);
   });
 
   test('gallery images are not downloaded until they approach the viewport', async ({ page }) => {

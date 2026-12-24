@@ -23,6 +23,10 @@ const typing = (target: EventTarget | null) =>
   target.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]') !==
     null;
 
+/** Inside an open dialog (the reply form) or anything marked `data-sw-free`: native scrolling. */
+const free = (target: EventTarget | null) =>
+  target instanceof Element && target.closest('dialog[open], [data-sw-free]') !== null;
+
 /**
  * Paced scrolling for the cinematic presentation, so no section is ever skipped or rushed.
  *
@@ -131,6 +135,7 @@ export function WorldSnap() {
       const touch = event.touches[0];
       touchY = undefined;
       if (!touch || event.touches.length !== 1 || !active() || typing(event.target)) return;
+      if (free(event.target)) return;
       touchY = touch.clientY;
       touchX = touch.clientX;
       swiped = false;
@@ -155,7 +160,7 @@ export function WorldSnap() {
     let wheelAt = 0;
     let wheelSpent = false;
     const wheel = (event: WheelEvent) => {
-      if (event.ctrlKey || !active() || typing(event.target)) return;
+      if (event.ctrlKey || !active() || typing(event.target) || free(event.target)) return;
       if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
       event.preventDefault();
       const now = performance.now();
@@ -176,7 +181,7 @@ export function WorldSnap() {
     // Keyboard: arrows, Page Up/Down and Space step through the stops.
     const key = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
-      if (!active() || typing(event.target)) return;
+      if (!active() || typing(event.target) || free(event.target)) return;
       const onControl =
         event.target instanceof Element &&
         event.target.closest('a, button, summary, [role="button"]') !== null;

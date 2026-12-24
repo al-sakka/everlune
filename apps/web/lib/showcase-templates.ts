@@ -4,8 +4,6 @@
  * mode). Shared by server routes and the client-side switcher (no server-only imports).
  */
 export type ShowcaseTemplateId = 'floral' | 'floral-dark';
-// Paused for now; add the id back here and uncomment its entry below to re-enable:
-// | 'minimalist' | 'luxury'
 
 export interface ShowcaseStyle {
   /** URL segment: `/showcase/<id>`. */
@@ -40,9 +38,6 @@ export const SHOWCASE_TEMPLATES: readonly ShowcaseStyle[] = [
     name: 'Floral · Dark',
     icon: 'moon',
   },
-  // Paused for now; Floral is the only template on offer.
-  // { id: 'minimalist', template: 'minimalist', label: 'Minimalist', name: 'Minimalist' },
-  // { id: 'luxury', template: 'luxury', label: 'Luxury', name: 'Luxury' },
 ];
 
 /** The style the homepage leads with. Every style's full demo lives at `/showcase/<id>`. */
@@ -55,9 +50,6 @@ export const showcaseStyle = (id: ShowcaseTemplateId): ShowcaseStyle =>
   SHOWCASE_TEMPLATES.find((style) => style.id === id) ?? FLORAL_LIGHT;
 
 export const showcaseHref = (id: ShowcaseTemplateId): string => `/showcase/${id}`;
-
-/** Bare invitation for the homepage's phone preview (framable, same origin only). */
-export const embedHref = (id: ShowcaseTemplateId): string => `/embed/${id}`;
 
 export const createHref = (id?: ShowcaseTemplateId): string => {
   if (!id) return '/create';

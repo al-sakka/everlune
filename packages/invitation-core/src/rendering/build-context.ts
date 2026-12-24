@@ -27,6 +27,8 @@ export interface BuildContextInput {
   readonly diagnostics: readonly Diagnostic[];
   readonly resolveImage: ImageResolver;
   readonly calendarUrl?: string;
+  /** Where the built-in reply form sends replies, if the host stores them. */
+  readonly rsvpUrl?: string;
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -177,11 +179,19 @@ const resolveSection = (
             ? undefined
             : { isoDate: deadline, label: formatters.dateMedium(deadline) },
         ),
-        action: {
-          kind: action.kind,
-          href: rsvpHref(action, translate(messages, 'rsvp.emailSubject', { names })),
-          label: translate(messages, `rsvp.action.${action.kind}`),
-        },
+        action:
+          action.kind === 'form'
+            ? {
+                kind: 'form',
+                label: translate(messages, 'rsvp.action.form'),
+                maxGuests: action.maxGuests,
+                ...optional('endpoint', input.rsvpUrl),
+              }
+            : {
+                kind: action.kind,
+                href: rsvpHref(action, translate(messages, 'rsvp.emailSubject', { names })),
+                label: translate(messages, `rsvp.action.${action.kind}`),
+              },
       };
     }
     case 'closing':

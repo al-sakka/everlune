@@ -64,6 +64,3 @@ export function InvitationView({ context, template }: InvitationViewProps) {
     </>
   );
 }
-
-/** Class that hides content visually while keeping it available to assistive technology. */
-export const visuallyHiddenClass = styles['visuallyHidden'] ?? '';
