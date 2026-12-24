@@ -120,6 +120,13 @@ const nextConfig: NextConfig = {
     globalNotFound: true,
   },
   images: {
+    /*
+     * Cloudflare's optimiser only finds files in the static assets, so it answers 404 for photos
+     * served from KV (/samples, /showcase-photos, /media), and without the paid Images binding it
+     * never resizes. The deployed Worker therefore links to the photos directly.
+     * Set by open-next.config.ts; `next start` and the tests keep the optimiser.
+     */
+    unoptimized: process.env['EVERLUNE_BUILD_TARGET'] === 'cloudflare',
     formats: ['image/avif', 'image/webp'],
     deviceSizes: [640, 828, 1080, 1280, 1920, 2560],
     imageSizes: [256, 384],
