@@ -14,13 +14,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4          # reads pnpm version from package.json "packageManager"
+      - uses: pnpm/action-setup@v4 # reads pnpm version from package.json "packageManager"
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm check                      # format check + lint + typecheck + unit tests
+      - run: pnpm check # format check + lint + typecheck + unit tests
 
   e2e:
     runs-on: ubuntu-latest
@@ -39,7 +39,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @everlune/web exec playwright install --with-deps chromium webkit
-      - run: pnpm test:e2e                   # builds, starts mocks + server, runs desktop + mobile
+      - run: pnpm test:e2e # builds, starts mocks + server, runs desktop + mobile
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
