@@ -9,7 +9,8 @@ import {
 } from '@/app/(site)/create/actions';
 import { currentPortrait } from '@/lib/editor/draft';
 import { type StepId, STEPS } from '@/lib/editor/steps';
-import { coupleNames } from '@/lib/editor/to-invitation';
+import { slugFromNames } from '@/lib/editor/slug';
+import { coupleNames, displayNameOf } from '@/lib/editor/to-invitation';
 import { errorsByStep, localDate } from '@/lib/editor/validate';
 import { Card } from './fields';
 import { photoUrl } from './photos';
@@ -32,7 +33,13 @@ type SlugState =
 
 export function ReviewStep({ email, publishedSlug, goTo }: ReviewProps) {
   const { id, draft, errors, revealAll, flush, replace } = useEditor();
-  const [slug, setSlug] = useState(publishedSlug ?? '');
+  // A link from the names straight away, so the field is never blank while the server finds a
+  // free one (slow networks, a sleeping phone): the server's suggestion replaces it unless the
+  // couple has started typing their own.
+  const [slug, setSlug] = useState(
+    () => publishedSlug ?? slugFromNames([displayNameOf(draft.bride), displayNameOf(draft.groom)]),
+  );
+  const typed = useRef(false);
   const [slugState, setSlugState] = useState<SlugState>({ kind: 'idle' });
   const [publishing, setPublishing] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -59,14 +66,21 @@ export function ReviewStep({ email, publishedSlug, goTo }: ReviewProps) {
   useEffect(() => {
     if (publishedSlug) return;
     let cancelled = false;
-    void flush().then(() =>
-      suggestSlugAction(id).then((result) => {
-        if (!cancelled && result.ok) {
-          setSlug((current) => current || result.slug);
-          setSlugState({ kind: 'ok' });
-        }
-      }),
-    );
+    const suggest = async () => {
+      await flush();
+      const result = await suggestSlugAction(id);
+      if (cancelled || typed.current) return;
+      if (result.ok) {
+        setSlug(result.slug);
+        setSlugState({ kind: 'ok' });
+      } else {
+        setSlugState({ kind: 'checking' });
+      }
+    };
+    // No answer (offline, a dropped request): check the link from the names instead.
+    suggest().catch(() => {
+      if (!cancelled && !typed.current) setSlugState({ kind: 'checking' });
+    });
     return () => {
       cancelled = true;
     };
@@ -78,6 +92,7 @@ export function ReviewStep({ email, publishedSlug, goTo }: ReviewProps) {
       .toLowerCase()
       .replace(/[^a-z0-9-]/g, '-')
       .replace(/-{2,}/g, '-');
+    typed.current = true;
     setSlug(next);
     setSlugState({ kind: 'checking' });
   };

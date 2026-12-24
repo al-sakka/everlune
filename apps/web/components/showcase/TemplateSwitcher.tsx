@@ -46,6 +46,9 @@ const restore = (position: StoryPosition) => {
   window.scrollTo({ top, behavior: 'instant' });
 };
 
+/** Below this viewport height every scene reaches the floating call to action's band. */
+const SHORT_SCREEN_PX = 640;
+
 /** Sun and moon glyphs for the light and dark styles. */
 function ModeIcon({ icon }: { readonly icon: 'sun' | 'moon' }) {
   return (
@@ -76,33 +79,53 @@ export function TemplateSwitcher({ current }: { readonly current: ShowcaseTempla
     restore(position);
   }, [current]);
 
-  // The closing section has its own template links; the pill steps aside so it never covers
-  // the call to action on small screens.
-  const [ending, setEnding] = useState(false);
+  // The floating call to action stays with the guest through every scene, RSVP included. On
+  // short screens (an iPhone SE, or any phone with its browser toolbars showing) every scene
+  // reaches down to it: there it waits out of the way while the guest reads on and returns when
+  // they scroll back up, as the browser's own toolbars do.
+  const [tucked, setTucked] = useState(false);
   useEffect(() => {
-    const target = document.querySelector('[data-showcase-ending]');
-    if (!target) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        setEnding(entry?.isIntersecting ?? false);
-      },
-      { rootMargin: '0px 0px -40% 0px' },
-    );
-    observer.observe(target);
+    let frame = 0;
+    let lastY = window.scrollY;
+    let travel = 0;
+    let goingUp = false;
+    const update = () => {
+      frame = 0;
+      const y = window.scrollY;
+      const delta = y - lastY;
+      lastY = y;
+      // Small reversals (a paced glide settling on its stop) do not count as scrolling back.
+      travel = Math.sign(delta) === Math.sign(travel) ? travel + delta : delta;
+      if (travel <= -24) goingUp = true;
+      else if (travel >= 24) goingUp = false;
+      const short = window.innerHeight < SHORT_SCREEN_PX;
+      setTucked(short && !goingUp);
+    };
+    const schedule = () => {
+      frame ||= requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
     return () => {
-      observer.disconnect();
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
     };
   }, [current]);
 
   return (
     <>
-      <nav
-        className={styles['switcher']}
-        aria-label="Choose light or dark"
-        data-hidden={ending || undefined}
-      >
+      <nav className={styles['switcher']} aria-label="Choose light or dark">
         <Link href="/" className={styles['home']} aria-label="Everlune home">
-          <span aria-hidden="true">←</span>
+          <svg
+            className={styles['homeIcon']}
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="M15 5l-7 7 7 7" />
+          </svg>
         </Link>
         <ul className={styles['switcherList']}>
           {SHOWCASE_TEMPLATES.map((template) => (
@@ -127,7 +150,7 @@ export function TemplateSwitcher({ current }: { readonly current: ShowcaseTempla
         </ul>
       </nav>
       {/* Visitors can act at any point of the story, not only at the end. */}
-      <div className={styles['useBar']} data-hidden={ending || undefined}>
+      <div className={styles['useBar']} data-hidden={tucked || undefined}>
         <Link href={createHref(current)} className={styles['useLink']} prefetch={false}>
           Use this template <span className={styles['usePrice']}>· {PRICE.label}</span>
         </Link>

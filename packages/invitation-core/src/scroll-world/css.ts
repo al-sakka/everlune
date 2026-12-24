@@ -19,7 +19,8 @@
  *   shot    --sw-t-a --sw-t-b (hand-over window), --sw-t-zoom --sw-t-zoom-in --sw-t-travel
  *           --sw-t-ox --sw-t-oy; type in data-sw-t
  *   plane   --sw-c{x,y,z,r}{0,1} --sw-ce, portrait --sw-pc{x,y,z,r}{0,1} --sw-pce
- *   layer   --sw-l{x,y,w,h,a,r}, portrait --sw-p{x,y,w,h,a,r}, static aspect --sw-sa
+ *   layer   --sw-l{x,y,w,h,a,r}, portrait --sw-p{x,y,w,h,a,r} and height cap --sw-pk
+ *           (compile.ts PORTRAIT_REFERENCE_ASPECT), static aspect --sw-sa
  *   enter   --sw-in-{a,b,ease} + --sw-in-{o,x,y,s} or --sw-in-{clip,shown};
  *           portrait override --sw-pin-* (same keys)
  *   exit    --sw-out-* as enter; portrait override --sw-pout-*
@@ -71,6 +72,14 @@ const pick = (short: 'i' | 'u', source: string, override?: string) =>
     )
     .join(';');
 
+/**
+ * Box and drift values a layer leaves out of its inline style when they are at their default
+ * (compile.ts boxVars). Set on the layer itself, never inherited, so a value always belongs to
+ * its own layer; an inline value overrides it.
+ */
+export const LAYER_DEFAULTS =
+  '--sw-lh:auto;--sw-ph:auto;--sw-la:auto;--sw-pa:auto;--sw-lr:0;--sw-pr:0;--sw-dr-lz:0;--sw-dr-pz:0';
+
 const STATIC = `
 .sw-world{position:relative;--sw-dir:1}
 [dir='rtl'] .sw-world,.sw-world[dir='rtl']{--sw-dir:-1}
@@ -79,7 +88,7 @@ const STATIC = `
 .sw-set{position:relative;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(1.25rem,3svh,2.5rem);min-block-size:100svh;padding:clamp(3.5rem,10svh,6rem) clamp(1.25rem,6vw,4rem);isolation:isolate}
 .sw-shot,.sw-plane{display:contents}
 .sw-plane>:not(.sw-layer){display:flex;flex-direction:column;align-items:center;gap:inherit;inline-size:100%;margin:0;padding:0;list-style:none}
-.sw-layer{position:relative;box-sizing:border-box;inline-size:min(100%,calc(var(--sw-lw) * 0.64rem));aspect-ratio:var(--sw-sa)}
+.sw-layer{${LAYER_DEFAULTS};position:relative;box-sizing:border-box;inline-size:min(100%,calc(var(--sw-lw) * 0.64rem));aspect-ratio:var(--sw-sa)}
 .sw-layer[data-sw-decor]{position:absolute;z-index:-1;inline-size:calc(var(--sw-lw) * 1%);inset-inline-start:calc((var(--sw-lx) - var(--sw-lw) / 2) * 1%);top:calc(var(--sw-ly) * 1%);translate:0 -50%;pointer-events:none}
 .sw-layer[data-sw-only='cinematic']{display:none}
 .sw-in,.sw-out,.sw-drift{display:block;inline-size:100%;block-size:100%}
@@ -145,7 +154,7 @@ ${W} .sw-out[data-sw-kind]{animation-timeline:--sw-world;animation-range:contain
 ${W} .sw-drift{--sw-dx:var(--sw-dr-lx);--sw-dy:var(--sw-dr-ly);--sw-dz:var(--sw-dr-lz);--sw-dt:var(--sw-dr-lr);animation:sw-drift linear both;animation-timeline:--sw-world;animation-range:contain var(--sw-dr-a) contain var(--sw-dr-b);animation-timing-function:var(--sw-dr-ease)}
 @container sw-stage ${PORTRAIT}{
 ${W} .sw-plane{${cameraVars('pc')};--sw-ease:var(--sw-pce)}
-${W} .sw-layer{--sw-x:var(--sw-px);--sw-y:var(--sw-py);--sw-w:var(--sw-pw);--sw-h:var(--sw-ph);--sw-a:var(--sw-pa);--sw-r:var(--sw-pr)}
+${W} .sw-layer{--sw-x:var(--sw-px);--sw-y:var(--sw-py);--sw-w:var(--sw-pw);--sw-h:var(--sw-ph);--sw-a:var(--sw-pa);--sw-r:var(--sw-pr);inline-size:calc(var(--sw-w)*min(1%,var(--sw-pk,1e3)*1cqh))}
 ${W} .sw-layer[data-sw-hide='portrait']{display:none}
 ${W} .sw-in{${pick('i', 'in', 'pin')}}
 ${W} .sw-out{${pick('u', 'out', 'pout')}}

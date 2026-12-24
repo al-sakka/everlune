@@ -2,7 +2,7 @@ import { writeFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { type APIRequestContext, expect, test, type Page } from '@playwright/test';
 import { confirmPayment, signIn, signInAndPay } from './checkout';
-import { hasHorizontalOverflow, trackErrors } from './helpers';
+import { hasHorizontalOverflow, settleAnimations, trackErrors } from './helpers';
 
 /*
  * The invitation form end to end: a couple signs in with Google, pays, fills in every step and
@@ -12,6 +12,7 @@ import { hasHorizontalOverflow, trackErrors } from './helpers';
 
 const audit = async (page: Page) => {
   await page.evaluate(() => document.fonts.ready);
+  await settleAnimations(page);
   const results = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
     // Paymob's own payment form is a third-party widget.

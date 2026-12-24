@@ -47,7 +47,11 @@
 }
 
 .to {
-  margin: 0;
+  /* Script flourishes (the ascender of "d", the tail of "Y") reach past the text box, and the
+     blur-in's filter layer clips to that box in WebKit: padding gives the ink room, and the
+     matching negative margin keeps the layout exactly where it was. */
+  margin: -0.25em -0.4em;
+  padding: 0.25em 0.4em;
   max-inline-size: var(--w);
   font-family: var(--el-font-accent);
   font-size: clamp(2rem, calc(var(--w) * 0.12), 3.3rem);
@@ -453,8 +457,9 @@
   animation: fade-in 0.5s 2.25s ease-in-out forwards;
 }
 
+/* The names leave as the zoom begins, so they are gone before they outgrow the screen. */
 .host[data-state='opening'] .cardInner {
-  animation: fade-out 0.35s 2.15s ease-in forwards;
+  animation: fade-out 0.3s 2.1s ease-out forwards;
 }
 
 /* ── Music toggle ─────────────────────────────────────────────────────────────────────────── */

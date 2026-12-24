@@ -100,6 +100,13 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   // No floating "N" dev-tools button over the pages (errors still show as an overlay).
   devIndicators: false,
+  /*
+   * Testing on a phone through a Cloudflare quick tunnel (`cloudflared tunnel --url ...`): the
+   * dev server otherwise refuses its live-reload connection to the tunnel's hostname, and the
+   * pages never become interactive there (no envelope, a payment form stuck loading).
+   * Development only; production ignores it.
+   */
+  allowedDevOrigins: ['*.trycloudflare.com'],
   poweredByHeader: false,
   // Workspace packages ship TypeScript source; Next compiles them (no stale dist builds).
   transpilePackages: [

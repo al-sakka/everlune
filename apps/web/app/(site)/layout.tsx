@@ -12,7 +12,10 @@ export const metadata: Metadata = {
 export default function SiteLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" dir="ltr" className={fontVariables} data-scroll-behavior="smooth">
-      <body className={styles['body']}>{children}</body>
+      {/* Extensions such as Grammarly add attributes to <body> before React hydrates. */}
+      <body className={styles['body']} suppressHydrationWarning>
+        {children}
+      </body>
     </html>
   );
 }

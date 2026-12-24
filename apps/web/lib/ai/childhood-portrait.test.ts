@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   childhoodPrompt,
   DEFAULT_MODEL,
+  DEV_STEPS,
   generateChildhoodPortrait,
   PORTRAIT_SIZE,
   PortraitError,
@@ -46,6 +47,10 @@ describe('childhood portrait', () => {
     expect(prompt).toContain('image 1');
     expect(prompt).toMatch(/photorealistic/i);
     expect(prompt).toMatch(/side by side/i);
+    // One girl (the bride, image 0) and one boy (the groom, image 1), never two boys.
+    expect(prompt).toMatch(/little girl from image 0/);
+    expect(prompt).toMatch(/little boy from image 1/);
+    expect(prompt).toMatch(/exactly one girl and one boy/i);
   });
 
   it('builds the FLUX.2 multipart form', async () => {
@@ -60,6 +65,11 @@ describe('childhood portrait', () => {
     expect([...new Uint8Array(await first.arrayBuffer())]).toEqual([1, 1, 1]);
     expect([...new Uint8Array(await second.arrayBuffer())]).toEqual([2, 2, 2]);
     expect(portraitForm(request).has('seed')).toBe(false);
+  });
+
+  it('sets the step count for FLUX.2 [dev] only: the distilled klein models fix their own', () => {
+    expect(portraitForm(request).get('steps')).toBe(String(DEV_STEPS));
+    expect(portraitForm(request, '@cf/black-forest-labs/flux-2-klein-9b').has('steps')).toBe(false);
   });
 
   it('posts to the account’s model endpoint and decodes the image', async () => {

@@ -1,5 +1,6 @@
 import { slug as slugSchema } from '@everlune/invitation-core';
 import type { Draft } from '../editor/draft';
+import { slugFromNames } from '../editor/slug';
 import { randomId } from './crypto';
 import type { SqlDatabase } from './platform/types';
 
@@ -154,19 +155,7 @@ export const suggestSlug = async (
   names: readonly string[],
   options: { exceptId?: string; fixtureIds: ReadonlySet<string> },
 ): Promise<string> => {
-  const words = names
-    .map((name) =>
-      name
-        .normalize('NFKD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-+|-+$/g, ''),
-    )
-    .filter(Boolean);
-  const base = (words.length > 0 ? words.join('-and-') : 'our-wedding')
-    .slice(0, 40)
-    .replace(/-+$/, '');
+  const base = slugFromNames(names);
   for (let n = 1; n < 50; n += 1) {
     const candidate = n === 1 ? base : `${base}-${n}`;
     if ((await checkSlug(db, candidate, options)) === null) return candidate;

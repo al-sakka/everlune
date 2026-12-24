@@ -27,7 +27,8 @@ export default function ShowcaseLayout({ children }: { children: ReactNode }) {
       data-scroll-behavior="smooth"
       data-showcase=""
     >
-      <body>{children}</body>
+      {/* Extensions such as Grammarly add attributes to <body> before React hydrates. */}
+      <body suppressHydrationWarning>{children}</body>
     </html>
   );
 }

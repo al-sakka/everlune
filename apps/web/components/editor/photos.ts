@@ -96,6 +96,12 @@ export const preparePhoto = async (
   let blob = format === 'webp' ? await toBlob(canvas, 'image/webp', 0.84) : null;
   if (blob?.type !== 'image/webp') blob = await toBlob(canvas, 'image/jpeg', 0.9);
   if (!blob) throw new PhotoError('Your browser could not prepare this photo.');
+  // Safari's engine (WebKit) can send a canvas-made blob before its bytes are ready, so the
+  // server receives an empty file, most often when several photos are prepared at once. A
+  // copy held in memory always uploads whole.
+  const bytes = await blob.arrayBuffer();
+  if (bytes.byteLength === 0) throw new PhotoError('Your browser could not prepare this photo.');
+  blob = new Blob([bytes], { type: blob.type });
   return { blob, width, height, color };
 };
 
