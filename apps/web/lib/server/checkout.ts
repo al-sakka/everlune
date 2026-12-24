@@ -3,10 +3,14 @@ import { allow, type User } from './auth';
 import {
   applyTransaction,
   attachIntention,
+  completeFreeOrder,
   getOrder,
   openCheckout,
+  ORDER_AMOUNT,
   ORDER_ITEM,
   type ApplyResult,
+  type Order,
+  type ReferralChoice,
 } from './payments';
 import {
   createIntention,
@@ -17,45 +21,107 @@ import {
   type Transaction,
 } from './paymob';
 import { getPlatform } from './platform';
+import { findReferral } from './referrals';
 import { publicOrigin } from './request';
 
 /** The order of the options on the checkout page. */
 const METHOD_ORDER: readonly PaymentMethod[] = ['apple-pay', 'google-pay', 'card'];
 
+/** What the customer pays, in the smallest currency unit. */
+export interface Price {
+  readonly list: number;
+  readonly total: number;
+  readonly currency: string;
+  readonly referral: { readonly code: string; readonly percent: number } | null;
+}
+
 export type CheckoutSession =
   | {
       readonly ok: true;
+      readonly kind: 'pay';
+      readonly price: Price;
       readonly orderId: string;
       readonly publicKey: string;
       readonly clientSecret: string;
       readonly methods: readonly PaymentMethod[];
     }
-  | { readonly ok: false; readonly reason: 'unconfigured' | 'busy' | 'error' };
+  | {
+      readonly ok: true;
+      readonly kind: 'free';
+      readonly price: Price;
+      readonly invitationId: string;
+    }
+  | {
+      readonly ok: false;
+      readonly reason: 'unconfigured' | 'busy' | 'error' | 'invalid-code' | 'too-many-codes';
+    };
 
-/** Opens (or resumes) this account's payment session. */
-export const startCheckout = async (user: User, timeZone?: string): Promise<CheckoutSession> => {
-  const config = paymobConfig();
-  if (!config) return { ok: false, reason: 'unconfigured' };
+const HOUR = 60 * 60 * 1000;
+
+const priceOf = (order: Order): Price => ({
+  list: ORDER_AMOUNT,
+  total: order.amount,
+  currency: order.currency,
+  referral: order.referralCode
+    ? { code: order.referralCode, percent: order.discountPercent }
+    : null,
+});
+
+/**
+ * Opens (or resumes) this account's payment session. `referral`: undefined keeps whatever the
+ * open payment has, '' removes the code, anything else applies that code.
+ */
+export const startCheckout = async (
+  user: User,
+  { timeZone, referral }: { timeZone?: string; referral?: string } = {},
+): Promise<CheckoutSession> => {
   const { db } = await getPlatform();
   const now = Date.now();
-  if (!(await allow(db, `checkout:${user.id}`, 20, 60 * 60 * 1000, now))) {
+  if (!(await allow(db, `checkout:${user.id}`, 30, HOUR, now))) {
     return { ok: false, reason: 'busy' };
   }
-  const session = (clientSecret: string, orderId: string): CheckoutSession => ({
-    ok: true,
-    orderId,
-    publicKey: config.publicKey,
-    clientSecret,
-    methods: METHOD_ORDER.filter((method) => config.integrations.has(method)),
-  });
+
+  let choice: ReferralChoice;
+  if (referral !== undefined && referral.trim() !== '') {
+    // Wrong guesses are limited, so codes cannot be found by trying many.
+    if (!(await allow(db, `referral:${user.id}`, 10, HOUR, now))) {
+      return { ok: false, reason: 'too-many-codes' };
+    }
+    const found = await findReferral(db, referral);
+    if (!found) return { ok: false, reason: 'invalid-code' };
+    choice = { code: found.code, percent: found.discountPercent };
+  } else if (referral !== undefined) {
+    choice = null;
+  }
+
+  const config = paymobConfig();
+  // A full discount needs no payment provider; anything else does.
+  if (!config && (choice === undefined || choice === null || choice.percent < 100)) {
+    return { ok: false, reason: 'unconfigured' };
+  }
 
   const checkout = await openCheckout(db, {
     userId: user.id,
     ...(timeZone ? { timeZone } : {}),
+    referral: choice,
     now,
   });
+  if (checkout.order.amount === 0) {
+    const paid = await completeFreeOrder(db, checkout.order, Date.now());
+    return { ok: true, kind: 'free', price: priceOf(paid), invitationId: paid.invitationId };
+  }
+  if (!config) return { ok: false, reason: 'unconfigured' };
+  const session = (order: Order, clientSecret: string): CheckoutSession => ({
+    ok: true,
+    kind: 'pay',
+    price: priceOf(order),
+    orderId: order.id,
+    publicKey: config.publicKey,
+    clientSecret,
+    methods: METHOD_ORDER.filter((method) => config.integrations.has(method)),
+  });
   if (checkout.kind === 'reuse' && checkout.order.clientSecret) {
-    return session(checkout.order.clientSecret, checkout.order.id);
+    return session(checkout.order, checkout.order.clientSecret);
   }
   try {
     const origin = await publicOrigin();
@@ -69,9 +135,7 @@ export const startCheckout = async (user: User, timeZone?: string): Promise<Chec
       redirectionUrl: `${origin}/checkout/return`,
     });
     const order = await attachIntention(db, checkout.order.id, intention, Date.now());
-    return order.clientSecret
-      ? session(order.clientSecret, order.id)
-      : { ok: false, reason: 'error' };
+    return order.clientSecret ? session(order, order.clientSecret) : { ok: false, reason: 'error' };
   } catch (error) {
     console.error('[everlune] checkout failed', error instanceof Error ? error.message : error);
     return { ok: false, reason: 'error' };

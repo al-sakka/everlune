@@ -119,3 +119,60 @@ test('an unpaid invitation sends its owner back to the payment', async ({ page, 
   const missing = await page.goto('/create/abcdefgh12345678');
   expect(missing?.status()).toBe(404);
 });
+
+/** Adds a referral code to the local server's database (as `pnpm referrals add --local` would). */
+const addReferral = (percent: number) => {
+  const code = `E2E-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+  const file = path.resolve(process.env['EVERLUNE_DATA_DIR'] ?? '.data', 'everlune.sqlite');
+  const db = new DatabaseSync(file);
+  try {
+    db.prepare(
+      'INSERT INTO referral_codes (code, discount_percent, name, created_at) VALUES (?, ?, ?, ?)',
+    ).run(code, percent, 'E2E planner', Date.now());
+  } finally {
+    db.close();
+  }
+  return code;
+};
+
+test('a referral code lowers the price that Paymob is asked to charge', async ({
+  page,
+  request,
+}) => {
+  // After signing in: the server creates the referral table on its first request.
+  const email = await signIn(page);
+  const code = addReferral(10);
+  await expect(page.getByText('199 EGP').last()).toBeVisible();
+
+  await page.getByRole('button', { name: 'Have a referral code?' }).click();
+  await page.getByLabel('Referral code').fill('NOT-A-CODE');
+  await page.getByRole('button', { name: 'Apply' }).click();
+  await expect(page.locator('form').getByRole('alert')).toHaveText(
+    'That code is not valid. Check it and try again.',
+  );
+
+  await page.getByLabel('Referral code').fill(code.toLowerCase());
+  await page.getByRole('button', { name: 'Apply' }).click();
+  await expect(page.getByText(`Referral code ${code} (10% off)`)).toBeVisible();
+  await expect(page.getByText('179.10 EGP')).toBeVisible();
+  await expect.poll(async () => (await intentionFor(request, email)).amount).toBe(17910);
+
+  // Removing the code goes back to the full price.
+  await page.getByRole('button', { name: 'Remove' }).click();
+  await expect(page.getByRole('button', { name: 'Have a referral code?' })).toBeVisible();
+  await expect(page.getByText('179.10 EGP')).toHaveCount(0);
+});
+
+test('a 100% referral code skips the payment entirely', async ({ page }) => {
+  await signIn(page);
+  const code = addReferral(100);
+  await page.getByRole('button', { name: 'Have a referral code?' }).click();
+  await page.getByLabel('Referral code').fill(code);
+  await page.getByRole('button', { name: 'Apply' }).click();
+  await expect(page.getByText(/Your code covers the full price/)).toBeVisible();
+  await expect(page.getByText('0 EGP', { exact: true })).toBeVisible();
+  await expect(page.locator('#paymob-pixel')).toHaveCount(0);
+  await page.getByRole('link', { name: 'Create my invitation' }).click();
+  await page.waitForURL(/\/create\/[a-z0-9]+$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'The couple' })).toBeVisible();
+});

@@ -20,6 +20,10 @@ export const ORDER_AMOUNT = Math.round(Number(PRICE.amount) * 100);
 export const ORDER_CURRENCY = PRICE.currency;
 export const ORDER_ITEM = 'Everlune wedding invitation';
 
+/** The price after a referral discount, in whole piastres. */
+export const discountedAmount = (percent: number): number =>
+  Math.round((ORDER_AMOUNT * (100 - Math.min(100, Math.max(0, percent)))) / 100);
+
 /** A Paymob client secret lasts an hour; reuse it only while it has time to spare. */
 const REUSE_MS = 45 * 60 * 1000;
 
@@ -34,6 +38,8 @@ export interface Order {
   readonly status: OrderStatus;
   readonly clientSecret: string | null;
   readonly providerOrderId: string | null;
+  readonly referralCode: string | null;
+  readonly discountPercent: number;
   readonly createdAt: number;
 }
 
@@ -46,11 +52,13 @@ interface OrderRow {
   status: OrderStatus;
   client_secret: string | null;
   provider_order_id: string | null;
+  referral_code: string | null;
+  discount_percent: number;
   created_at: number;
 }
 
 const COLUMNS =
-  'id, user_id, invitation_id, amount, currency, status, client_secret, provider_order_id, created_at';
+  'id, user_id, invitation_id, amount, currency, status, client_secret, provider_order_id, referral_code, discount_percent, created_at';
 
 const order = (row: OrderRow): Order => ({
   id: row.id,
@@ -61,6 +69,8 @@ const order = (row: OrderRow): Order => ({
   status: row.status,
   clientSecret: row.client_secret,
   providerOrderId: row.provider_order_id,
+  referralCode: row.referral_code,
+  discountPercent: row.discount_percent,
   createdAt: row.created_at,
 });
 
@@ -77,23 +87,45 @@ export type Checkout =
   | { readonly kind: 'new'; readonly order: Order };
 
 /**
+ * Which referral discount the order should have: `undefined` takes whatever the open payment
+ * has (a reload keeps an applied code), `null` none, otherwise that code.
+ */
+export type ReferralChoice = { readonly code: string; readonly percent: number } | null | undefined;
+
+/**
  * The order to pay now: the account's recent unpaid order while its payment session is still
- * valid (a reload or a second tab must not start a second payment), else a new order for the
- * account's unpaid invitation (created if needed). A new order still needs its intention.
+ * valid (a reload or a second tab must not start a second payment) and it has the chosen
+ * discount, else a new order for the account's unpaid invitation (created if needed). A new
+ * order still needs its intention, unless the discount makes it free.
  */
 export const openCheckout = async (
   db: SqlDatabase,
-  { userId, timeZone, now }: { userId: string; timeZone?: string; now: number },
+  {
+    userId,
+    timeZone,
+    referral,
+    now,
+  }: { userId: string; timeZone?: string; referral?: ReferralChoice; now: number },
 ): Promise<Checkout> => {
-  const recent = await db
-    .prepare(
-      `SELECT ${COLUMNS} FROM orders
-       WHERE user_id = ? AND status = 'pending' AND client_secret IS NOT NULL AND created_at > ?
+  const byCode =
+    referral === undefined
+      ? ''
+      : referral === null
+        ? 'AND referral_code IS NULL'
+        : 'AND referral_code = ?3';
+  const reusable = db.prepare(
+    `SELECT ${COLUMNS} FROM orders
+       WHERE user_id = ?1 AND status = 'pending' AND client_secret IS NOT NULL AND created_at > ?2
+         ${byCode}
        ORDER BY created_at DESC LIMIT 1`,
-    )
-    .bind(userId, now - REUSE_MS)
-    .first<OrderRow>();
+  );
+  const recent = await (
+    referral
+      ? reusable.bind(userId, now - REUSE_MS, referral.code)
+      : reusable.bind(userId, now - REUSE_MS)
+  ).first<OrderRow>();
   if (recent) return { kind: 'reuse', order: order(recent) };
+  const percent = referral?.percent ?? 0;
 
   const unpaid = await db
     .prepare(
@@ -109,14 +141,51 @@ export const openCheckout = async (
   await db
     .prepare(
       `INSERT INTO orders (id, user_id, invitation_id, amount, currency, status, provider,
-         created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, 'pending', 'paymob', ?, ?)`,
+         referral_code, discount_percent, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, 'pending', 'paymob', ?, ?, ?, ?)`,
     )
-    .bind(id, userId, invitationId, ORDER_AMOUNT, ORDER_CURRENCY, now, now)
+    .bind(
+      id,
+      userId,
+      invitationId,
+      discountedAmount(percent),
+      ORDER_CURRENCY,
+      referral?.code ?? null,
+      percent,
+      now,
+      now,
+    )
     .run();
   const created = await getOrder(db, id);
   if (!created) throw new Error('Order was not created');
   return { kind: 'new', order: created };
+};
+
+/**
+ * A fully discounted order needs no payment: it is marked paid and its invitation unlocked, in
+ * one database transaction (the same as a confirmed payment).
+ */
+export const completeFreeOrder = async (db: SqlDatabase, free: Order, now: number) => {
+  if (free.amount !== 0) throw new Error('Only a free order can skip the payment');
+  const transaction = `free:${free.referralCode ?? 'none'}`;
+  await db.batch([
+    db
+      .prepare(
+        `UPDATE orders SET status = 'paid', provider = 'referral', paid_at = ?1,
+           transaction_id = ?2, updated_at = ?1
+         WHERE id = ?3 AND status = 'pending' AND amount = 0`,
+      )
+      .bind(now, transaction, free.id),
+    db
+      .prepare(
+        `UPDATE invitations SET paid_at = ?1 WHERE id = ?2 AND paid_at IS NULL AND EXISTS (
+           SELECT 1 FROM orders WHERE id = ?3 AND status = 'paid' AND amount = 0)`,
+      )
+      .bind(now, free.invitationId, free.id),
+  ]);
+  const paid = await getOrder(db, free.id);
+  if (paid?.status !== 'paid') throw new Error('Free order was not completed');
+  return separateDuplicate(db, paid, now);
 };
 
 /** Records the provider's payment intention for an order. */

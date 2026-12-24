@@ -40,15 +40,20 @@ import { pipeline } from '@/lib/pipeline';
 
 /**
  * Opens the payment for a new invitation (or resumes the one in progress). The browser's time
- * zone becomes the new invitation's default.
+ * zone becomes the new invitation's default. `referral`: omitted keeps the open payment's code,
+ * '' removes it, anything else applies that code.
  */
-export async function startCheckoutAction(timeZone: string): Promise<CheckoutSession> {
+export async function startCheckoutAction(
+  timeZone: string,
+  referral?: string,
+): Promise<CheckoutSession> {
   const user = await currentUser();
   if (!user) redirect('/sign-in?next=/checkout');
-  return startCheckout(
-    user,
-    /^[A-Za-z_]+(?:\/[A-Za-z0-9_+-]+)+$/.test(timeZone) ? timeZone : undefined,
-  );
+  const zone = /^[A-Za-z_]+(?:\/[A-Za-z0-9_+-]+)+$/.test(timeZone) ? timeZone : undefined;
+  return startCheckout(user, {
+    ...(zone ? { timeZone: zone } : {}),
+    ...(typeof referral === 'string' ? { referral: referral.slice(0, 64) } : {}),
+  });
 }
 
 export type SaveResult =

@@ -27,10 +27,13 @@ import {
 import {
   applyTransaction,
   attachIntention,
+  completeFreeOrder,
+  discountedAmount,
   openCheckout,
   ORDER_AMOUNT,
   ORDER_CURRENCY,
 } from './payments';
+import { findReferral, normalizeCode } from './referrals';
 import {
   billingName,
   HMAC_FIELDS,
@@ -348,6 +351,100 @@ describe('payments', () => {
     expect(late.order.invitationId).not.toBe(first.invitationId);
     expect((await getInvitation(db, late.order.invitationId))?.paidAt).not.toBeNull();
     expect(await listInvitations(db, user.id)).toHaveLength(2);
+  });
+});
+
+describe('referral codes', () => {
+  const addCode = async (db: SqlDatabase, code: string, percent: number) => {
+    await db
+      .prepare(
+        'INSERT INTO referral_codes (code, discount_percent, name, created_at) VALUES (?, ?, ?, 0)',
+      )
+      .bind(code, percent, 'Nour Events')
+      .run();
+  };
+
+  it('finds codes in any case and refuses malformed ones', async () => {
+    const { db } = platform();
+    await addCode(db, 'NOUR10', 10);
+    expect(await findReferral(db, ' nour10 ')).toMatchObject({
+      code: 'NOUR10',
+      discountPercent: 10,
+    });
+    expect(await findReferral(db, 'NOPE')).toBeNull();
+    expect(normalizeCode('a')).toBeNull();
+    expect(normalizeCode("x' OR 1=1")).toBeNull();
+    // The database itself refuses lowercase codes and impossible discounts.
+    await expect(addCode(db, 'lower', 10)).rejects.toThrow();
+    await expect(addCode(db, 'TOOMUCH', 101)).rejects.toThrow();
+  });
+
+  it('charges the discounted price, and only accepts that amount', async () => {
+    const { db } = platform();
+    const user = await signInWithProvider(db, google(), 0);
+    expect(discountedAmount(10)).toBe(17910);
+    expect(discountedAmount(33)).toBe(13333);
+    const opened = await openCheckout(db, {
+      userId: user.id,
+      referral: { code: 'NOUR10', percent: 10 },
+      now: 0,
+    });
+    expect(opened.order).toMatchObject({
+      amount: 17910,
+      referralCode: 'NOUR10',
+      discountPercent: 10,
+    });
+    await attachIntention(db, opened.order.id, { id: 'pi', clientSecret: 'cs', orderId: '77' }, 0);
+    expect(
+      (await applyTransaction(db, paid('77', { amount: ORDER_AMOUNT }), { integrations, now: 1 }))
+        .outcome,
+    ).toBe('mismatch');
+    expect(
+      (await applyTransaction(db, paid('77', { amount: 17910 }), { integrations, now: 1 })).outcome,
+    ).toBe('paid');
+  });
+
+  it('keeps an applied code across reloads, and switches when the code changes', async () => {
+    const { db } = platform();
+    const user = await signInWithProvider(db, google(), 0);
+    const open = async (referral?: { code: string; percent: number } | null) => {
+      const result = await openCheckout(db, { userId: user.id, referral, now: 1000 });
+      if (result.kind === 'new') {
+        await attachIntention(
+          db,
+          result.order.id,
+          { id: `pi-${result.order.id}`, clientSecret: 'cs', orderId: result.order.id },
+          1000,
+        );
+      }
+      return result;
+    };
+    const full = await open();
+    expect(full.order.amount).toBe(ORDER_AMOUNT);
+    const discounted = await open({ code: 'NOUR10', percent: 10 });
+    expect(discounted).toMatchObject({ kind: 'new', order: { amount: 17910 } });
+    // A reload (no choice) resumes the latest payment, discount included.
+    expect(await open()).toMatchObject({ kind: 'reuse', order: { id: discounted.order.id } });
+    // Removing the code resumes the full-price payment.
+    expect(await open(null)).toMatchObject({ kind: 'reuse', order: { id: full.order.id } });
+    expect(discounted.order.invitationId).toBe(full.order.invitationId);
+  });
+
+  it('unlocks a fully discounted invitation without any payment', async () => {
+    const { db } = platform();
+    const user = await signInWithProvider(db, google(), 0);
+    const opened = await openCheckout(db, {
+      userId: user.id,
+      referral: { code: 'FREE', percent: 100 },
+      now: 0,
+    });
+    expect(opened.order.amount).toBe(0);
+    const done = await completeFreeOrder(db, opened.order, 5);
+    expect(done).toMatchObject({ status: 'paid' });
+    expect((await getInvitation(db, done.invitationId))?.paidAt).toBe(5);
+    // Only free orders can skip the payment.
+    const normal = await openCheckout(db, { userId: user.id, referral: null, now: 10 });
+    await expect(completeFreeOrder(db, normal.order, 11)).rejects.toThrow();
   });
 });
 

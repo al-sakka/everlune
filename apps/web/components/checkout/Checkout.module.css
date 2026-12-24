@@ -227,3 +227,57 @@
   font-size: 0.85rem;
   color: var(--muted);
 }
+
+/* ---------------------------------------------------------------- referral */
+.referralToggle {
+  justify-self: start;
+}
+
+.referral {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.referralRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.referralInput {
+  flex: 1 1 12rem;
+  inline-size: auto;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.referralInput::placeholder {
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.discount {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.6rem;
+  color: var(--muted);
+}
+
+.discount strong {
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--gold);
+}
+
+.line > [role='alert'] {
+  flex-basis: 100%;
+}
+
+.line:has(> [role='alert']) {
+  flex-wrap: wrap;
+}
+
+.freeCard {
+  justify-items: start;
+}

@@ -6,7 +6,7 @@ import checkout from '@/components/checkout/Checkout.module.css';
 import { Checkout } from '@/components/checkout/Checkout';
 import { Progress } from '@/components/checkout/Progress';
 import { StudioHeader } from '@/components/checkout/StudioHeader';
-import { PRICE } from '@/lib/pricing';
+import { ORDER_AMOUNT, ORDER_CURRENCY } from '@/lib/server/payments';
 import { currentUser } from '@/lib/server/request';
 
 export const metadata: Metadata = {
@@ -53,24 +53,6 @@ export default async function CheckoutPage({
           One payment, then you fill in your details and get your invitation link.
         </p>
 
-        <section className={`${styles['card']} ${checkout['summary']}`} aria-labelledby="order">
-          <div className={checkout['line']}>
-            <h2 id="order" className={checkout['item']}>
-              Floral wedding invitation
-            </h2>
-            <p className={checkout['price']}>{PRICE.label}</p>
-          </div>
-          <ul className={checkout['included']}>
-            {INCLUDED.map((line) => (
-              <li key={line}>{line}</li>
-            ))}
-          </ul>
-          <div className={`${checkout['line']} ${checkout['total']}`}>
-            <span>Total</span>
-            <span>{PRICE.label}</span>
-          </div>
-        </section>
-
         {payment === 'declined' && (
           <p className={styles['error']} role="alert">
             Your payment did not go through, and you were not charged. Try again or use another
@@ -78,9 +60,16 @@ export default async function CheckoutPage({
           </p>
         )}
 
-        <section aria-label="Pay">
-          <Checkout />
-        </section>
+        <Checkout
+          item="Floral wedding invitation"
+          included={INCLUDED}
+          listPrice={{
+            list: ORDER_AMOUNT,
+            total: ORDER_AMOUNT,
+            currency: ORDER_CURRENCY,
+            referral: null,
+          }}
+        />
 
         <p className={checkout['secure']}>
           <svg aria-hidden="true" viewBox="0 0 20 20" width="14" height="14">
