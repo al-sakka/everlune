@@ -74,15 +74,19 @@ test.describe('homepage', () => {
   }) => {
     const errors = trackErrors(page);
     await page.goto('/');
-    const video = page.locator('video[src="/showcase-photos/previews/floral-tour-v3.mp4"]');
+    const video = page.locator('video[src^="/showcase-photos/previews/floral-tour-v3.mp4"]');
     // Inline, silent and looping: what iPhones need to play it in the page by themselves.
     await expect(video).toHaveAttribute('playsinline', '');
     await expect(video).toHaveAttribute('loop', '');
     expect(await video.evaluate((el: HTMLVideoElement) => el.muted)).toBe(true);
     await expect(video).toHaveAttribute('data-ready', 'true', { timeout: 15_000 });
+    // It starts as the envelope opens, not on the still rest before it.
+    const played = await video.evaluate((el: HTMLVideoElement) => el.played.start(0));
+    expect(played).toBeGreaterThan(1.5);
+    expect(played).toBeLessThan(2);
     await expect
       .poll(() => video.evaluate((el: HTMLVideoElement) => el.currentTime), { timeout: 10_000 })
-      .toBeGreaterThan(1);
+      .toBeGreaterThan(3);
     // Safari asks for byte ranges before it plays a video.
     const range = await request.get('/showcase-photos/previews/floral-tour-v3.mp4', {
       headers: { Range: 'bytes=0-1' },

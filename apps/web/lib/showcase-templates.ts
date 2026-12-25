@@ -174,9 +174,16 @@ const TOUR_VERSION: Readonly<Record<TemplateId, number>> = {
   dunes: 1,
 };
 
-/** The video of a design's whole invitation, from its opening to RSVP. */
+/**
+ * Every tour rests on the sealed opening before it is tapped (ENVELOPE_HOLD_MS in the recorder).
+ * The poster already shows that, so the first play starts here, as the opening begins to move.
+ * The loop returns to the very start, where the rest gives the story a breath between plays.
+ */
+const TOUR_START_S = 1.7;
+
+/** The video of a design's whole invitation, from the moment it opens to RSVP. */
 export const tourOf = (template: TemplateId): string =>
-  `/showcase-photos/previews/${template}-tour-v${String(TOUR_VERSION[template])}.mp4`;
+  `/showcase-photos/previews/${template}-tour-v${String(TOUR_VERSION[template])}.mp4#t=${String(TOUR_START_S)}`;
 
 /**
  * Remembers the example a visitor chose on /create until they have paid (`<template>.<mood>`),

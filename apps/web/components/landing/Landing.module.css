@@ -490,7 +490,7 @@
   block-size: 100%;
   object-fit: cover;
   opacity: 0;
-  transition: opacity 600ms ease;
+  transition: opacity 200ms ease;
   pointer-events: none;
 }
 
