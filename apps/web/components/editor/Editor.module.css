@@ -1660,6 +1660,12 @@
   background: var(--glass);
 }
 
+/* Keeps Edit on the right edge of every card, even when the buttons wrap below the names. */
+.invitationItem .shareRow {
+  justify-content: flex-end;
+  margin-inline-start: auto;
+}
+
 .invitationNames {
   margin: 0;
   font-family: var(--serif);
