@@ -719,17 +719,11 @@
   border: 0;
 }
 
-/* A fieldset's legend is not one of its grid items, so the gap above does not reach it. */
-.choices > legend {
-  margin-block-end: 0.75rem;
-  padding: 0;
-}
-
 .choiceGrid {
   display: grid;
   grid-template-columns: repeat(
     auto-fill,
-    minmax(min(100%, calc(36rem / var(--columns, 2) - 1rem)), 1fr)
+    minmax(min(50% - 0.375rem, 36rem / var(--columns, 2) - 1rem), 1fr)
   );
   gap: 0.75rem;
 }
@@ -747,6 +741,13 @@
   transition:
     border-color 0.2s,
     background-color 0.2s;
+}
+
+/* Two to a row on phones, so the whole choice stays within a few swipes. */
+@media (max-width: 40rem) {
+  .choice {
+    padding: 0.5rem 0.5rem 0.75rem;
+  }
 }
 
 .choice:hover {

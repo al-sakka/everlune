@@ -1,0 +1,116 @@
+import styles from './andalus.styles';
+
+/**
+ * Andalusi geometry as small inline SVGs: a rosette of turned squares, the eight-pointed khatam
+ * star, a zellige band and a pierced brass lantern. Brass uses `accent`, glazed tile `primary`.
+ */
+
+const VIEW_BOX = {
+  rosette: '0 0 200 200',
+  rule: '0 0 240 40',
+  lantern: '0 0 60 140',
+  band: '0 0 100 300',
+  khatam: '0 0 40 40',
+} as const;
+
+type Key = keyof typeof VIEW_BOX;
+const symbolId = (key: Key) => `everlune-andalus-${key}`;
+
+/**
+ * Every ornament drawn once, as SVG symbols, rendered a single time by the Frame; each use is a
+ * light `<use>` reference, which keeps the page small however often the scenes repeat them.
+ */
+export function OrnamentDefs() {
+  return (
+    <svg width="0" height="0" aria-hidden="true" focusable="false" className={styles.defs}>
+      <symbol id={symbolId('rosette')} viewBox={VIEW_BOX.rosette}>
+        <path
+          className={styles.line}
+          strokeWidth={1.2}
+          d="M197.0 100.0L100.0 197.0L3.0 100.0L100.0 3.0ZM189.62 137.12L62.88 189.62L10.38 62.88L137.12 10.38ZM168.59 168.59L31.41 168.59L31.41 31.41L168.59 31.41ZM137.12 189.62L10.38 137.12L62.88 10.38L189.62 62.88Z"
+        />
+        <circle className={styles.line} cx={100} cy={100} r={66} strokeWidth={0.7} />
+        <path
+          className={styles.tile}
+          d="M182.39 111.39L183.85 112.85L185.93 112.85L185.93 114.93L187.39 116.39L185.93 117.85L185.93 119.93L183.85 119.93L182.39 121.39L180.93 119.93L178.85 119.93L178.85 117.85L177.39 116.39L178.85 114.93L178.85 112.85L180.93 112.85ZM146.67 164.84L148.13 166.3L150.21 166.3L150.21 168.38L151.67 169.84L150.21 171.3L150.21 173.38L148.13 173.38L146.67 174.84L145.21 173.38L143.13 173.38L143.13 171.3L141.67 169.84L143.13 168.38L143.13 166.3L145.21 166.3ZM83.61 177.39L85.07 178.85L87.15 178.85L87.15 180.93L88.61 182.39L87.15 183.85L87.15 185.93L85.07 185.93L83.61 187.39L82.15 185.93L80.07 185.93L80.07 183.85L78.61 182.39L80.07 180.93L80.07 178.85L82.15 178.85ZM30.16 141.67L31.62 143.13L33.7 143.13L33.7 145.21L35.16 146.67L33.7 148.13L33.7 150.21L31.62 150.21L30.16 151.67L28.7 150.21L26.62 150.21L26.62 148.13L25.16 146.67L26.62 145.21L26.62 143.13L28.7 143.13ZM17.61 78.61L19.07 80.07L21.15 80.07L21.15 82.15L22.61 83.61L21.15 85.07L21.15 87.15L19.07 87.15L17.61 88.61L16.15 87.15L14.07 87.15L14.07 85.07L12.61 83.61L14.07 82.15L14.07 80.07L16.15 80.07ZM53.33 25.16L54.79 26.62L56.87 26.62L56.87 28.7L58.33 30.16L56.87 31.62L56.87 33.7L54.79 33.7L53.33 35.16L51.87 33.7L49.79 33.7L49.79 31.62L48.33 30.16L49.79 28.7L49.79 26.62L51.87 26.62ZM116.39 12.61L117.85 14.07L119.93 14.07L119.93 16.15L121.39 17.61L119.93 19.07L119.93 21.15L117.85 21.15L116.39 22.61L114.93 21.15L112.85 21.15L112.85 19.07L111.39 17.61L112.85 16.15L112.85 14.07L114.93 14.07ZM169.84 48.33L171.3 49.79L173.38 49.79L173.38 51.87L174.84 53.33L173.38 54.79L173.38 56.87L171.3 56.87L169.84 58.33L168.38 56.87L166.3 56.87L166.3 54.79L164.84 53.33L166.3 51.87L166.3 49.79L168.38 49.79Z"
+        />
+      </symbol>
+      <symbol id={symbolId('rule')} viewBox={VIEW_BOX.rule}>
+        <path className={styles.line} strokeWidth={1} d="M6 20H92M148 20H234" />
+        <path
+          className={styles.tile}
+          d="M84.0 13.0L86.05 15.05L88.95 15.05L88.95 17.95L91.0 20.0L88.95 22.05L88.95 24.95L86.05 24.95L84.0 27.0L81.95 24.95L79.05 24.95L79.05 22.05L77.0 20.0L79.05 17.95L79.05 15.05L81.95 15.05ZM156.0 13.0L158.05 15.05L160.95 15.05L160.95 17.95L163.0 20.0L160.95 22.05L160.95 24.95L158.05 24.95L156.0 27.0L153.95 24.95L151.05 24.95L151.05 22.05L149.0 20.0L151.05 17.95L151.05 15.05L153.95 15.05Z"
+        />
+        <path
+          className={styles.fill}
+          d="M120.0 3.0L124.98 7.98L132.02 7.98L132.02 15.02L137.0 20.0L132.02 24.98L132.02 32.02L124.98 32.02L120.0 37.0L115.02 32.02L107.98 32.02L107.98 24.98L103.0 20.0L107.98 15.02L107.98 7.98L115.02 7.98Z"
+        />
+        <circle className={styles.hole} cx={120} cy={20} r={5} />
+      </symbol>
+      <symbol id={symbolId('lantern')} viewBox={VIEW_BOX.lantern}>
+        <path className={styles.line} strokeWidth={1} d="M30 0V38" />
+        <circle className={styles.line} cx={30} cy={42} r={4} strokeWidth={1.6} />
+        <path
+          className={styles.fill}
+          d="M16 66Q18 56 30 46Q42 56 44 66ZM16 116H44L38 124H22ZM28 124H32L30 136Z"
+        />
+        <path className={styles.lamp} d="M14 68H46L52 82L44 114H16L8 82Z" />
+        <path
+          className={styles.line}
+          strokeWidth={1.4}
+          d="M14 68H46L52 82L44 114H16L8 82ZM8 82H52M22 82L24 114M38 82L36 114M22 82L20 68M38 82L40 68"
+        />
+        <path
+          className={styles.fill}
+          d="M30.0 92.0L31.46 93.46L33.54 93.46L33.54 95.54L35.0 97.0L33.54 98.46L33.54 100.54L31.46 100.54L30.0 102.0L28.54 100.54L26.46 100.54L26.46 98.46L25.0 97.0L26.46 95.54L26.46 93.46L28.54 93.46Z"
+        />
+      </symbol>
+      <symbol id={symbolId('band')} viewBox={VIEW_BOX.band}>
+        <path
+          className={styles.line}
+          strokeWidth={1}
+          d="M26 0V300M74 0V300M26 0L50 24L74 0M26 0L50 -24L74 0M26 50L50 74L74 50M26 50L50 26L74 50M26 100L50 124L74 100M26 100L50 76L74 100M26 150L50 174L74 150M26 150L50 126L74 150M26 200L50 224L74 200M26 200L50 176L74 200M26 250L50 274L74 250M26 250L50 226L74 250M26 300L50 324L74 300M26 300L50 276L74 300"
+        />
+        <path
+          className={styles.tile}
+          d="M50.0 8.0L54.98 12.98L62.02 12.98L62.02 20.02L67.0 25.0L62.02 29.98L62.02 37.02L54.98 37.02L50.0 42.0L45.02 37.02L37.98 37.02L37.98 29.98L33.0 25.0L37.98 20.02L37.98 12.98L45.02 12.98ZM50.0 58.0L54.98 62.98L62.02 62.98L62.02 70.02L67.0 75.0L62.02 79.98L62.02 87.02L54.98 87.02L50.0 92.0L45.02 87.02L37.98 87.02L37.98 79.98L33.0 75.0L37.98 70.02L37.98 62.98L45.02 62.98ZM50.0 108.0L54.98 112.98L62.02 112.98L62.02 120.02L67.0 125.0L62.02 129.98L62.02 137.02L54.98 137.02L50.0 142.0L45.02 137.02L37.98 137.02L37.98 129.98L33.0 125.0L37.98 120.02L37.98 112.98L45.02 112.98ZM50.0 158.0L54.98 162.98L62.02 162.98L62.02 170.02L67.0 175.0L62.02 179.98L62.02 187.02L54.98 187.02L50.0 192.0L45.02 187.02L37.98 187.02L37.98 179.98L33.0 175.0L37.98 170.02L37.98 162.98L45.02 162.98ZM50.0 208.0L54.98 212.98L62.02 212.98L62.02 220.02L67.0 225.0L62.02 229.98L62.02 237.02L54.98 237.02L50.0 242.0L45.02 237.02L37.98 237.02L37.98 229.98L33.0 225.0L37.98 220.02L37.98 212.98L45.02 212.98ZM50.0 258.0L54.98 262.98L62.02 262.98L62.02 270.02L67.0 275.0L62.02 279.98L62.02 287.02L54.98 287.02L50.0 292.0L45.02 287.02L37.98 287.02L37.98 279.98L33.0 275.0L37.98 270.02L37.98 262.98L45.02 262.98Z"
+        />
+        <path
+          className={styles.fill}
+          d="M50.0 19.0L51.76 20.76L54.24 20.76L54.24 23.24L56.0 25.0L54.24 26.76L54.24 29.24L51.76 29.24L50.0 31.0L48.24 29.24L45.76 29.24L45.76 26.76L44.0 25.0L45.76 23.24L45.76 20.76L48.24 20.76ZM50.0 69.0L51.76 70.76L54.24 70.76L54.24 73.24L56.0 75.0L54.24 76.76L54.24 79.24L51.76 79.24L50.0 81.0L48.24 79.24L45.76 79.24L45.76 76.76L44.0 75.0L45.76 73.24L45.76 70.76L48.24 70.76ZM50.0 119.0L51.76 120.76L54.24 120.76L54.24 123.24L56.0 125.0L54.24 126.76L54.24 129.24L51.76 129.24L50.0 131.0L48.24 129.24L45.76 129.24L45.76 126.76L44.0 125.0L45.76 123.24L45.76 120.76L48.24 120.76ZM50.0 169.0L51.76 170.76L54.24 170.76L54.24 173.24L56.0 175.0L54.24 176.76L54.24 179.24L51.76 179.24L50.0 181.0L48.24 179.24L45.76 179.24L45.76 176.76L44.0 175.0L45.76 173.24L45.76 170.76L48.24 170.76ZM50.0 219.0L51.76 220.76L54.24 220.76L54.24 223.24L56.0 225.0L54.24 226.76L54.24 229.24L51.76 229.24L50.0 231.0L48.24 229.24L45.76 229.24L45.76 226.76L44.0 225.0L45.76 223.24L45.76 220.76L48.24 220.76ZM50.0 269.0L51.76 270.76L54.24 270.76L54.24 273.24L56.0 275.0L54.24 276.76L54.24 279.24L51.76 279.24L50.0 281.0L48.24 279.24L45.76 279.24L45.76 276.76L44.0 275.0L45.76 273.24L45.76 270.76L48.24 270.76Z"
+        />
+      </symbol>
+      <symbol id={symbolId('khatam')} viewBox={VIEW_BOX.khatam}>
+        <path
+          className={styles.tile}
+          d="M20.0 1.0L25.57 6.56L33.44 6.56L33.44 14.43L39.0 20.0L33.44 25.57L33.44 33.44L25.57 33.44L20.0 39.0L14.43 33.44L6.56 33.44L6.56 25.57L1.0 20.0L6.56 14.43L6.56 6.56L14.43 6.56Z"
+        />
+        <path
+          className={styles.fill}
+          d="M20.0 8.0L23.51 11.51L28.49 11.51L28.49 16.49L32.0 20.0L28.49 23.51L28.49 28.49L23.51 28.49L20.0 32.0L16.49 28.49L11.51 28.49L11.51 23.51L8.0 20.0L11.51 16.49L11.51 11.51L16.49 11.51Z"
+        />
+        <circle className={styles.hole} cx={20} cy={20} r={4} />
+      </symbol>
+    </svg>
+  );
+}
+
+const ornament = (key: Key) =>
+  function Ornament({ className }: { className?: string | undefined }) {
+    return (
+      <svg className={className} viewBox={VIEW_BOX[key]} aria-hidden="true" focusable="false">
+        <use href={`#${symbolId(key)}`} />
+      </svg>
+    );
+  };
+
+/** Four turned squares interlaced around a clear centre. */
+export const Rosette = ornament('rosette');
+/** A khatam star between two rules, under every scene heading. */
+export const Divider = ornament('rule');
+/** A pierced brass lantern on its chain. */
+export const Lantern = ornament('lantern');
+/** A band of zellige tile, running down the margin of the story. */
+export const ZelligeBand = ornament('band');
+/** The eight-pointed star: the marker of a moment without a photo. */
+export const Khatam = ornament('khatam');

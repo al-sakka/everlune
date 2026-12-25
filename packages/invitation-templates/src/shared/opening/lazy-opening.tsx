@@ -1,0 +1,46 @@
+'use client';
+
+import { lazy, Suspense, useMemo, useState, useSyncExternalStore, type ComponentType } from 'react';
+
+const neverChanges = () => () => undefined;
+
+/**
+ * An `Opening` island in a script of its own. Next bundles every template's islands together on
+ * every invitation page, so without this each guest would download the opening of every design.
+ *
+ * The server (and the unit tests' static render) only writes the island's empty root, which is
+ * what `Opening` itself renders until it has hydrated: `rootClass` must be the class of that
+ * element.
+ *
+ * On a full load a Suspense boundary lets the rest of the page hydrate without waiting for the
+ * opening (`openingScript` keeps the page hidden in the meantime). On a client-side navigation
+ * there is none, on purpose: the previous page stays up until the opening is ready, rather than
+ * the new page appearing uncovered for a moment.
+ *
+ * If the script cannot be fetched the invitation simply has no opening: `openingScript` reveals
+ * the page by itself after a few seconds.
+ */
+export const lazyOpening = <Props extends object>(load: () => Promise<ComponentType<Props>>) => {
+  const Loaded = lazy(async () => ({
+    default: await load().catch((): ComponentType<Props> => () => null),
+  }));
+  return function Opening(props: Props & { readonly rootClass: string }) {
+    const hydrating = useSyncExternalStore(
+      neverChanges,
+      () => false,
+      () => true,
+    );
+    const [fullLoad] = useState(hydrating);
+    // Memoised so that this component's own update after hydrating leaves the boundary alone.
+    return useMemo(() => {
+      const { rootClass, ...rest } = props;
+      const opening =
+        typeof window === 'undefined' ? (
+          <div data-opening="" className={rootClass} />
+        ) : (
+          <Loaded {...(rest as unknown as Props)} />
+        );
+      return fullLoad ? <Suspense fallback={null}>{opening}</Suspense> : opening;
+    }, [props, fullLoad]);
+  };
+};

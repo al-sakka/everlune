@@ -6,7 +6,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./opening-navigation": "./src/templates/floral/opening-navigation.ts"
+    "./opening-navigation": "./src/shared/opening/opening-navigation.ts"
   },
   "scripts": {
     "styles": "node scripts/build-styles.mjs",

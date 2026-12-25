@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { hasHorizontalOverflow, settleAnimations, trackErrors } from './helpers';
+import { hasHorizontalOverflow, settleAnimations, trackErrors, TEMPLATES } from './helpers';
 
 /** Position as a fraction of the scroll world, the unit the switcher preserves. */
 const worldProgress = (page: Page) =>
@@ -108,8 +108,11 @@ test.describe('homepage', () => {
   test('light and dark cards open each full example', async ({ page }) => {
     await page.goto('/');
     const cards = page.locator('#templates a');
-    await expect(cards).toHaveCount(2);
-    await expect(page.locator('#templates a[href="/showcase/floral"]')).toHaveCount(1);
+    await expect(cards).toHaveCount(TEMPLATES.length * 2);
+    for (const template of TEMPLATES) {
+      await expect(page.locator(`#templates a[href="/showcase/${template}"]`)).toHaveCount(1);
+      await expect(page.locator(`#templates a[href="/showcase/${template}-dark"]`)).toHaveCount(1);
+    }
     await page.locator('#templates a[href="/showcase/floral-dark"]').click();
     await expect(page).toHaveURL(/\/showcase\/floral-dark$/);
     await expect(page.locator('[data-template="floral"] .sw-world')).toHaveCount(1);
@@ -275,6 +278,28 @@ test.describe('template examples', () => {
     expect(errors).toEqual([]);
   });
 
+  for (const template of TEMPLATES.filter((id) => id !== 'floral')) {
+    test(`${template}: switches between its own moods and leads to its own invitation`, async ({
+      page,
+    }) => {
+      const errors = trackErrors(page);
+      await openExample(page, `/showcase/${template}`);
+      await expect(page.locator(`[data-template="${template}"] .sw-world`)).toHaveCount(1);
+      await expect(switcher(page).locator('li a')).toHaveCount(2);
+      const use = page.getByRole('link', { name: /Use this template/ });
+      await expect(use).toHaveAttribute('href', `/create?template=${template}`);
+
+      await scrollToWorldFraction(page, 0.4);
+      await switcher(page).getByRole('link', { name: 'Dark' }).click();
+      await expect(page).toHaveURL(new RegExp(`/showcase/${template}-dark$`));
+      await expect(page.locator(`[data-template="${template}"] .sw-world`)).toHaveCount(1);
+      await expect(page.getByRole('dialog')).toHaveCount(0);
+      await expect.poll(() => worldProgress(page)).toBeCloseTo(0.4, 2);
+      await expect(use).toHaveAttribute('href', `/create?template=${template}&mode=dark`);
+      expect(errors).toEqual([]);
+    });
+  }
+
   test('the example ends on its final scene, with the call to action still at hand', async ({
     page,
   }) => {
@@ -309,7 +334,13 @@ test.describe('template examples', () => {
 test.describe('site pages', () => {
   test('have no WCAG 2.1 AA violations', async ({ page }) => {
     const violations: string[] = [];
-    for (const url of ['/', '/showcase/floral', '/showcase/floral-dark', '/create']) {
+    for (const url of [
+      '/',
+      '/showcase/floral',
+      '/showcase/floral-dark',
+      '/create',
+      '/create?template=pearl&mode=dark',
+    ]) {
       violations.push(...(await audit(page, url)));
     }
     expect(violations).toEqual([]);

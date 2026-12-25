@@ -19,7 +19,7 @@ This document describes the system as implemented in this repository.
 ```text
 apps/web                     Next.js site: routes, fonts, image optimisation, editor, auth, payments, RSVP, preview tool
   │
-  ├── @everlune/invitation-templates   The Floral template + registry (React + precompiled CSS Modules)
+  ├── @everlune/invitation-templates   The seven templates + registry (React + precompiled CSS Modules)
   │     │
   │     └── @everlune/invitation-react   React adapter: template contract, renderer, primitives,
   │           │                          the Countdown island
@@ -242,8 +242,10 @@ presets that fail are rejected at registration.
   via React `cache()`.
 - Templates are synchronous React Server Components. Their only JavaScript is a few small client
   islands: `Countdown`, the scroll-world snapping and focus helpers, the RSVP sheet (`RsvpForm`,
-  whose labels load on first use) and Floral's opening (envelope and music, with its CSS
-  injected by the island rather than the page stylesheet).
+  whose labels load on first use) and the template's opening (Floral's envelope, Deco's doors…
+  and music, with its CSS injected by the island rather than the page stylesheet). Each opening is
+  a script of its own (`shared/opening/lazy-opening.tsx`): Next bundles the islands of every
+  template together, so otherwise each guest would download all seven.
 - `Countdown`'s server render and first client render are identical placeholders (no clock reads, no ICU-dependent strings), so hydration can never
   mismatch and nothing shifts. Ticks align to minute boundaries (seconds only when enabled) and
   pause while the tab is hidden.
@@ -291,7 +293,7 @@ presets that fail are rejected at registration.
   exact amount. Applying it is idempotent, and it unlocks the invitation in the same transaction.
   A referral code can discount the price, and a 100% code skips the payment provider.
 - **Editor and publishing** (`invitations.ts`, `lib/editor/`): the editor saves a draft, which
-  `to-invitation.ts` turns into a validated invitation document for the Floral template (light or
+  `to-invitation.ts` turns into a validated invitation document for the chosen design (light or
   dark). Publishing makes it live at `/i/<slug>`, and also generates the AI childhood portrait
   (`portrait.ts`, Cloudflare Workers AI) from the two private childhood photos.
 - **Guests** (`rsvps.ts`, `rsvp-endpoint.ts`): replies from the RSVP sheet, shown in the couple's
@@ -305,7 +307,7 @@ presets that fail are rejected at registration.
 - Validation on every render; malformed data never reaches templates.
 - Text: NFC-normalised, trimmed, length-bounded, control characters and bidi override characters
   rejected (Trojan-Source-style spoofing), rendered only through React escaping. The one
-  `dangerouslySetInnerHTML` is Floral's pre-paint opening script, built from a JSON-escaped
+  `dangerouslySetInnerHTML` is the shared pre-paint opening script, built from a JSON-escaped
   storage key and no customer text.
 - URLs: outbound links must be `https:` without credentials; media must be root-relative (no `..`,
   no protocol-relative) or `https:`. RSVP `mailto:`/`tel:`/WhatsApp links (still supported by the

@@ -3,6 +3,13 @@
 import type { ReactNode } from 'react';
 import { RSVP_MAX_GUESTS } from '@everlune/invitation-core';
 import { COMMON_TIME_ZONES, currentPortrait } from '@/lib/editor/draft';
+import {
+  type Mood,
+  previewOf,
+  type TemplateId,
+  templateInfo,
+  TEMPLATES,
+} from '@/lib/showcase-templates';
 import { coupleNames, displayNameOf, familyLineOf } from '@/lib/editor/to-invitation';
 import { localDate } from '@/lib/editor/validate';
 import { Card, SelectField, StepperField, TextArea, TextField, Toggle } from './fields';
@@ -122,7 +129,8 @@ function Choices({
   const value = getIn(draft, field);
   return (
     <fieldset className={styles['choices']} style={{ '--columns': columns } as React.CSSProperties}>
-      <legend className={styles['label']}>{legend}</legend>
+      {/* Each card's title already says it on screen. */}
+      <legend className={styles['visuallyHidden']}>{legend}</legend>
       <div className={styles['choiceGrid']}>
         {options.map((option) => (
           <label
@@ -261,7 +269,7 @@ export function PhotosStep() {
     <>
       <Card
         title="Opening photo"
-        description="The first thing guests see, framed in a floral arch."
+        description="The first thing guests see, framed in the design you choose."
       >
         <PhotoField
           field="hero.photo"
@@ -682,49 +690,52 @@ export function RsvpStep() {
 
 // ------------------------------------------------------------------------------- look
 
+const preview = (template: TemplateId, mood: Mood) => (
+  // eslint-disable-next-line @next/next/no-img-element -- small static preview
+  <img className={styles['moodImage']} src={previewOf(template, mood)} alt="" loading="lazy" />
+);
+
 export function LookStep() {
+  const { draft } = useEditor();
+  const template = templateInfo(draft.template);
   return (
-    <Card
-      title="Floral"
-      description="Soft and romantic: script names, hand-drawn blossoms and an arched photo hero."
-    >
-      <Choices
-        field="mood"
-        legend="Mood"
-        options={[
-          {
-            value: 'light',
-            label: 'Light',
-            description: 'Blush paper and dusty-rose blossoms',
-            media: (
-              // eslint-disable-next-line @next/next/no-img-element -- small static preview
-              <img
-                className={styles['moodImage']}
-                src="/showcase-photos/previews/floral.webp"
-                alt=""
-                loading="lazy"
-              />
-            ),
-          },
-          {
-            value: 'dark',
-            label: 'Dark',
-            description: 'The same garden by moonlight',
-            media: (
-              // eslint-disable-next-line @next/next/no-img-element -- small static preview
-              <img
-                className={styles['moodImage']}
-                src="/showcase-photos/previews/floral-dark.webp"
-                alt=""
-                loading="lazy"
-              />
-            ),
-          },
-        ]}
-      />
-      <p className={styles['note']}>
-        More templates are on their way. You can change the mood at any time.
-      </p>
-    </Card>
+    <>
+      <Card title="Design" description="Each one has its own opening, movement and music.">
+        <Choices
+          field="template"
+          legend="Design"
+          columns={3}
+          options={TEMPLATES.map(({ id, name, description }) => ({
+            value: id,
+            label: name,
+            description,
+            media: preview(id, draft.mood),
+          }))}
+        />
+      </Card>
+      <Card title={`${template.name}, light or dark`}>
+        <Choices
+          field="mood"
+          legend="Mood"
+          options={[
+            {
+              value: 'light',
+              label: 'Light',
+              description: template.light,
+              media: preview(template.id, 'light'),
+            },
+            {
+              value: 'dark',
+              label: 'Dark',
+              description: template.dark,
+              media: preview(template.id, 'dark'),
+            },
+          ]}
+        />
+        <p className={styles['note']}>
+          You can change both at any time, even after you share your invitation.
+        </p>
+      </Card>
+    </>
   );
 }

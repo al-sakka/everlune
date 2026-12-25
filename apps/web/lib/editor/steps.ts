@@ -46,8 +46,8 @@ export const STEPS = [
     id: 'look',
     title: 'The look',
     short: 'Look',
-    description: 'Choose the mood of your Floral invitation.',
-    owns: ['mood'],
+    description: 'Choose the design of your invitation, in light or dark.',
+    owns: ['template', 'mood'],
   },
   {
     id: 'review',

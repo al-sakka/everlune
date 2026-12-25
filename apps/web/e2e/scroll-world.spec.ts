@@ -254,7 +254,8 @@ for (const template of TEMPLATES) {
     });
 
     test('keyboard focus brings each action on stage, fully visible', async ({ page }) => {
-      await page.goto(previewUrl(template, 'en-classic'));
+      // The helper that scrolls to the focused element runs once the page has hydrated.
+      await page.goto(previewUrl(template, 'en-classic'), { waitUntil: 'networkidle' });
       const links = page.locator('[data-template] a');
       const total = await links.count();
       expect(total).toBeGreaterThan(0);

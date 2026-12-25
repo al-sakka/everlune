@@ -12,6 +12,7 @@ import {
   type Order,
   type ReferralChoice,
 } from './payments';
+import type { Look } from '../showcase-templates';
 import {
   createIntention,
   inquireTransaction,
@@ -73,7 +74,7 @@ const priceOf = (order: Order): Price => ({
  */
 export const startCheckout = async (
   user: User,
-  { timeZone, referral }: { timeZone?: string; referral?: string } = {},
+  { timeZone, look, referral }: { timeZone?: string; look?: Look; referral?: string } = {},
 ): Promise<CheckoutSession> => {
   const { db } = await getPlatform();
   const now = Date.now();
@@ -103,6 +104,7 @@ export const startCheckout = async (
   const checkout = await openCheckout(db, {
     userId: user.id,
     ...(timeZone ? { timeZone } : {}),
+    ...(look ? { look } : {}),
     referral: choice,
     now,
   });

@@ -3,11 +3,18 @@ import {
   Amiri,
   Aref_Ruqaa,
   Cormorant_Garamond,
+  Courier_Prime,
+  DM_Serif_Display,
   Great_Vibes,
   IBM_Plex_Sans_Arabic,
+  Italiana,
   Jost,
   Lora,
+  Marcellus,
+  Parisienne,
   Playfair_Display,
+  Poiret_One,
+  Reem_Kufi,
 } from 'next/font/google';
 import localFont from 'next/font/local';
 
@@ -56,6 +63,48 @@ const greatVibes = Great_Vibes({
   display: 'swap',
   preload: false,
 });
+const poiretOne = Poiret_One({
+  subsets: ['latin'],
+  weight: '400',
+  variable: '--el-font-src-poiret-one',
+  display: 'swap',
+  preload: false,
+});
+const marcellus = Marcellus({
+  subsets: ['latin'],
+  weight: '400',
+  variable: '--el-font-src-marcellus',
+  display: 'swap',
+  preload: false,
+});
+const parisienne = Parisienne({
+  subsets: ['latin'],
+  weight: '400',
+  variable: '--el-font-src-parisienne',
+  display: 'swap',
+  preload: false,
+});
+const dmSerifDisplay = DM_Serif_Display({
+  subsets: ['latin'],
+  weight: '400',
+  variable: '--el-font-src-dm-serif-display',
+  display: 'swap',
+  preload: false,
+});
+const courierPrime = Courier_Prime({
+  subsets: ['latin'],
+  weight: '400',
+  variable: '--el-font-src-courier-prime',
+  display: 'swap',
+  preload: false,
+});
+const italiana = Italiana({
+  subsets: ['latin'],
+  weight: '400',
+  variable: '--el-font-src-italiana',
+  display: 'swap',
+  preload: false,
+});
 const amiri = Amiri({
   subsets: ['arabic', 'latin'],
   weight: ['400', '700'],
@@ -74,6 +123,13 @@ const arefRuqaa = Aref_Ruqaa({
   subsets: ['arabic'],
   weight: ['400', '700'],
   variable: '--el-font-src-aref-ruqaa',
+  display: 'swap',
+  preload: false,
+});
+const reemKufi = Reem_Kufi({
+  subsets: ['arabic'],
+  weight: '400',
+  variable: '--el-font-src-reem-kufi',
   display: 'swap',
   preload: false,
 });
@@ -115,9 +171,16 @@ const FONTS: Record<FontId, { readonly variable: string }> = {
   lora,
   jost,
   'great-vibes': greatVibes,
+  'poiret-one': poiretOne,
+  marcellus,
+  parisienne,
+  'dm-serif-display': dmSerifDisplay,
+  'courier-prime': courierPrime,
+  italiana,
   amiri,
   'ibm-plex-sans-arabic': ibmPlexSansArabic,
   'aref-ruqaa': arefRuqaa,
+  'reem-kufi': reemKufi,
 };
 
 /** Class names defining every `--el-font-src-*` variable; apply to <html>. */

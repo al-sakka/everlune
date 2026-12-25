@@ -1,0 +1,135 @@
+/*
+ * Dunes' film layer (cinematic mode only): drapes part on load, and wind-blown dust crosses the
+ * stage with the scroll.
+ */
+.page {
+  view-timeline: --film block;
+}
+.lens {
+  display: none;
+}
+/* First visit: the page waits, hidden and paused, behind the opening (opening.tsx). */
+:root[data-envelope] {
+  overflow: hidden;
+}
+:root[data-envelope] .page > :not([data-opening]) {
+  visibility: hidden;
+}
+:root[data-envelope] .page > :not([data-opening]),
+:root[data-envelope] .page > :not([data-opening]) * {
+  animation-play-state: paused !important;
+}
+/* The opening has already filled the screen, so the film's own first frame is skipped. */
+:root[data-opened] .lens b {
+  display: none;
+}
+@supports (animation-timeline: view()) and (container-type: size) {
+  @media screen and (prefers-reduced-motion: no-preference) and (min-height: 30rem) {
+    /* Opening titles, on load. */
+    .page
+      :global(
+        :where(.sw-world[data-sw-motion='full'])
+          [data-sw-scene^='opening']
+          [data-sw-layer]:not([data-sw-decor])
+      ) {
+      animation: title 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) 0.7s both;
+    }
+    .page :global([data-sw-scene^='opening'] [data-sw-layer='names']) {
+      animation-name: title-names;
+      animation-duration: 1.9s;
+      animation-delay: 0.4s;
+    }
+    .lens {
+      display: block;
+      position: sticky;
+      z-index: 6;
+      inset-block-start: 0;
+      block-size: 0;
+      pointer-events: none;
+    }
+    .lens > div {
+      position: absolute;
+      inset-inline: 0;
+      block-size: 100lvh;
+      overflow: clip;
+    }
+    .lens > div {
+      position: absolute;
+      inset-inline: 0;
+      block-size: 100lvh;
+      overflow: clip;
+      background: radial-gradient(
+        120% 90% at 50% 45%,
+        transparent 62%,
+        color-mix(in oklab, var(--el-color-accent) 24%, transparent)
+      );
+    }
+    .lens i {
+      position: absolute;
+      inset: 55% -100% -5%;
+      background:
+        radial-gradient(
+          40% 30% at 25% 60%,
+          color-mix(in oklab, var(--el-color-accent) 15%, transparent),
+          transparent
+        ),
+        radial-gradient(
+          30% 24% at 70% 78%,
+          color-mix(in oklab, var(--el-color-accent) 18%, transparent),
+          transparent
+        );
+      animation: dust linear 4 alternate both;
+      animation-timeline: --film;
+    }
+    .lens b {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 0;
+      inline-size: 51%;
+      background: repeating-linear-gradient(
+        90deg,
+        var(--el-color-surface) 0,
+        color-mix(in oklab, var(--el-color-accent) 26%, var(--el-color-surface)) 2.4rem,
+        var(--el-color-surface) 3.4rem
+      );
+      transform-origin: 0 0;
+      animation: draw-aside 1.4s cubic-bezier(0.7, 0, 0.2, 1) 0.2s both;
+    }
+    .lens b + b {
+      inset-inline: auto 0;
+      transform-origin: 100% 0;
+    }
+    :global([dir='rtl']) .lens b {
+      transform-origin: 100% 0;
+    }
+    :global([dir='rtl']) .lens b + b {
+      transform-origin: 0 0;
+    }
+  }
+}
+
+@keyframes title {
+  from {
+    filter: blur(10px);
+    transform: translateX(-1.4em);
+  }
+}
+@keyframes title-names {
+  from {
+    filter: blur(10px);
+    transform: translateY(0.4em) scaleY(1.14);
+  }
+}
+@keyframes dust {
+  from {
+    transform: translateX(-32%);
+  }
+  to {
+    transform: translateX(32%);
+  }
+}
+@keyframes draw-aside {
+  to {
+    transform: scaleX(0);
+  }
+}

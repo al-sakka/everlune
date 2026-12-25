@@ -38,7 +38,9 @@ const showcasePhoto = async (request: APIRequestContext, name: string) => {
 };
 
 test('the welcome, sign-in, payment and first step are accessible', async ({ page, request }) => {
-  await page.goto('/create');
+  // Coming from an example: its design is remembered through sign-in and payment.
+  await page.goto('/create?template=voyage&mode=dark');
+  await expect(page.getByText('Voyage, dark')).toBeVisible();
   expect(await audit(page)).toEqual([]);
   await page.getByRole('link', { name: 'Begin' }).click();
   await page.waitForURL(/\/sign-in/);
@@ -57,6 +59,13 @@ test('the welcome, sign-in, payment and first step are accessible', async ({ pag
   // Continue is blocked and focus lands on the first field that needs attention.
   await step(page, 'The couple');
   await expect(page.getByLabel('Full name').first()).toBeFocused();
+  expect(await audit(page)).toEqual([]);
+  expect(await hasHorizontalOverflow(page)).toBe(false);
+
+  await page.goto(`${page.url().split('#')[0] ?? ''}#look`);
+  await step(page, 'The look');
+  await expect(page.getByRole('radio', { name: /^Voyage/ })).toBeChecked();
+  await expect(page.getByRole('radio', { name: /^Dark/ })).toBeChecked();
   expect(await audit(page)).toEqual([]);
   expect(await hasHorizontalOverflow(page)).toBe(false);
 });
@@ -106,6 +115,9 @@ test('a couple can create an invitation and publish its link', async ({
   await next(page);
 
   await step(page, 'The look');
+  await expect(page.getByRole('radio', { name: /^Floral/ })).toBeChecked();
+  await page.getByText('Pearl', { exact: true }).click();
+  await page.getByText('Dark', { exact: true }).click();
   await page.getByRole('button', { name: 'Review', exact: true }).click();
 
   await step(page, 'Review & publish');
@@ -139,6 +151,7 @@ test('a couple can create an invitation and publish its link', async ({
   const response = await guestPage.goto(`${href}?to=${encodeURIComponent('Sara Ahmed')}`);
   expect(response?.status()).toBe(200);
   expect(await response?.text()).toContain('Layla');
+  await expect(guestPage.locator('[data-template="pearl"]')).toHaveCount(1);
   await guestPage.getByRole('button', { name: 'Open the invitation' }).click({ force: true });
   await expect(guestPage.locator('.sw-world')).toBeVisible({ timeout: 6000 });
 

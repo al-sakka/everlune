@@ -1,12 +1,14 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import styles from '@/components/editor/Editor.module.css';
+import { RememberLook } from '@/components/editor/RememberLook';
 import { readDraft } from '@/lib/editor/draft';
 import { coupleNames } from '@/lib/editor/to-invitation';
 import { PRICE } from '@/lib/pricing';
 import { listInvitations } from '@/lib/server/invitations';
 import { getPlatform } from '@/lib/server/platform';
 import { currentUser } from '@/lib/server/request';
+import { parseLook, templateInfo } from '@/lib/showcase-templates';
 
 export const metadata: Metadata = {
   title: 'Create your invitation',
@@ -28,8 +30,14 @@ const NEEDS = [
   },
 ];
 
-export default async function CreatePage() {
-  const user = await currentUser();
+export default async function CreatePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ template?: string | string[]; mode?: string | string[] }>;
+}) {
+  const [{ template, mode }, user] = await Promise.all([searchParams, currentUser()]);
+  // Coming from an example: the invitation starts in that design.
+  const look = parseLook(template, mode);
   // A paid invitation that is not live yet: offer to continue it.
   const existing = user
     ? (await listInvitations((await getPlatform()).db, user.id)).find((item) => !item.publishedAt)
@@ -64,7 +72,11 @@ export default async function CreatePage() {
       </header>
       <main className={styles['welcome']}>
         <div className={styles['moon']} aria-hidden="true" />
-        <p className={styles['eyebrow']}>Floral · {PRICE.label}</p>
+        {look && <RememberLook look={look} />}
+        <p className={styles['eyebrow']}>
+          {look ? `${templateInfo(look.template).name}, ${look.mood}` : 'Seven designs'} ·{' '}
+          {PRICE.label}
+        </p>
         <h1 className={styles['welcomeTitle']}>Let’s create your invitation</h1>
         <p className={styles['lead']}>
           Sign in, pay once, then about ten minutes of details. Everything saves as you go, so you

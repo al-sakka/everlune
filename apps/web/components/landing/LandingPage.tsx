@@ -5,24 +5,18 @@ import { PRICE } from '@/lib/pricing';
 import {
   createHref,
   DEFAULT_SHOWCASE_TEMPLATE,
-  SHOWCASE_TEMPLATES,
+  moodsOf,
+  previewOf,
   showcaseHref,
+  TEMPLATES,
 } from '@/lib/showcase-templates';
 import styles from './Landing.module.css';
 import { PhonePreview } from './PhonePreview';
 import { StickyCta } from './StickyCta';
 import { WhatsAppChat } from './WhatsAppChat';
 
-/** Opening frame of each style, captured from the real rendering (scripts/capture-showcase-previews.mjs). */
-const previewOf = (id: string) => `/showcase-photos/previews/${id}.webp`;
-
 /** The host shown in the example WhatsApp link: the real site, or the brand name in development. */
 const SITE_HOST = siteUrl.includes('localhost') ? 'everlune.app' : new URL(siteUrl).host;
-
-const STYLE_BLURBS: Record<string, string> = {
-  floral: 'Soft blush paper, climbing vines and falling petals. Romantic and bright.',
-  'floral-dark': 'The same garden by moonlight: deep plum, rose blossoms and pale sage.',
-};
 
 const STEPS = [
   {
@@ -40,7 +34,7 @@ const STEPS = [
 ] as const;
 
 const INCLUDED = [
-  'The Floral design, in a light or dark mood',
+  'Seven designs to choose from, each in light and dark',
   'Your story told from childhood to your wedding day',
   'Countdown, venue map, schedule and photo gallery',
   'RSVP by WhatsApp or your own form',
@@ -107,27 +101,43 @@ export function LandingPage({ whatsapp }: { readonly whatsapp?: string | undefin
             Choose your mood.
           </h2>
           <p className={styles['text']}>
-            Tap one to watch the full invitation, exactly as guests see it.
+            Seven designs, each in light and dark. Tap one to watch the full invitation, exactly as
+            guests see it.
           </p>
           <ul className={styles['cards']}>
-            {SHOWCASE_TEMPLATES.map((style) => (
-              <li key={style.id} className={styles['card']}>
-                <Link href={showcaseHref(style.id)} className={styles['cardLink']}>
-                  <span className={styles['cardMedia']}>
+            {TEMPLATES.map((template) => (
+              <li key={template.id} className={styles['card']}>
+                {/* One opening frame, half by day and half by night. */}
+                <span className={styles['cardMedia']}>
+                  {(['light', 'dark'] as const).map((mood) => (
                     <Image
-                      src={previewOf(style.id)}
+                      key={mood}
+                      src={previewOf(template.id, mood)}
                       alt=""
                       fill
                       sizes="(min-width: 64rem) 320px, (min-width: 40rem) 45vw, 90vw"
                       className={styles['cardImage']}
+                      data-mood={mood}
                     />
-                  </span>
-                  <span className={styles['cardBody']}>
-                    <span className={styles['cardTitle']}>{style.name}</span>
-                    <span className={styles['cardText']}>{STYLE_BLURBS[style.id]}</span>
-                    <span className={styles['cardAction']}>Watch the example</span>
-                  </span>
-                </Link>
+                  ))}
+                </span>
+                <div className={styles['cardBody']}>
+                  <h3 className={styles['cardTitle']}>{template.name}</h3>
+                  <p className={styles['cardText']}>{template.description}</p>
+                  <div className={styles['cardMoods']}>
+                    {moodsOf(template.id).map((style) => (
+                      <Link
+                        key={style.id}
+                        href={showcaseHref(style.id)}
+                        className={styles['cardMood']}
+                        aria-label={`Watch ${style.name}`}
+                        prefetch={false}
+                      >
+                        {style.label}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
               </li>
             ))}
           </ul>

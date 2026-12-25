@@ -1,0 +1,118 @@
+/*
+ * Deco's film layer (cinematic mode only): shutters part on load and a searchlight sweeps the
+ * stage with the scroll.
+ */
+.page {
+  view-timeline: --film block;
+}
+.lens {
+  display: none;
+}
+/* First visit: the page waits, hidden and paused, behind the opening (opening.tsx). */
+:root[data-envelope] {
+  overflow: hidden;
+}
+:root[data-envelope] .page > :not([data-opening]) {
+  visibility: hidden;
+}
+:root[data-envelope] .page > :not([data-opening]),
+:root[data-envelope] .page > :not([data-opening]) * {
+  animation-play-state: paused !important;
+}
+/* The opening has already filled the screen, so the film's own first frame is skipped. */
+:root[data-opened] .lens b {
+  display: none;
+}
+@supports (animation-timeline: view()) and (container-type: size) {
+  @media screen and (prefers-reduced-motion: no-preference) and (min-height: 30rem) {
+    /* Opening titles, on load. */
+    .page
+      :global(
+        :where(.sw-world[data-sw-motion='full'])
+          [data-sw-scene^='opening']
+          [data-sw-layer]:not([data-sw-decor])
+      ) {
+      animation: title 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) 0.7s both;
+    }
+    .page :global([data-sw-scene^='opening'] [data-sw-layer='names']) {
+      animation-name: title-names;
+      animation-duration: 1.9s;
+      animation-delay: 0.4s;
+    }
+    .lens {
+      display: block;
+      position: sticky;
+      z-index: 6;
+      inset-block-start: 0;
+      block-size: 0;
+      pointer-events: none;
+    }
+    .lens > div {
+      position: absolute;
+      inset-inline: 0;
+      block-size: 100lvh;
+      overflow: clip;
+    }
+    .lens > div {
+      position: absolute;
+      inset-inline: 0;
+      block-size: 100lvh;
+      overflow: clip;
+      background: radial-gradient(farthest-corner, transparent 62%, rgb(20 16 6 / 0.2));
+    }
+    .lens i {
+      position: absolute;
+      inset-block: -20%;
+      inset-inline-start: 50%;
+      inline-size: 40vmin;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        color-mix(in oklab, var(--el-color-accent) 13%, transparent),
+        transparent
+      );
+      animation: beam linear 6 alternate both;
+      animation-timeline: --film;
+    }
+    .lens b {
+      position: absolute;
+      inset-block: 0;
+      inline-size: 50.5%;
+      background: var(--el-color-background);
+      border-inline-end: 2px solid var(--el-color-accent);
+      transform-origin: 0 50%;
+      animation: shutter 1.3s cubic-bezier(0.76, 0, 0.24, 1) 0.2s both;
+    }
+    .lens b + b {
+      inset-inline-end: 0;
+      border-inline: 2px solid var(--el-color-accent) 0;
+      transform-origin: 100% 50%;
+    }
+  }
+}
+
+@keyframes title {
+  from {
+    filter: blur(10px);
+    transform: translateY(1.2em);
+  }
+}
+@keyframes title-names {
+  from {
+    filter: blur(10px);
+    letter-spacing: 0.3em;
+  }
+}
+@keyframes beam {
+  from {
+    transform: translateX(-90vw) rotate(14deg);
+  }
+  to {
+    transform: translateX(50vw) rotate(14deg);
+  }
+}
+@keyframes shutter {
+  to {
+    transform: scaleX(0);
+  }
+}

@@ -1,0 +1,143 @@
+/*
+ * Celestial's film layer (cinematic mode only): an iris opens on load, aurora drifts with the
+ * scroll and a shooting star crosses the sky now and then.
+ */
+.page {
+  view-timeline: --film block;
+}
+.lens {
+  display: none;
+}
+/* First visit: the page waits, hidden and paused, behind the opening (opening.tsx). */
+:root[data-envelope] {
+  overflow: hidden;
+}
+:root[data-envelope] .page > :not([data-opening]) {
+  visibility: hidden;
+}
+:root[data-envelope] .page > :not([data-opening]),
+:root[data-envelope] .page > :not([data-opening]) * {
+  animation-play-state: paused !important;
+}
+/* The opening has already filled the screen, so the film's own first frame is skipped. */
+:root[data-opened] .lens b {
+  display: none;
+}
+@supports (animation-timeline: view()) and (container-type: size) {
+  @media screen and (prefers-reduced-motion: no-preference) and (min-height: 30rem) {
+    /* Opening titles, on load. */
+    .page
+      :global(
+        :where(.sw-world[data-sw-motion='full'])
+          [data-sw-scene^='opening']
+          [data-sw-layer]:not([data-sw-decor])
+      ) {
+      animation: title 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) 0.7s both;
+    }
+    .page :global([data-sw-scene^='opening'] [data-sw-layer='names']) {
+      animation-name: title-names;
+      animation-duration: 1.9s;
+      animation-delay: 0.4s;
+    }
+    .lens {
+      display: block;
+      position: sticky;
+      z-index: 6;
+      inset-block-start: 0;
+      block-size: 0;
+      pointer-events: none;
+    }
+    .lens > div {
+      position: absolute;
+      inset-inline: 0;
+      block-size: 100lvh;
+      overflow: clip;
+    }
+    .lens > div {
+      position: absolute;
+      inset-inline: 0;
+      block-size: 100lvh;
+      overflow: clip;
+      background: radial-gradient(
+        farthest-corner,
+        transparent 60%,
+        color-mix(in oklab, var(--el-color-primary) 16%, transparent)
+      );
+    }
+    .lens > div::after {
+      content: '';
+      position: absolute;
+      inset: -30%;
+      background: radial-gradient(
+        closest-side at 50% 28%,
+        color-mix(in oklab, var(--el-color-accent) 9%, transparent),
+        transparent
+      );
+      animation: aurora linear 6 alternate both;
+      animation-timeline: --film;
+    }
+    .lens i {
+      position: absolute;
+      inset-block-start: 6%;
+      inset-inline-start: 100%;
+      inline-size: 22vmin;
+      block-size: 1.5px;
+      background: linear-gradient(90deg, var(--el-color-accent), transparent);
+      animation: shoot 11s 3s linear infinite both;
+    }
+    .lens i + i {
+      inset-block-start: 15%;
+      animation-delay: 8.5s;
+    }
+    /* The iris: a clear disc in a sheet of night, widening past the edges of the frame. */
+    .lens b {
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      inline-size: 10vmin;
+      block-size: 10vmin;
+      border-radius: 50%;
+      box-shadow: 0 0 0 200vmax var(--el-color-background);
+      animation: iris 1.6s cubic-bezier(0.7, 0, 0.3, 1) 0.2s both;
+    }
+  }
+}
+
+@keyframes title {
+  from {
+    filter: blur(10px);
+    transform: scale(0.94);
+  }
+}
+@keyframes title-names {
+  from {
+    filter: blur(10px);
+    transform: scale(1.12);
+  }
+}
+@keyframes aurora {
+  from {
+    transform: translateX(-20%) rotate(-10deg);
+  }
+  to {
+    transform: translateX(20%) rotate(10deg);
+  }
+}
+@keyframes shoot {
+  0%,
+  88% {
+    transform: rotate(-18deg) translateX(0);
+  }
+  to {
+    transform: rotate(-18deg) translateX(-170vmax);
+  }
+}
+@keyframes iris {
+  from {
+    transform: scale(0);
+  }
+  to {
+    transform: scale(24);
+    opacity: 0;
+  }
+}

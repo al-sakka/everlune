@@ -2,7 +2,7 @@
 
 Floral opens with a wax-sealed envelope. A new template replaces the **look and choreography** (a curtain, doors, a gate, a book, a lid, a veil…), but every behaviour below stays. Guests, the e2e suite and the preview and recording scripts depend on them.
 
-Reference files: `floral/opening.tsx` (island), `floral/opening.island.css` (its CSS, injected at runtime), `floral/opening-script.ts` (pre-paint decision), `floral/opening-navigation.ts` (switcher flag), `floral/opening-audio.ts` (Web Audio sound and music), `floral/cinema.module.css` (the `:root[data-envelope]` hide rules).
+Reference files: `floral/opening.tsx` (island), `floral/opening-island.tsx` (loads it as a script of its own through `shared/opening/lazy-opening.tsx`; keep it, or every guest downloads every template's opening and the JS budget fails), `floral/opening.island.css` (its CSS, injected at runtime), `shared/opening/opening-script.ts` and `shared/opening/opening-gate.tsx` (pre-paint decision), `shared/opening/opening-navigation.ts` (switcher flag), `floral/opening-audio.ts` (Web Audio sound and music), `floral/cinema.module.css` (the `:root[data-envelope]` hide rules).
 
 ## Shared modules
 

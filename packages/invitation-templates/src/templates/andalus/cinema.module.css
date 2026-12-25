@@ -1,0 +1,122 @@
+/*
+ * Andalus's film layer (cinematic mode only): on load the first scene is approached through a
+ * doorway; shafts of latticed light travel with the scroll.
+ */
+.page {
+  view-timeline: --film block;
+}
+.lens {
+  display: none;
+}
+/* First visit: the page waits, hidden and paused, behind the opening (opening.tsx). */
+:root[data-envelope] {
+  overflow: hidden;
+}
+:root[data-envelope] .page > :not([data-opening]) {
+  visibility: hidden;
+}
+:root[data-envelope] .page > :not([data-opening]),
+:root[data-envelope] .page > :not([data-opening]) * {
+  animation-play-state: paused !important;
+}
+/* The opening has already filled the screen, so the film's own first frame is skipped. */
+:root[data-opened] .lens b {
+  display: none;
+}
+@supports (animation-timeline: view()) and (container-type: size) {
+  @media screen and (prefers-reduced-motion: no-preference) and (min-height: 30rem) {
+    /* Opening titles, on load. */
+    .page
+      :global(
+        :where(.sw-world[data-sw-motion='full'])
+          [data-sw-scene^='opening']
+          [data-sw-layer]:not([data-sw-decor])
+      ) {
+      animation: title 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) 0.7s both;
+    }
+    .page :global([data-sw-scene^='opening'] [data-sw-layer='names']) {
+      animation-name: title-names;
+      animation-duration: 1.9s;
+      animation-delay: 0.4s;
+    }
+    .lens {
+      display: block;
+      position: sticky;
+      z-index: 6;
+      inset-block-start: 0;
+      block-size: 0;
+      pointer-events: none;
+    }
+    .lens > div {
+      position: absolute;
+      inset-inline: 0;
+      block-size: 100lvh;
+      overflow: clip;
+    }
+    .lens > div {
+      position: absolute;
+      inset-inline: 0;
+      block-size: 100lvh;
+      overflow: clip;
+      background: radial-gradient(
+        farthest-corner,
+        transparent 58%,
+        color-mix(in oklab, var(--el-color-primary) 18%, transparent)
+      );
+    }
+    .lens i {
+      position: absolute;
+      inset: -40%;
+      background: repeating-linear-gradient(
+        65deg,
+        transparent 0 9vmin,
+        color-mix(in oklab, var(--el-color-accent) 3.5%, transparent) 12vmin 15vmin,
+        transparent 18vmin 24vmin
+      );
+      animation: shafts linear 5 alternate both;
+      animation-timeline: --film;
+    }
+    .lens b {
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      inline-size: 24vmin;
+      block-size: 32vmin;
+      border-radius: 50% 50% 0 0 / 60% 60% 0 0;
+      box-shadow:
+        0 0 0 2px var(--el-color-accent),
+        0 0 0 200vmax var(--el-color-background);
+      animation: enter 1.6s cubic-bezier(0.7, 0, 0.3, 1) 0.2s both;
+    }
+  }
+}
+
+@keyframes title {
+  from {
+    filter: blur(10px);
+    transform: translateY(0.8em);
+  }
+}
+@keyframes title-names {
+  from {
+    filter: blur(10px);
+    transform: translateY(0.3em) scale(0.92);
+  }
+}
+@keyframes shafts {
+  from {
+    transform: translateX(-14%);
+  }
+  to {
+    transform: translateX(14%);
+  }
+}
+@keyframes enter {
+  from {
+    transform: scale(0.6);
+  }
+  to {
+    transform: scale(12);
+    opacity: 0;
+  }
+}
