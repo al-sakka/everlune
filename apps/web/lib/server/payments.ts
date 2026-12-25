@@ -1,4 +1,5 @@
 import { emptyDraft } from '../editor/draft';
+import type { Look } from '../showcase-templates';
 import { PRICE } from '../pricing';
 import { randomId } from './crypto';
 import { createInvitation } from './invitations';
@@ -103,9 +104,16 @@ export const openCheckout = async (
   {
     userId,
     timeZone,
+    look,
     referral,
     now,
-  }: { userId: string; timeZone?: string; referral?: ReferralChoice; now: number },
+  }: {
+    userId: string;
+    timeZone?: string;
+    look?: Look;
+    referral?: ReferralChoice;
+    now: number;
+  },
 ): Promise<Checkout> => {
   const byCode =
     referral === undefined
@@ -136,7 +144,7 @@ export const openCheckout = async (
     .first<{ id: string }>();
   const invitationId =
     unpaid?.id ??
-    (await createInvitation(db, { draft: emptyDraft(timeZone), ownerId: userId, now }));
+    (await createInvitation(db, { draft: emptyDraft(timeZone, look), ownerId: userId, now }));
   const id = randomId(20);
   await db
     .prepare(

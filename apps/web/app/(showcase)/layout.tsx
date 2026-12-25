@@ -13,8 +13,8 @@ export const metadata: Metadata = {
 
 /**
  * The homepage showcase is an English invitation; its background is set per template.
- * `suppressHydrationWarning`: the Floral opening script marks <html> before hydration.
- * `data-showcase`: template examples open with Floral's envelope on every load, and its
+ * `suppressHydrationWarning`: a template's opening script marks <html> before hydration.
+ * `data-showcase`: template examples play their opening on every load, and its
  * scroll cue makes room for the examples' floating call to action.
  */
 export default function ShowcaseLayout({ children }: { children: ReactNode }) {

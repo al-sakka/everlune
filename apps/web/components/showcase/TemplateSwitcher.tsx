@@ -6,8 +6,9 @@ import { useEffect, useLayoutEffect, useState } from 'react';
 import { PRICE } from '@/lib/pricing';
 import {
   createHref,
-  SHOWCASE_TEMPLATES,
+  moodsOf,
   showcaseHref,
+  showcaseStyle,
   type ShowcaseTemplateId,
 } from '@/lib/showcase-templates';
 import styles from './Showcase.module.css';
@@ -128,7 +129,7 @@ export function TemplateSwitcher({ current }: { readonly current: ShowcaseTempla
           </svg>
         </Link>
         <ul className={styles['switcherList']}>
-          {SHOWCASE_TEMPLATES.map((template) => (
+          {moodsOf(showcaseStyle(current).template).map((template) => (
             <li key={template.id}>
               <Link
                 href={showcaseHref(template.id)}

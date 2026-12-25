@@ -1,3 +1,4 @@
+import { parseLook, TEMPLATE_IDS } from '../showcase-templates';
 import { invitationSchema } from '@everlune/invitation-core';
 import { describe, expect, it } from 'vitest';
 import {
@@ -49,6 +50,15 @@ describe('draft → invitation', () => {
       'location',
       'rsvp',
     ]);
+  });
+
+  it('uses the chosen template and mood', () => {
+    for (const template of TEMPLATE_IDS) {
+      const { invitation } = toInvitation({ ...complete(), template, mood: 'dark' }, 'x-and-y');
+      expect(invitation.template.id).toBe(template);
+      expect(invitation.theme).toEqual({ preset: 'dark' });
+      expect(invitationSchema.safeParse(invitation).success).toBe(true);
+    }
   });
 
   it('includes sections only when they have content, with photos served from /media', () => {
@@ -261,6 +271,22 @@ describe('draft storage', () => {
     expect(readDraft(JSON.parse(JSON.stringify(draft)))).toEqual(draft);
     const tampered = { ...draft, gallery: [{ key: '../../etc/passwd', width: 1, height: 1 }] };
     expect(readDraft(tampered)).toEqual(emptyDraft());
+  });
+
+  it('reads drafts from before the choice of template, or with an unknown one, as Floral', () => {
+    const old: Partial<Draft> = { ...complete(), mood: 'dark' };
+    delete old.template;
+    expect(readDraft(old)).toEqual({ ...complete(), mood: 'dark' });
+    expect(readDraft({ ...complete(), template: 'retired' })).toEqual(complete());
+  });
+
+  it('starts in the look carried from an example', () => {
+    const draft = emptyDraft('Asia/Dubai', { template: 'pearl', mood: 'dark' });
+    expect(readDraft(draft)).toMatchObject({ template: 'pearl', mood: 'dark' });
+    expect(parseLook('pearl', 'dark')).toEqual({ template: 'pearl', mood: 'dark' });
+    expect(parseLook('dunes')).toEqual({ template: 'dunes', mood: 'light' });
+    expect(parseLook('luxury', 'dark')).toBeUndefined();
+    expect(parseLook(['pearl'])).toBeUndefined();
   });
 
   it('lists public and private media keys', () => {

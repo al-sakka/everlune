@@ -1,11 +1,11 @@
 import type { RenderContext } from '@everlune/invitation-core';
 
-/** localStorage key recording that this device has opened this invitation's envelope. */
+/** localStorage key recording that this device has opened this invitation, whatever its template. */
 export const openingStorageKey = (context: RenderContext) =>
   `everlune:opened:${context.invitationId}`;
 
 /**
- * Pages whose <html> carries this attribute (the template examples) open with the envelope on
+ * Pages whose <html> carries this attribute (the template examples) play the opening on
  * every load, reloads included, instead of once per device.
  */
 export const SHOWCASE_ATTRIBUTE = 'data-showcase';
@@ -13,8 +13,8 @@ export const SHOWCASE_ATTRIBUTE = 'data-showcase';
 /**
  * Inline script for the frame, run before first paint. On a first visit (per device, per
  * invitation; every load on a template example), outside iframes and without a reduced-motion
- * preference, it marks <html> with `data-envelope`, which hides the page (cinema.module.css) until the
- * `Opening` island shows the envelope. `?envelope` in the URL forces it, also inside an iframe
+ * preference, it marks <html> with `data-envelope`, which hides the page (each template's
+ * cinema.module.css) until the `Opening` island shows the template's opening. `?envelope` in the URL forces it, also inside an iframe
  * (the homepage's phone preview, which opens it itself). If the island never
  * mounts (no JavaScript bundle, an error), the page is revealed after a few seconds.
  */

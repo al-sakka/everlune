@@ -1,5 +1,6 @@
 import { RSVP_MAX_GUESTS } from '@everlune/invitation-core';
 import { z } from 'zod';
+import { type Look, TEMPLATE_IDS } from '../showcase-templates';
 
 /**
  * The editor's working copy of an invitation: exactly what the form edits, as the customer
@@ -58,6 +59,8 @@ export const DEFAULT_MAX_GUESTS = 4;
 
 export const draftSchema = z.strictObject({
   v: z.literal(DRAFT_VERSION),
+  /** Drafts saved before there was a choice of template are Floral. */
+  template: z.enum(TEMPLATE_IDS).catch('floral'),
   mood: z.enum(['light', 'dark']).catch('light'),
   bride: personSchema,
   groom: personSchema,
@@ -124,9 +127,13 @@ export type Draft = z.output<typeof draftSchema>;
 
 const emptyPerson = { fullName: '', displayName: '', family: '' };
 
-export const emptyDraft = (timeZone = 'Asia/Dubai'): Draft => ({
+export const emptyDraft = (
+  timeZone = 'Asia/Dubai',
+  look: Look = { template: 'floral', mood: 'light' },
+): Draft => ({
   v: DRAFT_VERSION,
-  mood: 'light',
+  template: look.template,
+  mood: look.mood,
   bride: { ...emptyPerson },
   groom: { ...emptyPerson },
   event: {

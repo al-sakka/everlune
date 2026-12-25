@@ -66,6 +66,8 @@ if (flags.local) {
   const file = resolve(web, process.env.EVERLUNE_DATA_DIR ?? '.data', 'everlune.sqlite');
   if (!existsSync(file)) fail(`No local database at ${file}. Start the app once to create it.`);
   const db = new DatabaseSync(file);
+  // The local server may be writing at the same moment: wait for it.
+  db.exec('PRAGMA busy_timeout = 5000');
   query = async (sql, params = []) => {
     const statement = db.prepare(sql);
     return /^\s*select/i.test(sql) ? statement.all(...params) : (statement.run(...params), []);

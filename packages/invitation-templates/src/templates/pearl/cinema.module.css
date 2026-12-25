@@ -1,0 +1,118 @@
+/*
+ * Pearl's film layer (cinematic mode only): on load the first scene surfaces out of the deep;
+ * caustic light slides across with the scroll.
+ */
+.page {
+  view-timeline: --film block;
+}
+.lens {
+  display: none;
+}
+/* First visit: the page waits, hidden and paused, behind the opening (opening.tsx). */
+:root[data-envelope] {
+  overflow: hidden;
+}
+:root[data-envelope] .page > :not([data-opening]) {
+  visibility: hidden;
+}
+:root[data-envelope] .page > :not([data-opening]),
+:root[data-envelope] .page > :not([data-opening]) * {
+  animation-play-state: paused !important;
+}
+/* The opening has already filled the screen, so the film's own first frame is skipped. */
+:root[data-opened] .lens b {
+  display: none;
+}
+@supports (animation-timeline: view()) and (container-type: size) {
+  @media screen and (prefers-reduced-motion: no-preference) and (min-height: 30rem) {
+    /* Opening titles, on load. */
+    .page
+      :global(
+        :where(.sw-world[data-sw-motion='full'])
+          [data-sw-scene^='opening']
+          [data-sw-layer]:not([data-sw-decor])
+      ) {
+      animation: title 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) 0.7s both;
+    }
+    .page :global([data-sw-scene^='opening'] [data-sw-layer='names']) {
+      animation-name: title-names;
+      animation-duration: 1.9s;
+      animation-delay: 0.4s;
+    }
+    .lens {
+      display: block;
+      position: sticky;
+      z-index: 6;
+      inset-block-start: 0;
+      block-size: 0;
+      pointer-events: none;
+    }
+    .lens > div {
+      position: absolute;
+      inset-inline: 0;
+      block-size: 100lvh;
+      overflow: clip;
+    }
+    .lens > div {
+      position: absolute;
+      inset-inline: 0;
+      block-size: 100lvh;
+      overflow: clip;
+      background: radial-gradient(
+        farthest-corner,
+        transparent 58%,
+        color-mix(in oklab, var(--el-color-primary) 20%, transparent)
+      );
+    }
+    .lens i {
+      position: absolute;
+      inset: -30%;
+      background: conic-gradient(
+        from 160deg at 50% 0%,
+        transparent,
+        color-mix(in oklab, #fff 13%, transparent) 6deg,
+        transparent 13deg 20deg,
+        color-mix(in oklab, #fff 9%, transparent) 26deg,
+        transparent 34deg
+      );
+      animation: caustic linear 6 alternate both;
+      animation-timeline: --film;
+    }
+    .lens b {
+      position: absolute;
+      inset: -10% 0 0;
+      background: linear-gradient(
+        transparent,
+        var(--el-color-surface) 14%,
+        color-mix(in oklab, var(--el-color-primary) 40%, var(--el-color-background))
+      );
+      animation: surface 1.7s cubic-bezier(0.7, 0, 0.3, 1) 0.2s both;
+    }
+  }
+}
+
+@keyframes title {
+  from {
+    filter: blur(10px);
+    transform: translateY(1.6em);
+  }
+}
+@keyframes title-names {
+  from {
+    filter: blur(10px);
+    transform: translateY(0.5em) rotate(-2deg);
+  }
+}
+@keyframes caustic {
+  from {
+    transform: translateX(-24%) rotate(5deg);
+  }
+  to {
+    transform: translateX(24%) rotate(-5deg);
+  }
+}
+@keyframes surface {
+  to {
+    transform: translateY(112%);
+  }
+}

@@ -11,8 +11,8 @@ import {
   type CSSProperties,
 } from 'react';
 import { audioSupported, music, sealSound } from './opening-audio';
-import { clearKeptClosed, nextEnvelopeKeptClosed } from './opening-navigation';
-import { openingScript, sealsOnArrival } from './opening-script';
+import { clearKeptClosed, nextEnvelopeKeptClosed } from '../../shared/opening/opening-navigation';
+import { sealsOnArrival } from '../../shared/opening/opening-script';
 import styles, { islandStylesheet } from './opening.island';
 
 export interface OpeningLabels {
@@ -362,15 +362,4 @@ export function Opening({ storageKey, envelope, names, initials, date, labels }:
       ) : null}
     </div>
   );
-}
-
-/**
- * Renders `openingScript` into the server HTML, where it runs before first paint. It is left
- * out of client renders: scripts created by React on the client never run (and React warns),
- * and on client-side navigations `Opening` makes the same decision itself.
- */
-export function OpeningGate({ storageKey }: { readonly storageKey: string }) {
-  const hydrated = useClientValue(() => true, false);
-  if (hydrated) return null;
-  return <script dangerouslySetInnerHTML={{ __html: openingScript(storageKey) }} />;
 }

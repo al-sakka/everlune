@@ -1,0 +1,683 @@
+/*
+ * Pearl — sunlit water, nacre and coral.
+ *
+ * Styles the content of each scene layer; positions and motion come from world.ts. Type sizes
+ * use container units (the stage when cinematic, the viewport when static), clamped for small
+ * phones. Colours derive from the theme tokens (white is the light on the pearls); logical
+ * properties only.
+ */
+
+.page {
+  display: block;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.page img {
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+.scene {
+  --names-color: color-mix(in oklab, var(--el-color-accent) 62%, var(--el-color-text));
+  --muted: var(--el-color-text-muted);
+  --line: color-mix(in oklab, var(--el-color-accent) 55%, transparent);
+  /* Mother-of-pearl: light on the surface colour, with a blush of coral. */
+  --nacre: color-mix(in oklab, #fff 72%, var(--el-color-accent));
+  --fs-body: clamp(0.95rem, 0.55rem + 0.75cqi, 1.125rem);
+  --fs-lead: clamp(1.2rem, 0.7rem + 1.15cqi, 1.65rem);
+  --fs-heading: clamp(2.1rem, min(5cqi, 8.2cqb), 3.9rem);
+  /* Sunlight falling through water. */
+  background:
+    conic-gradient(
+      from 158deg at 62% -12%,
+      transparent,
+      color-mix(in oklab, var(--el-color-primary) 12%, transparent) 9deg,
+      transparent 15deg 21deg,
+      color-mix(in oklab, var(--el-color-primary) 9%, transparent) 27deg,
+      transparent 36deg
+    ),
+    linear-gradient(
+      var(--el-color-background) 30%,
+      var(--el-color-surface) 75%,
+      color-mix(in oklab, var(--el-color-primary) 14%, var(--el-color-surface))
+    );
+  color: var(--el-color-text);
+  text-align: center;
+}
+
+.scene :is(p, h1, h2, h3, ol, ul, dl, dd, address) {
+  margin: 0;
+}
+
+.line {
+  fill: none;
+  stroke: var(--el-color-accent);
+}
+
+.fill {
+  fill: var(--el-color-accent);
+}
+
+.soft {
+  fill: color-mix(in oklab, var(--el-color-accent) 40%, var(--el-color-background));
+}
+
+.ornamentLayer,
+.passThrough {
+  pointer-events: none;
+}
+
+.ornament {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+  opacity: var(--el-ornament-opacity);
+}
+
+[data-ornament='none'] :is(.ornament, .mote, .divider) {
+  display: none;
+}
+
+.divider {
+  display: block;
+  inline-size: clamp(8rem, 16cqi, 12rem);
+  block-size: auto;
+  margin-inline: auto;
+  margin-block-end: 0.6rem;
+  opacity: var(--el-ornament-opacity);
+}
+
+.glow {
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--el-color-accent) 22%, transparent),
+    transparent
+  );
+}
+
+.cornerFlip .ornament {
+  scale: -1 1;
+}
+
+.path {
+  opacity: calc(var(--el-ornament-opacity) * 0.6);
+}
+
+.garland {
+  opacity: calc(var(--el-ornament-opacity) * 0.4);
+}
+
+.mote > * {
+  border-radius: 50%;
+  border: 1px solid color-mix(in oklab, var(--el-color-primary) 55%, transparent);
+  background: radial-gradient(
+    circle at 32% 28%,
+    #fff 9%,
+    color-mix(in oklab, var(--el-color-primary) 16%, transparent) 14% 60%,
+    color-mix(in oklab, var(--el-color-accent) 24%, transparent)
+  );
+}
+
+.heading {
+  font-family: var(--el-font-heading);
+  font-weight: var(--el-heading-weight);
+  font-size: var(--fs-heading);
+  line-height: var(--el-line-height-heading);
+  text-wrap: balance;
+}
+
+.lead {
+  font-family: var(--el-font-heading);
+  font-size: var(--fs-lead);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.intro {
+  font-size: clamp(1.02rem, 0.4rem + 1.3cqi, 1.55rem);
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+:is(.lead, .muted, .bio) p + p {
+  margin-block-start: 0.6em;
+}
+
+.muted {
+  font-size: var(--fs-body);
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+.group {
+  display: contents;
+}
+
+.list {
+  /* Static presentation only: full width, so the layers inside do not collapse. */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(1.25rem, 3svh, 2.5rem);
+  inline-size: 100%;
+  padding: 0;
+  list-style: none;
+}
+
+.eyebrow {
+  font-family: var(--el-font-heading);
+  font-size: var(--fs-lead);
+  letter-spacing: var(--el-tracking-wide);
+  color: var(--muted);
+}
+
+.names {
+  --k: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: var(--el-font-accent);
+  font-weight: 400;
+  font-size: calc(clamp(2.8rem, min(7.2cqi, 11cqb), 6.8rem) * var(--k));
+  line-height: 1.18;
+  color: var(--names-color);
+  text-wrap: balance;
+}
+
+.names[data-length='long'] {
+  --k: 0.74;
+}
+
+.names[data-length='longer'] {
+  --k: 0.5;
+}
+
+.withPhoto .names {
+  font-size: calc(clamp(2.6rem, min(12cqi, 9cqb), 6.5rem) * var(--k));
+}
+
+@container (aspect-ratio < 0.8) {
+  /* Phones: the names have a fixed band, so they follow the stage's height as well. */
+  .withPhoto .names {
+    font-size: calc(clamp(1.9rem, min(12cqi, 10cqb - 1.75rem), 6.5rem) * var(--k));
+  }
+  .countdownUnit {
+    inline-size: clamp(3.5rem, 15cqi, 7rem);
+  }
+  .countdownValue {
+    font-size: clamp(1.3rem, 5.4cqi, 2.4rem);
+  }
+}
+
+.name {
+  display: block;
+  max-inline-size: 100%;
+  overflow-wrap: break-word;
+}
+
+.joiner {
+  display: block;
+  font-family: var(--el-font-heading);
+  font-size: 0.42em;
+  line-height: 1;
+}
+
+.invite {
+  font-size: var(--fs-body);
+  color: var(--muted);
+  text-wrap: balance;
+}
+
+.meta {
+  inline-size: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.metaDate {
+  font-family: var(--el-font-heading);
+  font-size: var(--fs-lead);
+}
+
+.metaVenue {
+  max-inline-size: 100%;
+  text-wrap: balance;
+  font-size: calc(var(--fs-body) * 0.85);
+  letter-spacing: var(--el-tracking-caps);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.tagline {
+  font-family: var(--el-font-heading);
+  font-size: var(--fs-body);
+  color: var(--muted);
+  text-wrap: balance;
+}
+
+.initial {
+  font-family: var(--el-font-accent);
+  font-size: min(14cqi, 18cqb);
+  line-height: 1;
+  color: var(--names-color);
+}
+
+.partnerName {
+  font-family: var(--el-font-accent);
+  font-weight: 400;
+  font-size: clamp(1.7rem, min(3.2cqi, 5cqb), 2.8rem);
+  line-height: 1.2;
+  color: var(--names-color);
+}
+
+.family {
+  font-family: var(--el-font-heading);
+  font-size: calc(var(--fs-body) * 0.95);
+  color: var(--muted);
+}
+
+.bio {
+  margin-block-start: 0.6rem;
+  font-size: calc(var(--fs-body) * 0.95);
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+.prose {
+  padding: clamp(1rem, 2.5cqi, 2rem);
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--el-color-background) 85%, transparent) 50%,
+    transparent
+  );
+  font-family: var(--el-font-heading);
+  font-size: clamp(1.28rem, 0.7rem + 1.35cqi, 1.9rem);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.year {
+  display: block;
+  font-family: var(--el-font-heading);
+  font-size: clamp(2.1rem, min(5.2cqi, 8cqb), 4.2rem);
+  line-height: 1.15;
+  font-variant-numeric: lining-nums;
+  color: var(--names-color);
+}
+
+.milestoneTitle {
+  margin-block: 0.2rem 0.5rem;
+  font-family: var(--el-font-heading);
+  font-weight: var(--el-heading-weight);
+  font-size: clamp(1.4rem, min(2.8cqi, 4.6cqb), 2.4rem);
+  line-height: 1.25;
+}
+
+.countdown {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(0.5rem, 1cqi, 1rem);
+}
+
+/* Each unit is a pearl, lit from the upper start. */
+.countdownUnit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  inline-size: clamp(3.5rem, min(6cqi, 9.5cqb), 6rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 34% 26%,
+    #fff,
+    color-mix(in oklab, #fff 78%, var(--el-color-accent)) 60%,
+    color-mix(in oklab, #fff 48%, var(--el-color-accent))
+  );
+  box-shadow: 0 0.7rem 1.1rem -0.6rem color-mix(in oklab, var(--el-color-primary) 65%, transparent);
+  color: #1c3440;
+}
+
+.countdownValue {
+  font-family: var(--el-font-heading);
+  font-size: clamp(1.3rem, min(2.6cqi, 4.2cqb), 2.4rem);
+  line-height: 1;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.countdownLabel {
+  margin-block-start: 0.15rem;
+  font-size: calc(var(--fs-body) * 0.58);
+  letter-spacing: 0.02em;
+  color: #2b4652;
+}
+
+.dateLine {
+  font-family: var(--el-font-heading);
+  font-size: var(--fs-lead);
+}
+
+.card {
+  padding: clamp(1.6rem, 3cqi, 2.6rem) clamp(1.25rem, 2.8cqi, 2.4rem);
+  border-radius: 3rem 1.4rem 3.4rem 1.6rem / 2rem 3.2rem 1.6rem 3.4rem;
+  background: color-mix(in oklab, var(--el-color-background) 78%, transparent);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--el-color-primary) 34%, transparent),
+    inset 0 1.4rem 2.4rem -1.4rem color-mix(in oklab, #fff 55%, transparent),
+    0 2rem 3rem -2rem color-mix(in oklab, var(--el-color-primary) 55%, transparent);
+}
+
+.cardTitle,
+.facts dt {
+  margin-block-end: 0.25rem;
+  font-size: calc(var(--fs-body) * 0.78);
+  font-weight: 400;
+  letter-spacing: var(--el-tracking-caps);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.facts {
+  display: grid;
+  gap: clamp(0.7rem, 2cqb, 1.2rem);
+}
+
+.facts dd {
+  font-family: var(--el-font-heading);
+  font-size: var(--fs-lead);
+}
+
+.scene .factBig {
+  font-family: var(--el-font-heading);
+  font-size: clamp(1.4rem, min(2.8cqi, 4.6cqb), 2.4rem);
+  line-height: 1.2;
+}
+
+.facts + .muted {
+  margin-block-start: 1rem;
+}
+
+.address {
+  margin-block: 0.5rem 0.8rem;
+  font-style: normal;
+  font-size: var(--fs-body);
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-block-start: 1rem;
+  min-block-size: 2.75rem;
+  padding: 0.5rem 1.4rem;
+  border: 1px solid var(--el-color-primary);
+  border-radius: 999px;
+  color: var(--el-color-text);
+  font-size: calc(var(--fs-body) * 0.9);
+  text-decoration: none;
+}
+
+.pill:hover {
+  background: var(--el-color-primary);
+  color: var(--el-color-on-primary);
+}
+
+:is(.pill, .button):focus-visible {
+  outline: 2px solid var(--el-color-accent);
+  outline-offset: 3px;
+}
+
+.schedule {
+  display: grid;
+  gap: clamp(0.6rem, 2cqb, 1.2rem);
+  padding: 0;
+  list-style: none;
+}
+
+.scheduleItem {
+  display: grid;
+  justify-items: center;
+  gap: 0.1rem;
+  padding: clamp(0.5rem, 1.5cqb, 0.9rem) 1rem;
+}
+
+.scheduleTime {
+  font-size: var(--fs-body);
+  color: var(--names-color);
+  font-variant-numeric: lining-nums;
+}
+
+.scheduleTitle {
+  font-family: var(--el-font-heading);
+  font-size: var(--fs-lead);
+}
+
+.reply > * + * {
+  margin-block-start: 0.9rem;
+}
+
+.reply .button {
+  margin-block-start: clamp(1.1rem, 2.6cqb, 1.6rem);
+}
+
+.button {
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 3rem;
+  padding: 0.85rem 2.4rem;
+  border-radius: 999px;
+  background: var(--el-color-primary);
+  color: var(--el-color-on-primary);
+  font-size: var(--fs-body);
+  text-decoration: none;
+  transition: transform 200ms ease;
+}
+
+.button:hover {
+  transform: translateY(-2px);
+}
+
+.closing {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.emblem {
+  justify-self: center;
+  inline-size: clamp(120px, 34cqi, 150px);
+  block-size: auto;
+  margin-block-end: 0.25rem;
+}
+
+.farewell {
+  font-family: var(--el-font-heading);
+  font-size: var(--fs-body);
+  color: var(--muted);
+}
+
+.signature {
+  font-family: var(--el-font-accent);
+  font-size: clamp(1.8rem, min(4cqi, 6.5cqb), 3.2rem);
+  line-height: 1.2;
+  color: var(--names-color);
+}
+
+.signature :is(bdi + span, span + bdi) {
+  margin-inline-start: 0.25em;
+}
+
+.defs {
+  position: absolute;
+  inline-size: 0;
+  block-size: 0;
+  overflow: hidden;
+}
+
+.shell {
+  fill: var(--shell, color-mix(in oklab, var(--el-color-accent) 24%, var(--el-color-background)));
+}
+
+/* Light on every other rib, and the rings a shell adds as it grows. */
+.ribs {
+  fill: #fff;
+  opacity: 0.2;
+}
+
+.growth {
+  fill: none;
+  stroke: #fff;
+  opacity: 0.45;
+}
+
+.pearl {
+  fill: var(--nacre, #fff);
+  stroke: var(--line);
+  stroke-width: 0.5;
+}
+
+.glint {
+  fill: #fff;
+}
+
+.nacre,
+.shine {
+  fill: none;
+  stroke: color-mix(in oklab, var(--el-color-accent) 42%, #fff);
+  stroke-linecap: round;
+}
+
+.shine {
+  stroke: #fff;
+}
+
+.coral {
+  fill: none;
+  stroke: color-mix(in oklab, var(--el-color-accent) 72%, var(--el-color-background));
+  stroke-width: 4.6;
+  stroke-linecap: round;
+}
+
+.bubble {
+  fill: color-mix(in oklab, var(--el-color-primary) 12%, transparent);
+  stroke: color-mix(in oklab, var(--el-color-primary) 60%, transparent);
+  stroke-width: 0.8;
+}
+
+.ground {
+  fill: color-mix(in oklab, var(--el-color-primary) 17%, transparent);
+}
+
+.ground + .ground .ornament {
+  scale: -1 1;
+}
+
+/* Photographs set as pearls (round) and as sea-worn pebbles, no two edges alike. */
+.scene :is(.hero, .portrait, .window) {
+  box-sizing: border-box;
+  overflow: visible;
+}
+
+:is(.hero, .portrait) {
+  padding: 0.5rem;
+  border: 0.62rem dotted var(--nacre);
+  border-radius: 50%;
+  filter: drop-shadow(0 0 1px var(--el-color-accent));
+}
+
+:is(.hero, .portrait) > * {
+  border-radius: 50%;
+}
+
+.window {
+  --pebble: 58% 42% 46% 54% / 46% 54% 44% 56%;
+  scale: 0.95;
+}
+
+.windowAlt {
+  --pebble: 44% 56% 56% 44% / 55% 45% 57% 43%;
+}
+
+.window > * {
+  border-radius: var(--pebble);
+  box-shadow:
+    0 0 0 0.4rem color-mix(in oklab, var(--nacre) 80%, transparent),
+    0 0 0 calc(0.4rem + 1px) var(--line),
+    0 1.6rem 2.6rem -1.4rem color-mix(in oklab, var(--el-color-primary) 60%, transparent);
+}
+
+[data-sw-fallback] {
+  background: var(--el-color-surface);
+}
+
+.heading:not(:lang(ar)),
+.eyebrow:not(:lang(ar)),
+.scene .factBig:not(:lang(ar)),
+.farewell:not(:lang(ar)) {
+  font-style: italic;
+}
+
+.names:lang(ar) {
+  line-height: 1.4;
+}
+
+.stemLine > * {
+  background: radial-gradient(circle at 42% 40%, #fff 14%, var(--nacre) 30%, transparent 48%) 50%
+    0 / 11px 12px repeat-y;
+}
+
+/* Laptops: wide but short stages need tighter lists, above all in Arabic. */
+@container (aspect-ratio >= 0.8) and (height < 50rem) {
+  .schedule {
+    gap: 0.35rem;
+  }
+  .scheduleItem {
+    padding-block: 0.35rem;
+  }
+  .emblem {
+    inline-size: 110px;
+  }
+  .closing {
+    gap: 0.2rem;
+  }
+}
+
+/* Tablets held upright: Arabic names are tall, and share the lower half with the invitation. */
+@container (aspect-ratio < 0.8) and (width >= 40rem) {
+  .withPhoto .names:lang(ar) {
+    line-height: 1.08;
+  }
+  .withPhoto .names:lang(ar):not([data-length='long'], [data-length='longer']) {
+    --k: 0.84;
+  }
+}
+
+/* Without the cinematic stage, ornaments would land on the text: only the edges keep theirs. */
+@media (prefers-reduced-motion: reduce), (max-height: 29.99rem), print {
+  .scene [data-sw-decor]:not([data-sw-layer^='corner'], [data-sw-layer^='ground']) {
+    display: none;
+  }
+  .scene .ground.ground {
+    inset-block: auto 0;
+    translate: none;
+  }
+}
+
+@supports not (animation-timeline: view()) {
+  .scene [data-sw-decor]:not([data-sw-layer^='corner'], [data-sw-layer^='ground']) {
+    display: none;
+  }
+  .scene .ground.ground {
+    inset-block: auto 0;
+    translate: none;
+  }
+}

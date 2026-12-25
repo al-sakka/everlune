@@ -1,9 +1,9 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { previewUrl, trackErrors } from './helpers';
+import { previewUrl, TEMPLATES, trackErrors } from './helpers';
 
 /**
- * Floral's first-visit opening: a wax-sealed envelope hides the page until the guest opens it,
+ * Each template's first-visit opening (Floral's wax-sealed envelope, Pearl's shell…) hides the page until the guest opens it,
  * then the page is revealed and the visit remembered. Returning guests (the default storage
  * state, see playwright.config.ts) go straight to the invitation, with a music toggle.
  */
@@ -80,6 +80,37 @@ test.describe('first visit', () => {
       .analyze();
     expect(results.violations.map((v) => v.id)).toEqual([]);
   });
+
+  for (const template of TEMPLATES.filter((id) => id !== 'floral')) {
+    test(`${template}: opens on a tap, greets the guest and is remembered`, async ({ page }) => {
+      const errors = trackErrors(page);
+      await page.goto(`${previewUrl(template, 'en-classic')}?to=${encodeURIComponent('<b>Sara')}`);
+      await expect(envelope(page)).toHaveAccessibleName('Dear <b>Sara');
+      await expect(envelope(page)).toBeFocused();
+      await expect(page.locator('.sw-world')).toBeHidden();
+      await openButton(page).click({ force: true });
+      await expect(envelope(page)).toHaveCount(0, { timeout: 8000 });
+      await expect(page.locator('.sw-world')).toBeVisible();
+      await page.reload();
+      await expect(page.locator('.sw-world')).toBeVisible();
+      await expect(envelope(page)).toHaveCount(0);
+      expect(errors).toEqual([]);
+    });
+
+    test(`${template}: the opening is accessible in Arabic, light and dark`, async ({ page }) => {
+      for (const mood of ['', '/dark']) {
+        await page.goto(`${previewUrl(template, 'ar-classic')}${mood}?envelope`);
+        await expect(envelope(page)).toHaveAccessibleName('أنتم مدعوون');
+        await expect(openButton(page, 'افتح الدعوة')).toBeVisible();
+        await page.evaluate(() => document.fonts.ready);
+        await page.waitForTimeout(2000);
+        const results = await new AxeBuilder({ page })
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+          .analyze();
+        expect(results.violations.map((v) => v.id)).toEqual([]);
+      }
+    });
+  }
 
   test.describe('with reduced motion', () => {
     test.use({ reducedMotion: 'reduce' });

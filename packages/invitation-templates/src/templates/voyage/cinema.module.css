@@ -1,0 +1,114 @@
+/*
+ * Voyage's film layer (cinematic mode only): an airmail border that runs with the scroll, and an
+ * envelope that slides off the first scene on load.
+ */
+.page {
+  view-timeline: --film block;
+}
+.lens {
+  display: none;
+}
+/* First visit: the page waits, hidden and paused, behind the opening (opening.tsx). */
+:root[data-envelope] {
+  overflow: hidden;
+}
+:root[data-envelope] .page > :not([data-opening]) {
+  visibility: hidden;
+}
+:root[data-envelope] .page > :not([data-opening]),
+:root[data-envelope] .page > :not([data-opening]) * {
+  animation-play-state: paused !important;
+}
+/* The opening has already filled the screen, so the film's own first frame is skipped. */
+:root[data-opened] .lens b {
+  display: none;
+}
+@supports (animation-timeline: view()) and (container-type: size) {
+  @media screen and (prefers-reduced-motion: no-preference) and (min-height: 30rem) {
+    /* Opening titles, on load. */
+    .page
+      :global(
+        :where(.sw-world[data-sw-motion='full'])
+          [data-sw-scene^='opening']
+          [data-sw-layer]:not([data-sw-decor])
+      ) {
+      animation: title 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) 0.7s both;
+    }
+    .page :global([data-sw-scene^='opening'] [data-sw-layer='names']) {
+      animation-name: title-names;
+      animation-duration: 1.9s;
+      animation-delay: 0.4s;
+    }
+    .lens {
+      display: block;
+      position: sticky;
+      z-index: 6;
+      inset-block-start: 0;
+      block-size: 0;
+      pointer-events: none;
+    }
+    .lens > div {
+      position: absolute;
+      inset-inline: 0;
+      block-size: 100lvh;
+      overflow: clip;
+    }
+    .lens > div {
+      position: absolute;
+      inset-inline: 0;
+      block-size: 100lvh;
+      overflow: clip;
+    }
+    .lens i {
+      position: absolute;
+      inset-block: -60% -60%;
+      inset-inline-start: 0;
+      inline-size: 0.42rem;
+      background: repeating-linear-gradient(
+        -52deg,
+        var(--el-color-accent) 0 0.7rem,
+        #fffaf0 0.7rem 1.05rem,
+        #2f5f8f 1.05rem 1.75rem,
+        #fffaf0 1.75rem 2.1rem
+      );
+      animation: airmail linear both;
+      animation-timeline: --film;
+    }
+    .lens i + i {
+      inset-inline: auto 0;
+    }
+    .lens b {
+      position: absolute;
+      inset: 0 -2rem;
+      background: var(--el-color-surface);
+      border-inline: 1.2rem solid var(--el-color-accent);
+      animation: slide-off 1.3s cubic-bezier(0.76, 0, 0.24, 1) 0.2s both;
+    }
+  }
+}
+
+@keyframes title {
+  from {
+    filter: blur(10px);
+    transform: translateX(1.6em);
+  }
+}
+@keyframes title-names {
+  from {
+    filter: blur(10px);
+    transform: translateX(0.7em);
+  }
+}
+@keyframes airmail {
+  from {
+    transform: translateY(-25%);
+  }
+  to {
+    transform: translateY(25%);
+  }
+}
+@keyframes slide-off {
+  to {
+    transform: translateX(-104%);
+  }
+}

@@ -2,8 +2,11 @@ import { translate, type RenderContext } from '@everlune/invitation-core';
 import { defineReactTemplate, type FrameProps } from '@everlune/invitation-react';
 import { initials } from '../../shared/text';
 import { cinemaPageClass, Lens } from './cinema';
-import { Opening, OpeningGate, type OpeningLabels } from './opening';
-import { openingStorageKey } from './opening-script';
+import type { OpeningLabels } from './opening';
+import { Opening } from './opening-island';
+import openingStyles from './opening.island';
+import { OpeningGate } from '../../shared/opening/opening-gate';
+import { openingStorageKey } from '../../shared/opening/opening-script';
 import { OrnamentDefs } from './ornaments';
 import { floralScenes } from './scenes';
 import { stylesheet } from './stylesheet';
@@ -36,6 +39,7 @@ function Frame({ context, children }: FrameProps) {
       <Lens context={context} />
       {children}
       <Opening
+        rootClass={openingStyles.root}
         storageKey={storageKey}
         envelope={envelope}
         names={translate(context.messages, 'couple.names', {

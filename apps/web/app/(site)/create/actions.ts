@@ -1,6 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import {
   type Draft,
@@ -32,6 +33,7 @@ import {
   sessionToken,
 } from '@/lib/server/request';
 import { pipeline } from '@/lib/pipeline';
+import { LOOK_COOKIE, parseLook } from '@/lib/showcase-templates';
 
 /**
  * The editor's server actions. Every action re-checks who is asking (server actions are
@@ -40,8 +42,9 @@ import { pipeline } from '@/lib/pipeline';
 
 /**
  * Opens the payment for a new invitation (or resumes the one in progress). The browser's time
- * zone becomes the new invitation's default. `referral`: omitted keeps the open payment's code,
- * '' removes it, anything else applies that code.
+ * zone becomes the new invitation's default, and it starts in the design of the example they came
+ * from. `referral`: omitted keeps the open payment's code, '' removes it, anything else applies
+ * that code.
  */
 export async function startCheckoutAction(
   timeZone: string,
@@ -50,8 +53,11 @@ export async function startCheckoutAction(
   const user = await currentUser();
   if (!user) redirect('/sign-in?next=/checkout');
   const zone = /^[A-Za-z_]+(?:\/[A-Za-z0-9_+-]+)+$/.test(timeZone) ? timeZone : undefined;
+  const [template, mood] = ((await cookies()).get(LOOK_COOKIE)?.value ?? '').split('.');
+  const look = parseLook(template, mood);
   return startCheckout(user, {
     ...(zone ? { timeZone: zone } : {}),
+    ...(look ? { look } : {}),
     ...(typeof referral === 'string' ? { referral: referral.slice(0, 64) } : {}),
   });
 }

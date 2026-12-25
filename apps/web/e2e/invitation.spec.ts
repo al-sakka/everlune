@@ -54,6 +54,13 @@ test.describe('public invitations', () => {
         'amiri',
         'ibm-plex-sans-arabic',
         'aref-ruqaa',
+        'reem-kufi',
+        'poiret-one',
+        'marcellus',
+        'parisienne',
+        'dm-serif-display',
+        'courier-prime',
+        'italiana',
       ].map((id) => `--el-font-src-${id}`);
       const style = getComputedStyle(document.documentElement);
       return vars.filter((name) => style.getPropertyValue(name).trim() === '');

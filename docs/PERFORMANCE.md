@@ -72,8 +72,8 @@ third-party request, and if a page carries a stylesheet other than its own templ
 
 | Resource             | Budget | Measured range (mobile project)                  |
 | -------------------- | ------ | ------------------------------------------------ |
-| HTML document        | 40 KB  | Floral en/ar classic 38.3–39.6 KB (Dec 2026)     |
-| JavaScript           | 150 KB | 135 KB on every page                             |
+| HTML document        | 40 KB  | en/ar classic 33.6–40 KB (Dec 2026)              |
+| JavaScript           | 150 KB | 147–150 KB (seven templates, Dec 2026)           |
 | Linked CSS           | 20 KB  | 5 KB on every page                               |
 | Fonts (Latin pages)  | 160 KB | 101–142 KB                                       |
 | Fonts (Arabic pages) | 240 KB | 177–221 KB                                       |
@@ -214,8 +214,8 @@ For template authors (details in [TEMPLATE_DEVELOPMENT.md](./TEMPLATE_DEVELOPMEN
 - **Remote (`https:`) images are not optimised.** Proxying arbitrary hosts through the optimiser
   would make it an open proxy. Production media should come from an allow-listed storage origin
   added to `images.remotePatterns`.
-- **Floral's `en-classic` HTML sits close to the budget** (39.2 of 40 KB compressed). Decoration
-  added to Floral should reuse the sprite and avoid adding new per-layer markup.
+- **Floral's and Dunes' `en-classic` HTML sits close to the budget** (39.2 of 40 KB compressed). Decoration
+  added to them should reuse the sprite and avoid adding new per-layer markup.
 - **Server rendering is about 2× phase 1** (static generation; paid at build time).
 - **Scroll-driven animations need a recent browser** (Chrome/Edge 115+, Safari 26+). Firefox and
   older browsers get the static presentation, which shows the complete content.

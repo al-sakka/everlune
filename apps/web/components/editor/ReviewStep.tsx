@@ -12,6 +12,7 @@ import { type StepId, STEPS } from '@/lib/editor/steps';
 import { slugFromNames } from '@/lib/editor/slug';
 import { coupleNames, displayNameOf } from '@/lib/editor/to-invitation';
 import { errorsByStep, localDate } from '@/lib/editor/validate';
+import { templateInfo } from '@/lib/showcase-templates';
 import { Card } from './fields';
 import { photoUrl } from './photos';
 import { fieldId, useEditor } from './state';
@@ -193,6 +194,11 @@ export function ReviewStep({ email, publishedSlug, goTo }: ReviewProps) {
                 </span>
                 <span className={styles['checkText']}>
                   <span className={styles['checkTitle']}>{step.title}</span>
+                  {step.id === 'look' && (
+                    <span className={styles['checkDetail']}>
+                      {templateInfo(draft.template).name}, {draft.mood}
+                    </span>
+                  )}
                   {fields.length > 0 && (
                     <span className={styles['checkDetail']}>
                       {fields.length === 1

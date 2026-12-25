@@ -10,8 +10,6 @@ import { currentPortrait, type Draft, type DraftPhoto } from './draft';
  * half-finished draft still produces a minimal, valid invitation once the essentials are in.
  */
 
-export const TEMPLATE_ID = 'floral';
-
 /** Public URL of an uploaded photo (served by app/media/[...key]/route.ts). */
 export const mediaUrl = (key: string): string => `/media/${key}`;
 
@@ -328,7 +326,7 @@ export const toInvitation = (draft: Draft, id: string): Conversion => {
   const invitation: Conversion['invitation'] = {
     schemaVersion: 1,
     id,
-    template: { id: TEMPLATE_ID },
+    template: { id: draft.template },
     locale: 'en',
     couple: { partner1: person('bride', 'partner1'), partner2: person('groom', 'partner2') },
     event: {

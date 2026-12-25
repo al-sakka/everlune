@@ -126,6 +126,8 @@ const addReferral = (percent: number) => {
   const file = path.resolve(process.env['EVERLUNE_DATA_DIR'] ?? '.data', 'everlune.sqlite');
   const db = new DatabaseSync(file);
   try {
+    // The server may be writing at the same moment: wait for it.
+    db.exec('PRAGMA busy_timeout = 5000');
     db.prepare(
       'INSERT INTO referral_codes (code, discount_percent, name, created_at) VALUES (?, ?, ?, ?)',
     ).run(code, percent, 'E2E planner', Date.now());
@@ -175,4 +177,37 @@ test('a 100% referral code skips the payment entirely', async ({ page }) => {
   await page.getByRole('link', { name: 'Create my invitation' }).click();
   await page.waitForURL(/\/create\/[a-z0-9]+$/);
   await expect(page.getByRole('heading', { level: 1, name: 'The couple' })).toBeVisible();
+});
+
+test('a failed checkout request shows an error and can be retried', async ({ page }) => {
+  // The checkout's server action is a POST to the page itself; make it fail while `failing`.
+  let failing = true;
+  await page.route(/\/checkout$/, (route) =>
+    failing && route.request().method() === 'POST'
+      ? route.fulfill({ status: 500, contentType: 'text/plain', body: 'Internal Server Error' })
+      : route.fallback(),
+  );
+  await signIn(page);
+  const code = addReferral(100);
+
+  // Opening the payment fails: the customer is told, and "Try again" recovers.
+  const pay = page.getByRole('region', { name: 'Pay', exact: true });
+  await expect(pay.getByRole('alert')).toContainText('try again');
+  const toggle = page.getByRole('button', { name: 'Have a referral code?' });
+  await expect(toggle).toBeDisabled();
+  failing = false;
+  await pay.getByRole('button', { name: 'Try again' }).click();
+  await expect(toggle).toBeEnabled();
+  await expect(pay.getByRole('alert')).toHaveCount(0);
+
+  // Applying a code fails: the typed code stays, and applying it again works.
+  await toggle.click();
+  await page.getByLabel('Referral code').fill(code);
+  failing = true;
+  await page.getByRole('button', { name: 'Apply' }).click();
+  await expect(page.locator('form').getByRole('alert')).toContainText('try again');
+  await expect(page.getByLabel('Referral code')).toHaveValue(code);
+  failing = false;
+  await page.getByRole('button', { name: 'Apply' }).click();
+  await expect(page.getByText(`Referral code ${code} (100% off)`)).toBeVisible();
 });

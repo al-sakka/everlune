@@ -1,7 +1,15 @@
 import { SAMPLES } from '@everlune/fixtures';
 import type { Page } from '@playwright/test';
 
-export const TEMPLATES = ['floral'] as const;
+export const TEMPLATES = [
+  'floral',
+  'celestial',
+  'deco',
+  'andalus',
+  'pearl',
+  'voyage',
+  'dunes',
+] as const;
 
 export const publicSamples = SAMPLES.map((sample) => ({
   id: sample.id,
