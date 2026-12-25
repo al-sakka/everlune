@@ -6,9 +6,11 @@ import {
   createHref,
   DEFAULT_SHOWCASE_TEMPLATE,
   moodsOf,
+  openingOf,
   previewOf,
   showcaseHref,
   TEMPLATES,
+  tourOf,
 } from '@/lib/showcase-templates';
 import styles from './Landing.module.css';
 import { PhonePreview } from './PhonePreview';
@@ -41,6 +43,14 @@ const INCLUDED = [
   'One link for all your guests, on any phone',
   'Update details any time; the link stays the same',
 ] as const;
+
+/** Every design's opening and recorded tour (scripts/record-showcase-tour.mjs), for the phone. */
+const PHONE_MOODS = TEMPLATES.map(({ id, name }) => ({
+  id,
+  name,
+  video: tourOf(id),
+  poster: openingOf(id),
+}));
 
 /** The homepage: what Everlune is, the live result, how it works and what it costs. */
 export function LandingPage({ whatsapp }: { readonly whatsapp?: string | undefined }) {
@@ -82,12 +92,7 @@ export function LandingPage({ whatsapp }: { readonly whatsapp?: string | undefin
             </div>
           </div>
           <div className={styles['heroVisual']}>
-            <PhonePreview
-              // The real invitation, recorded from its envelope to RSVP (scripts/record-showcase-tour.mjs).
-              video={`/showcase-photos/previews/${lead}-tour-v3.mp4`}
-              poster={`/showcase-photos/previews/${lead}-envelope.webp`}
-              label="Example invitation for Layla and Omar, playing on a phone"
-            />
+            <PhonePreview moods={PHONE_MOODS} />
           </div>
         </section>
 

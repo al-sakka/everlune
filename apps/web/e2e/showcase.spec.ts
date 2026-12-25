@@ -93,6 +93,43 @@ test.describe('homepage', () => {
     expect(errors).toEqual([]);
   });
 
+  test('arrows under the phone turn through every mood, downloading only the one shown', async ({
+    page,
+  }) => {
+    const errors = trackErrors(page);
+    const videos = new Set<string>();
+    page.on('request', (request) => {
+      const tour = /previews\/([a-z]+)-tour/.exec(request.url())?.[1];
+      if (tour) videos.add(tour);
+    });
+    await page.goto('/');
+    const phone = page.getByRole('group', { name: 'Invitation preview' });
+    const name = phone.locator('[aria-live]');
+    const next = phone.getByRole('button', { name: 'Next mood' });
+    await expect(name).toHaveText('Floral');
+    await expect(phone.locator('video[data-ready]')).toHaveCount(1, { timeout: 15_000 });
+    expect([...videos]).toEqual(['floral']);
+    for (const template of [...TEMPLATES.slice(1), 'floral']) {
+      await next.click();
+      await expect(name).toHaveText(new RegExp(`^${template}$`, 'i'));
+      // The previous mood leaves once the new one has faded in, and the new one plays.
+      await expect(phone.locator('video')).toHaveCount(1);
+      await expect(phone.locator(`video[src*="/${template}-tour-"]`)).toHaveAttribute(
+        'data-ready',
+        'true',
+        { timeout: 15_000 },
+      );
+    }
+    // Backwards from the first is the last, and quick taps land on the right mood.
+    const previous = phone.getByRole('button', { name: 'Previous mood' });
+    await previous.click();
+    await previous.click();
+    await previous.click();
+    await expect(name).toHaveText(new RegExp(`^${TEMPLATES.at(-3) ?? ''}$`, 'i'));
+    await expect(phone.locator('video')).toHaveCount(1);
+    expect(errors).toEqual([]);
+  });
+
   test('visitors who prefer reduced motion get a still poster, not a moving frame', async ({
     browser,
   }) => {
@@ -101,7 +138,11 @@ test.describe('homepage', () => {
     await page.goto('/');
     await page.waitForTimeout(3000);
     await expect(page.locator('video')).toHaveCount(0);
-    await expect(page.getByAltText(/Example invitation for Layla and Omar/)).toBeVisible();
+    const poster = page.getByAltText(/example invitation for Layla and Omar/);
+    await expect(poster).toBeVisible();
+    await page.getByRole('button', { name: 'Next mood' }).click();
+    await expect(poster).toHaveCount(1);
+    await expect(poster).toHaveAttribute('alt', /^Celestial/);
     await context.close();
   });
 

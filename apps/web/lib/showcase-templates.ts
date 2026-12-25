@@ -156,6 +156,28 @@ export const parseLook = (template: unknown, mode?: unknown): Look | undefined =
 export const previewOf = (template: TemplateId, mood: Mood): string =>
   `/showcase-photos/previews/${mood === 'dark' ? `${template}-dark` : template}.webp`;
 
+/** A design's sealed opening, the homepage phone's first frame (same script as `previewOf`). */
+export const openingOf = (template: TemplateId): string =>
+  `/showcase-photos/previews/${template}-envelope.webp`;
+
+/**
+ * Recorded tours, by version: site files are cached for a year, so a re-recorded video needs a
+ * new name (scripts/record-showcase-tour.mjs).
+ */
+const TOUR_VERSION: Readonly<Record<TemplateId, number>> = {
+  floral: 3,
+  celestial: 1,
+  deco: 1,
+  andalus: 1,
+  pearl: 1,
+  voyage: 1,
+  dunes: 1,
+};
+
+/** The video of a design's whole invitation, from its opening to RSVP. */
+export const tourOf = (template: TemplateId): string =>
+  `/showcase-photos/previews/${template}-tour-v${String(TOUR_VERSION[template])}.mp4`;
+
 /**
  * Remembers the example a visitor chose on /create until they have paid (`<template>.<mood>`),
  * so their invitation starts in it. Not sensitive: it is validated and only sets a look.

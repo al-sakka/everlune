@@ -8,6 +8,7 @@
  *
  * Usage (with a dev or production server running):
  *   node scripts/capture-showcase-previews.mjs [--base http://localhost:3000]
+ *     [--templates floral,floral-dark] [--openings]   # --openings: only the sealed openings
  */
 import { mkdir } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -24,6 +25,7 @@ const { values } = parseArgs({
   options: {
     base: { type: 'string', default: 'http://localhost:3000' },
     templates: { type: 'string', default: 'floral,floral-dark' },
+    openings: { type: 'boolean', default: false },
   },
 });
 
@@ -50,6 +52,7 @@ for (const template of values.templates.split(',')) {
     const sealedFile = join(outDir, `${template}-envelope.webp`);
     const sealedInfo = await sharp(sealedPng).webp({ quality: 78 }).toFile(sealedFile);
     console.log(`${template}-envelope: ${Math.round(sealedInfo.size / 1024)} KB`);
+    if (values.openings) continue;
     await page.keyboard.press('Enter');
     await envelope.waitFor({ state: 'detached', timeout: 8000 });
   }

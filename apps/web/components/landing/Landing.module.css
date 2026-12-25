@@ -39,6 +39,7 @@
 }
 
 .page a:focus-visible,
+.page button:focus-visible,
 .page input:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
@@ -385,6 +386,96 @@
 @media (min-width: 64rem) and (min-height: 50rem) {
   .phoneScreen {
     inline-size: 300px;
+  }
+}
+
+/* On wide screens the hero phone gives up a little height so the arrows stay above the fold. */
+@media (min-width: 52rem) {
+  .phoneShow .phoneScreen {
+    inline-size: clamp(230px, (100svh - 16.5rem) * 0.462, 300px);
+  }
+}
+
+.phoneShow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+/* One mood on the screen. A new one fades in over the previous once its poster has loaded. */
+.phoneMood {
+  position: absolute;
+  inset: 0;
+}
+
+.phoneMood[data-entering] {
+  z-index: 1;
+  opacity: 0;
+}
+
+.phoneMood[data-entering][data-loaded] {
+  animation: moodIn 450ms ease both;
+}
+
+@keyframes moodIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.moodPicker {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+/* Wide enough for the longest name, so the arrows never move under the finger. */
+.moodName {
+  min-inline-size: 6.5rem;
+  font-family: var(--display);
+  font-size: 1.1875rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-align: center;
+}
+
+.moodArrow {
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--accent-link);
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 150ms ease;
+}
+
+.moodArrow svg {
+  inline-size: 1.4rem;
+  block-size: 1.4rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.moodArrow:active {
+  background: var(--bg-alt);
+}
+
+@media (hover: hover) {
+  .moodArrow:hover {
+    background: var(--bg-alt);
   }
 }
 
@@ -1129,5 +1220,10 @@
 
   .card:hover {
     transform: none;
+  }
+
+  /* Still an animation: its end is what takes the previous mood off the screen. */
+  .phoneMood[data-entering][data-loaded] {
+    animation-duration: 1ms;
   }
 }
