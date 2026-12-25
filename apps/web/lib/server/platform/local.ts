@@ -168,6 +168,9 @@ export const createLocalPlatform = ({
   const root = resolve(dataDir);
   mkdirSync(root, { recursive: true });
   const database = new DatabaseSync(inMemory ? ':memory:' : join(root, 'everlune.sqlite'));
+  // Wait for another process's write (a second server, the e2e tests, `pnpm referrals --local`)
+  // instead of failing at once with "database is locked". Set first: enabling WAL locks too.
+  database.exec('PRAGMA busy_timeout = 5000');
   database.exec('PRAGMA foreign_keys = ON');
   if (!inMemory) database.exec('PRAGMA journal_mode = WAL');
   applyMigrations(database, migrationsDir);
