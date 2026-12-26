@@ -7,7 +7,7 @@ import styles from './site.module.css';
 
 export const metadata: Metadata = {
   title: { default: 'Everlune', template: '%s · Everlune' },
-  description: 'Beautiful, fast wedding invitations in Arabic and English.',
+  description: 'Cinematic wedding invitations to share as one link.',
 };
 
 export default function SiteLayout({ children }: { children: ReactNode }) {

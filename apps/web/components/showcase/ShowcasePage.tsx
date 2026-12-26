@@ -1,4 +1,5 @@
 import { InvitationView } from '@everlune/invitation-react';
+import { Track } from '@/components/Track';
 import { reportInvitationError } from '@/lib/pipeline';
 import { loadShowcase, SHOWCASE_SAMPLE_ID } from '@/lib/showcase';
 import type { ShowcaseTemplateId } from '@/lib/showcase-templates';
@@ -19,6 +20,7 @@ export async function ShowcasePage({ template }: { readonly template: ShowcaseTe
   return (
     <>
       <style>{`html{background-color:${background}}`}</style>
+      <Track step="example" />
       <TemplateSwitcher current={template} />
       <InvitationView context={context} template={view} />
     </>

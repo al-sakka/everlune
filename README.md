@@ -50,6 +50,7 @@ pnpm dev                      # http://localhost:3000
 | `pnpm format`               | Prettier                                                                                                |
 | `pnpm photos`               | Upload, list or delete the site's own photos in Workers KV (`scripts/site-photos.mjs`)                  |
 | `pnpm referrals`            | Manage referral (discount) codes (`scripts/referrals.mjs`)                                              |
+| `pnpm stats`                | Visits, checkouts, sales and revenue by source (`scripts/stats.mjs`)                                    |
 | `pnpm ai:childhood`         | Try the AI childhood portrait on a photo (`scripts/generate-childhood-portrait.mjs`)                    |
 | `pnpm check`                | format check + lint + typecheck + tests                                                                 |
 
@@ -109,9 +110,8 @@ docs/                            Architecture, engine API, template guide, perfo
 
 | Variable                  | Default                 | Purpose                                                  |
 | ------------------------- | ----------------------- | -------------------------------------------------------- |
-| `EVERLUNE_SITE_URL`       | `http://localhost:3000` | Absolute URLs for Open Graph images and calendar exports |
+| `EVERLUNE_SITE_URL`       | `http://localhost:3000` | Absolute URLs for Open Graph images (read at build time) |
 | `EVERLUNE_ENABLE_PREVIEW` | unset                   | `1` includes the preview tool in production builds       |
-| `EVERLUNE_WHATSAPP`       | unset                   | Homepage "chat with us" number, e.g. `201001234567`      |
 
 Cloudflare, Google sign-in and Paymob keys, plus the optional storage and public-origin settings,
 are documented in [`apps/web/.env.example`](apps/web/.env.example). Copy it to

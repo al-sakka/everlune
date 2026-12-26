@@ -121,6 +121,8 @@ export const draftSchema = z.strictObject({
   }),
   closing: z.strictObject({ message: str(1200), signature: str(240) }),
   countdown: z.boolean().catch(true),
+  /** The small "Made with Everlune" line under the RSVP. */
+  credit: z.boolean().catch(true),
 });
 
 export type Draft = z.output<typeof draftSchema>;
@@ -156,6 +158,7 @@ export const emptyDraft = (
   rsvp: { method: 'form', maxGuests: DEFAULT_MAX_GUESTS, message: '', deadline: '' },
   closing: { message: '', signature: '' },
   countdown: true,
+  credit: true,
 });
 
 /** Parses a stored draft, falling back to an empty one if it is unreadable. */

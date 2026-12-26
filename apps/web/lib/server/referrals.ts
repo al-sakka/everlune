@@ -1,3 +1,4 @@
+import { normalizeCode } from '../attribution';
 import type { SqlDatabase } from './platform/types';
 
 /**
@@ -12,12 +13,6 @@ export interface ReferralCode {
   readonly email: string | null;
   readonly phone: string | null;
 }
-
-/** Letters, digits and dashes, 3–32 characters; stored in capitals. */
-export const normalizeCode = (value: string): string | null => {
-  const code = value.trim().toUpperCase();
-  return /^[A-Z0-9][A-Z0-9-]{1,30}[A-Z0-9]$/.test(code) ? code : null;
-};
 
 export const findReferral = async (
   db: SqlDatabase,

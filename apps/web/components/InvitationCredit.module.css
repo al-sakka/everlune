@@ -1,0 +1,58 @@
+/* On the RSVP scene, level with the music button in the corner and clear of it. */
+.credit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  min-block-size: 2.9rem;
+  margin-block-end: max(0.5rem, env(safe-area-inset-bottom));
+  padding-inline: 4.25rem;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  white-space: nowrap;
+  color: var(--el-color-text);
+}
+
+.credit a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+.credit a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+/* Narrow phones: the wider typefaces need the room on the side without the music button. */
+@media (max-width: 25rem) {
+  .credit {
+    padding-inline-start: 1rem;
+  }
+}
+
+/* Small phones: tucked into the bottom edge, below the couple's signature. */
+@media (max-height: 42rem) {
+  .credit {
+    min-block-size: 1.75rem;
+    margin-block-end: env(safe-area-inset-bottom);
+  }
+
+  .credit a {
+    min-block-size: 1.75rem;
+  }
+}
+
+/* Wide screens: the signature reaches the bottom, so the line takes the empty corner. */
+@media (min-width: 52rem) {
+  .credit {
+    justify-content: flex-start;
+    min-block-size: 2.9rem;
+    margin-block-end: 1rem;
+    padding-inline: 1.5rem;
+  }
+}

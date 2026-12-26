@@ -165,6 +165,43 @@ test('a referral code lowers the price that Paymob is asked to charge', async ({
   await expect(page.getByText('179.10 EGP')).toHaveCount(0);
 });
 
+test('a link’s code is applied on its own, until the customer removes it', async ({
+  page,
+  request,
+}) => {
+  await page.goto('/?utm_source=guest&ref=GUEST10');
+  await expect(page.getByText(/Guests get 10% off/)).toBeVisible();
+  const email = await signIn(page);
+  await expect(page.getByText('Referral code GUEST10 (10% off)')).toBeVisible();
+  const intention = await intentionFor(request, email);
+  expect(intention.amount).toBe(17910);
+  const db = new DatabaseSync(
+    path.resolve(process.env['EVERLUNE_DATA_DIR'] ?? '.data', 'everlune.sqlite'),
+  );
+  try {
+    db.exec('PRAGMA busy_timeout = 5000');
+    const row = db
+      .prepare('SELECT source FROM orders WHERE id = ?')
+      .get(intention.special_reference);
+    expect(row?.['source']).toBe('guest');
+  } finally {
+    db.close();
+  }
+  await page.getByRole('button', { name: 'Remove' }).click();
+  await expect(page.getByRole('button', { name: 'Have a referral code?' })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Have a referral code?' })).toBeEnabled();
+});
+
+test('a free code in a link never creates an invitation by itself', async ({ page }) => {
+  await page.goto('/');
+  const code = addReferral(100);
+  await page.goto(`/?ref=${code}`);
+  await signIn(page);
+  await expect(page.getByRole('button', { name: 'Have a referral code?' })).toBeEnabled();
+  await expect(page.getByText(/Your code covers the full price/)).toHaveCount(0);
+});
+
 test('a 100% referral code skips the payment entirely', async ({ page }) => {
   await signIn(page);
   const code = addReferral(100);

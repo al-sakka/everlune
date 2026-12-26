@@ -15,7 +15,7 @@ describe('validateInvitation', () => {
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     const { value } = result;
-    expect(value.settings).toEqual({ motion: 'full', numerals: 'native' });
+    expect(value.settings).toEqual({ motion: 'full', numerals: 'native', credit: true });
     expect(value.theme).toEqual({ tokens: {} });
     const countdown = value.sections.find((s) => s.type === 'countdown');
     expect(countdown).toEqual({

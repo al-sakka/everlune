@@ -6,6 +6,7 @@ import checkout from '@/components/checkout/Checkout.module.css';
 import { Checkout } from '@/components/checkout/Checkout';
 import { Progress } from '@/components/checkout/Progress';
 import { StudioHeader } from '@/components/checkout/StudioHeader';
+import { Track } from '@/components/Track';
 import { ORDER_AMOUNT, ORDER_CURRENCY } from '@/lib/server/payments';
 import { currentUser } from '@/lib/server/request';
 
@@ -47,6 +48,7 @@ export default async function CheckoutPage({
         </Link>
       </StudioHeader>
       <main className={`${styles['welcome']} ${checkout['page']}`}>
+        <Track step="checkout" />
         <Progress current={1} />
         <h1 className={styles['welcomeTitle']}>Payment</h1>
         <p className={styles['lead']}>
@@ -70,6 +72,11 @@ export default async function CheckoutPage({
             referral: null,
           }}
         />
+
+        <p className={styles['hint']}>
+          By paying, you agree to our <Link href="/terms">terms</Link> and{' '}
+          <Link href="/refunds">refund policy</Link>.
+        </p>
 
         <p className={checkout['secure']}>
           <svg aria-hidden="true" viewBox="0 0 20 20" width="14" height="14">

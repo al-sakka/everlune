@@ -8,6 +8,14 @@ import { StatusBar } from './StatusBar';
 const noSubscription = () => () => undefined;
 const motionAllowed = () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+const linkedMood = () => new URLSearchParams(window.location.search).get('mood');
+
+interface View {
+  readonly current: number;
+  readonly previous?: number;
+  readonly loaded: boolean;
+}
+
 export interface PhoneMood {
   readonly id: string;
   readonly name: string;
@@ -138,12 +146,18 @@ function Arrow({
  */
 export function PhonePreview({ moods }: { readonly moods: readonly PhoneMood[] }) {
   // The previous mood stays beneath until the new one has loaded and faded in over it.
-  const [view, setView] = useState<{ current: number; previous?: number; loaded: boolean }>({
-    current: 0,
-    loaded: true,
-  });
+  const [turned, setView] = useState<View>();
+  // A guest arriving from an invitation (?mood=) finds the design they just saw.
+  const linked = useSyncExternalStore(noSubscription, linkedMood, () => null);
+  const first = Math.max(
+    0,
+    moods.findIndex((mood) => mood.id === linked),
+  );
+  const start: View = { current: first, loaded: true };
+  const view = turned ?? start;
   const turn = (step: number) => {
-    setView(({ current, previous, loaded }) => {
+    setView((from) => {
+      const { current, previous, loaded } = from ?? start;
       const next = (current + step + moods.length) % moods.length;
       // Turned again before the last one loaded: what is on screen is still the one before it.
       const visible = loaded ? current : previous;
@@ -170,10 +184,10 @@ export function PhonePreview({ moods }: { readonly moods: readonly PhoneMood[] }
                 entering={active && view.previous !== undefined}
                 loaded={view.loaded}
                 onLoaded={() => {
-                  setView((v) => (v.current === index && !v.loaded ? { ...v, loaded: true } : v));
+                  setView((v) => (v?.current === index && !v.loaded ? { ...v, loaded: true } : v));
                 }}
                 onEntered={() => {
-                  setView((v) => (v.current === index ? { current: index, loaded: true } : v));
+                  setView((v) => (v?.current === index ? { current: index, loaded: true } : v));
                 }}
               />
             );

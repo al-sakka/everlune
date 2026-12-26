@@ -78,7 +78,8 @@ const pick = (short: 'i' | 'u', source: string, override?: string) =>
  * its own layer; an inline value overrides it.
  */
 export const LAYER_DEFAULTS =
-  '--sw-lh:auto;--sw-ph:auto;--sw-la:auto;--sw-pa:auto;--sw-lr:0;--sw-pr:0;--sw-dr-lz:0;--sw-dr-pz:0';
+  '--sw-lh:auto;--sw-ph:auto;--sw-la:auto;--sw-pa:auto;--sw-lr:0;--sw-pr:0;--sw-dr-ease:linear;' +
+  ['lx', 'ly', 'lz', 'lr', 'px', 'py', 'pz', 'pr'].map((key) => `--sw-dr-${key}:0`).join(';');
 
 const STATIC = `
 .sw-world{position:relative;--sw-dir:1}
@@ -86,6 +87,7 @@ const STATIC = `
 .sw-stage{position:relative}
 .sw-scene{position:relative;display:block;overflow:clip;isolation:isolate}
 .sw-set{position:relative;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(1.25rem,3svh,2.5rem);min-block-size:100svh;padding:clamp(3.5rem,10svh,6rem) clamp(1.25rem,6vw,4rem);isolation:isolate}
+.sw-foot{position:absolute;z-index:1;inset-inline:0;inset-block-end:0}
 .sw-shot,.sw-plane{display:contents}
 .sw-plane>:not(.sw-layer){display:flex;flex-direction:column;align-items:center;gap:inherit;inline-size:100%;margin:0;padding:0;list-style:none}
 .sw-layer{${LAYER_DEFAULTS};position:relative;box-sizing:border-box;inline-size:min(100%,calc(var(--sw-lw) * 0.64rem));aspect-ratio:var(--sw-sa)}
@@ -111,6 +113,9 @@ const STATIC = `
  *
  * Paced scrolling (WorldSnap.tsx) glides between rest points; a screen of scroll is exactly
  * 100svh, the stage height, so `n` screens down the world is where that moment plays.
+ * The host's footer (`.sw-foot`) fades in with the last scene's content: a scene of about 1.7
+ * screens, whose content arrives between 1.6 and 1.15 screens before the end.
+ *
  * While scrolling (`data-sw-scrolling`), time-based ambient motion on decorative layers is
  * paused: on its own it is cheap, but alongside the scroll-driven animations it forces a
  * style pass on every frame.
@@ -121,6 +126,7 @@ ${W} .sw-stage{position:sticky;top:0;block-size:100svh;container:sw-stage/size;o
 ${W}[data-sw-scrolling] [data-sw-decor]{animation-play-state:paused}
 ${W} .sw-set{position:absolute;inset:0 0 calc(100svh - 100lvh);display:block;min-block-size:0;padding:0;gap:0;isolation:auto}
 ${W} .sw-scene{position:absolute;inset:0;overflow:visible;isolation:auto;pointer-events:none;--sw-pe:none;animation:sw-pre linear backwards,sw-post linear forwards,sw-live linear none;animation-timeline:--sw-world,--sw-world,--sw-world;animation-range:contain 0% contain var(--sw-s),contain var(--sw-e) contain 100%,contain var(--sw-s) contain var(--sw-e)}
+${W} .sw-foot{pointer-events:none;animation:sw-foot linear both;animation-timeline:--sw-world;animation-range:contain calc(100% - 160svh) contain calc(100% - 115svh)}
 ${W} .sw-shot{position:absolute;inset:0;display:block;transform-origin:calc(50% + (var(--sw-t-ox,50) - 50) * ${DIR_X} * 1%) calc(var(--sw-t-oy,50) * 1%)}
 ${W} .sw-shot[data-sw-t]{animation:sw-dissolve-in linear both;animation-timeline:--sw-world;animation-range:contain var(--sw-t-a) contain var(--sw-t-b)}
 ${W} .sw-shot[data-sw-t='dissolve-in']{animation-name:sw-dissolve-in}
@@ -169,6 +175,7 @@ const KEYFRAMES = `
 @keyframes sw-pre{from{translate:0 calc(var(--sw-pre) * 100svh)}to{translate:0 0}}
 @keyframes sw-post{from{translate:0 0}to{translate:0 calc(var(--sw-post) * -100svh)}}
 @keyframes sw-live{from,to{pointer-events:auto;--sw-pe:auto}}
+@keyframes sw-foot{from{opacity:0;pointer-events:none}to{opacity:1;pointer-events:auto}}
 @keyframes sw-cam{from{transform:scale(var(--sw-z0)) rotate(calc(var(--sw-r0) * ${DIR_X} * 1deg)) translate(calc(var(--sw-x0) * ${DIR_X} * -1cqw),calc(var(--sw-y0) * -1cqh))}to{transform:scale(var(--sw-z1)) rotate(calc(var(--sw-r1) * ${DIR_X} * 1deg)) translate(calc(var(--sw-x1) * ${DIR_X} * -1cqw),calc(var(--sw-y1) * -1cqh))}}
 @keyframes sw-in{from{opacity:var(--sw-io);translate:calc(var(--sw-ix) * ${DIR_X} * 1cqw) calc(var(--sw-iy) * 1cqh);scale:var(--sw-is)}}
 @keyframes sw-in-clip{from{clip-path:var(--sw-ic)}to{clip-path:var(--sw-ih)}}

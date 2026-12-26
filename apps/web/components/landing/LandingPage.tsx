@@ -1,6 +1,9 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { siteUrl } from '@/lib/env';
+import { SiteFooter } from '@/components/SiteFooter';
+import { Track } from '@/components/Track';
+import { CONTACT } from '@/lib/contact';
 import { PRICE } from '@/lib/pricing';
 import {
   createHref,
@@ -15,6 +18,7 @@ import {
 import styles from './Landing.module.css';
 import { PhonePreview } from './PhonePreview';
 import { StickyCta } from './StickyCta';
+import { Welcome } from './Welcome';
 import { WhatsAppChat } from './WhatsAppChat';
 
 /** The host shown in the example WhatsApp link: the real site, or the brand name in development. */
@@ -27,7 +31,7 @@ const STEPS = [
   },
   {
     title: 'Add your photos',
-    text: 'We imagine the two of you as children and on your wedding day, and weave those scenes into your story.',
+    text: 'Add your favourites, and a childhood photo of each of you. We turn those two into one portrait of you as children, side by side.',
   },
   {
     title: 'Share one link',
@@ -37,9 +41,9 @@ const STEPS = [
 
 const INCLUDED = [
   'Seven designs to choose from, each in light and dark',
-  'Your story told from childhood to your wedding day',
+  'An AI portrait of the two of you as children',
   'Countdown, venue map, schedule and photo gallery',
-  'RSVP by WhatsApp or your own form',
+  'RSVP in the invitation, with a guest list for you',
   'One link for all your guests, on any phone',
   'Update details any time; the link stays the same',
 ] as const;
@@ -53,10 +57,12 @@ const PHONE_MOODS = TEMPLATES.map(({ id, name }) => ({
 }));
 
 /** The homepage: what Everlune is, the live result, how it works and what it costs. */
-export function LandingPage({ whatsapp }: { readonly whatsapp?: string | undefined }) {
+export function LandingPage() {
   const lead = DEFAULT_SHOWCASE_TEMPLATE;
   return (
     <div className={styles['page']}>
+      <Track step="visit" />
+      <Welcome />
       <header className={styles['header']}>
         <Link href="/" className={styles['brand']}>
           Everlune
@@ -200,22 +206,18 @@ export function LandingPage({ whatsapp }: { readonly whatsapp?: string | undefin
           <Link href={createHref()} className={styles['primary']} prefetch={false}>
             Create your invitation · {PRICE.label}
           </Link>
-          {whatsapp && (
-            <a
-              href={`https://wa.me/${whatsapp}`}
-              className={styles['endLink']}
-              rel="noopener noreferrer"
-              target="_blank"
-            >
-              Questions? Chat with us on WhatsApp
-            </a>
-          )}
+          <a
+            href={CONTACT.whatsapp}
+            className={styles['endLink']}
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            Questions? Chat with us on WhatsApp
+          </a>
         </section>
       </main>
 
-      <footer className={styles['footer']}>
-        <span>© Everlune</span>
-      </footer>
+      <SiteFooter className={styles['footer']} />
 
       <StickyCta href={createHref()} />
     </div>

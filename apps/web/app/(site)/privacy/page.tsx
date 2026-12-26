@@ -1,0 +1,76 @@
+import type { Metadata } from 'next';
+import { ContactLinks, PolicyPage } from '@/components/PolicyPage';
+
+export const metadata: Metadata = {
+  title: 'Privacy',
+  description: 'What Everlune keeps about couples and their guests, and how to have it deleted.',
+};
+
+export default function PrivacyPage() {
+  return (
+    <PolicyPage
+      title="Privacy"
+      summary="We keep only what your invitation needs. We never sell it, and we delete it when you ask."
+    >
+      <h2>What we keep about couples</h2>
+      <ul>
+        <li>Your name and email address, from Google when you sign in.</li>
+        <li>What you write in your invitation, and the photos you upload.</li>
+        <li>
+          Your orders: the amount, the date, any discount code and where you heard about us. Paymob
+          handles your card details. They never reach us.
+        </li>
+      </ul>
+
+      <h2>Childhood photos</h2>
+      <p>
+        If you add childhood photos, we use them only to create your portrait, and only after you
+        confirm that you both agree. An AI model run by Cloudflare makes the portrait. The original
+        photos stay private and never appear in your invitation. The finished portrait does.
+      </p>
+
+      <h2>What we keep about guests</h2>
+      <p>
+        When a guest replies, we keep their name, whether they are coming, how many people they
+        reply for, and the phone number and note if they add them. The couple can see and export
+        these replies. We do not use them for marketing.
+      </p>
+
+      <h2>Who can see an invitation</h2>
+      <p>
+        Anyone with the link can open a published invitation. We ask search engines not to list
+        invitations, but a link can be forwarded, so leave out anything you would not want shared.
+      </p>
+
+      <h2>Who helps us run Everlune</h2>
+      <ul>
+        <li>Cloudflare hosts the website, the data and the photos, and runs the AI model.</li>
+        <li>Google signs you in.</li>
+        <li>Paymob takes the payment, and receives your name and email address for it.</li>
+      </ul>
+      <p>These companies may process data outside Egypt.</p>
+
+      <h2>Cookies and visit counts</h2>
+      <p>
+        We use cookies to keep you signed in, and to remember the design you chose, the discount
+        code in your link and which link or website brought you here. We count how many people visit
+        our main pages, without recording who they are. We have no advertising cookies. An
+        invitation also remembers on the guest’s own device that it was opened, their music choice
+        and their reply.
+      </p>
+      <p>
+        To stop abuse, we briefly keep technical information such as an internet address, and clear
+        it regularly.
+      </p>
+
+      <h2>How long we keep it, and your choices</h2>
+      <p>
+        We keep your account and invitation until you ask us to delete them. You can ask for a copy
+        of your data, a correction or deletion by <ContactLinks />. Please write from the email
+        address of your account, so we know it is you. We will finish within 30 days. We may keep
+        the payment record if the law requires it.
+      </p>
+      <p>Guests can ask the couple to delete a reply, or ask us in the same way.</p>
+    </PolicyPage>
+  );
+}

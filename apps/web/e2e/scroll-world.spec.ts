@@ -1,5 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
-import { hasHorizontalOverflow, previewUrl, TEMPLATES, trackErrors } from './helpers';
+import {
+  hasHorizontalOverflow,
+  previewUrl,
+  settleAnimations,
+  TEMPLATES,
+  trackErrors,
+} from './helpers';
 
 /**
  * The cinematic scroll-world, exercised in a real browser: native scroll drives every scene,
@@ -131,6 +137,42 @@ for (const template of TEMPLATES) {
       expect(errors).toEqual([]);
     });
 
+    test('at the very end, the reply button and the Everlune link both take taps', async ({
+      page,
+    }) => {
+      await page.goto(previewUrl(template, 'en-classic'), { waitUntil: 'networkidle' });
+      await page.evaluate(() => {
+        window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
+      });
+      await settle(page);
+      const reply = page.getByRole('button', { name: 'Reply now' });
+      const link = page.getByRole('link', { name: 'Create yours' });
+      // Same section: both on screen at once, and nothing under the line.
+      await expect(reply).toBeInViewport({ ratio: 1 });
+      await expect(link).toBeInViewport({ ratio: 1 });
+      await link.click({ trial: true });
+      await reply.click();
+      await expect(page.getByRole('dialog')).toBeVisible();
+    });
+
+    test('a mouse press on the reply button leaves the page where it is', async ({ page }) => {
+      await page.goto(previewUrl(template, 'en-classic'), { waitUntil: 'networkidle' });
+      const last = (await scenes(page)).at(-1);
+      // The RSVP is still arriving: before its scene comes to rest.
+      await scrollToScreens(page, (last?.rest ?? 0) - 0.9);
+      const before = await page.evaluate(() => window.scrollY);
+      const box = await page.getByRole('button', { name: 'Reply now' }).boundingBox();
+      await page.mouse.move(
+        (box?.x ?? 0) + (box?.width ?? 0) / 2,
+        (box?.y ?? 0) + (box?.height ?? 0) / 2,
+      );
+      await page.mouse.down();
+      await settle(page);
+      expect(await page.evaluate(() => window.scrollY)).toBe(before);
+      await page.mouse.up();
+      await expect(page.getByRole('dialog')).toBeVisible();
+    });
+
     test('hand-overs overlap: the incoming scene is mid-transition while the outgoing one leaves', async ({
       page,
     }) => {
@@ -256,15 +298,16 @@ for (const template of TEMPLATES) {
     test('keyboard focus brings each action on stage, fully visible', async ({ page }) => {
       // The helper that scrolls to the focused element runs once the page has hydrated.
       await page.goto(previewUrl(template, 'en-classic'), { waitUntil: 'networkidle' });
-      const links = page.locator('[data-template] a');
-      const total = await links.count();
-      expect(total).toBeGreaterThan(0);
+      await expect(page.locator('[data-template] [data-music]')).toBeVisible();
+      await settleAnimations(page);
+      const total = await page.locator('[data-template] :is(a, button):visible').count();
+      expect(total).toBeGreaterThan(2);
       for (let i = 0; i < total; i++) {
         await page.keyboard.press('Tab');
         await settle(page);
         const state = await page.evaluate(() => {
           const el = document.activeElement;
-          if (el?.tagName !== 'A') return { tag: el?.tagName ?? null };
+          if (!el?.matches('a, button')) return { tag: el?.tagName ?? null };
           let alpha = 1;
           for (let node: Element | null = el; node; node = node.parentElement) {
             alpha *= Number(getComputedStyle(node).opacity);
@@ -280,7 +323,7 @@ for (const template of TEMPLATES) {
               box.right <= window.innerWidth,
           };
         });
-        expect(state.tag).toBe('A');
+        expect(['A', 'BUTTON']).toContain(state.tag);
         expect(state.alpha).toBeGreaterThan(0.99);
         expect(state.inView).toBe(true);
       }
@@ -290,6 +333,8 @@ for (const template of TEMPLATES) {
       const errors = trackErrors(page);
       await page.goto(previewUrl(template, 'ar-no-images'), { waitUntil: 'networkidle' });
       expect(await page.locator('[data-template] img').count()).toBe(0);
+      // The opening titles move in on load.
+      await settleAnimations(page);
       for (const scene of await scenes(page)) {
         await scrollToScreens(page, scene.rest);
         await expectComposed(page, scene.id);
