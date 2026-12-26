@@ -1,0 +1,61 @@
+.page {
+  display: grid;
+  grid-template: auto 1fr auto / minmax(0, 1fr);
+  min-block-size: 100svh;
+}
+
+.main {
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: 42rem;
+  margin-inline: auto;
+  padding: clamp(2rem, 6vw, 4rem) 1.25rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.main h1 {
+  margin: 0 0 0.75rem;
+  font-family: var(--site-display);
+  font-weight: 400;
+  font-size: clamp(2rem, 6vw, 3rem);
+  line-height: 1.08;
+}
+
+.main h2 {
+  margin: 2.25rem 0 0.5rem;
+  font-size: 1.1875rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.main p,
+.main ul {
+  margin: 0 0 0.85rem;
+}
+
+.main ul {
+  padding-inline-start: 1.25rem;
+}
+
+.main li {
+  margin-block-end: 0.4rem;
+}
+
+.main a {
+  color: var(--site-accent);
+}
+
+.main a:focus-visible {
+  outline: 2px solid var(--site-accent);
+  outline-offset: 2px;
+}
+
+.main .summary {
+  font-size: 1.125rem;
+}
+
+.main .updated {
+  font-size: 0.875rem;
+  color: var(--site-muted);
+}

@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { CODE_COOKIE, readSource, SOURCE_COOKIE } from '@/lib/attribution';
 import {
   type Draft,
   type DraftPortrait,
@@ -53,9 +54,15 @@ export async function startCheckoutAction(
   const user = await currentUser();
   if (!user) redirect('/sign-in?next=/checkout');
   const zone = /^[A-Za-z_]+(?:\/[A-Za-z0-9_+-]+)+$/.test(timeZone) ? timeZone : undefined;
-  const [template, mood] = ((await cookies()).get(LOOK_COOKIE)?.value ?? '').split('.');
+  const jar = await cookies();
+  const [template, mood] = (jar.get(LOOK_COOKIE)?.value ?? '').split('.');
   const look = parseLook(template, mood);
+  // Once they apply or remove a code themselves, the link's code no longer has a say.
+  const suggested = jar.get(CODE_COOKIE)?.value;
+  if (referral !== undefined && suggested) jar.delete(CODE_COOKIE);
   return startCheckout(user, {
+    suggested,
+    source: readSource(jar.get(SOURCE_COOKIE)?.value),
     ...(zone ? { timeZone: zone } : {}),
     ...(look ? { look } : {}),
     ...(typeof referral === 'string' ? { referral: referral.slice(0, 64) } : {}),

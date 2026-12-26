@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 import { emptyDraft } from '../editor/draft';
+import { GUEST_OFFER } from '../pricing';
 import {
   allow,
   createSession,
@@ -33,7 +34,9 @@ import {
   ORDER_AMOUNT,
   ORDER_CURRENCY,
 } from './payments';
-import { findReferral, normalizeCode } from './referrals';
+import { arrivalFrom, normalizeCode, readSource } from '../attribution';
+import { recordStep } from './funnel';
+import { findReferral } from './referrals';
 import { receiveReply, REPLIES_PER_HOUR, type ReplySettings } from './rsvp-endpoint';
 import { deleteReply, listReplies, saveReply, totalsByInvitation, totalsOf } from './rsvps';
 import { guestsCsv } from '../guests-csv';
@@ -641,6 +644,62 @@ describe('referral codes', () => {
     // Only free orders can skip the payment.
     const normal = await openCheckout(db, { userId: user.id, referral: null, now: 10 });
     await expect(completeFreeOrder(db, normal.order, 11)).rejects.toThrow();
+  });
+});
+
+describe('where customers come from', () => {
+  const arrive = (search: string, referrer = '') => arrivalFrom(search, referrer, 'everlune.test');
+
+  it('reads campaign links, partner codes and referring sites', () => {
+    expect(arrive('?utm_source=TikTok&utm_campaign=Kids Reel')).toEqual({
+      source: 'tiktok/kids-reel',
+      explicit: true,
+    });
+    expect(arrive('?ref=nour10')).toEqual({ source: 'nour10', code: 'NOUR10', explicit: true });
+    expect(arrive('?ref=GUEST10&mood=floral')).toMatchObject({
+      source: 'guest',
+      code: 'GUEST10',
+    });
+    expect(arrive('', 'https://l.instagram.com/?u=x')).toEqual({
+      source: 'instagram.com',
+      explicit: false,
+    });
+    // Our own pages, sign-in and nothing at all say nothing.
+    expect(arrive('', 'https://everlune.test/create')).toEqual({ explicit: false });
+    expect(arrive('', 'https://accounts.google.com/')).toEqual({ explicit: false });
+    expect(arrive('?ref=<script>&utm_source=%22%3B--')).toEqual({ explicit: false });
+    expect(readSource("x' OR 1")).toBeUndefined();
+  });
+
+  it('counts steps per day and source, and forgets old rate limits', async () => {
+    const { db } = platform();
+    const day = 24 * 60 * 60 * 1000;
+    await allow(db, 'old', 5, 1000, 0);
+    const visit = { step: 'visit', source: 'tiktok', address: '1.2.3.4' };
+    await recordStep(db, { ...visit, now: 5 * day });
+    await recordStep(db, { ...visit, now: 5 * day + 1 });
+    await recordStep(db, { ...visit, step: 'hack', now: 5 * day });
+    await recordStep(db, { ...visit, source: undefined, now: 6 * day });
+    const { results } = await db
+      .prepare('SELECT day, source, step, count FROM funnel ORDER BY day')
+      .all();
+    expect(results.map((row) => ({ ...row }))).toEqual([
+      { day: '1970-01-06', source: 'tiktok', step: 'visit', count: 2 },
+      { day: '1970-01-07', source: 'direct', step: 'visit', count: 1 },
+    ]);
+    const keys = await db.prepare('SELECT key FROM rate_limits').all<{ key: string }>();
+    expect(keys.results.some(({ key }) => key === 'old' || key.includes('1.2.3.4'))).toBe(false);
+  });
+
+  it('keeps the source on the order, and offers guests their code', async () => {
+    const { db } = platform();
+    const user = await signInWithProvider(db, google(), 0);
+    const { order } = await openCheckout(db, { userId: user.id, source: 'guest', now: 0 });
+    const row = await db.prepare('SELECT source FROM orders WHERE id = ?').bind(order.id).first();
+    expect(row?.['source']).toBe('guest');
+    expect(await findReferral(db, GUEST_OFFER.code)).toMatchObject({
+      discountPercent: GUEST_OFFER.percent,
+    });
   });
 });
 

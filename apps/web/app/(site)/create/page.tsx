@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import styles from '@/components/editor/Editor.module.css';
 import { RememberLook } from '@/components/editor/RememberLook';
+import { Track } from '@/components/Track';
 import { readDraft } from '@/lib/editor/draft';
 import { coupleNames } from '@/lib/editor/to-invitation';
 import { PRICE } from '@/lib/pricing';
@@ -72,6 +73,7 @@ export default async function CreatePage({
       </header>
       <main className={styles['welcome']}>
         <div className={styles['moon']} aria-hidden="true" />
+        <Track step="create" />
         {look && <RememberLook look={look} />}
         <p className={styles['eyebrow']}>
           {look ? `${templateInfo(look.template).name}, ${look.mood}` : 'Seven designs'} ·{' '}

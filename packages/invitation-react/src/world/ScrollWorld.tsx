@@ -1,4 +1,5 @@
 import { SCROLL_WORLD_CSS, worldVars, type RenderContext } from '@everlune/invitation-core';
+import type { ReactNode } from 'react';
 import { planWorld } from './select';
 import type { TemplateWorld } from './types';
 import { WorldFocus } from './WorldFocus';
@@ -21,6 +22,11 @@ export interface ScrollWorldProps {
   readonly world: TemplateWorld;
   readonly context: RenderContext;
   readonly className?: string | undefined;
+  /**
+   * Host content along the bottom of the last scene. Inside the stage on purpose: anything after
+   * the world would let the page scroll past the timeline's end, where scenes stop taking taps.
+   */
+  readonly footer?: ReactNode;
 }
 
 /**
@@ -31,9 +37,10 @@ export interface ScrollWorldProps {
  * reduced motion, or on short viewports the same markup renders as a static sequence of
  * full-height scenes.
  */
-export function ScrollWorld({ world, context, className }: ScrollWorldProps) {
+export function ScrollWorld({ world, context, className, footer }: ScrollWorldProps) {
   const plan = planWorld(world, context);
   const { timeline, scenes, sections } = plan;
+  const end = timeline.total.toFixed(2);
   const motion = context.motion === 'full' ? 'full' : 'static';
   return (
     <>
@@ -66,6 +73,15 @@ export function ScrollWorld({ world, context, className }: ScrollWorldProps) {
               />
             );
           })}
+          {footer ? (
+            <div
+              className="sw-foot"
+              // Fully shown at the world's end: where keyboard focus scrolls to (WorldFocus).
+              data-sw-at={`${end} ${end}`}
+            >
+              {footer}
+            </div>
+          ) : null}
         </div>
         {motion === 'full' ? (
           <>

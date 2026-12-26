@@ -106,12 +106,15 @@ export const openCheckout = async (
     timeZone,
     look,
     referral,
+    source,
     now,
   }: {
     userId: string;
     timeZone?: string;
     look?: Look;
     referral?: ReferralChoice;
+    /** Where the customer came from (lib/attribution.ts), kept on the order for `pnpm stats`. */
+    source?: string | undefined;
     now: number;
   },
 ): Promise<Checkout> => {
@@ -149,8 +152,8 @@ export const openCheckout = async (
   await db
     .prepare(
       `INSERT INTO orders (id, user_id, invitation_id, amount, currency, status, provider,
-         referral_code, discount_percent, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, 'pending', 'paymob', ?, ?, ?, ?)`,
+         referral_code, discount_percent, source, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, 'pending', 'paymob', ?, ?, ?, ?, ?)`,
     )
     .bind(
       id,
@@ -160,6 +163,7 @@ export const openCheckout = async (
       ORDER_CURRENCY,
       referral?.code ?? null,
       percent,
+      source ?? null,
       now,
       now,
     )

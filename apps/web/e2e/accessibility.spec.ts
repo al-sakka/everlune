@@ -24,12 +24,19 @@ for (const template of TEMPLATES) {
 
 test('keyboard users can reach every action', async ({ page }) => {
   await page.goto('/i/layla-and-omar');
-  const links = page.locator('[data-template] a');
-  const total = await links.count();
-  expect(total).toBeGreaterThan(0);
+  const actions = page.locator('[data-template] :is(a, button):visible');
+  // The music button joins once the page is interactive.
+  await expect(page.locator('[data-template] [data-music]')).toBeVisible();
+  const total = await actions.count();
+  expect(total).toBeGreaterThan(1);
+  const reached = new Set<string>();
   for (let i = 0; i < total; i++) {
     await page.keyboard.press('Tab');
-    const focused = await page.evaluate(() => document.activeElement?.tagName);
-    expect(focused).toBe('A');
+    reached.add(await page.evaluate(() => document.activeElement?.textContent.trim() ?? ''));
   }
+  expect(reached.size).toBe(total);
+  // The reply comes before the link that closes the page.
+  const names = [...reached];
+  expect(names).toContain('Reply now');
+  expect(names.indexOf('Reply now')).toBeLessThan(names.indexOf('Create yours'));
 });

@@ -238,6 +238,7 @@ export const buildRenderContext = (input: BuildContextInput): RenderContext => {
     sections: input.sections.map((section) => resolveSection(section, input, event, names)),
     theme,
     motion: invitation.settings.motion,
+    credit: invitation.settings.credit,
     messages,
     diagnostics: input.diagnostics,
   };

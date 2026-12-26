@@ -411,11 +411,71 @@ test.describe('site pages', () => {
     expect(homeCsp).toContain("frame-ancestors 'none'");
   });
 
-  test('published invitations end with the couple, not an Everlune credit', async ({ page }) => {
+  test('an invitation ends with a link that brings guests to their discount', async ({
+    page,
+    context,
+  }) => {
     await page.goto('/i/layla-and-omar');
-    await expect(page.locator('[data-template]')).toBeVisible();
-    await expect(page.getByText('Made with')).toHaveCount(0);
-    await expect(page.getByRole('link', { name: 'Create yours' })).toHaveCount(0);
+    await expect(page.getByText('Made with Everlune')).toHaveCount(1);
+    const link = page.getByRole('link', { name: 'Create yours' });
+    // On the RSVP scene, at the end of the invitation.
+    await page.evaluate(() => {
+      window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
+    });
+    await expect(link).toBeInViewport({ ratio: 1 });
+    const opened = context.waitForEvent('page');
+    const counted = context.waitForEvent('response', (r) => r.url().endsWith('/api/track'));
+    await link.click();
+    const home = await opened;
+    await expect(home.getByText(/Guests get 10% off their own/)).toBeVisible();
+    // The same design they just saw is on the phone, and the visit is counted as a guest's.
+    await expect(home.getByRole('group', { name: 'Invitation preview' })).toContainText('Floral');
+    expect((await counted).status()).toBe(204);
+    const cookies = new Map((await context.cookies()).map(({ name, value }) => [name, value]));
+    expect(cookies.get('everlune-source')).toBe('guest');
+    expect(cookies.get('everlune-code')).toBe('GUEST10');
+  });
+
+  test('a link can lead with a design', async ({ page }) => {
+    await page.goto('/?mood=andalus');
+    const phone = page.getByRole('group', { name: 'Invitation preview' });
+    await expect(phone).toContainText('Andalus');
+    await page.getByRole('button', { name: 'Next mood' }).click();
+    await expect(phone).toContainText('Pearl');
+  });
+
+  test('the homepage has a picture for shared links', async ({ page, request }) => {
+    await page.goto('/');
+    const url = await page.locator('meta[property="og:image"]').first().getAttribute('content');
+    const { pathname, search } = new URL(url ?? '');
+    const image = await request.get(pathname + search);
+    expect(image.headers()['content-type']).toBe('image/jpeg');
+  });
+
+  test('the policies and both contacts are a tap from the homepage', async ({ page }) => {
+    await page.goto('/');
+    const footer = page.getByRole('contentinfo');
+    await expect(footer.getByRole('link', { name: 'WhatsApp', exact: true })).toHaveAttribute(
+      'href',
+      'https://wa.me/201010406009',
+    );
+    await expect(footer.getByRole('link', { name: 'Email', exact: true })).toHaveAttribute(
+      'href',
+      'mailto:sakka.bt@gmail.com',
+    );
+    // The number and the address are in the links, not in the text.
+    await expect(footer).not.toContainText(/@|\d{3}/);
+    for (const name of ['Privacy', 'Terms', 'Refunds']) {
+      await page.goto('/');
+      await page.getByRole('contentinfo').getByRole('link', { name }).click();
+      await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
+      // Against the screen itself: a phone widens the viewport to fit content that overflows.
+      const main = await page.getByRole('main').boundingBox();
+      expect((main?.x ?? 0) + (main?.width ?? 0)).toBeLessThanOrEqual(
+        page.viewportSize()?.width ?? 0,
+      );
+      expect(await audit(page, `/${name.toLowerCase()}`)).toEqual([]);
+    }
   });
 
   test('the sample list lives at /samples', async ({ page }) => {

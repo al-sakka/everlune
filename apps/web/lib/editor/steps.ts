@@ -40,7 +40,7 @@ export const STEPS = [
     title: 'RSVP & farewell',
     short: 'RSVP',
     description: 'How guests reply, and the words they read last.',
-    owns: ['rsvp', 'closing', 'countdown'],
+    owns: ['rsvp', 'closing', 'countdown', 'credit'],
   },
   {
     id: 'look',

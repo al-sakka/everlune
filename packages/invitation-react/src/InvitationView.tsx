@@ -7,6 +7,8 @@ import styles from './InvitationView.module.css';
 export interface InvitationViewProps {
   readonly context: RenderContext;
   readonly template: ReactTemplate;
+  /** Host content along the bottom of the last scene, in the invitation's theme. */
+  readonly footer?: ReactNode;
 }
 
 const renderSection = (
@@ -33,7 +35,7 @@ const renderSection = (
  * switches for low-cardinality options. The template's stylesheet, if any, is hoisted into
  * `<head>` by React and deduplicated by id.
  */
-export function InvitationView({ context, template }: InvitationViewProps) {
+export function InvitationView({ context, template, footer }: InvitationViewProps) {
   const { Frame, stylesheet, world } = template;
   return (
     <>
@@ -53,12 +55,13 @@ export function InvitationView({ context, template }: InvitationViewProps) {
       >
         <Frame context={context}>
           {world ? (
-            <ScrollWorld world={world} context={context} />
+            <ScrollWorld world={world} context={context} footer={footer} />
           ) : (
             context.sections.map((section, index) =>
               renderSection(template, section, context, index),
             )
           )}
+          {world ? null : footer}
         </Frame>
       </div>
     </>

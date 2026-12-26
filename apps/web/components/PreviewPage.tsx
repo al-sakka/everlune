@@ -1,5 +1,6 @@
 import { InvitationView } from '@everlune/invitation-react';
 import { notFound } from 'next/navigation';
+import { InvitationCredit } from '@/components/InvitationCredit';
 import { loadPreview } from '@/lib/preview-data';
 import { reportInvitationError } from '@/lib/pipeline';
 
@@ -22,5 +23,12 @@ export async function PreviewPage({ template, sample, preset }: PreviewPageProps
       </main>
     );
   }
-  return <InvitationView context={result.value.context} template={result.value.template} />;
+  const { context, template: view } = result.value;
+  return (
+    <InvitationView
+      context={context}
+      template={view}
+      footer={context.credit ? <InvitationCredit context={context} /> : null}
+    />
+  );
 }

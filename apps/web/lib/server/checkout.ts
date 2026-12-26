@@ -70,11 +70,24 @@ const priceOf = (order: Order): Price => ({
 
 /**
  * Opens (or resumes) this account's payment session. `referral`: undefined keeps whatever the
- * open payment has, '' removes the code, anything else applies that code.
+ * open payment has, '' removes the code, anything else applies that code. `suggested` is a code
+ * from the link the customer arrived by: used only when they made no choice, and never an error.
  */
 export const startCheckout = async (
   user: User,
-  { timeZone, look, referral }: { timeZone?: string; look?: Look; referral?: string } = {},
+  {
+    timeZone,
+    look,
+    referral,
+    suggested,
+    source,
+  }: {
+    timeZone?: string;
+    look?: Look;
+    referral?: string;
+    suggested?: string | undefined;
+    source?: string | undefined;
+  } = {},
 ): Promise<CheckoutSession> => {
   const { db } = await getPlatform();
   const now = Date.now();
@@ -93,6 +106,12 @@ export const startCheckout = async (
     choice = { code: found.code, percent: found.discountPercent };
   } else if (referral !== undefined) {
     choice = null;
+  } else if (suggested && (await allow(db, `referral:${user.id}`, 10, HOUR, now))) {
+    const found = await findReferral(db, suggested);
+    // A free invitation is only ever created on purpose, by typing the code.
+    if (found && found.discountPercent < 100) {
+      choice = { code: found.code, percent: found.discountPercent };
+    }
   }
 
   const config = paymobConfig();
@@ -106,6 +125,7 @@ export const startCheckout = async (
     ...(timeZone ? { timeZone } : {}),
     ...(look ? { look } : {}),
     referral: choice,
+    source,
     now,
   });
   if (checkout.order.amount === 0) {

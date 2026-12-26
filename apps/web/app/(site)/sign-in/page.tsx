@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import styles from '@/components/editor/Editor.module.css';
 import checkout from '@/components/checkout/Checkout.module.css';
@@ -91,7 +92,8 @@ export default async function SignInPage({
             )
           )}
           <p className={styles['hint']}>
-            We only use your name and email address, to keep your invitations in your account.
+            We only use your name and email address, to keep your invitations in your account.{' '}
+            <Link href="/privacy">How we handle your data</Link>
           </p>
         </div>
       </main>

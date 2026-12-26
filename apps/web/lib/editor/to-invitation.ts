@@ -342,7 +342,7 @@ export const toInvitation = (draft: Draft, id: string): Conversion => {
     },
     sections,
     theme: draft.mood === 'dark' ? { preset: 'dark' } : {},
-    settings: { numerals: 'latin' },
+    settings: { numerals: 'latin', credit: draft.credit },
   };
   return { invitation, origin };
 };

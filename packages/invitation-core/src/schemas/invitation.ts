@@ -48,6 +48,8 @@ export const invitationSettingsSchema = z
     motion: z.enum(['full', 'reduced', 'none']).default('full'),
     /** `native` uses Arabic-Indic digits for Arabic; `latin` forces 0-9. */
     numerals: z.enum(['native', 'latin']).default('native'),
+    /** Whether the host may credit itself (with a link) on the last scene. */
+    credit: z.boolean().default(true),
   })
   .prefault({});
 

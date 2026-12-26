@@ -45,6 +45,17 @@
   outline-offset: 3px;
 }
 
+/* ---------------------------------------------------------------- welcome (arrivals by a code) */
+.welcome {
+  margin: 0;
+  padding: 0.6rem 1rem;
+  font-size: 0.9375rem;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--site-champagne-light);
+  background: var(--site-night);
+}
+
 /* ---------------------------------------------------------------- header */
 .header {
   position: sticky;
@@ -1230,15 +1241,9 @@
   text-decoration: underline;
 }
 
-.footer {
-  display: flex;
-  justify-content: center;
-  gap: 1.5rem;
-  padding: 1.25rem 1rem calc(1.25rem + 5rem + env(safe-area-inset-bottom));
-  font-size: 0.75rem;
-  color: var(--site-night-text);
-  background: var(--site-night);
-  border-block-start: 1px solid color-mix(in srgb, var(--site-champagne) 28%, transparent);
+.page .footer {
+  /* Room for the sticky button on phones. */
+  padding-block-end: calc(1.25rem + 5rem + env(safe-area-inset-bottom));
 }
 
 /* ---------------------------------------------------------------- sticky cta (phones) */
@@ -1295,7 +1300,7 @@
     display: none;
   }
 
-  .footer {
+  .page .footer {
     padding-block-end: 1.25rem;
   }
 }

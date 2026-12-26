@@ -131,6 +131,24 @@ for (const template of TEMPLATES) {
       expect(errors).toEqual([]);
     });
 
+    test('at the very end, the reply button and the Everlune link both take taps', async ({
+      page,
+    }) => {
+      await page.goto(previewUrl(template, 'en-classic'), { waitUntil: 'networkidle' });
+      await page.evaluate(() => {
+        window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
+      });
+      await settle(page);
+      const reply = page.getByRole('button', { name: 'Reply now' });
+      const link = page.getByRole('link', { name: 'Create yours' });
+      // Same section: both on screen at once, and nothing under the line.
+      await expect(reply).toBeInViewport({ ratio: 1 });
+      await expect(link).toBeInViewport({ ratio: 1 });
+      await link.click({ trial: true });
+      await reply.click();
+      await expect(page.getByRole('dialog')).toBeVisible();
+    });
+
     test('hand-overs overlap: the incoming scene is mid-transition while the outgoing one leaves', async ({
       page,
     }) => {
@@ -256,15 +274,15 @@ for (const template of TEMPLATES) {
     test('keyboard focus brings each action on stage, fully visible', async ({ page }) => {
       // The helper that scrolls to the focused element runs once the page has hydrated.
       await page.goto(previewUrl(template, 'en-classic'), { waitUntil: 'networkidle' });
-      const links = page.locator('[data-template] a');
-      const total = await links.count();
-      expect(total).toBeGreaterThan(0);
+      await expect(page.locator('[data-template] [data-music]')).toBeVisible();
+      const total = await page.locator('[data-template] :is(a, button):visible').count();
+      expect(total).toBeGreaterThan(2);
       for (let i = 0; i < total; i++) {
         await page.keyboard.press('Tab');
         await settle(page);
         const state = await page.evaluate(() => {
           const el = document.activeElement;
-          if (el?.tagName !== 'A') return { tag: el?.tagName ?? null };
+          if (!el?.matches('a, button')) return { tag: el?.tagName ?? null };
           let alpha = 1;
           for (let node: Element | null = el; node; node = node.parentElement) {
             alpha *= Number(getComputedStyle(node).opacity);
@@ -280,7 +298,7 @@ for (const template of TEMPLATES) {
               box.right <= window.innerWidth,
           };
         });
-        expect(state.tag).toBe('A');
+        expect(['A', 'BUTTON']).toContain(state.tag);
         expect(state.alpha).toBeGreaterThan(0.99);
         expect(state.inView).toBe(true);
       }

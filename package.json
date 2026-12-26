@@ -24,7 +24,8 @@
     "format:check": "prettier --check .",
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
     "photos": "node scripts/site-photos.mjs",
-    "referrals": "node scripts/referrals.mjs"
+    "referrals": "node scripts/referrals.mjs",
+    "stats": "node scripts/stats.mjs"
   },
   "devDependencies": {
     "@eslint/js": "9.39.5",

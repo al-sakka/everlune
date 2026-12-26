@@ -10,6 +10,9 @@ export const metadata: Metadata = {
   title: { default: 'Everlune · Cinematic wedding invitations', template: '%s · Everlune' },
   description:
     'Wedding invitations that unfold like a film as your guests scroll. Your names, your story, your photos.',
+  // The picture is opengraph-image.jpg, beside this file.
+  openGraph: { type: 'website', siteName: 'Everlune' },
+  twitter: { card: 'summary_large_image' },
 };
 
 /**

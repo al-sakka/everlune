@@ -179,6 +179,8 @@ export interface RenderContext {
   readonly sections: readonly ResolvedSection[];
   readonly theme: ResolvedTheme;
   readonly motion: MotionLevel;
+  /** The couple allows a small host credit on the last scene (`InvitationView`'s `footer`). */
+  readonly credit: boolean;
   readonly messages: MessageCatalog;
   readonly diagnostics: readonly Diagnostic[];
 }

@@ -683,6 +683,11 @@ export function RsvpStep() {
           placeholder={names ? `With love, ${names}` : 'With love, Layla & Omar'}
           max={120}
         />
+        <Toggle
+          field="credit"
+          label="Show “Made with Everlune”"
+          hint="A small line under your RSVP, with a discount for guests who want their own."
+        />
       </Card>
     </>
   );

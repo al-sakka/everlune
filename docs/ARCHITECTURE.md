@@ -72,7 +72,7 @@ cannot drift.
   event: { date: 'YYYY-MM-DD', startTime: 'HH:mm', endTime?, timeZone: IANA, venue },
   sections: Section[],                    // ordered, each type at most once
   theme: { preset?: string, tokens: ThemePatch },
-  settings: { motion: 'full'|'reduced'|'none', numerals: 'native'|'latin' },
+  settings: { motion: 'full'|'reduced'|'none', numerals: 'native'|'latin', credit: boolean },
 }
 ```
 
@@ -292,6 +292,13 @@ presets that fail are rejected at registration.
   priced on the server. A payment counts only when Paymob reports a settled transaction for that
   exact amount. Applying it is idempotent, and it unlocks the invitation in the same transaction.
   A referral code can discount the price, and a 100% code skips the payment provider.
+- **Where customers come from** (`lib/attribution.ts`, `funnel.ts`): a link's `utm_source`,
+  `utm_campaign` or `ref` (a referral code, applied at checkout), or the referring site, is kept in
+  a first-party cookie and stored on the order. The steps before a payment are counted per day and
+  source, with nothing about the visitor. `pnpm stats` reports both.
+- **The guest link** (`components/InvitationCredit.tsx`): the "Made with Everlune" line at the end of a
+  published invitation, unless the couple turned it off (`settings.credit`). It leads to the
+  homepage with the same design and the guests' discount (`GUEST_OFFER`).
 - **Editor and publishing** (`invitations.ts`, `lib/editor/`): the editor saves a draft, which
   `to-invitation.ts` turns into a validated invitation document for the chosen design (light or
   dark). Publishing makes it live at `/i/<slug>`, and also generates the AI childhood portrait
