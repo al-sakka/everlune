@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { siteUrl } from '@/lib/env';
 import { fontVariables } from '@/lib/fonts';
 import '../globals.css';
+import '../brand.css';
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

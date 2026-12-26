@@ -1,6 +1,6 @@
 /*
- * Sign-in and payment pages. They sit inside the studio (Editor.module.css), so its light
- * palette (--gold is the accent blue, --cream the text, --hairline…) applies. Paymob's form
+ * Sign-in and payment pages. They sit inside the studio (Editor.module.css), so its
+ * palette (--gold is the bordeaux accent, --cream the text, --hairline…) applies. Paymob's form
  * keeps its own design, on a plain white card.
  */
 
@@ -113,8 +113,8 @@
   margin: 0;
   font-family: var(--serif);
   font-size: 1.25rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  font-weight: 400;
+  letter-spacing: -0.01em;
 }
 
 .price {
@@ -167,7 +167,7 @@
   border-radius: calc(var(--radius) + 4px);
   border: 1px solid var(--hairline);
   background: #fff;
-  color: #1d1d1f;
+  color: var(--cream);
   color-scheme: light;
 }
 
@@ -203,13 +203,19 @@
   display: block;
   block-size: 3rem;
   border-radius: 12px;
-  background: linear-gradient(90deg, #f0f0f3 0%, #f8f8fa 50%, #f0f0f3 100%) 0 0 / 200% 100%;
+  background: linear-gradient(
+      90deg,
+      var(--site-mist) 0%,
+      var(--site-pearl) 50%,
+      var(--site-mist) 100%
+    )
+    0 0 / 200% 100%;
   animation: shimmer 1.4s linear infinite;
 }
 
 .skeleton span:last-child {
   block-size: 3.25rem;
-  background-color: #e8e8ed;
+  background-color: var(--site-veil);
 }
 
 @keyframes shimmer {

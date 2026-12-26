@@ -5,14 +5,14 @@ import { contactWhatsapp } from '@/lib/env';
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#ffffff',
+  themeColor: '#fbf8fa',
   colorScheme: 'light',
 };
 
 export default function HomePage() {
   return (
     <>
-      <style>{'html{background-color:#fff}'}</style>
+      <style>{'html{background-color:#fbf8fa}'}</style>
       <LandingPage whatsapp={contactWhatsapp} />
     </>
   );

@@ -1,33 +1,28 @@
 /*
- * The Everlune studio: the editor, its welcome screen and the account page. The homepage's
- * "midnight moon" (deep sky, champagne gold, soft rose) with calm, roomy forms: one column of
- * glass cards, large touch targets, a gold focus ring, and errors in a soft rose that reads
- * clearly on the dark sky.
+ * The Everlune studio: the editor, its welcome screen and the account page, in the brand's
+ * moonlight palette (app/brand.css) with calm, roomy forms: one column of white cards on pearl,
+ * large touch targets, a bordeaux focus ring and errors in a clear red.
  */
 .studio {
-  /* Light surfaces. `--ink` is the colour on accent fills (and the lightest surface). */
-  --ink: #fff;
-  --ink-2: #f5f5f7;
-  --ink-3: #e8e8ed;
-  --cream: #1d1d1f;
-  --muted: #6e6e73;
-  --faint: #6e6e73;
-  --gold: #0071e3;
-  --rose: #a35467; /* 5.2:1 on white, 4.8:1 on the page grey (WCAG AA for small text) */
-  --danger: #d70015;
-  --ok: #248a3d;
-  --line: rgb(0 0 0 / 0.14);
-  --hairline: rgb(0 0 0 / 0.08);
-  --field: #fff;
-  --field-hover: #fbfbfd;
-  --glass: #fff;
+  /* `--ink` is the colour on accent fills (and the lightest surface), `--cream` the text. */
+  --ink: var(--site-white);
+  --ink-2: var(--site-mist);
+  --ink-3: var(--site-veil);
+  --cream: var(--site-ink);
+  --muted: var(--site-muted);
+  --faint: var(--site-muted);
+  --gold: var(--site-accent);
+  --rose: var(--site-bronze);
+  --danger: var(--site-danger);
+  --ok: var(--site-ok);
+  --line: var(--site-line);
+  --hairline: var(--site-hairline);
+  --field: var(--site-white);
+  --field-hover: var(--site-pearl);
+  --glass: var(--site-white);
   --shine: var(--gold);
-  --serif:
-    -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', 'Segoe UI', Roboto,
-    Arial, sans-serif;
-  --sans:
-    -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', 'Segoe UI', Roboto, Arial,
-    sans-serif;
+  --serif: var(--site-display);
+  --sans: var(--site-sans);
   --radius: 14px;
   --header: 3.75rem;
 
@@ -55,7 +50,7 @@
 /* Overscroll, rubber-banding and the area behind the phone toolbars match the page. */
 :global(html):has(.studio),
 :global(body):has(.studio) {
-  background-color: #f5f5f7;
+  background-color: var(--site-mist);
 }
 
 /* Focused or scrolled-to elements clear the sticky header (and the phone step bar). */
@@ -87,7 +82,7 @@
   gap: 0.75rem;
   block-size: var(--header);
   padding-inline: clamp(1rem, 3vw, 2rem);
-  background: rgb(245 245 247 / 0.94);
+  background: color-mix(in srgb, var(--site-pearl) 94%, transparent);
   backdrop-filter: saturate(180%) blur(20px);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
   border-block-end: 1px solid var(--hairline);
@@ -99,14 +94,14 @@
   gap: 0.45rem;
   font-family: var(--serif);
   font-size: 1.2rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  font-weight: 400;
+  letter-spacing: -0.01em;
   color: var(--cream);
   text-decoration: none;
 }
 
 .brand svg {
-  color: var(--rose);
+  color: var(--site-champagne);
 }
 
 .headerTitle {
@@ -115,7 +110,7 @@
   overflow: hidden;
   font-family: var(--serif);
   font-size: 0.95rem;
-  font-weight: 500;
+  font-weight: 400;
   color: var(--muted);
   text-align: center;
   text-overflow: ellipsis;
@@ -247,12 +242,12 @@
 }
 
 .railLink[data-state='done'] .railIndex {
-  border-color: rgb(36 138 61 / 0.5);
+  border-color: color-mix(in srgb, var(--site-ok) 50%, transparent);
   color: var(--ok);
 }
 
 .railLink[data-state='issues'] .railIndex {
-  border-color: rgb(215 0 21 / 0.6);
+  border-color: color-mix(in srgb, var(--site-danger) 60%, transparent);
   color: var(--danger);
 }
 
@@ -282,10 +277,10 @@
 .welcomeTitle {
   margin: 0;
   font-family: var(--serif);
-  font-weight: 600;
+  font-weight: 400;
   font-size: clamp(1.9rem, 5vw, 2.75rem);
   line-height: 1.08;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.01em;
   outline: none;
 }
 
@@ -324,6 +319,7 @@
   border: 1px solid var(--hairline);
   border-radius: calc(var(--radius) + 4px);
   background: var(--glass);
+  box-shadow: 0 18px 40px -32px rgb(43 20 36 / 0.35);
 }
 
 .cardHeader {
@@ -336,10 +332,10 @@
 .cardTitle {
   margin: 0;
   font-family: var(--serif);
-  font-weight: 600;
+  font-weight: 400;
   font-size: 1.3rem;
   line-height: 1.2;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
 }
 
 .cardDescription {
@@ -462,7 +458,7 @@
   border: 1px dashed var(--hairline);
   border-radius: var(--radius);
   text-align: center;
-  background: #fff;
+  background: var(--site-white);
 }
 
 .namePreviewLabel {
@@ -523,7 +519,7 @@
 
 .input::placeholder,
 .textarea::placeholder {
-  color: rgb(0 0 0 / 0.3);
+  color: color-mix(in srgb, var(--muted) 75%, transparent);
 }
 
 .input:hover,
@@ -542,14 +538,14 @@
 .studio .input:focus-visible,
 .studio .textarea:focus-visible,
 .studio .select:focus-visible {
-  outline: 3px solid rgb(0 113 227 / 0.28);
+  outline: 3px solid color-mix(in srgb, var(--site-accent) 28%, transparent);
   outline-offset: 0;
 }
 
 .field[data-invalid] .input,
 .field[data-invalid] .textarea,
 .field[data-invalid] .select {
-  border-color: rgb(215 0 21 / 0.7);
+  border-color: color-mix(in srgb, var(--site-danger) 70%, transparent);
 }
 
 .textarea {
@@ -756,7 +752,7 @@
 
 .choice[data-checked] {
   border-color: var(--gold);
-  background: rgb(0 113 227 / 0.08);
+  background: color-mix(in srgb, var(--site-accent) 8%, transparent);
 }
 
 .choice input {
@@ -791,6 +787,8 @@
   border-radius: 10px;
   object-fit: cover;
   object-position: top;
+  /* While the picture loads. */
+  background: var(--ink-2);
 }
 
 /* Buttons */
@@ -820,11 +818,13 @@
   border: 0;
   color: var(--ink);
   background: var(--shine);
-  box-shadow: none;
+  box-shadow:
+    inset 0 0 0 3px var(--shine),
+    inset 0 0 0 4px color-mix(in srgb, var(--site-champagne-light) 60%, transparent);
 }
 
 .primary:hover:not(:disabled) {
-  filter: brightness(1.06);
+  filter: brightness(1.2);
 }
 
 .primary:active:not(:disabled),
@@ -856,7 +856,7 @@
   font-size: 0.875rem;
   color: var(--gold);
   text-decoration: underline;
-  text-decoration-color: rgb(0 113 227 / 0.4);
+  text-decoration-color: color-mix(in srgb, var(--site-accent) 40%, transparent);
   text-underline-offset: 0.2em;
   background: none;
   cursor: pointer;
@@ -906,7 +906,7 @@
 }
 
 .addButton:hover:not(:disabled) {
-  background: rgb(0 113 227 / 0.06);
+  background: color-mix(in srgb, var(--site-accent) 6%, transparent);
 }
 
 .addButton:disabled {
@@ -921,7 +921,7 @@
   padding: 1rem;
   border: 1px solid var(--hairline);
   border-radius: var(--radius);
-  background: #fff;
+  background: var(--site-white);
 }
 
 .listItemHeader {
@@ -935,7 +935,7 @@
   overflow: hidden;
   font-family: var(--serif);
   font-size: 1.0625rem;
-  font-weight: 600;
+  font-weight: 400;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -971,7 +971,7 @@
 .dropzone:hover:not(:disabled),
 .dropzone[data-dragging] {
   border-color: var(--gold);
-  background: rgb(0 113 227 / 0.06);
+  background: color-mix(in srgb, var(--site-accent) 6%, transparent);
 }
 
 .dropzone:disabled {
@@ -1199,12 +1199,12 @@
   border-radius: 50%;
   font-size: 0.8rem;
   color: var(--ok);
-  background: rgb(36 138 61 / 0.12);
+  background: color-mix(in srgb, var(--site-ok) 12%, transparent);
 }
 
 .checkItem[data-state='issues'] .checkIcon {
   color: var(--danger);
-  background: rgb(215 0 21 / 0.12);
+  background: color-mix(in srgb, var(--site-danger) 12%, transparent);
 }
 
 .checkText {
@@ -1263,7 +1263,7 @@
 }
 
 .field[data-invalid] .slugInput {
-  border-color: rgb(215 0 21 / 0.7);
+  border-color: color-mix(in srgb, var(--site-danger) 70%, transparent);
 }
 
 .linkPreview {
@@ -1322,10 +1322,10 @@
 .publishedTitle {
   margin: 0;
   font-family: var(--serif);
-  font-weight: 600;
+  font-weight: 400;
   font-size: clamp(1.9rem, 6vw, 2.6rem);
   line-height: 1.08;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.01em;
   outline: none;
 }
 
@@ -1333,10 +1333,10 @@
   inline-size: 4.5rem;
   block-size: 4.5rem;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #fff, #f1d9de 50%, var(--rose));
+  background: var(--site-moon);
   box-shadow:
-    0 0 2.5rem rgb(0 113 227 / 0.45),
-    0 0 6rem rgb(181 103 122 / 0.35);
+    0 0 2.5rem color-mix(in srgb, var(--site-accent) 45%, transparent),
+    0 0 6rem color-mix(in srgb, var(--site-champagne) 35%, transparent);
 }
 
 /* ---------------------------------------------- creating the childhood portrait */
@@ -1355,10 +1355,10 @@
   inline-size: 4.5rem;
   block-size: 4.5rem;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #fff, #f1d9de 50%, var(--rose));
+  background: var(--site-moon);
   box-shadow:
-    0 0 2.5rem rgb(0 113 227 / 0.45),
-    0 0 6rem rgb(181 103 122 / 0.35);
+    0 0 2.5rem color-mix(in srgb, var(--site-accent) 45%, transparent),
+    0 0 6rem color-mix(in srgb, var(--site-champagne) 35%, transparent);
   animation: glow 2.4s ease-in-out infinite;
 }
 
@@ -1366,8 +1366,8 @@
   50% {
     transform: scale(1.06);
     box-shadow:
-      0 0 3.5rem rgb(0 113 227 / 0.65),
-      0 0 8rem rgb(181 103 122 / 0.5);
+      0 0 3.5rem color-mix(in srgb, var(--site-accent) 65%, transparent),
+      0 0 8rem color-mix(in srgb, var(--site-champagne) 50%, transparent);
   }
 }
 
@@ -1409,13 +1409,13 @@
 }
 
 .stages li[data-state='active'] .stageIcon {
-  border-color: rgb(0 113 227 / 0.3);
+  border-color: color-mix(in srgb, var(--site-accent) 30%, transparent);
   border-block-start-color: var(--gold);
   animation: spin 0.9s linear infinite;
 }
 
 .stages li[data-state='done'] .stageIcon {
-  border-color: rgb(36 138 61 / 0.5);
+  border-color: color-mix(in srgb, var(--site-ok) 50%, transparent);
 }
 
 .creatingBar {
@@ -1475,10 +1475,10 @@
   gap: 0.75rem;
   max-inline-size: 30rem;
   padding: 1rem 1.25rem;
-  border: 1px solid rgb(215 0 21 / 0.35);
+  border: 1px solid color-mix(in srgb, var(--site-danger) 35%, transparent);
   border-radius: var(--radius);
   color: var(--danger);
-  background: rgb(215 0 21 / 0.06);
+  background: color-mix(in srgb, var(--site-danger) 6%, transparent);
 }
 
 .portraitFailed p {
@@ -1627,7 +1627,7 @@
 .needTitle {
   font-family: var(--serif);
   font-size: 1.0625rem;
-  font-weight: 600;
+  font-weight: 400;
 }
 
 .needText {
@@ -1670,8 +1670,8 @@
   margin: 0;
   font-family: var(--serif);
   font-size: 1.1875rem;
-  font-weight: 600;
-  letter-spacing: -0.015em;
+  font-weight: 400;
+  letter-spacing: -0.01em;
 }
 
 .live {
@@ -1692,7 +1692,7 @@
     padding: 0.5rem 1rem;
     overflow-x: auto;
     scrollbar-width: none;
-    background: rgb(245 245 247 / 0.94);
+    background: color-mix(in srgb, var(--site-pearl) 94%, transparent);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     border-block-end: 1px solid var(--hairline);
@@ -1732,7 +1732,7 @@
     inset: auto 0 0;
     margin: 0;
     padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
-    background: rgb(245 245 247 / 0.94);
+    background: color-mix(in srgb, var(--site-pearl) 94%, transparent);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     border-block-start: 1px solid var(--hairline);

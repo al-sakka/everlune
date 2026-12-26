@@ -1,9 +1,7 @@
 .body {
-  font-family:
-    -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', 'Segoe UI', Roboto, Arial,
-    sans-serif;
-  color: #1d1d1f;
-  background: #fff;
+  font-family: var(--site-sans);
+  color: var(--site-ink);
+  background: var(--site-pearl);
   line-height: 1.47;
   letter-spacing: -0.011em;
   -webkit-font-smoothing: antialiased;
@@ -17,16 +15,17 @@
 
 .title {
   margin-block: 0 0.5rem;
-  font-weight: 600;
+  font-family: var(--site-display);
+  font-weight: 400;
   font-size: clamp(2rem, 6vw, 3rem);
   line-height: 1.08;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.01em;
 }
 
 .lead {
   margin-block: 0 2rem;
   max-inline-size: 40rem;
-  color: #6e6e73;
+  color: var(--site-muted);
 }
 
 .sectionTitle {
@@ -34,7 +33,7 @@
   font-size: 1.1875rem;
   font-weight: 600;
   letter-spacing: -0.015em;
-  color: #1d1d1f;
+  color: var(--site-ink);
 }
 
 .cards {
@@ -51,9 +50,9 @@
   flex-direction: column;
   gap: 0.35rem;
   padding: 1.25rem;
-  border: 1px solid #e8e8ed;
+  border: 1px solid var(--site-hairline);
   border-radius: 1rem;
-  background: #fff;
+  background: var(--site-white);
 }
 
 .card h3 {
@@ -65,7 +64,7 @@
 .card p {
   margin: 0;
   font-size: 0.9rem;
-  color: #6e6e73;
+  color: var(--site-muted);
 }
 
 .links {
@@ -78,14 +77,14 @@
 }
 
 .links a {
-  color: #1f1f1f;
+  color: var(--site-accent);
 }
 
 .tableWrap {
   overflow-x: auto;
-  border: 1px solid #e8e8ed;
+  border: 1px solid var(--site-hairline);
   border-radius: 1rem;
-  background: #fff;
+  background: var(--site-white);
 }
 
 .table {
@@ -97,7 +96,7 @@
 .table th,
 .table td {
   padding: 0.75rem 1rem;
-  border-block-end: 1px solid #f0f0f2;
+  border-block-end: 1px solid var(--site-hairline);
   text-align: start;
   vertical-align: top;
 }
@@ -108,21 +107,21 @@
 }
 
 .muted {
-  color: #6e6e73;
+  color: var(--site-muted);
   font-size: 0.85rem;
 }
 
 .ok {
-  color: #2d6a3e;
+  color: var(--site-ok);
 }
 
 .warning {
-  color: #8a4b00;
+  color: var(--site-warning);
 }
 
 .diagnostics {
   margin: 0.35rem 0 0;
   padding-inline-start: 1.1rem;
   font-size: 0.8rem;
-  color: #8a4b00;
+  color: var(--site-warning);
 }

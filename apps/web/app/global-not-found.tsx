@@ -22,18 +22,26 @@ export default function GlobalNotFound() {
             textAlign: 'center',
             fontFamily:
               "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', 'Segoe UI', Roboto, Arial, sans-serif",
-            color: '#1d1d1f',
-            background: '#fff',
+            color: '#2b1424',
+            background: '#fbf8fa',
           }}
         >
-          <h1 style={{ margin: 0, fontWeight: 600, letterSpacing: '-0.02em' }}>Page not found</h1>
+          <h1
+            style={{
+              margin: 0,
+              fontWeight: 400,
+              fontFamily: "'Palatino Linotype', Palatino, Georgia, serif",
+            }}
+          >
+            Page not found
+          </h1>
           <p lang="ar" dir="rtl" style={{ margin: 0 }}>
             الصفحة غير موجودة
           </p>
           <p style={{ margin: 0 }}>
             {/* A plain link keeps this page JavaScript-free; client navigation adds nothing here. */}
             {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-            <a href="/" style={{ color: '#0066cc', textDecoration: 'none' }}>
+            <a href="/" style={{ color: '#7a1f47', textDecoration: 'none' }}>
               Everlune
             </a>
           </p>
