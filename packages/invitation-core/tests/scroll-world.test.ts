@@ -386,8 +386,8 @@ describe('compiled animation parameters', () => {
   it('emits world height and scene windows as progress percentages', () => {
     expect(worldVars(timeline)).toEqual({ '--sw-screens': '5.9' });
     expect(sceneVars(story, timeline)).toEqual({
-      '--sw-s': '30.6122%',
-      '--sw-e': '81.6327%',
+      '--sw-s': '30.612%',
+      '--sw-e': '81.633%',
       '--sw-pre': '1.5',
       '--sw-post': '0.9',
     });
@@ -422,7 +422,7 @@ describe('compiled animation parameters', () => {
       '--sw-lh': '60%',
       '--sw-pa': '0.8',
       // A print marked fitHeight is also capped by the stage height in portrait.
-      '--sw-pk': '0.4621',
+      '--sw-pk': '0.462',
     });
     // Defaults (auto height and aspect, no rotation) come from the stylesheet, not the layer.
     for (const name of ['--sw-la', '--sw-ph', '--sw-lr', '--sw-pr']) {

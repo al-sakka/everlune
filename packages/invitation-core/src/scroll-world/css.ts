@@ -78,7 +78,8 @@ const pick = (short: 'i' | 'u', source: string, override?: string) =>
  * its own layer; an inline value overrides it.
  */
 export const LAYER_DEFAULTS =
-  '--sw-lh:auto;--sw-ph:auto;--sw-la:auto;--sw-pa:auto;--sw-lr:0;--sw-pr:0;--sw-dr-lz:0;--sw-dr-pz:0';
+  '--sw-lh:auto;--sw-ph:auto;--sw-la:auto;--sw-pa:auto;--sw-lr:0;--sw-pr:0;--sw-dr-ease:linear;' +
+  ['lx', 'ly', 'lz', 'lr', 'px', 'py', 'pz', 'pr'].map((key) => `--sw-dr-${key}:0`).join(';');
 
 const STATIC = `
 .sw-world{position:relative;--sw-dir:1}

@@ -1,5 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
-import { hasHorizontalOverflow, previewUrl, TEMPLATES, trackErrors } from './helpers';
+import {
+  hasHorizontalOverflow,
+  previewUrl,
+  settleAnimations,
+  TEMPLATES,
+  trackErrors,
+} from './helpers';
 
 /**
  * The cinematic scroll-world, exercised in a real browser: native scroll drives every scene,
@@ -149,6 +155,24 @@ for (const template of TEMPLATES) {
       await expect(page.getByRole('dialog')).toBeVisible();
     });
 
+    test('a mouse press on the reply button leaves the page where it is', async ({ page }) => {
+      await page.goto(previewUrl(template, 'en-classic'), { waitUntil: 'networkidle' });
+      const last = (await scenes(page)).at(-1);
+      // The RSVP is still arriving: before its scene comes to rest.
+      await scrollToScreens(page, (last?.rest ?? 0) - 0.9);
+      const before = await page.evaluate(() => window.scrollY);
+      const box = await page.getByRole('button', { name: 'Reply now' }).boundingBox();
+      await page.mouse.move(
+        (box?.x ?? 0) + (box?.width ?? 0) / 2,
+        (box?.y ?? 0) + (box?.height ?? 0) / 2,
+      );
+      await page.mouse.down();
+      await settle(page);
+      expect(await page.evaluate(() => window.scrollY)).toBe(before);
+      await page.mouse.up();
+      await expect(page.getByRole('dialog')).toBeVisible();
+    });
+
     test('hand-overs overlap: the incoming scene is mid-transition while the outgoing one leaves', async ({
       page,
     }) => {
@@ -275,6 +299,7 @@ for (const template of TEMPLATES) {
       // The helper that scrolls to the focused element runs once the page has hydrated.
       await page.goto(previewUrl(template, 'en-classic'), { waitUntil: 'networkidle' });
       await expect(page.locator('[data-template] [data-music]')).toBeVisible();
+      await settleAnimations(page);
       const total = await page.locator('[data-template] :is(a, button):visible').count();
       expect(total).toBeGreaterThan(2);
       for (let i = 0; i < total; i++) {
@@ -308,6 +333,8 @@ for (const template of TEMPLATES) {
       const errors = trackErrors(page);
       await page.goto(previewUrl(template, 'ar-no-images'), { waitUntil: 'networkidle' });
       expect(await page.locator('[data-template] img').count()).toBe(0);
+      // The opening titles move in on load.
+      await settleAnimations(page);
       for (const scene of await scenes(page)) {
         await scrollToScreens(page, scene.rest);
         await expectComposed(page, scene.id);

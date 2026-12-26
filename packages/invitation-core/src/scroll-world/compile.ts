@@ -25,8 +25,9 @@ import { motionFor } from './schema';
 
 export type CssVars = Readonly<Record<`--${string}`, string>>;
 
+/** Three decimals: finer than a pixel everywhere, and every page carries hundreds of these. */
 const num = (value: number): string => {
-  const rounded = Math.round(value * 10_000) / 10_000;
+  const rounded = Math.round(value * 1000) / 1000;
   return Object.is(rounded, -0) ? '0' : String(rounded);
 };
 
@@ -260,19 +261,27 @@ const driftVars = (
   const local = (t: number) => window.from + (window.to - window.from) * t;
   const d = drift.landscape;
   const p = drift.portrait;
+  // Offsets are left out at 0, and the ease when linear (the stylesheet's defaults, see boxVars).
+  const offsets = {
+    lx: d.x,
+    ly: d.y,
+    lz: d.zoom,
+    lr: d.rotate,
+    px: p.x,
+    py: p.y,
+    pz: p.zoom,
+    pr: p.rotate,
+  };
+  const ease = easingCss(d.ease);
   return {
     '--sw-dr-a': at(scene, timeline, local(d.from)),
     '--sw-dr-b': at(scene, timeline, local(d.to)),
-    '--sw-dr-ease': easingCss(d.ease),
-    '--sw-dr-lx': num(d.x / 2),
-    '--sw-dr-ly': num(d.y / 2),
-    // Zoom is left out at 0 (the stylesheet's default, see boxVars).
-    ...(d.zoom === 0 ? {} : { '--sw-dr-lz': num(d.zoom / 2) }),
-    '--sw-dr-lr': num(d.rotate / 2),
-    '--sw-dr-px': num(p.x / 2),
-    '--sw-dr-py': num(p.y / 2),
-    ...(p.zoom === 0 ? {} : { '--sw-dr-pz': num(p.zoom / 2) }),
-    '--sw-dr-pr': num(p.rotate / 2),
+    ...(ease === 'linear' ? {} : { '--sw-dr-ease': ease }),
+    ...Object.fromEntries(
+      Object.entries(offsets)
+        .filter(([, value]) => value !== 0)
+        .map(([key, value]) => [`--sw-dr-${key}`, num(value / 2)]),
+    ),
   };
 };
 
