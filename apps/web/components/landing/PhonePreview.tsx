@@ -38,6 +38,18 @@ function Screen({
   const play = useSyncExternalStore(noSubscription, motionAllowed, () => false);
   const [ready, setReady] = useState(false);
 
+  // A video taken off the page keeps downloading and holds one of the browser's few connections
+  // to the site, so the next pages' photos wait in line: emptying it stops the download at once.
+  useEffect(() => {
+    const element = ref.current;
+    if (!play || !element) return;
+    element.src = mood.video;
+    return () => {
+      element.removeAttribute('src');
+      element.load();
+    };
+  }, [play, mood.video]);
+
   useEffect(() => {
     const element = ref.current;
     if (!play || !active || !element) return;
@@ -79,7 +91,6 @@ function Screen({
         <video
           ref={ref}
           className={styles['phoneVideo']}
-          src={mood.video}
           muted
           loop
           playsInline

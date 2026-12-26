@@ -113,6 +113,7 @@ test.describe('homepage', () => {
     await expect(name).toHaveText('Floral');
     await expect(phone.locator('video[data-ready]')).toHaveCount(1, { timeout: 15_000 });
     expect([...videos]).toEqual(['floral']);
+    const first = await phone.locator('video').elementHandle();
     for (const template of [...TEMPLATES.slice(1), 'floral']) {
       await next.click();
       await expect(name).toHaveText(new RegExp(`^${template}$`, 'i'));
@@ -124,6 +125,8 @@ test.describe('homepage', () => {
         { timeout: 15_000 },
       );
     }
+    // A replaced video lets go of its download, which would hold up the site's other requests.
+    expect(await first.evaluate((el) => (el as HTMLVideoElement).networkState)).toBe(0);
     // Backwards from the first is the last, and quick taps land on the right mood.
     const previous = phone.getByRole('button', { name: 'Previous mood' });
     await previous.click();
