@@ -85,6 +85,25 @@ const visibleAt = (
 };
 
 describe.each(templates.map((t) => [t.id] as const))('scroll-world "%s"', (templateId) => {
+  it('never drifts a layer that is unveiled by a clip, which would cut its edge off', async () => {
+    const { template } = await prepare(SAMPLES[0]?.id ?? '', templateId);
+    const cut = (template.world?.definition.scenes ?? []).flatMap((scene) =>
+      scene.layers
+        .filter((layer) =>
+          COMPOSITIONS.some((composition) => {
+            // The clip is the layer's resting box; an iris opens wider than it, so it is exempt.
+            const preset = motionFor(layer.enter, composition)?.preset ?? '';
+            const drift = layer.drift && byComposition(layer.drift)[composition];
+            const moves =
+              drift && [drift.x, drift.y, drift.zoom, drift.rotate].some((v) => v !== 0);
+            return preset.startsWith('reveal-') && moves;
+          }),
+        )
+        .map((layer) => `${scene.id}/${layer.id}`),
+    );
+    expect(cut).toEqual([]);
+  });
+
   describe.each(SAMPLES.map((s) => [s.id] as const))('sample "%s"', (sampleId) => {
     it('renders through the scroll-world engine with a coherent plan', async () => {
       const { context, template } = await prepare(sampleId, templateId);
