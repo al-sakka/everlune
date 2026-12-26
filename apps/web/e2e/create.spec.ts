@@ -116,7 +116,13 @@ test('a couple can create an invitation and publish its link', async ({
 
   await step(page, 'The look');
   await expect(page.getByRole('radio', { name: /^Floral/ })).toBeChecked();
+  const lightAndDark = page.getByRole('group', { name: 'Mood' }).locator('img');
+  const floral = await lightAndDark.first().elementHandle();
   await page.getByText('Pearl', { exact: true }).click();
+  // The light and dark pictures are Pearl's, in new elements: Floral's never linger in them.
+  await expect(lightAndDark.first()).toHaveAttribute('src', /\/pearl\.webp$/);
+  await expect(lightAndDark.last()).toHaveAttribute('src', /\/pearl-dark\.webp$/);
+  expect(await floral.evaluate((el) => el.isConnected)).toBe(false);
   await page.getByText('Dark', { exact: true }).click();
   await page.getByRole('button', { name: 'Review', exact: true }).click();
 

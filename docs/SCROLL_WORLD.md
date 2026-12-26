@@ -106,6 +106,8 @@ A layer is a positioned element of a scene:
   drift are relative to its slice. `Layer` takes `beat` and, when a scene has several kinds of
   beats, `of`.
 - **Drift** travels from −½ to +½ of its values over its window, so the rest pose is the middle.
+  Never combine it with a `reveal-*` entrance: the reveal clips to the layer's resting box, so the
+  drifting content loses an edge (the scroll-world suite checks this).
 
 ### Transitions
 

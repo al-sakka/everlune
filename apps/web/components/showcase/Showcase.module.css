@@ -1,16 +1,14 @@
 /*
  * The site chrome around a template's live example: light, frosted controls over the
- * invitation, in the homepage's system type and blue.
+ * invitation, in the site's own palette (app/brand.css).
  */
 .switcher,
 .useBar {
-  --text: #1d1d1f;
-  --accent: #0071e3;
-  --accent-hover: #0077ed;
-  --glass: rgb(255 255 255 / 0.78);
-  --sans:
-    -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', 'Segoe UI', Roboto, Arial,
-    sans-serif;
+  --text: var(--site-ink);
+  --accent: var(--site-accent);
+  --accent-hover: var(--site-accent-hover);
+  --glass: color-mix(in srgb, var(--site-pearl) 80%, transparent);
+  --sans: var(--site-sans);
 
   font-family: var(--sans);
   letter-spacing: -0.011em;
@@ -106,6 +104,8 @@
 }
 
 .useLink {
+  --fill: var(--accent);
+
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
@@ -119,14 +119,17 @@
   text-decoration: none;
   white-space: nowrap;
   color: #fff;
-  background: var(--accent);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 0.2);
+  background: var(--fill);
+  box-shadow:
+    inset 0 0 0 3px var(--fill),
+    inset 0 0 0 4px color-mix(in srgb, var(--site-champagne-light) 60%, transparent),
+    0 8px 24px rgb(0 0 0 / 0.25);
   pointer-events: auto;
   transition: background-color 150ms ease;
 }
 
 .useLink:hover {
-  background: var(--accent-hover);
+  --fill: var(--accent-hover);
 }
 
 .usePrice {
@@ -162,7 +165,7 @@
   font-size: 0.875rem;
   font-weight: 500;
   text-decoration: none;
-  color: #424245; /* stays above 4.5:1 on the translucent pill, even over the dark mood */
+  color: #45303e; /* stays above 4.5:1 on the translucent pill, even over the dark mood */
   transition:
     background-color 200ms ease,
     color 200ms ease;
@@ -214,6 +217,8 @@
   .useBar[data-hidden],
   .switcherLink,
   .useLink {
+    --fill: var(--accent);
+
     transition: none;
   }
 }
