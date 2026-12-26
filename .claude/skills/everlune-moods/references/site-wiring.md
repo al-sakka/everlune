@@ -37,11 +37,11 @@ grep -rn -i "floral" apps/web --include=*.ts --include=*.tsx --include=*.mjs | g
 `components/landing/LandingPage.tsx`
 
 - Add a `STYLE_BLURBS` entry per style id.
-- Cards use `previewOf(id)` → `/showcase-photos/previews/<style>.webp`. The phone uses `<lead>-tour-v3.mp4` and `<lead>-envelope.webp` for the lead style only.
+- Cards use `previewOf(id)` → `/showcase-photos/previews/<style>.webp`. The phone's arrows go through every template: each needs `<id>-envelope.webp` (`openingOf`) and `<id>-tour-v<n>.mp4` (`tourOf`), with its version in `TOUR_VERSION` (`lib/showcase-templates.ts`).
 - Showcase photos live in the cloud (Workers KV `everlune-media`), not in the repo. Generate them locally with the dev server running:
   ```bash
   node scripts/capture-showcase-previews.mjs --templates <id>,<id>-dark   # writes apps/web/.site-photos/…
-  node scripts/record-showcase-tour.mjs --template <id>                  # only if it becomes the lead
+  node scripts/record-showcase-tour.mjs --template <id> --out apps/web/.site-photos/showcase-photos/previews/<id>-tour-v1.mp4   # production server; ~6 MB
   node scripts/site-photos.mjs upload apps/web/.site-photos              # outward-facing: ask the user first
   ```
   Uploading publishes files to the user's Cloudflare account, so ask before running it. Mind the user's limited data quota: report sizes.

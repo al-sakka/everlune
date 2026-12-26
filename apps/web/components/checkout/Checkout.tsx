@@ -323,8 +323,9 @@ function PaymentForm({ session }: { readonly session: Paying }) {
           },
           customStyle: {
             Font_Family: 'inherit',
-            Color_Primary: '#0071e3',
-            Color_Border_Payment_Button: '#0071e3',
+            // --site-accent (app/brand.css): Paymob's form takes plain colours only.
+            Color_Primary: '#7a1f47',
+            Color_Border_Payment_Button: '#7a1f47',
             Text_Color_For_Payment_Button: '#ffffff',
             Radius_Border: '12',
             Width_of_Container: '100%',

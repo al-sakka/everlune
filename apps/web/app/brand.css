@@ -1,0 +1,36 @@
+/*
+ * The Everlune brand: a wedding evening by moonlight. Cool pearl surfaces, aubergine ink,
+ * bordeaux for every action and a fine line of champagne gold. Headings are set in Marcellus,
+ * like engraved stationery; text stays in the system font, which reads natively everywhere.
+ *
+ * The single source for the site's own pages (homepage, studio, checkout, guests) and its
+ * controls over the examples. Invitations never use it: their colours come from their template.
+ * Contrast (WCAG AA): every text colour is at least 4.5:1 on each surface below.
+ */
+:root {
+  --site-pearl: #fbf8fa; /* the page */
+  --site-mist: #f3ecf1; /* bands, quiet fills */
+  --site-veil: #e9dfe6; /* pressed and selected fills */
+  --site-white: #fff; /* cards and fields */
+  --site-ink: #2b1424;
+  --site-muted: #6d5967;
+  --site-accent: #7a1f47;
+  --site-accent-hover: #93295a;
+  --site-bronze: #7d5d2f; /* champagne darkened for small text */
+  --site-champagne: #c8a670; /* lines and ornaments, never text on light */
+  --site-champagne-light: #e6cfa6; /* text and fills on the night */
+  --site-night: #2a1022;
+  --site-night-text: #cdb6c4;
+  --site-danger: #b8291a;
+  --site-ok: #2c7048;
+  --site-warning: #8a4b00;
+  --site-hairline: rgb(43 20 36 / 0.1);
+  --site-line: rgb(43 20 36 / 0.18);
+  --site-moon: radial-gradient(circle at 36% 32%, #fff, #f5e8ee 45%, #dfc3d0);
+  --site-sans:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', 'Segoe UI', Roboto, Arial,
+    sans-serif;
+  /* Headings only. One weight (400): asking for bold would be faked by the browser. Its old-style
+     figures read like letters, so counts and prices use the text font. */
+  --site-display: var(--el-font-src-marcellus), 'Palatino Linotype', Palatino, Georgia, serif;
+}

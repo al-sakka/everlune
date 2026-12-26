@@ -690,10 +690,13 @@ export function RsvpStep() {
 
 // ------------------------------------------------------------------------------- look
 
-const preview = (template: TemplateId, mood: Mood) => (
+const preview = (template: TemplateId, mood: Mood) => {
+  const src = previewOf(template, mood);
+  // Keyed by its picture: a reused <img> would go on showing the last design until the new one
+  // has loaded.
   // eslint-disable-next-line @next/next/no-img-element -- small static preview
-  <img className={styles['moodImage']} src={previewOf(template, mood)} alt="" loading="lazy" />
-);
+  return <img key={src} className={styles['moodImage']} src={src} alt="" loading="lazy" />;
+};
 
 export function LookStep() {
   const { draft } = useEditor();

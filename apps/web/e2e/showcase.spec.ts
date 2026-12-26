@@ -74,15 +74,19 @@ test.describe('homepage', () => {
   }) => {
     const errors = trackErrors(page);
     await page.goto('/');
-    const video = page.locator('video[src="/showcase-photos/previews/floral-tour-v3.mp4"]');
+    const video = page.locator('video[src^="/showcase-photos/previews/floral-tour-v3.mp4"]');
     // Inline, silent and looping: what iPhones need to play it in the page by themselves.
     await expect(video).toHaveAttribute('playsinline', '');
     await expect(video).toHaveAttribute('loop', '');
     expect(await video.evaluate((el: HTMLVideoElement) => el.muted)).toBe(true);
     await expect(video).toHaveAttribute('data-ready', 'true', { timeout: 15_000 });
+    // It starts as the envelope opens, not on the still rest before it.
+    const played = await video.evaluate((el: HTMLVideoElement) => el.played.start(0));
+    expect(played).toBeGreaterThan(1.5);
+    expect(played).toBeLessThan(2);
     await expect
       .poll(() => video.evaluate((el: HTMLVideoElement) => el.currentTime), { timeout: 10_000 })
-      .toBeGreaterThan(1);
+      .toBeGreaterThan(3);
     // Safari asks for byte ranges before it plays a video.
     const range = await request.get('/showcase-photos/previews/floral-tour-v3.mp4', {
       headers: { Range: 'bytes=0-1' },
@@ -90,6 +94,46 @@ test.describe('homepage', () => {
     expect(range.status()).toBe(206);
     expect(range.headers()['content-range']).toMatch(/^bytes 0-1\/\d+$/);
     expect((await range.body()).length).toBe(2);
+    expect(errors).toEqual([]);
+  });
+
+  test('arrows under the phone turn through every mood, downloading only the one shown', async ({
+    page,
+  }) => {
+    const errors = trackErrors(page);
+    const videos = new Set<string>();
+    page.on('request', (request) => {
+      const tour = /previews\/([a-z]+)-tour/.exec(request.url())?.[1];
+      if (tour) videos.add(tour);
+    });
+    await page.goto('/');
+    const phone = page.getByRole('group', { name: 'Invitation preview' });
+    const name = phone.locator('[aria-live]');
+    const next = phone.getByRole('button', { name: 'Next mood' });
+    await expect(name).toHaveText('Floral');
+    await expect(phone.locator('video[data-ready]')).toHaveCount(1, { timeout: 15_000 });
+    expect([...videos]).toEqual(['floral']);
+    const first = await phone.locator('video').elementHandle();
+    for (const template of [...TEMPLATES.slice(1), 'floral']) {
+      await next.click();
+      await expect(name).toHaveText(new RegExp(`^${template}$`, 'i'));
+      // The previous mood leaves once the new one has faded in, and the new one plays.
+      await expect(phone.locator('video')).toHaveCount(1);
+      await expect(phone.locator(`video[src*="/${template}-tour-"]`)).toHaveAttribute(
+        'data-ready',
+        'true',
+        { timeout: 15_000 },
+      );
+    }
+    // A replaced video lets go of its download, which would hold up the site's other requests.
+    expect(await first.evaluate((el) => (el as HTMLVideoElement).networkState)).toBe(0);
+    // Backwards from the first is the last, and quick taps land on the right mood.
+    const previous = phone.getByRole('button', { name: 'Previous mood' });
+    await previous.click();
+    await previous.click();
+    await previous.click();
+    await expect(name).toHaveText(new RegExp(`^${TEMPLATES.at(-3) ?? ''}$`, 'i'));
+    await expect(phone.locator('video')).toHaveCount(1);
     expect(errors).toEqual([]);
   });
 
@@ -101,7 +145,11 @@ test.describe('homepage', () => {
     await page.goto('/');
     await page.waitForTimeout(3000);
     await expect(page.locator('video')).toHaveCount(0);
-    await expect(page.getByAltText(/Example invitation for Layla and Omar/)).toBeVisible();
+    const poster = page.getByAltText(/example invitation for Layla and Omar/);
+    await expect(poster).toBeVisible();
+    await page.getByRole('button', { name: 'Next mood' }).click();
+    await expect(poster).toHaveCount(1);
+    await expect(poster).toHaveAttribute('alt', /^Celestial/);
     await context.close();
   });
 

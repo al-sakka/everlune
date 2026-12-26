@@ -40,7 +40,10 @@ const nextFloor = (from: number, to: number): Motion => ({
   ease: 'cinematic',
   amount: 9,
 });
-/** Shutters rising (or falling) off a photograph. */
+/**
+ * Shutters rising (or falling) off a photograph. No drift with it: the
+ * reveal clips to the resting box, so a drifting picture would lose an edge of its frame.
+ */
 const shutterUp = (from: number, to: number): Motion => ({
   preset: 'reveal-up',
   from,
@@ -255,7 +258,6 @@ const storyLayers = (
       beats: { ...milestones, overlap: 0.22 },
       enter: shutterUp(0, 0.3),
       exit: lightsOut(0.76, 0.96),
-      drift: { y: -1 },
     },
     {
       id: `milestone${suffix}`,
@@ -275,7 +277,6 @@ const storyLayers = (
       beats: { ...milestones, overlap: 0.22 },
       enter: shutterUp(0.04, 0.32),
       exit: nextFloor(0.72, 0.94),
-      drift: { zoom: 0.04 },
     },
     {
       id: `moment${suffix}`,
@@ -304,7 +305,6 @@ const childhoodLayers = (
       },
       enter: shutterUp(0.02, paragraphs.from + 0.05),
       ...(leaves ? { exit: nextFloor(paragraphs.to - 0.06, paragraphs.to - 0.015) } : {}),
-      drift: { zoom: 0.04 },
     },
     {
       id: `para-under${suffix}`,
@@ -367,7 +367,6 @@ const couple = (withIntro: boolean) => {
           portrait: shutterUp(o(0.33), o(0.41)),
         },
         exit: { portrait: nextFloor(o(0.55), o(0.61)) },
-        drift: { landscape: { y: -2 }, portrait: { zoom: 0.03 } },
       },
       {
         id: 'about-1',
@@ -385,7 +384,6 @@ const couple = (withIntro: boolean) => {
           landscape: shutterDown(o(0.4), o(0.56)),
           portrait: shutterDown(o(0.6), o(0.68)),
         },
-        drift: { landscape: { y: 2 }, portrait: { zoom: 0.03 } },
       },
       {
         id: 'about-2',
@@ -542,7 +540,6 @@ export const decoWorld = defineScrollWorld({
           beats: { from: 0.12, to: 0.78, overlap: 0.2 },
           enter: shutterUp(0, 0.3),
           exit: nextFloor(0.74, 1),
-          drift: { y: -4 },
         },
         {
           id: 'window-b',
@@ -550,10 +547,10 @@ export const decoWorld = defineScrollWorld({
             landscape: { x: 70, y: 56, w: 24, aspect: 0.74 },
             portrait: { x: 68, y: 72, w: 54, aspect: 0.76, fitHeight: true },
           },
-          beats: { from: 0.14, to: 0.8, overlap: 0.2 },
-          enter: shutterDown(0, 0.3),
+          beats: { from: 0.12, to: 0.78, overlap: 0.2 },
+          // Starts a moment after its pair and ends with it: the pair shares one scroll stop.
+          enter: shutterDown(0.06, 0.3),
           exit: nextFloor(0.74, 1),
-          drift: { y: 4 },
         },
         ...diamonds(7),
       ],
