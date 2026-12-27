@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { StudioHeader } from '@/components/checkout/StudioHeader';
-import studio from '@/components/editor/Editor.module.css';
-import { SignOutIfSignedIn } from '@/components/SignOut';
+import { AccountMenuIfSignedIn } from '@/components/AccountMenu';
 import { SiteFooter } from '@/components/SiteFooter';
 import { CONTACT } from '@/lib/contact';
 import styles from './PolicyPage.module.css';
@@ -31,7 +30,7 @@ export function PolicyPage({
   return (
     <div className={styles['page']}>
       <StudioHeader>
-        <SignOutIfSignedIn buttonClassName={studio['account']} />
+        <AccountMenuIfSignedIn />
       </StudioHeader>
       <main className={styles['main']}>
         <h1>{title}</h1>

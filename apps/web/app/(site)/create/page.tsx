@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { Brand } from '@/components/Brand';
 import styles from '@/components/editor/Editor.module.css';
 import { RememberLook } from '@/components/editor/RememberLook';
-import { AccountLink } from '@/components/checkout/AccountLink';
+import { SignInLink } from '@/components/checkout/SignInLink';
 import { SignedOutToast } from '@/components/SignedOutToast';
-import { SignOut } from '@/components/SignOut';
+import { AccountMenu } from '@/components/AccountMenu';
 import { Track } from '@/components/Track';
 import { readDraft } from '@/lib/editor/draft';
 import { coupleNames } from '@/lib/editor/to-invitation';
@@ -60,20 +61,9 @@ export default async function CreatePage({
   return (
     <div className={styles['studio']}>
       <header className={styles['header']}>
-        <Link href="/" className={styles['brand']} aria-label="Everlune home">
-          <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20">
-            <path d="M15.5 3.5a8.5 8.5 0 1 0 5 15.4A9.5 9.5 0 0 1 15.5 3.5Z" fill="currentColor" />
-          </svg>
-          <span className={styles['brandText']}>Everlune</span>
-        </Link>
+        <Brand />
         <span className={styles['headerTitle']} />
-        <AccountLink label={user ? 'My invitations' : 'Sign in'} />
-        {user && (
-          <SignOut
-            buttonClassName={`${styles['account']} ${styles['accountIcon']}`}
-            labelClassName={styles['accountLabel']}
-          />
-        )}
+        {user ? <AccountMenu /> : <SignInLink />}
       </header>
       <main className={styles['welcome']}>
         <div className={styles['moon']} aria-hidden="true" />

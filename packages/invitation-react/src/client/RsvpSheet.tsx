@@ -1,7 +1,7 @@
 'use client';
 
 import type { RsvpFormAction, RsvpResponse } from '@everlune/invitation-core';
-import { type SyntheticEvent, useId, useRef, useState } from 'react';
+import { type SyntheticEvent, useId, useRef, useState, useEffect } from 'react';
 import styles from './RsvpSheet.module.css';
 import {
   fill,
@@ -49,6 +49,7 @@ export function RsvpSheet({ action, labels, deadline, stored, host, onClose }: R
   const choiceInput = useRef<HTMLInputElement>(null);
   const nameInput = useRef<HTMLInputElement>(null);
   const phoneInput = useRef<HTMLInputElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
   const [view, setView] = useState<View>(stored ? 'replied' : 'form');
   const [attending, setAttending] = useState<boolean | null>(stored?.attending ?? null);
   const [name, setName] = useState(stored?.name ?? nameFromLink());
@@ -127,6 +128,16 @@ export function RsvpSheet({ action, labels, deadline, stored, host, onClose }: R
   const shown = view === 'done' || view === 'replied' ? stored : null;
   const titleId = `${id}-title`;
 
+  // The form and the thank-you replace each other: move to the new one's heading, as the button
+  // that was pressed has gone.
+  const replied = shown !== null;
+  const wasReplied = useRef(replied);
+  useEffect(() => {
+    if (wasReplied.current === replied) return;
+    wasReplied.current = replied;
+    heading.current?.focus();
+  }, [replied]);
+
   return (
     <SheetDialog host={host} titleId={titleId} closeLabel={labels.close} onClose={onClose}>
       {shown ? (
@@ -137,7 +148,7 @@ export function RsvpSheet({ action, labels, deadline, stored, host, onClose }: R
               {shown.attending ? <path d="M15 27l7 7 15-16" /> : <path d="M18 26h16" />}
             </svg>
           </span>
-          <h2 id={titleId} className={styles['resultTitle']}>
+          <h2 id={titleId} ref={heading} tabIndex={-1} className={styles['resultTitle']}>
             {fill(shown.attending ? labels.thanksYes : labels.thanksNo, { name: shown.name })}
           </h2>
           <p className={styles['resultText']}>
@@ -166,7 +177,7 @@ export function RsvpSheet({ action, labels, deadline, stored, host, onClose }: R
       ) : (
         <form className={sheetStyles['form']} noValidate onSubmit={(event) => void submit(event)}>
           <header className={sheetStyles['head']}>
-            <h2 id={titleId} className={sheetStyles['title']}>
+            <h2 id={titleId} ref={heading} tabIndex={-1} className={sheetStyles['title']}>
               {labels.title}
             </h2>
             {deadline && <p className={styles['deadline']}>{deadline}</p>}

@@ -2,7 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { siteUrl } from '@/lib/env';
 import { SiteFooter } from '@/components/SiteFooter';
-import { SignOutIfSignedIn } from '@/components/SignOut';
+import { AccountMenuIfSignedIn } from '@/components/AccountMenu';
 import { Track } from '@/components/Track';
 import { CONTACT } from '@/lib/contact';
 import { PRICE } from '@/lib/pricing';
@@ -16,6 +16,7 @@ import {
   TEMPLATES,
   tourOf,
 } from '@/lib/showcase-templates';
+import { Brand } from '@/components/Brand';
 import styles from './Landing.module.css';
 import { PhonePreview } from './PhonePreview';
 import { StickyCta } from './StickyCta';
@@ -65,19 +66,13 @@ export function LandingPage() {
       <Track step="visit" />
       <Welcome />
       <header className={styles['header']}>
-        <Link href="/" className={styles['brand']}>
-          Everlune
-        </Link>
+        <Brand />
         <nav aria-label="Sections" className={styles['nav']}>
           <a href="#templates">Moods</a>
           <a href="#how">How it works</a>
           <a href="#pricing">Pricing</a>
         </nav>
-        <SignOutIfSignedIn
-          className={styles['signOut']}
-          buttonClassName={styles['signOutButton']}
-          labelClassName={styles['signOutLabel']}
-        />
+        <AccountMenuIfSignedIn look="quiet" className={styles['account']} />
         <Link href={createHref()} className={styles['headerCta']} prefetch={false}>
           Create yours
         </Link>

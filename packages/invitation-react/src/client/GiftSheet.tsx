@@ -54,36 +54,45 @@ export function GiftSheet({ endpoint, lists, labels, names, host, onClose }: Gif
   const [recipient, setRecipient] = useState<GiftRecipient>('both');
   const [budget, setBudget] = useState<GiftBudget>('medium');
   const [ideas, setIdeas] = useState<readonly GiftIdea[]>([]);
-  // Every idea shown for the current answers, so "different ideas" never repeats one.
-  const [seen, setSeen] = useState<readonly string[]>([]);
+  /** Where the newest round starts: each one joins the ideas already shown. */
+  const [newest, setNewest] = useState(0);
   /** Every idea written ahead for these answers has been shown. */
   const [finished, setFinished] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<GiftRefusal | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  const newestIdea = useRef<HTMLHeadingElement>(null);
 
-  // A new list: move there, so it is read out and in view on a phone.
+  // New ideas: move there, so they are read out and in view on a phone.
   useEffect(() => {
-    if (ideas.length > 0) heading.current?.focus();
-  }, [ideas]);
+    if (ideas.length === 0) return;
+    const target = newest === 0 ? heading.current : newestIdea.current;
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView({ block: 'start' });
+  }, [ideas, newest]);
 
   const startOver = () => {
     setIdeas([]);
-    setSeen([]);
+    setNewest(0);
     setFinished(false);
     setProblem(null);
   };
 
+  const show = (more: readonly GiftIdea[]) => {
+    setNewest(ideas.length);
+    setIdeas([...ideas, ...more]);
+  };
+
   const suggest = async () => {
+    // Every idea shown for these answers, so a round never repeats one.
+    const seen = ideas.map((idea) => idea.name);
     setBusy(true);
     setProblem(null);
     const written = (await lists)[recipient]?.[budget];
     if (written) {
       const left = written.filter((idea) => !seen.includes(idea.name));
-      const next = left.slice(0, SHOWN);
       setBusy(false);
-      setIdeas(next);
-      setSeen([...seen, ...next.map((idea) => idea.name)]);
+      show(left.slice(0, SHOWN));
       setFinished(left.length <= SHOWN);
       return;
     }
@@ -92,7 +101,11 @@ export function GiftSheet({ endpoint, lists, labels, names, host, onClose }: Gif
       const response = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ recipient, budget, seen }),
+        body: JSON.stringify({
+          recipient,
+          budget,
+          seen: seen.slice(-GIFT_SHEET_CHOICES.seen),
+        }),
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
       result = (await response.json()) as GiftResponse;
@@ -104,8 +117,7 @@ export function GiftSheet({ endpoint, lists, labels, names, host, onClose }: Gif
       setProblem(result.error);
       return;
     }
-    setIdeas(result.ideas);
-    setSeen([...seen, ...result.ideas.map((idea) => idea.name)].slice(-GIFT_SHEET_CHOICES.seen));
+    show(result.ideas.filter((idea) => !seen.includes(idea.name)));
   };
 
   const recipients: Record<GiftRecipient, string> = { ...names, both: labels.both };
@@ -178,9 +190,11 @@ export function GiftSheet({ endpoint, lists, labels, names, host, onClose }: Gif
               {labels.ideas}
             </h3>
             <ul className={styles['list']}>
-              {ideas.map((idea) => (
+              {ideas.map((idea, index) => (
                 <li key={idea.name}>
-                  <h4 dir="auto">{idea.name}</h4>
+                  <h4 dir="auto" ref={index === newest ? newestIdea : undefined} tabIndex={-1}>
+                    {idea.name}
+                  </h4>
                   <p dir="auto">{idea.reason}</p>
                   <a href={searchUrl(idea.name)} target="_blank" rel="noopener noreferrer">
                     {labels.find}
@@ -195,7 +209,14 @@ export function GiftSheet({ endpoint, lists, labels, names, host, onClose }: Gif
         <p className={sheetStyles['problem']} role="alert">
           {problem ? problems[problem] : ''}
         </p>
-        {!finished && (
+        {finished ? (
+          <>
+            <p className={styles['finished']}>{labels.finished}</p>
+            <button type="button" className={sheetStyles['primary']} onClick={onClose}>
+              {labels.done}
+            </button>
+          </>
+        ) : (
           <button
             type="submit"
             className={sheetStyles['primary']}

@@ -1,9 +1,8 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
-import { AccountLink } from '@/components/checkout/AccountLink';
 import { GuestBoard } from '@/components/guests/GuestBoard';
-import { SignOut } from '@/components/SignOut';
+import { AccountMenu } from '@/components/AccountMenu';
+import { Brand } from '@/components/Brand';
 import styles from '@/components/editor/Editor.module.css';
 import { dialCodeFor, readDraft } from '@/lib/editor/draft';
 import { coupleNames } from '@/lib/editor/to-invitation';
@@ -36,18 +35,9 @@ export default async function GuestsPage({ params }: { params: Promise<{ id: str
   return (
     <div className={styles['studio']}>
       <header className={styles['header']}>
-        <Link href="/" className={styles['brand']} aria-label="Everlune home">
-          <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20">
-            <path d="M15.5 3.5a8.5 8.5 0 1 0 5 15.4A9.5 9.5 0 0 1 15.5 3.5Z" fill="currentColor" />
-          </svg>
-          <span className={styles['brandText']}>Everlune</span>
-        </Link>
+        <Brand />
         <span className={styles['headerTitle']} />
-        <AccountLink />
-        <SignOut
-          buttonClassName={`${styles['account']} ${styles['accountIcon']}`}
-          labelClassName={styles['accountLabel']}
-        />
+        <AccountMenu />
       </header>
       <GuestBoard
         invitationId={id}

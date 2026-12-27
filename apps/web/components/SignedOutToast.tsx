@@ -3,10 +3,13 @@
 import { useEffect, useRef, useState } from 'react';
 import styles from './SignedOutToast.module.css';
 
+const MESSAGE = 'You’re signed out. See you soon.';
+
 /** Says goodbye for a few seconds after signing out, then leaves by itself. */
 export function SignedOutToast() {
   const toast = useRef<HTMLDivElement>(null);
   const [gone, setGone] = useState(false);
+  const [said, setSaid] = useState('');
   useEffect(() => {
     // A popover sits above everything, whichever header it was rendered in. Browsers without
     // them show it anyway.
@@ -20,13 +23,19 @@ export function SignedOutToast() {
       url.searchParams.delete('signed-out');
       window.history.replaceState(null, '', url);
     }
+    // Screen readers announce what changes in a status, not what arrives with it.
+    const timer = setTimeout(() => {
+      setSaid(MESSAGE);
+    }, 150);
+    return () => {
+      clearTimeout(timer);
+    };
   }, []);
   if (gone) return null;
   return (
     <div
       ref={toast}
       popover="manual"
-      role="status"
       className={styles['toast']}
       onAnimationEnd={(event) => {
         if (event.target === event.currentTarget) setGone(true);
@@ -35,7 +44,10 @@ export function SignedOutToast() {
       <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" className={styles['moon']}>
         <path d="M15.5 3.5a8.5 8.5 0 1 0 5 15.4A9.5 9.5 0 0 1 15.5 3.5Z" fill="currentColor" />
       </svg>
-      <span>You’re signed out. See you soon.</span>
+      <span aria-hidden="true">{MESSAGE}</span>
+      <span role="status" className={styles['said']}>
+        {said}
+      </span>
     </div>
   );
 }

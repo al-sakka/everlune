@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { DraftPhoto } from '@/lib/editor/draft';
 import { PlusIcon } from '../icons';
 import { PhotoError, photoUrl, preparePhoto, uploadPhoto } from './photos';
@@ -24,6 +24,7 @@ export function GalleryField() {
     const problems: string[] =
       files.length > room ? [`Only ${MAX} photos fit in the gallery.`] : [];
     setErrors([]);
+    setRemoved(null);
     setPending((count) => count + chosen.length);
     const queue = [...chosen];
     const worker = async () => {
@@ -46,14 +47,50 @@ export function GalleryField() {
     setErrors(problems);
   };
 
-  const move = (from: number, to: number) => {
+  const list = useRef<HTMLUListElement>(null);
+  const undo = useRef<HTMLButtonElement>(null);
+  /** Said to screen readers after a move. */
+  const [moved, setMoved] = useState('');
+  /** The photo just removed: it can come back until the gallery changes again. */
+  const [removed, setRemoved] = useState<{ photo: DraftPhoto; index: number } | null>(null);
+  // The button that was pressed may be gone, or disabled at an end: where the keyboard goes next.
+  const [focus, setFocus] = useState<{ key: string; move: 'earlier' | 'later' } | null>(null);
+  useEffect(() => {
+    if (!focus) return;
+    const item = Array.from(list.current?.children ?? []).find(
+      (element) => element instanceof HTMLElement && element.dataset['photo'] === focus.key,
+    );
+    const pressed = item?.querySelector<HTMLButtonElement>(`[data-move=${focus.move}]`);
+    const target = pressed?.disabled
+      ? item?.querySelector<HTMLButtonElement>('[data-move]:not(:disabled)')
+      : pressed;
+    target?.focus();
+  }, [focus]);
+  useEffect(() => {
+    if (removed) undo.current?.focus();
+  }, [removed]);
+
+  const move = (photo: DraftPhoto, from: number, to: number) => {
     replace((next) => {
-      const [photo] = next.gallery.splice(from, 1);
-      if (photo) next.gallery.splice(to, 0, photo);
+      const [taken] = next.gallery.splice(from, 1);
+      if (taken) next.gallery.splice(to, 0, taken);
     });
+    setRemoved(null);
+    setMoved(`Photo moved to ${to + 1} of ${photos.length}`);
+    setFocus({ key: photo.key, move: to < from ? 'earlier' : 'later' });
   };
-  const remove = (index: number) => {
+  const remove = (photo: DraftPhoto, index: number) => {
     replace((next) => void next.gallery.splice(index, 1));
+    setMoved('');
+    setRemoved({ photo, index });
+  };
+  const restore = () => {
+    if (!removed) return;
+    const { photo, index } = removed;
+    replace((next) => void next.gallery.splice(index, 0, photo));
+    setRemoved(null);
+    setMoved('Photo put back');
+    setFocus({ key: photo.key, move: 'later' });
   };
 
   return (
@@ -80,10 +117,11 @@ export function GalleryField() {
           event.target.value = '';
         }}
       />
-      <ul className={styles['gallery']} aria-label="Gallery photos">
+      <ul ref={list} className={styles['gallery']} aria-label="Gallery photos">
         {photos.map((photo: DraftPhoto, index) => (
           <li
             key={photo.key}
+            data-photo={photo.key}
             className={styles['galleryItem']}
             style={{ backgroundColor: photo.color }}
           >
@@ -94,13 +132,33 @@ export function GalleryField() {
               loading="lazy"
               decoding="async"
             />
+            <button
+              type="button"
+              className={styles['galleryRemove']}
+              aria-label={`Remove photo ${index + 1}`}
+              onClick={() => {
+                remove(photo, index);
+              }}
+            >
+              <svg aria-hidden="true" focusable="false" viewBox="0 0 16 16" width="16" height="16">
+                <path
+                  d="m4.5 4.5 7 7m0-7-7 7"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </button>
             <div className={styles['galleryTools']}>
               <button
                 type="button"
                 aria-label={`Move photo ${index + 1} earlier`}
+                data-move="earlier"
                 disabled={index === 0}
                 onClick={() => {
-                  move(index, index - 1);
+                  move(photo, index, index - 1);
                 }}
               >
                 <svg
@@ -122,34 +180,11 @@ export function GalleryField() {
               </button>
               <button
                 type="button"
-                aria-label={`Remove photo ${index + 1}`}
-                onClick={() => {
-                  remove(index);
-                }}
-              >
-                <svg
-                  aria-hidden="true"
-                  focusable="false"
-                  viewBox="0 0 16 16"
-                  width="16"
-                  height="16"
-                >
-                  <path
-                    d="m4.5 4.5 7 7m0-7-7 7"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </button>
-              <button
-                type="button"
                 aria-label={`Move photo ${index + 1} later`}
+                data-move="later"
                 disabled={index === photos.length - 1}
                 onClick={() => {
-                  move(index, index + 1);
+                  move(photo, index, index + 1);
                 }}
               >
                 <svg
@@ -191,6 +226,17 @@ export function GalleryField() {
           </li>
         )}
       </ul>
+      <p className={styles['visuallyHidden']} role="status">
+        {moved}
+      </p>
+      {removed && (
+        <p className={styles['galleryUndo']} role="status">
+          Photo removed.
+          <button ref={undo} type="button" className={styles['textButton']} onClick={restore}>
+            Undo
+          </button>
+        </p>
+      )}
       {errors.map((message) => (
         <p key={message} className={styles['error']} role="alert">
           {message}

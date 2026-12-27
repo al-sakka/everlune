@@ -19,6 +19,7 @@ import { GalleryField } from './GalleryField';
 import { PhotoField } from './PhotoField';
 import { photoUrl } from './photos';
 import { fieldId, getIn, useEditor } from './state';
+import { PortraitStatus } from './PortraitStatus';
 import styles from './Editor.module.css';
 
 const newId = () => Math.random().toString(36).slice(2, 10);
@@ -380,6 +381,7 @@ export function StoryStep() {
           Clear, front-facing photos work best: one child per photo, face visible. They stay private
           and are used only to create your portrait, which we paint when you publish.
         </p>
+        <PortraitStatus />
         {portrait && (
           <figure className={styles['portraitResult']}>
             {/* eslint-disable-next-line @next/next/no-img-element -- uploaded media, sized by the record */}

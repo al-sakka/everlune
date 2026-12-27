@@ -5,9 +5,8 @@ import styles from '@/components/editor/Editor.module.css';
 import checkout from '@/components/checkout/Checkout.module.css';
 import { Checkout } from '@/components/checkout/Checkout';
 import { Progress } from '@/components/checkout/Progress';
-import { AccountLink } from '@/components/checkout/AccountLink';
 import { StudioHeader } from '@/components/checkout/StudioHeader';
-import { SignOut } from '@/components/SignOut';
+import { AccountMenu } from '@/components/AccountMenu';
 import { Track } from '@/components/Track';
 import { ORDER_AMOUNT, ORDER_CURRENCY } from '@/lib/server/payments';
 import { currentUser } from '@/lib/server/request';
@@ -35,11 +34,7 @@ export default async function CheckoutPage({
   return (
     <div className={styles['studio']}>
       <StudioHeader>
-        <AccountLink />
-        <SignOut
-          buttonClassName={`${styles['account']} ${styles['accountIcon']}`}
-          labelClassName={styles['accountLabel']}
-        />
+        <AccountMenu />
       </StudioHeader>
       <main className={`${styles['welcome']} ${checkout['page']}`}>
         <Track step="checkout" />

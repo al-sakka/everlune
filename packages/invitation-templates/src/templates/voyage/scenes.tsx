@@ -209,7 +209,7 @@ function Couple({ context, sections, scene }: WorldSceneProps) {
           <Divider className={styles.ornament} />
         </Layer>
         {partners.map(({ person, profile, letter }, index) => (
-          <div key={person.fullName} className={styles.group}>
+          <div key={index} className={styles.group}>
             <Layer scene={scene} id={`photo-${String(index + 1)}`}>
               <Photo
                 image={profile.photo}
@@ -465,8 +465,8 @@ function Schedule({ sections, scene }: WorldSceneProps) {
         {pages.map((items, index) => (
           <Layer key={index} scene={scene} id="items" beat={index}>
             <ol className={styles.schedule} start={index * SCHEDULE_PAGE + 1}>
-              {items.map((item) => (
-                <li key={`${item.time}-${item.title}`} className={styles.scheduleItem}>
+              {items.map((item, index) => (
+                <li key={index} className={styles.scheduleItem}>
                   <time className={styles.scheduleTime} dateTime={item.time}>
                     {item.timeLabel}
                   </time>
@@ -508,7 +508,7 @@ function Gallery({ sections, scene }: WorldSceneProps) {
           {images.map((image, index) => {
             const at = galleryWindow(index, images.length);
             return (
-              <li key={image.src} className={styles.group}>
+              <li key={index} className={styles.group}>
                 <Layer scene={scene} id={at.id} beat={at.beat} of={at.of}>
                   <Photo
                     image={image}

@@ -117,13 +117,15 @@ export const draftSchema = z.strictObject({
   }),
   /**
    * Childhood photos for the AI portrait that opens the story. The photos are private and never
-   * published; `portrait` is the generated photo, written only by the server when publishing.
+   * published; `portrait` is the generated photo; it and `awaited` are written only by the server.
    */
   childhood: z.strictObject({
     bride: photoSchema.optional(),
     groom: photoSchema.optional(),
     consent: z.boolean().catch(false),
     portrait: portraitSchema.optional(),
+    /** The photos (portraitSource) a published invitation still waits for a portrait of. */
+    awaited: z.string().max(420).optional(),
   }),
   details: z.strictObject({ dressCode: str(240), notes: str(1200) }),
   schedule: z
@@ -205,6 +207,12 @@ export const currentPortrait = (draft: Draft): DraftPortrait | undefined => {
   const { portrait, consent } = draft.childhood;
   return portrait && consent && portrait.source === portraitSource(draft) ? portrait : undefined;
 };
+
+/** Whether the published invitation is still waiting for its portrait. */
+export const awaitsPortrait = (draft: Draft): boolean =>
+  draft.childhood.consent &&
+  draft.childhood.awaited === portraitSource(draft) &&
+  !currentPortrait(draft);
 
 /** Every media key a draft references, including private childhood photos. */
 export const draftMediaKeys = (draft: Draft): { public: string[]; private: string[] } => {

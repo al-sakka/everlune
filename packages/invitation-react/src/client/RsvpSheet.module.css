@@ -246,6 +246,7 @@ textarea.input {
 
 .resultTitle {
   margin: 0;
+  outline: none;
   font-family: var(--el-font-accent);
   font-size: 2rem;
   font-weight: 400;

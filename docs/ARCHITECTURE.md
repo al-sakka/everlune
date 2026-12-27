@@ -304,7 +304,9 @@ presets that fail are rejected at registration.
   `to-invitation.ts` turns into a validated invitation document for the chosen design (light or
   dark). Publishing makes it live at `/i/<slug>` without waiting for any AI. The editor then asks
   `/api/portrait` for the AI childhood portrait (`portrait.ts`, Cloudflare Workers AI), made from
-  the two private childhood photos, which joins the published invitation when it is ready.
+  the two private childhood photos, which joins the published invitation when it is ready. The
+  draft remembers that it is awaited (`childhood.awaited`), so a visit that ends early is finished
+  by the next one.
 - **Guests** (`rsvps.ts`, `rsvp-endpoint.ts`): replies from the RSVP sheet, shown in the couple's
   guest list at `/account/guests/[id]` with totals, search, filters and a CSV export.
 - **Gift ideas** (`gift-endpoint.ts`, `lib/ai/gift-ideas.ts`): a couple who offers them picks what

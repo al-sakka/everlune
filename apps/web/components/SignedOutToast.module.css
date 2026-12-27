@@ -1,8 +1,8 @@
-/* Drops from under the header, near the button that was pressed, and clear of the calls to
-   action at the foot of the page. */
+/* Over the header, near the button that was pressed: clear of the page's own words and of the
+   calls to action at its foot. */
 .toast {
   position: fixed;
-  inset: 4.75rem 0 auto;
+  inset: 0.6rem 0 auto;
   z-index: 60;
   display: flex;
   align-items: center;
@@ -24,6 +24,15 @@
   box-shadow: 0 10px 30px rgb(0 0 0 / 0.22);
   pointer-events: none;
   animation: visit 5.5s linear both;
+}
+
+.said {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .moon {

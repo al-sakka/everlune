@@ -58,9 +58,12 @@
 }
 
 .close {
-  position: absolute;
+  /* Stays in the corner while a long sheet scrolls; its margins keep it out of the layout. */
+  position: sticky;
+  z-index: 1;
   inset-block-start: 0.75rem;
-  inset-inline-end: 0.75rem;
+  margin-block: -0.5rem -2.25rem;
+  margin-inline: auto -0.5rem;
   display: grid;
   place-items: center;
   inline-size: 2.75rem;
@@ -69,7 +72,7 @@
   border: 0;
   border-radius: 50%;
   color: var(--el-color-text);
-  background: color-mix(in oklab, var(--el-color-text) 8%, transparent);
+  background: color-mix(in oklab, var(--el-color-text) 8%, var(--el-color-surface));
   cursor: pointer;
 }
 
@@ -95,6 +98,7 @@
 
 .title {
   margin: 0.35rem 0 0;
+  outline: none;
   font-family: var(--el-font-accent);
   font-size: 2.1rem;
   font-weight: 400;
@@ -178,7 +182,8 @@
 
   .close {
     inset-block-start: 1rem;
-    inset-inline-end: 1rem;
+    margin-block: -1rem -1.75rem;
+    margin-inline-end: -1rem;
   }
 }
 

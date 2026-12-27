@@ -180,8 +180,10 @@ export const paintPublished = async (
     // Read again: the couple may have changed things while the portrait was being made.
     const draft = readDraft((await getInvitation(db, id))?.draft ?? record.draft);
     draft.childhood.portrait = outcome.portrait;
+    const waited = draft.childhood.awaited !== undefined;
+    delete draft.childhood.awaited;
     if (!currentPortrait(draft)) return { result: { status: 'none' } };
-    if (outcome.created) await saveDraft(db, id, draft, Date.now());
+    if (outcome.created || waited) await saveDraft(db, id, draft, Date.now());
     await addToPublished(db, id, (document) => withPortrait(document, outcome.portrait));
     return { result: { status: 'ready', portrait: outcome.portrait }, slug: record.slug };
   } finally {

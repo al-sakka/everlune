@@ -41,7 +41,17 @@ export default function GlobalNotFound() {
           <p style={{ margin: 0 }}>
             {/* A plain link keeps this page JavaScript-free; client navigation adds nothing here. */}
             {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-            <a href="/" style={{ color: 'var(--site-accent)', textUnderlineOffset: '0.2em' }}>
+            <a
+              href="/"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                minBlockSize: '2.75rem',
+                paddingInline: '0.75rem',
+                color: 'var(--site-accent)',
+                textUnderlineOffset: '0.2em',
+              }}
+            >
               Go to Everlune
             </a>
           </p>

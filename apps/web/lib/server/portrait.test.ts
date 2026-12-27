@@ -2,7 +2,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import type { Invitation } from '@everlune/invitation-core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { type Draft, emptyDraft, readDraft } from '../editor/draft';
+import { type Draft, awaitsPortrait, emptyDraft, portraitSource, readDraft } from '../editor/draft';
 import { toInvitation } from '../editor/to-invitation';
 import { signInWithProvider } from './auth';
 import { randomId } from './crypto';
@@ -59,6 +59,8 @@ const setup = async () => {
     draft.childhood[who] = { key, width: 1, height: 1 };
   }
   draft.childhood.consent = true;
+  // As publishing leaves it.
+  draft.childhood.awaited = portraitSource(draft);
   draft.bride.fullName = 'Layla Haddad';
   draft.groom.fullName = 'Omar Nasser';
   draft.story.paragraphs = ['We met in Cairo.'];
@@ -99,6 +101,7 @@ describe('the portrait of a published invitation', () => {
     const saved = readDraft((await getInvitation(db, id))?.draft);
     expect(saved.story.title).toBe('Unpublished');
     expect(saved.childhood.portrait).toBeDefined();
+    expect(saved.childhood.awaited).toBeUndefined();
   });
 
   it('is painted once at a time, and can be tried again after a failure', async () => {
@@ -114,6 +117,10 @@ describe('the portrait of a published invitation', () => {
     const second = await setup();
     paint.mockRejectedValueOnce(new Error('busy'));
     expect((await paintPublished(second.platform, second.id, 0)).result.status).toBe('failed');
+    // Still wanted: the next visit to the editor asks again.
+    expect(awaitsPortrait(readDraft((await getInvitation(second.db, second.id))?.draft))).toBe(
+      true,
+    );
     expect((await paintPublished(second.platform, second.id, 1)).result.status).toBe('ready');
     errors.mockRestore();
   });

@@ -1,20 +1,10 @@
 import Link from 'next/link';
 import styles from '@/components/editor/Editor.module.css';
 
-/** The studio header's way to the customer's invitations: only the icon on phones. */
-export function AccountLink({
-  label = 'My invitations',
-  title,
-}: {
-  readonly label?: string;
-  readonly title?: string;
-}) {
+/** For a visitor who is signed out: only the icon on phones. */
+export function SignInLink() {
   return (
-    <Link
-      href="/account"
-      className={`${styles['account']} ${styles['accountIcon']}`}
-      title={title ?? label}
-    >
+    <Link href="/account" className={`${styles['account']} ${styles['accountIcon']}`}>
       <svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16">
         <circle cx="10" cy="7" r="3.2" fill="none" stroke="currentColor" strokeWidth="1.5" />
         <path
@@ -25,7 +15,7 @@ export function AccountLink({
           strokeLinecap="round"
         />
       </svg>
-      <span className={styles['accountLabel']}>{label}</span>
+      <span className={styles['accountLabel']}>Sign in</span>
     </Link>
   );
 }

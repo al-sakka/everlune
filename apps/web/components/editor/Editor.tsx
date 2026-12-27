@@ -1,13 +1,11 @@
 'use client';
 
-import Link from 'next/link';
 import { type JSX, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { Draft } from '@/lib/editor/draft';
 import { STEPS, type StepId, stepOfField } from '@/lib/editor/steps';
 import { coupleNames } from '@/lib/editor/to-invitation';
-import { AccountLink } from '../checkout/AccountLink';
+import { AccountMenu } from '../AccountMenu';
 import { AlertIcon, CheckIcon } from '../icons';
-import { SignOut } from '../SignOut';
 import { ReviewStep } from './ReviewStep';
 import { EditorProvider, fieldId, type SaveStatus, useEditor } from './state';
 import {
@@ -20,6 +18,7 @@ import {
   RsvpStep,
   StoryStep,
 } from './steps';
+import { Brand } from '@/components/Brand';
 import styles from './Editor.module.css';
 
 interface EditorProps {
@@ -27,11 +26,13 @@ interface EditorProps {
   readonly initial: Draft;
   readonly email: string;
   readonly publishedSlug: string | null;
+  /** Published while its childhood portrait was still to be painted. */
+  readonly awaitsPortrait: boolean;
 }
 
 export function Editor(props: EditorProps) {
   return (
-    <EditorProvider id={props.id} initial={props.initial}>
+    <EditorProvider id={props.id} initial={props.initial} awaitsPortrait={props.awaitsPortrait}>
       <EditorShell {...props} />
     </EditorProvider>
   );
@@ -165,20 +166,10 @@ function EditorShell({ email, publishedSlug }: EditorProps) {
   return (
     <div className={styles['studio']}>
       <header className={styles['header']}>
-        <Link href="/" className={styles['brand']} aria-label="Everlune home">
-          <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20">
-            <path d="M15.5 3.5a8.5 8.5 0 1 0 5 15.4A9.5 9.5 0 0 1 15.5 3.5Z" fill="currentColor" />
-          </svg>
-          <span className={styles['brandText']}>Everlune</span>
-        </Link>
+        <Brand />
         <span className={styles['headerTitle']}>{names || 'Your invitation'}</span>
         <SaveIndicator status={status} />
-        <AccountLink title={email} />
-        <SignOut
-          buttonClassName={`${styles['account']} ${styles['accountIcon']}`}
-          labelClassName={styles['accountLabel']}
-          before={flush}
-        />
+        <AccountMenu email={email} before={flush} />
       </header>
 
       <div className={styles['layout']}>

@@ -10,6 +10,7 @@ import {
   type Draft,
   draftMediaKeys,
   draftSchema,
+  portraitSource,
   readDraft,
 } from '@/lib/editor/draft';
 import { giftAiFromEnv, suggestGifts } from '@/lib/ai/gift-ideas';
@@ -82,11 +83,13 @@ export async function saveDraftAction(id: string, input: unknown): Promise<SaveR
   if (!access) return { ok: false, reason: 'forbidden' };
   const parsed = draftSchema.safeParse(input);
   if (!parsed.success) return { ok: false, reason: 'invalid' };
-  // The generated portrait belongs to the server: keep the stored one, whatever the editor sent.
-  const stored = readDraft(access.invitation.draft).childhood.portrait;
+  // The generated portrait belongs to the server: keep what is stored, whatever the editor sent.
+  const stored = readDraft(access.invitation.draft).childhood;
   const childhood = { ...parsed.data.childhood };
   delete childhood.portrait;
-  if (stored) childhood.portrait = stored;
+  delete childhood.awaited;
+  if (stored.portrait) childhood.portrait = stored.portrait;
+  if (stored.awaited) childhood.awaited = stored.awaited;
   parsed.data.childhood = childhood;
   const keys = draftMediaKeys(parsed.data);
   if ([...keys.public, ...keys.private].some((key) => !key.startsWith(`inv/${id}/`))) {
@@ -221,8 +224,22 @@ export async function publishAction(
     return { ok: false, reason: 'error', message: 'Something went wrong. Please try again.' };
   }
 
+  // Remembered until it is painted, so the editor can carry on if this visit ends first.
+  const stored = readDraft(access.invitation.draft);
+  const awaited = portrait.status === 'pending' ? portraitSource(stored) : undefined;
+  const remember = async () => {
+    if (stored.childhood.awaited === awaited) return;
+    delete stored.childhood.awaited;
+    if (awaited) stored.childhood.awaited = awaited;
+    await saveDraft(db, id, stored, Date.now()).catch((error: unknown) => {
+      console.error('[everlune] awaited portrait not remembered', id, error);
+    });
+  };
   try {
-    await publishInvitation(db, { id, slug, document: invitation, now: Date.now() });
+    await Promise.all([
+      publishInvitation(db, { id, slug, document: invitation, now: Date.now() }),
+      remember(),
+    ]);
   } catch {
     return { ok: false, reason: 'slug', message: SLUG_MESSAGES.taken };
   }
@@ -231,7 +248,7 @@ export async function publishAction(
   const keep = new Set([
     ...draftMediaKeys(draft).public,
     ...(ready ? [painted.key] : []),
-    ...draftMediaKeys(readDraft(access.invitation.draft)).private,
+    ...draftMediaKeys(stored).private,
   ]);
   const unused = [...uploads.keys()].filter((key) => !keep.has(key));
   const ai = giftAiFromEnv();

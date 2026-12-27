@@ -68,41 +68,19 @@
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  min-block-size: 3.25rem;
-  padding: 0.5rem clamp(1rem, 4vw, 2.5rem);
+  /* As tall as the studio's, so the logo stays put from page to page. */
+  box-sizing: border-box;
+  block-size: 3.75rem;
+  padding-inline: clamp(1rem, 4vw, 2.5rem);
   background: color-mix(in srgb, var(--site-pearl) 90%, transparent);
   backdrop-filter: saturate(180%) blur(20px);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
   border-block-end: 1px solid var(--gold-line);
 }
 
-.brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  min-block-size: 2.75rem;
-  font-family: var(--display);
-  font-size: 1.25rem;
-  font-weight: 400;
-  letter-spacing: -0.01em;
-  text-decoration: none;
-  color: var(--text);
-}
-
-/* A crescent moon before the name. */
-.brand::before {
-  content: '';
-  inline-size: 0.85rem;
-  block-size: 0.85rem;
-  border-radius: 50%;
-  box-shadow: inset -0.24rem 0.1rem 0 0 var(--brand);
-  rotate: -20deg;
-}
-
 .nav {
   display: none;
   gap: 1.75rem;
-  margin-inline-start: auto;
   font-size: 0.8125rem;
 }
 
@@ -142,46 +120,13 @@
   background: var(--accent-hover);
 }
 
-/* Signed-in visitors only. On phones, an icon beside the call to action. */
-.signOut {
+/* Signed-in visitors only. It arrives a moment after the page, in empty space: nothing moves. */
+.account {
   margin-inline-start: auto;
 }
 
-.signOut + .headerCta {
+.account + .headerCta {
   margin-inline-start: 0;
-}
-
-.signOutButton {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.4rem;
-  min-inline-size: 2.75rem;
-  min-block-size: 2.75rem;
-  padding: 0;
-  border: 0;
-  font: inherit;
-  font-size: 0.8125rem;
-  white-space: nowrap;
-  color: color-mix(in srgb, var(--text) 80%, transparent);
-  background: none;
-  cursor: pointer;
-  transition: color 150ms ease;
-}
-
-.signOutButton:hover {
-  color: var(--text);
-}
-
-@media (max-width: 51.99rem) {
-  .signOutLabel {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
 }
 
 @media (min-width: 52rem) {
@@ -191,11 +136,6 @@
 
   .nav {
     display: flex;
-  }
-
-  .signOut,
-  .headerCta {
-    margin-inline-start: 0;
   }
 }
 

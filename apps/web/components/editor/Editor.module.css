@@ -3,7 +3,8 @@
  * moonlight palette (app/brand.css) with calm, roomy forms: one column of white cards on pearl,
  * large touch targets, a bordeaux focus ring and errors in a clear red.
  */
-.studio {
+.studio,
+.palette {
   /* `--ink` is the colour on accent fills (and the lightest surface), `--cream` the text. */
   --ink: var(--site-white);
   --ink-2: var(--site-mist);
@@ -26,7 +27,9 @@
   --sans: var(--site-sans);
   --radius: 14px;
   --header: 3.75rem;
+}
 
+.studio {
   position: relative;
   isolation: isolate;
   min-block-size: 100svh;
@@ -44,7 +47,9 @@
 /* Sizes include padding and borders, so full-width fields stay inside their cards. */
 .studio *,
 .studio *::before,
-.studio *::after {
+.studio *::after,
+.palette,
+.palette * {
   box-sizing: border-box;
 }
 
@@ -59,7 +64,8 @@
   scroll-margin-block: calc(var(--header) + 5rem) 6rem;
 }
 
-.studio :focus-visible:not([tabindex='-1']) {
+.studio :focus-visible:not([tabindex='-1']),
+.palette :focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 3px;
 }
@@ -82,28 +88,11 @@
   align-items: center;
   gap: 0.75rem;
   block-size: var(--header);
-  padding-inline: clamp(1rem, 3vw, 2rem);
+  padding-inline: clamp(1rem, 4vw, 2.5rem);
   background: color-mix(in srgb, var(--site-pearl) 94%, transparent);
   backdrop-filter: saturate(180%) blur(20px);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
   border-block-end: 1px solid var(--hairline);
-}
-
-.brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  min-block-size: 2.75rem;
-  font-family: var(--serif);
-  font-size: 1.2rem;
-  font-weight: 400;
-  letter-spacing: -0.01em;
-  color: var(--cream);
-  text-decoration: none;
-}
-
-.brand svg {
-  color: var(--site-champagne);
 }
 
 .headerTitle {
@@ -1191,7 +1180,8 @@
   background: linear-gradient(transparent, rgb(0 0 0 / 0.6));
 }
 
-.galleryTools button {
+.galleryTools button,
+.galleryRemove {
   display: grid;
   place-items: center;
   inline-size: 2.75rem;
@@ -1201,6 +1191,20 @@
   color: #fff;
   background: rgb(0 0 0 / 0.5);
   cursor: pointer;
+}
+
+.galleryRemove {
+  position: absolute;
+  inset-block-start: 0.25rem;
+  inset-inline-end: 0.25rem;
+}
+
+.galleryUndo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 0.9rem;
 }
 
 .galleryTools button:disabled {
@@ -1423,11 +1427,114 @@
 }
 
 /* ---------------------------------------------------------- the childhood portrait */
+.portraitStatus,
+.moment {
+  outline: none;
+}
+
+.portraitStatus:empty,
+.moment:empty,
+/* The night has a moon of its own. */
+.published:has(.night) > .moon {
+  display: none;
+}
+
 .portraitPending {
-  max-inline-size: 34rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
   margin: 0;
-  font-size: 0.9rem;
+  font-size: 0.9375rem;
+}
+
+.smallMoon {
+  flex: none;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  border-radius: 50%;
+  background: var(--site-moon);
+  box-shadow: 0 0.1rem 0.75rem color-mix(in srgb, var(--site-accent) 45%, transparent);
+  animation: moonlight 2.4s ease-in-out infinite;
+}
+
+.moment {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 0.75rem;
+  inline-size: 100%;
+}
+
+/* A clear night, the shape of the portrait it is waiting for. */
+.night {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: min(100%, 20rem);
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background:
+    radial-gradient(circle at 18% 24%, #fff 0 1px, transparent 1.5px),
+    radial-gradient(circle at 80% 18%, var(--site-champagne-light) 0 1.2px, transparent 1.8px),
+    radial-gradient(circle at 88% 58%, #fff 0 0.8px, transparent 1.4px),
+    radial-gradient(circle at 30% 78%, var(--site-champagne-light) 0 0.9px, transparent 1.5px),
+    radial-gradient(circle at 66% 84%, #fff 0 1px, transparent 1.5px),
+    radial-gradient(circle at 10% 60%, #fff 0 0.7px, transparent 1.3px),
+    radial-gradient(circle at 50% 50%, #5b2647, transparent 62%), var(--site-night);
+}
+
+.nightMoon {
+  inline-size: 28%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--site-moon);
+  box-shadow: 0 0.25rem 2.5rem color-mix(in srgb, var(--site-champagne-light) 55%, transparent);
+  animation: moonlight 2.4s ease-in-out infinite;
+}
+
+/* The portrait opens out of the moon. */
+.night img {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  opacity: 0;
+}
+
+.night img[data-loaded] {
+  opacity: 1;
+  animation: moonrise 1.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.momentText {
+  max-inline-size: 30rem;
+  margin: 0;
+  font-size: 0.9375rem;
+  text-wrap: pretty;
   color: var(--muted);
+}
+
+@keyframes moonlight {
+  50% {
+    filter: brightness(1.06);
+    box-shadow:
+      0 0.25rem 1.5rem color-mix(in srgb, var(--site-champagne-light) 90%, transparent),
+      0 0.5rem 5rem color-mix(in srgb, var(--site-champagne) 70%, transparent);
+  }
+}
+
+@keyframes moonrise {
+  from {
+    clip-path: circle(18.5% at 50% 50%);
+    filter: brightness(1.8) saturate(0.4);
+  }
+
+  to {
+    clip-path: circle(80% at 50% 50%);
+    filter: none;
+  }
 }
 
 .portraitResult {
@@ -1740,8 +1847,11 @@
 }
 
 @media (width < 520px) {
-  /* The name gives way to the editor's title; pages without one keep it. */
-  .header:has(.headerTitle:not(:empty)) .brandText,
+  /* The link to share stays on the first screen. */
+  .night {
+    inline-size: min(100%, 14rem);
+  }
+
   .accountLabel {
     position: absolute;
     inline-size: 1px;
@@ -1751,11 +1861,18 @@
     white-space: nowrap;
   }
 
-  /* The moon alone: still a full-size target, and still on the page's edge. */
-  .header:has(.headerTitle:not(:empty)) .brand {
-    justify-content: center;
-    inline-size: 2.75rem;
-    margin-inline: -0.75rem;
+  /* The logo stays whole, as on every page: the couple's names are on the steps below. */
+  .headerTitle:not(:empty) {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .save {
+    margin-inline-start: auto;
+    line-height: 1.25;
   }
 
   .accountIcon {
@@ -1785,7 +1902,10 @@
 @media (prefers-reduced-motion: reduce) {
   .stepBody,
   .saveDot,
-  .spinner {
+  .spinner,
+  .smallMoon,
+  .nightMoon,
+  .night img[data-loaded] {
     animation: none;
   }
 }

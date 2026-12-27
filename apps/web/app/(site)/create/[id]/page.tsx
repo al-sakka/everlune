@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 import { Editor } from '@/components/editor/Editor';
-import { readDraft } from '@/lib/editor/draft';
+import { awaitsPortrait, readDraft } from '@/lib/editor/draft';
 import { getInvitation } from '@/lib/server/invitations';
 import { getPlatform } from '@/lib/server/platform';
 import { currentUser, editableInvitation } from '@/lib/server/request';
@@ -26,11 +26,13 @@ export default async function EditInvitationPage({ params }: { params: Promise<{
     if (invitation?.ownerId === user.id) redirect('/checkout');
     notFound();
   }
+  const draft = readDraft(access.invitation.draft);
   return (
     <Editor
       id={id}
-      initial={readDraft(access.invitation.draft)}
+      initial={draft}
       email={access.user.email}
+      awaitsPortrait={access.invitation.publishedAt !== null && awaitsPortrait(draft)}
       publishedSlug={access.invitation.publishedAt ? access.invitation.slug : null}
     />
   );

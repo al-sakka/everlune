@@ -14,6 +14,8 @@ export const GIFT_SHEET_KEYS = [
   'thinking',
   'ideas',
   'more',
+  'finished',
+  'done',
   'find',
   'note',
   'close',
