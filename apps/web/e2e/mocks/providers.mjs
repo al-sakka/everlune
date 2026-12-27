@@ -108,11 +108,21 @@ createServer(async (request, response) => {
       return json(response, 201, intention);
     }
 
+    // Workers AI, for the childhood portrait: a 1×1 picture, after long enough to be waited for.
+    if (request.method === 'POST' && /^\/workers-ai\/.*\/flux/.test(url.pathname)) {
+      request.resume();
+      await new Promise((resolve) => setTimeout(resolve, 2500));
+      const image =
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+      return json(response, 200, { success: true, result: { image } });
+    }
+
     // Workers AI, for gift ideas: names that say what was asked, so tests can check it.
     if (request.method === 'POST' && url.pathname.startsWith('/workers-ai/accounts/')) {
       const { messages } = JSON.parse(await readBody(request));
       const { loves, alreadySeen } = JSON.parse(messages.at(-1).content);
-      const gifts = Array.from({ length: 5 }, (_, i) => ({
+      const count = Number(/exactly (\d+)/.exec(messages[0].content)?.[1]);
+      const gifts = Array.from({ length: count }, (_, i) => ({
         name: `${loves[0]} gift ${alreadySeen.length + i + 1}`,
         reason: 'Chosen from what they love.',
       }));

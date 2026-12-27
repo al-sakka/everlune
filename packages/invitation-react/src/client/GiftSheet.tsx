@@ -3,6 +3,7 @@
 import type {
   GiftBudget,
   GiftIdea,
+  GiftLists,
   GiftRecipient,
   GiftRefusal,
   GiftResponse,
@@ -23,6 +24,9 @@ export const GIFT_SHEET_CHOICES = {
   seen: 20,
 } as const;
 
+/** Ideas shown at a time, from a list written ahead. */
+const SHOWN = 5;
+
 /** The AI answers in about five seconds: long after that, say so instead of waiting forever. */
 const TIMEOUT_MS = 35_000;
 
@@ -33,6 +37,8 @@ export interface GiftNames {
 
 interface GiftSheetProps {
   readonly endpoint: string;
+  /** The ideas written ahead, already on their way when the sheet opens. */
+  readonly lists: Promise<GiftLists>;
   readonly labels: GiftSheetLabels;
   readonly names: GiftNames;
   readonly host: HTMLElement;
@@ -43,13 +49,15 @@ const searchUrl = (name: string) =>
   `https://www.google.com/search?${new URLSearchParams({ q: name }).toString()}`;
 
 /** Asks who the gift is for and how big it should be, then shows a short list of ideas. */
-export function GiftSheet({ endpoint, labels, names, host, onClose }: GiftSheetProps) {
+export function GiftSheet({ endpoint, lists, labels, names, host, onClose }: GiftSheetProps) {
   const id = useId();
   const [recipient, setRecipient] = useState<GiftRecipient>('both');
   const [budget, setBudget] = useState<GiftBudget>('medium');
   const [ideas, setIdeas] = useState<readonly GiftIdea[]>([]);
   // Every idea shown for the current answers, so "different ideas" never repeats one.
   const [seen, setSeen] = useState<readonly string[]>([]);
+  /** Every idea written ahead for these answers has been shown. */
+  const [finished, setFinished] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<GiftRefusal | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -62,12 +70,23 @@ export function GiftSheet({ endpoint, labels, names, host, onClose }: GiftSheetP
   const startOver = () => {
     setIdeas([]);
     setSeen([]);
+    setFinished(false);
     setProblem(null);
   };
 
   const suggest = async () => {
     setBusy(true);
     setProblem(null);
+    const written = (await lists)[recipient]?.[budget];
+    if (written) {
+      const left = written.filter((idea) => !seen.includes(idea.name));
+      const next = left.slice(0, SHOWN);
+      setBusy(false);
+      setIdeas(next);
+      setSeen([...seen, ...next.map((idea) => idea.name)]);
+      setFinished(left.length <= SHOWN);
+      return;
+    }
     let result: GiftResponse;
     try {
       const response = await fetch(endpoint, {
@@ -176,14 +195,16 @@ export function GiftSheet({ endpoint, labels, names, host, onClose }: GiftSheetP
         <p className={sheetStyles['problem']} role="alert">
           {problem ? problems[problem] : ''}
         </p>
-        <button
-          type="submit"
-          className={sheetStyles['primary']}
-          disabled={busy}
-          aria-busy={busy || undefined}
-        >
-          {busy ? labels.thinking : ideas.length > 0 ? labels.more : labels.submit}
-        </button>
+        {!finished && (
+          <button
+            type="submit"
+            className={sheetStyles['primary']}
+            disabled={busy}
+            aria-busy={busy || undefined}
+          >
+            {busy ? labels.thinking : ideas.length > 0 ? labels.more : labels.submit}
+          </button>
+        )}
         {ideas.length > 0 && <p className={styles['note']}>{labels.note}</p>}
       </form>
     </SheetDialog>

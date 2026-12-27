@@ -1,17 +1,12 @@
 'use client';
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import {
-  checkSlugAction,
-  type PortraitResult,
-  publishAction,
-  suggestSlugAction,
-} from '@/app/(site)/create/actions';
-import { currentPortrait } from '@/lib/editor/draft';
+import { checkSlugAction, publishAction, suggestSlugAction } from '@/app/(site)/create/actions';
 import { type StepId, STEPS } from '@/lib/editor/steps';
 import { slugFromNames } from '@/lib/editor/slug';
 import { coupleNames, displayNameOf } from '@/lib/editor/to-invitation';
 import { errorsByStep, localDate } from '@/lib/editor/validate';
+import type { PortraitResult } from '@/lib/server/portrait';
 import { templateInfo } from '@/lib/showcase-templates';
 import { AlertIcon, CheckIcon } from '../icons';
 import { Card } from './fields';
@@ -47,15 +42,6 @@ export function ReviewStep({ email, publishedSlug, goTo }: ReviewProps) {
   const [problem, setProblem] = useState<string | null>(null);
   const [live, setLive] = useState<string | null>(null);
   const [portrait, setPortrait] = useState<PortraitResult | null>(null);
-  // Publishing also paints the couple as children when both photos and consent are in and
-  // there is no portrait yet for these photos: that takes a while, so it gets its own screen.
-  const willPaint = Boolean(
-    draft.childhood.bride &&
-    draft.childhood.groom &&
-    draft.childhood.consent &&
-    !currentPortrait(draft),
-  );
-  const [painting, setPainting] = useState(false);
   const origin = useSyncExternalStore(
     noSubscribe,
     () => window.location.origin,
@@ -118,6 +104,39 @@ export function ReviewStep({ email, publishedSlug, goTo }: ReviewProps) {
     };
   }, [id, slug, slugState.kind, publishedSlug]);
 
+  // The portrait is painted after the invitation is live, and joins it there by itself.
+  const paint = async () => {
+    setPortrait({ status: 'pending' });
+    let outcome: PortraitResult;
+    try {
+      const ask = async () => {
+        const response = await fetch('/api/portrait', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id }),
+        });
+        if (!response.ok) throw new Error(String(response.status));
+        return (await response.json()) as PortraitResult;
+      };
+      outcome = await ask();
+      // Already being painted, from publishing a moment ago: ask until that one is done.
+      for (let tries = 0; outcome.status === 'pending' && tries < 20; tries += 1) {
+        await new Promise((resolve) => setTimeout(resolve, 5000));
+        outcome = await ask();
+      }
+      if (outcome.status === 'pending') throw new Error('Still painting');
+    } catch {
+      outcome = { status: 'failed', message: 'We lost the connection while painting it.' };
+    }
+    if (outcome.status === 'ready') {
+      const { portrait: painted } = outcome;
+      replace((next) => {
+        next.childhood.portrait = painted;
+      });
+    }
+    setPortrait(outcome);
+  };
+
   const publish = async () => {
     setProblem(null);
     revealAll();
@@ -127,7 +146,6 @@ export function ReviewStep({ email, publishedSlug, goTo }: ReviewProps) {
       return;
     }
     setPublishing(true);
-    setPainting(willPaint);
     try {
       if (!(await flush())) {
         setProblem('We could not save your latest changes. Check your connection and try again.');
@@ -135,13 +153,8 @@ export function ReviewStep({ email, publishedSlug, goTo }: ReviewProps) {
       }
       const result = await publishAction(id, slug.replace(/^-|-$/g, ''), localDate());
       if (result.ok) {
-        const outcome = result.portrait;
-        if (outcome.status === 'ready') {
-          replace((next) => {
-            next.childhood.portrait = outcome.portrait;
-          });
-        }
-        setPortrait(outcome);
+        setPortrait(result.portrait);
+        if (result.portrait.status === 'pending') void paint();
         setLive(result.url);
         return;
       }
@@ -153,11 +166,8 @@ export function ReviewStep({ email, publishedSlug, goTo }: ReviewProps) {
       setProblem('Something went wrong. Check your connection and try again.');
     } finally {
       setPublishing(false);
-      setPainting(false);
     }
   };
-
-  if (painting) return <Creating names={coupleNames(draft)} />;
 
   if (live) {
     return (
@@ -166,8 +176,7 @@ export function ReviewStep({ email, publishedSlug, goTo }: ReviewProps) {
         names={coupleNames(draft)}
         guestsHref={draft.rsvp.method === 'form' ? `/account/guests/${id}` : null}
         portrait={portrait}
-        retrying={publishing}
-        onRetry={() => void publish()}
+        onRetry={() => void paint()}
         onKeepEditing={() => {
           setLive(null);
         }}
@@ -331,69 +340,11 @@ export function ReviewStep({ email, publishedSlug, goTo }: ReviewProps) {
   );
 }
 
-const PAINTING_STAGES = [
-  'Saving your details',
-  'Painting the two of you as children',
-  'Adding it to your story',
-] as const;
-
-/** Shown while publishing creates the childhood portrait (usually 15–40 seconds). */
-function Creating({ names }: { names: string }) {
-  const [stage, setStage] = useState(0);
-  const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' });
-    heading.current?.focus({ preventScroll: true });
-    const timers = [
-      setTimeout(() => {
-        setStage(1);
-      }, 1200),
-      setTimeout(() => {
-        setStage(2);
-      }, 30_000),
-    ];
-    return () => {
-      timers.forEach(clearTimeout);
-    };
-  }, []);
-  return (
-    <section className={styles['creating']} aria-labelledby="creating-title" aria-busy="true">
-      <div className={styles['creatingMoon']} aria-hidden="true" />
-      <h2 id="creating-title" ref={heading} tabIndex={-1} className={styles['publishedTitle']}>
-        Creating your invitation
-      </h2>
-      <p className={styles['lead']}>
-        {names ? `${names}, we` : 'We'} are painting the two of you as children from your childhood
-        photos. This usually takes under a minute; please keep this page open.
-      </p>
-      <ol className={styles['stages']}>
-        {PAINTING_STAGES.map((text, index) => (
-          <li
-            key={text}
-            data-state={index < stage ? 'done' : index === stage ? 'active' : 'waiting'}
-            aria-current={index === stage ? 'step' : undefined}
-          >
-            <span className={styles['stageIcon']} aria-hidden="true">
-              {index < stage && <CheckIcon />}
-            </span>
-            {text}
-          </li>
-        ))}
-      </ol>
-      <div className={styles['creatingBar']} aria-hidden="true" />
-      <p className={styles['visuallyHidden']} aria-live="polite">
-        {PAINTING_STAGES[stage]}
-      </p>
-    </section>
-  );
-}
-
 function Published({
   url,
   names,
   guestsHref,
   portrait,
-  retrying,
   onRetry,
   onKeepEditing,
 }: {
@@ -402,7 +353,6 @@ function Published({
   /** The couple's guest list, when guests reply in the invitation. */
   guestsHref: string | null;
   portrait: PortraitResult | null;
-  retrying: boolean;
   onRetry: () => void;
   onKeepEditing: () => void;
 }) {
@@ -482,6 +432,12 @@ function Published({
           </svg>
         </a>
       )}
+      {portrait?.status === 'pending' && (
+        <p className={styles['portraitPending']} role="status">
+          We are painting the two of you as children. It joins your invitation by itself, usually
+          within a minute. You can share your link now; just keep this page open until it is ready.
+        </p>
+      )}
       {portrait?.status === 'ready' && (
         <figure className={styles['portraitResult']}>
           {/* eslint-disable-next-line @next/next/no-img-element -- uploaded media, sized by the record */}
@@ -500,13 +456,8 @@ function Published({
             Your invitation is live, but the portrait of you two as children is missing:{' '}
             {portrait.message}
           </p>
-          <button
-            type="button"
-            className={styles['secondary']}
-            disabled={retrying}
-            onClick={onRetry}
-          >
-            {retrying ? 'Trying again…' : 'Try again'}
+          <button type="button" className={styles['secondary']} onClick={onRetry}>
+            Try again
           </button>
         </div>
       )}

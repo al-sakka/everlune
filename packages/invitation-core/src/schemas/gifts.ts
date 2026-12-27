@@ -82,6 +82,10 @@ export interface GiftIdea {
   readonly reason: string;
 }
 
+type ListsByBudget = Readonly<Partial<Record<GiftBudget, readonly GiftIdea[]>>>;
+/** The ideas written ahead for each answer; an answer without a list has to ask for one. */
+export type GiftLists = Readonly<Partial<Record<GiftRecipient, ListsByBudget>>>;
+
 /** Ideas a guest has already seen and does not want again: how many are sent, and how long. */
 export const GIFT_SEEN_LIMITS = { count: 20, length: 80 } as const;
 

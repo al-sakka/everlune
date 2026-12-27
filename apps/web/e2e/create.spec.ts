@@ -101,6 +101,10 @@ test('a couple can create an invitation and publish its link', async ({
 
   await step(page, 'Your story');
   await page.getByLabel('Your story').fill('Two children who grew up a few streets apart.');
+  await page.setInputFiles('#f-childhood-bride', await showcasePhoto(request, 'bride.jpg'));
+  await page.setInputFiles('#f-childhood-groom', await showcasePhoto(request, 'groom.jpg'));
+  await expect(page.locator('main img[src^="/media/"]')).toHaveCount(2, { timeout: 30_000 });
+  await page.getByRole('switch', { name: 'I have permission to use these photos' }).check();
   await next(page);
 
   await step(page, 'Details');
@@ -153,10 +157,15 @@ test('a couple can create an invitation and publish its link', async ({
   await expect(page.getByRole('heading', { name: 'Your invitation is live' })).toBeVisible({
     timeout: 20_000,
   });
+  // The link is there at once; the portrait is painted meanwhile and joins the invitation.
+  await expect(page.getByText('We are painting the two of you as children.')).toBeVisible();
   const link = page.getByRole('link', { name: 'Open invitation' });
   await expect(link).toHaveAttribute('href', new RegExp(`/i/${slug}$`));
   const href = await link.getAttribute('href');
   if (!href) throw new Error('No invitation link');
+  await expect(page.getByRole('img', { name: 'Layla & Omar as children' })).toBeVisible({
+    timeout: 20_000,
+  });
 
   // A guest opens their personal link on a phone and replies for three people.
   const { viewport, userAgent, deviceScaleFactor, isMobile, hasTouch } = devices['iPhone 13'];
@@ -171,7 +180,9 @@ test('a couple can create an invitation and publish its link', async ({
   const guestErrors = trackErrors(guestPage);
   const response = await guestPage.goto(`${href}?to=${encodeURIComponent('Sara Ahmed')}`);
   expect(response?.status()).toBe(200);
-  expect(await response?.text()).toContain('Layla');
+  const html = await response?.text();
+  expect(html).toContain('Layla');
+  expect(html).toContain('Layla &amp; Omar as children');
   await expect(guestPage.locator('[data-template="pearl"]')).toHaveCount(1);
   await guestPage.getByRole('button', { name: 'Open the invitation' }).click({ force: true });
   await expect(guestPage.locator('.sw-world')).toBeVisible({ timeout: 6000 });
@@ -209,6 +220,11 @@ test('a couple can create an invitation and publish its link', async ({
   // Beside the reply, the guest gets a short list of gifts for the groom, then a different one.
   await sheet.getByRole('button', { name: 'Done' }).click();
   expect(await guestPage.content()).not.toContain('espresso');
+  // They were written when the invitation was published: the guest never waits for the AI.
+  const asked: string[] = [];
+  guestPage.on('request', (request) => {
+    if (request.url().endsWith('/gifts')) asked.push(request.method());
+  });
   await guestPage.getByRole('button', { name: 'Gift ideas' }).click();
   await expect(sheet).toHaveAccessibleName('Find them a gift');
   await sheet.getByText('Omar', { exact: true }).click();
@@ -222,6 +238,11 @@ test('a couple can create an invitation and publish its link', async ({
   expect(giftAudit.violations.map((v) => v.id)).toEqual([]);
   await sheet.getByRole('button', { name: 'Show different ideas' }).click();
   await expect(sheet.getByRole('heading', { name: 'Coffee & tea gift 6' })).toBeVisible();
+  // The third round is the last of the fifteen.
+  await sheet.getByRole('button', { name: 'Show different ideas' }).click();
+  await expect(sheet.getByRole('heading', { name: 'Coffee & tea gift 11' })).toBeVisible();
+  await expect(sheet.getByRole('button', { name: 'Show different ideas' })).toHaveCount(0);
+  expect(asked).toEqual(['GET']);
   // A new answer clears the list made for the old one.
   await sheet.getByText('Layla', { exact: true }).click();
   await expect(sheet.getByRole('listitem')).toHaveCount(0);

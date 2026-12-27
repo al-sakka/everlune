@@ -3,18 +3,21 @@
 import { revalidatePath } from 'next/cache';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { after } from 'next/server';
 import { CODE_COOKIE, readSource, SOURCE_COOKIE } from '@/lib/attribution';
 import {
+  currentPortrait,
   type Draft,
-  type DraftPortrait,
   draftMediaKeys,
   draftSchema,
   readDraft,
 } from '@/lib/editor/draft';
+import { giftAiFromEnv, suggestGifts } from '@/lib/ai/gift-ideas';
 import { displayNameOf } from '@/lib/editor/to-invitation';
 import { validateDraft, type FieldErrors } from '@/lib/editor/validate';
 import { deleteSession } from '@/lib/server/auth';
 import { type CheckoutSession, startCheckout } from '@/lib/server/checkout';
+import { writeGiftLists } from '@/lib/server/gift-lists';
 import {
   checkSlug,
   getInvitation,
@@ -25,7 +28,7 @@ import {
   suggestSlug,
 } from '@/lib/server/invitations';
 import { getPlatform } from '@/lib/server/platform';
-import { ensurePortrait } from '@/lib/server/portrait';
+import { type PortraitResult, wantsPortrait } from '@/lib/server/portrait';
 import {
   clearSessionCookie,
   currentUser,
@@ -134,17 +137,12 @@ export async function checkSlugAction(id: string, slug: string): Promise<SlugRes
   return problem ? { ok: false, message: SLUG_MESSAGES[problem] } : { ok: true, slug };
 }
 
-/** What happened to the childhood portrait while publishing. */
-export type PortraitResult =
-  | { readonly status: 'none' }
-  | { readonly status: 'ready'; readonly portrait: DraftPortrait }
-  | { readonly status: 'failed'; readonly message: string };
-
 export type PublishResult =
   | {
       readonly ok: true;
       readonly slug: string;
       readonly url: string;
+      /** `pending`: the editor asks for it next (app/api/portrait). */
       readonly portrait: PortraitResult;
     }
   | { readonly ok: false; readonly reason: 'invalid'; readonly errors: FieldErrors }
@@ -154,6 +152,7 @@ export type PublishResult =
 /**
  * Publishes the saved draft at `slug` (fixed after the first publish). Only the paid
  * invitation's owner may. Photo dimensions are taken from the uploads, never from the draft.
+ * Nothing slow happens here: gift ideas and clearing up follow once the couple has their answer.
  */
 export async function publishAction(
   id: string,
@@ -171,11 +170,15 @@ export async function publishAction(
   const { db, media } = await getPlatform();
 
   const slug = access.invitation.slug ?? requestedSlug;
-  const problem = await checkSlug(db, slug, { exceptId: id, fixtureIds: FIXTURE_IDS });
+  const [problem, photos] = await Promise.all([
+    // A link never changes once it is taken, so there is nothing to check again.
+    access.invitation.slug ? null : checkSlug(db, slug, { exceptId: id, fixtureIds: FIXTURE_IDS }),
+    listMedia(db, id),
+  ]);
   if (problem) return { ok: false, reason: 'slug', message: SLUG_MESSAGES[problem] };
 
   // Trust only uploads recorded for this invitation; correct dimensions from the record.
-  const uploads = new Map((await listMedia(db, id)).map((item) => [item.key, item]));
+  const uploads = new Map(photos.map((item) => [item.key, item]));
   const draft: Draft = structuredClone(readDraft(access.invitation.draft));
   const fix = <T extends { key: string; width: number; height: number }>(photo: T | undefined) => {
     const upload = photo && uploads.get(photo.key);
@@ -188,22 +191,13 @@ export async function publishAction(
   draft.story.milestones = draft.story.milestones.map((m) => ({ ...m, photo: fix(m.photo) }));
   draft.gallery = draft.gallery.flatMap((photo) => fix(photo) ?? []);
 
-  // The couple as children, created from the childhood photos (or reused: same photos).
-  const outcome = await ensurePortrait({ db, media }, id, draft, uploads);
-  if (outcome.status === 'ready') {
-    draft.childhood.portrait = outcome.portrait;
-    if (outcome.created) {
-      // Re-read: the editor may have saved changes while the portrait was being made.
-      const latest = await getInvitation(db, id);
-      const stored = readDraft(latest?.draft ?? access.invitation.draft);
-      stored.childhood.portrait = outcome.portrait;
-      await saveDraft(db, id, stored, Date.now());
-    }
-  } else {
-    delete draft.childhood.portrait;
-  }
-  const portrait: PortraitResult =
-    outcome.status === 'ready' ? { status: 'ready', portrait: outcome.portrait } : outcome;
+  // The couple as children: a portrait of the same photos is used again, a new one comes later.
+  const painted = currentPortrait(draft);
+  const ready = painted && uploads.get(painted.key)?.private === false;
+  if (!ready) delete draft.childhood.portrait;
+  const portrait: PortraitResult = ready
+    ? { status: 'ready', portrait: painted }
+    : { status: wantsPortrait(draft) ? 'pending' : 'none' };
 
   const today_ = /^\d{4}-\d{2}-\d{2}$/.test(today) ? today : undefined;
   const { errors, invitation } = validateDraft(draft, {
@@ -230,13 +224,25 @@ export async function publishAction(
   // Photos no longer used anywhere in the draft are deleted.
   const keep = new Set([
     ...draftMediaKeys(draft).public,
-    ...(outcome.status === 'ready' ? [outcome.portrait.key] : []),
+    ...(ready ? [painted.key] : []),
     ...draftMediaKeys(readDraft(access.invitation.draft)).private,
   ]);
   const unused = [...uploads.keys()].filter((key) => !keep.has(key));
-  if (unused.length > 0) {
-    await media.delete(unused);
-    await removeMedia(db, unused);
+  const ai = giftAiFromEnv();
+  after(async () => {
+    if (unused.length === 0) return;
+    // Read again: a portrait may have joined the draft since.
+    const latest = readDraft((await getInvitation(db, id))?.draft);
+    const joined = new Set(draftMediaKeys(latest).public);
+    const gone = unused.filter((key) => !joined.has(key));
+    if (gone.length === 0) return;
+    await media.delete(gone);
+    await removeMedia(db, gone);
+  });
+  if (ai) {
+    after(() =>
+      writeGiftLists(db, { id, invitation }, (gift) => suggestGifts(gift, ai), Date.now()),
+    );
   }
 
   revalidatePath(`/i/${slug}`);

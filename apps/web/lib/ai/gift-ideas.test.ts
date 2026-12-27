@@ -79,6 +79,14 @@ describe('gift ideas', () => {
     });
   });
 
+  it('writes a longer list when more ideas are asked for', async () => {
+    const names = Array.from({ length: 20 }, (_, index) => `Gift ${String(index)}`);
+    const send = answer(list(...names));
+    const ideas = await suggestGifts({ ...request, count: 15 }, { ...config, fetch: send });
+    expect(ideas).toHaveLength(15);
+    expect(send.mock.calls[0]?.[1]?.body).toContain('exactly 15');
+  });
+
   it('reports refusals, thin answers and network failures', async () => {
     const fails = (send: typeof fetch) =>
       expect(suggestGifts(request, { ...config, fetch: send })).rejects;

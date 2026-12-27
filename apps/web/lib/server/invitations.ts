@@ -1,4 +1,4 @@
-import { slug as slugSchema } from '@everlune/invitation-core';
+import { type Invitation, slug as slugSchema, validateInvitation } from '@everlune/invitation-core';
 import type { Draft } from '../editor/draft';
 import { slugFromNames } from '../editor/slug';
 import { randomId } from './crypto';
@@ -186,6 +186,31 @@ export const publishInvitation = async (
     )
     .bind(slug, JSON.stringify(document), now, now, id)
     .run();
+};
+
+/**
+ * Changes the published document in place. The couple may publish at the same moment: the change
+ * is then made again, to what they just published.
+ */
+export const addToPublished = async (
+  db: SqlDatabase,
+  id: string,
+  change: (document: Invitation) => Invitation | null,
+): Promise<void> => {
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const row = await db
+      .prepare('SELECT published FROM invitations WHERE id = ? AND published IS NOT NULL')
+      .bind(id)
+      .first<{ published: string }>();
+    const current = row && validateInvitation(parse(row.published));
+    const next = current?.ok ? change(current.value) : null;
+    if (!row || !next) return;
+    const { meta } = await db
+      .prepare('UPDATE invitations SET published = ? WHERE id = ? AND published = ?')
+      .bind(JSON.stringify(next), id, row.published)
+      .run();
+    if (meta.changes > 0) return;
+  }
 };
 
 // ------------------------------------------------------------------------------- media

@@ -6,19 +6,40 @@ import {
   type ReferencePhoto,
   workersAiFromEnv,
 } from '@/lib/ai/childhood-portrait';
-import type { Draft, DraftPortrait } from '@/lib/editor/draft';
-import { portraitSource } from '@/lib/editor/draft';
+import {
+  currentPortrait,
+  type Draft,
+  type DraftPortrait,
+  portraitSource,
+  readDraft,
+} from '@/lib/editor/draft';
+import { withPortrait } from '@/lib/editor/to-invitation';
 import { allow } from './auth';
 import { randomId } from './crypto';
 import { imageInfo } from './image-info';
-import { addMedia, type MediaRecord } from './invitations';
+import {
+  addMedia,
+  addToPublished,
+  getInvitation,
+  listMedia,
+  type MediaRecord,
+  saveDraft,
+} from './invitations';
 import type { ObjectBucket, SqlDatabase } from './platform/types';
 
 /*
- * The couple as children: generated when the invitation is published, from the two private
+ * The couple as children: generated once the invitation is live, from the two private
  * childhood photos, and stored as a public photo that opens the story. A portrait is reused
  * for as long as the same two photos are in the draft, so publishing again costs nothing.
  */
+
+/** The portrait of a published invitation, as the editor shows it. */
+export type PortraitResult =
+  | { readonly status: 'none' }
+  /** Being painted: it joins the published invitation by itself. */
+  | { readonly status: 'pending' }
+  | { readonly status: 'ready'; readonly portrait: DraftPortrait }
+  | { readonly status: 'failed'; readonly message: string };
 
 export type PortraitOutcome =
   | { readonly status: 'none' }
@@ -86,7 +107,7 @@ export const ensurePortrait = async (
   if (!(await allow(db, `portrait:${invitationId}`, DAILY_LIMIT, DAY, Date.now()))) {
     return {
       status: 'failed',
-      message: 'We have tried several times today. Please publish again tomorrow.',
+      message: 'We have tried several times today. Please try again tomorrow.',
     };
   }
 
@@ -129,7 +150,41 @@ export const ensurePortrait = async (
     );
     return {
       status: 'failed',
-      message: 'We could not create your portrait just now. Publish again to retry.',
+      message: 'We could not create your portrait just now. Please try again.',
     };
+  }
+};
+
+/** Longer than a portrait takes: one painter at a time, even if the couple publishes again. */
+const PAINTING_MS = 90 * 1000;
+
+/** Paints the portrait of a published invitation that lacks one, and adds it there. */
+export const paintPublished = async (
+  platform: { readonly db: SqlDatabase; readonly media: ObjectBucket },
+  id: string,
+  now: number,
+): Promise<{ readonly result: PortraitResult; readonly slug?: string }> => {
+  const { db } = platform;
+  const lock = `portrait-painting:${id}`;
+  if (!(await allow(db, lock, 1, PAINTING_MS, now))) return { result: { status: 'pending' } };
+  try {
+    const [record, uploads] = await Promise.all([getInvitation(db, id), listMedia(db, id)]);
+    if (!record?.publishedAt || !record.slug) return { result: { status: 'none' } };
+    const outcome = await ensurePortrait(
+      platform,
+      id,
+      readDraft(record.draft),
+      new Map(uploads.map((item) => [item.key, item])),
+    );
+    if (outcome.status !== 'ready') return { result: outcome };
+    // Read again: the couple may have changed things while the portrait was being made.
+    const draft = readDraft((await getInvitation(db, id))?.draft ?? record.draft);
+    draft.childhood.portrait = outcome.portrait;
+    if (!currentPortrait(draft)) return { result: { status: 'none' } };
+    if (outcome.created) await saveDraft(db, id, draft, Date.now());
+    await addToPublished(db, id, (document) => withPortrait(document, outcome.portrait));
+    return { result: { status: 'ready', portrait: outcome.portrait }, slug: record.slug };
+  } finally {
+    await db.prepare('DELETE FROM rate_limits WHERE key = ?').bind(lock).run();
   }
 };

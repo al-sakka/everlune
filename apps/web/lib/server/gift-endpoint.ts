@@ -16,7 +16,7 @@ import { allow } from './auth';
 import type { SqlDatabase } from './platform/types';
 
 /**
- * Answers a guest looking for a gift (POST /i/<slug>/gifts). Kept apart from the route so
+ * Answers a guest whose list was not written ahead (POST /i/<slug>/gifts; see ./gift-lists). Kept apart from the route so
  * every rule is unit-tested: only published invitations whose couple asked for it, and never
  * more lists than the free AI allowance can spare.
  */
@@ -27,12 +27,12 @@ const DAY = 24 * HOUR;
 /** Lists per address per invitation per hour: a family choosing together, never a script. */
 export const LISTS_PER_HOUR = 15;
 /** Lists per invitation per day, so one busy invitation cannot use up everyone's. */
-export const LISTS_PER_INVITATION = 150;
+export const LISTS_PER_INVITATION = 60;
 /**
- * Lists per day across the site: about a third of Workers AI's free allowance at 7 neurons each,
- * which leaves room for the childhood portraits couples paid for.
+ * Lists per day across the site, at 7 neurons each. With the lists written ahead they take under
+ * half of Workers AI's free allowance, which leaves room for the childhood portraits.
  */
-export const LISTS_PER_DAY = 500;
+export const LISTS_PER_DAY = 150;
 
 const requestSchema = z.strictObject({
   recipient: z.enum(GIFT_RECIPIENTS),

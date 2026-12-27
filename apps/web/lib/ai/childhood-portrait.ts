@@ -40,6 +40,8 @@ export interface WorkersAiConfig {
   readonly accountId: string;
   readonly apiToken: string;
   readonly model?: string;
+  /** A stand-in for Cloudflare's API in the browser tests. */
+  readonly apiBase?: string;
   /** For tests. */
   readonly fetch?: typeof fetch;
 }
@@ -77,7 +79,8 @@ export const workersAiFromEnv = (
   const apiToken = env['CLOUDFLARE_API_TOKEN']?.trim();
   if (!accountId || !apiToken) return undefined;
   const model = env['EVERLUNE_AI_IMAGE_MODEL']?.trim();
-  return { accountId, apiToken, ...(model ? { model } : {}) };
+  const apiBase = env['EVERLUNE_AI_API_BASE']?.trim();
+  return { accountId, apiToken, ...(model ? { model } : {}), ...(apiBase ? { apiBase } : {}) };
 };
 
 /**
@@ -130,9 +133,8 @@ export const generateChildhoodPortrait = async (
   config: WorkersAiConfig,
 ): Promise<GeneratedImage> => {
   const model = config.model ?? DEFAULT_MODEL;
-  const url = `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(
-    config.accountId,
-  )}/ai/run/${model}`;
+  const base = config.apiBase ?? 'https://api.cloudflare.com/client/v4';
+  const url = `${base}/accounts/${encodeURIComponent(config.accountId)}/ai/run/${model}`;
   const send = config.fetch ?? fetch;
   let response: Response;
   try {

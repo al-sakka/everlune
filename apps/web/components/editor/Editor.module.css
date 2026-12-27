@@ -1422,114 +1422,12 @@
     0 0 6rem color-mix(in srgb, var(--site-champagne) 35%, transparent);
 }
 
-/* ---------------------------------------------- creating the childhood portrait */
-.creating {
-  display: grid;
-  justify-items: center;
-  gap: 1.1rem;
-  padding: clamp(2rem, 6vw, 3.5rem) clamp(1rem, 4vw, 2rem);
-  border: 1px solid var(--line);
-  border-radius: 24px;
-  text-align: center;
-  background: var(--glass);
-}
-
-.creatingMoon {
-  inline-size: 4.5rem;
-  block-size: 4.5rem;
-  border-radius: 50%;
-  background: var(--site-moon);
-  box-shadow:
-    0 0 2.5rem color-mix(in srgb, var(--site-accent) 45%, transparent),
-    0 0 6rem color-mix(in srgb, var(--site-champagne) 35%, transparent);
-  animation: glow 2.4s ease-in-out infinite;
-}
-
-@keyframes glow {
-  50% {
-    transform: scale(1.06);
-    box-shadow:
-      0 0 3.5rem color-mix(in srgb, var(--site-accent) 65%, transparent),
-      0 0 8rem color-mix(in srgb, var(--site-champagne) 50%, transparent);
-  }
-}
-
-.stages {
-  display: grid;
-  gap: 0.75rem;
-  margin: 0.5rem 0 0;
-  padding: 0;
-  list-style: none;
-  text-align: start;
-}
-
-.stages li {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  color: var(--faint);
-  transition: color 0.3s;
-}
-
-.stages li[data-state='active'] {
-  color: var(--cream);
-}
-
-.stages li[data-state='done'] {
+/* ---------------------------------------------------------- the childhood portrait */
+.portraitPending {
+  max-inline-size: 34rem;
+  margin: 0;
+  font-size: 0.9rem;
   color: var(--muted);
-}
-
-.stageIcon {
-  display: grid;
-  flex: none;
-  place-items: center;
-  inline-size: 1.5rem;
-  block-size: 1.5rem;
-  border: 1px solid var(--hairline);
-  border-radius: 50%;
-  font-size: 0.8rem;
-  color: var(--ok);
-}
-
-.stages li[data-state='active'] .stageIcon {
-  border-color: color-mix(in srgb, var(--site-accent) 30%, transparent);
-  border-block-start-color: var(--gold);
-  animation: spin 0.9s linear infinite;
-}
-
-.stages li[data-state='done'] .stageIcon {
-  border-color: color-mix(in srgb, var(--site-ok) 50%, transparent);
-}
-
-.creatingBar {
-  position: relative;
-  inline-size: min(100%, 18rem);
-  block-size: 3px;
-  margin-block-start: 0.5rem;
-  overflow: hidden;
-  border-radius: 999px;
-  background: var(--hairline);
-}
-
-.creatingBar::after {
-  content: '';
-  position: absolute;
-  inset-block: 0;
-  inset-inline-start: 0;
-  inline-size: 40%;
-  border-radius: inherit;
-  background: var(--shine);
-  animation: slide 1.6s ease-in-out infinite;
-}
-
-@keyframes slide {
-  from {
-    transform: translateX(-100%);
-  }
-
-  to {
-    transform: translateX(250%);
-  }
 }
 
 .portraitResult {
@@ -1887,13 +1785,7 @@
 @media (prefers-reduced-motion: reduce) {
   .stepBody,
   .saveDot,
-  .spinner,
-  .creatingMoon,
-  .stages li[data-state='active'] .stageIcon {
+  .spinner {
     animation: none;
-  }
-
-  .creatingBar::after {
-    animation-duration: 4s;
   }
 }
