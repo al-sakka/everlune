@@ -7,7 +7,7 @@ import { hasHorizontalOverflow, revealRsvpButton, settleAnimations, trackErrors 
 /*
  * The invitation form end to end: a couple signs in with Google, pays, fills in every step and
  * gets a live link that guests can open. Runs against the local platform (SQLite and files under
- * apps/web/.data), with Google and Paymob replaced by local stand-ins (e2e/mocks).
+ * apps/web/.data), with Google, Paymob and Workers AI replaced by local stand-ins (e2e/mocks).
  */
 
 const audit = async (page: Page) => {
@@ -114,6 +114,21 @@ test('a couple can create an invitation and publish its link', async ({
   await expect(page.getByRole('group', { name: 'People per reply' })).toContainText('5');
   await next(page);
 
+  await step(page, 'Gift ideas');
+  await page.getByRole('switch', { name: 'Offer gift ideas' }).check();
+  // Offering ideas without saying what they love is not enough.
+  await next(page);
+  await expect(page.getByRole('alert').first()).toContainText('Choose at least one thing');
+  await page
+    .getByRole('group', { name: 'Choose what fits best' })
+    .nth(1)
+    .getByText('Coffee & tea')
+    .click();
+  await page.getByLabel('Anything else').nth(1).fill('Already has an espresso machine.');
+  expect(await audit(page)).toEqual([]);
+  expect(await hasHorizontalOverflow(page)).toBe(false);
+  await next(page);
+
   await step(page, 'The look');
   await expect(page.getByRole('radio', { name: /^Floral/ })).toBeChecked();
   const lightAndDark = page.getByRole('group', { name: 'Mood' }).locator('img');
@@ -190,6 +205,29 @@ test('a couple can create an invitation and publish its link', async ({
   await expect(sheet.getByText('We have saved 2 seats.', { exact: false })).toBeVisible({
     timeout: 10_000,
   });
+
+  // Beside the reply, the guest gets a short list of gifts for the groom, then a different one.
+  await sheet.getByRole('button', { name: 'Done' }).click();
+  expect(await guestPage.content()).not.toContain('espresso');
+  await guestPage.getByRole('button', { name: 'Gift ideas' }).click();
+  await expect(sheet).toHaveAccessibleName('Find them a gift');
+  await sheet.getByText('Omar', { exact: true }).click();
+  await sheet.getByText('Small and thoughtful').click();
+  await sheet.getByRole('button', { name: 'Suggest gifts' }).click();
+  await expect(sheet.getByRole('heading', { name: 'Gift ideas' })).toBeFocused();
+  await expect(sheet.getByRole('listitem')).toHaveCount(5);
+  await expect(sheet.getByRole('heading', { name: 'Coffee & tea gift 1' })).toBeVisible();
+  await settleAnimations(guestPage);
+  const giftAudit = await new AxeBuilder({ page: guestPage }).include('dialog').analyze();
+  expect(giftAudit.violations.map((v) => v.id)).toEqual([]);
+  await sheet.getByRole('button', { name: 'Show different ideas' }).click();
+  await expect(sheet.getByRole('heading', { name: 'Coffee & tea gift 6' })).toBeVisible();
+  // A new answer clears the list made for the old one.
+  await sheet.getByText('Layla', { exact: true }).click();
+  await expect(sheet.getByRole('listitem')).toHaveCount(0);
+  await sheet.getByRole('button', { name: 'Close' }).click();
+  await expect(sheet).toBeHidden();
+
   expect(guestErrors).toEqual([]);
   await guest.close();
 

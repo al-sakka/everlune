@@ -435,6 +435,11 @@
   font-size: var(--fs-lead);
 }
 
+/* Above the farewell's emblem, whose edges reach the links here on small phones. */
+.reply {
+  z-index: 1;
+}
+
 .reply > * + * {
   margin-block-start: 0.9rem;
 }

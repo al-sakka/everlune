@@ -36,6 +36,14 @@ export default function PrivacyPage() {
         these replies. We do not use them for marketing.
       </p>
 
+      <h2>Gift ideas</h2>
+      <p>
+        If a couple offers gift ideas, an AI model run by Cloudflare writes them from what the
+        couple told us they love. We send it those answers, who the gift is for, the size of gift
+        and the time zone of the venue, but not the couple’s names or anything about the guest. We
+        do not keep what a guest asked for.
+      </p>
+
       <h2>Who can see an invitation</h2>
       <p>
         Anyone with the link can open a published invitation. We ask search engines not to list
@@ -44,7 +52,7 @@ export default function PrivacyPage() {
 
       <h2>Who helps us run Everlune</h2>
       <ul>
-        <li>Cloudflare hosts the website, the data and the photos, and runs the AI model.</li>
+        <li>Cloudflare hosts the website, the data and the photos, and runs the AI models.</li>
         <li>Google signs you in.</li>
         <li>Paymob takes the payment, and receives your name and email address for it.</li>
       </ul>

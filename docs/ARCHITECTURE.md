@@ -71,6 +71,7 @@ cannot drift.
   couple: { partner1: Person, partner2: Person },     // fullName, displayName?, family?
   event: { date: 'YYYY-MM-DD', startTime: 'HH:mm', endTime?, timeZone: IANA, venue },
   sections: Section[],                    // ordered, each type at most once
+  gifts?: { partner1, partner2, home },   // what they would love: { interests, note? } each
   theme: { preset?: string, tokens: ThemePatch },
   settings: { motion: 'full'|'reduced'|'none', numerals: 'native'|'latin', credit: boolean },
 }
@@ -305,6 +306,12 @@ presets that fail are rejected at registration.
   (`portrait.ts`, Cloudflare Workers AI) from the two private childhood photos.
 - **Guests** (`rsvps.ts`, `rsvp-endpoint.ts`): replies from the RSVP sheet, shown in the couple's
   guest list at `/account/guests/[id]` with totals, search, filters and a CSV export.
+- **Gift ideas** (`gift-endpoint.ts`, `lib/ai/gift-ideas.ts`): a couple who offers them picks what
+  they love in the editor, and the invitation's last scene gets a button that opens a sheet, like the
+  RSVP's. The guest says who the gift is for and its size, and a language model on Cloudflare Workers AI (Gemma 4)
+  answers with five ideas. The wishes stay on the server, and the model never gets the couple's
+  names. Workers AI's free allowance is shared with the childhood portraits, so lists are limited
+  per guest, per invitation and per day across the site.
 - **Site photos** (`site-photos.ts`): example and showcase photos live in KV, not in the
   repository, and are managed with `pnpm photos`. Template artwork stays in
   `apps/web/public/templates`.
@@ -323,6 +330,9 @@ presets that fail are rejected at registration.
   a rate limit. Each reply is keyed by a random token that the guest's browser keeps, and only
   its SHA-256 is stored. Replies close when the celebration ends. The couple's CSV export starts
   with a byte-order mark and escapes spreadsheet formulas.
+- Gift ideas (`POST /i/[slug]/gifts`): the same origin check and body cap (`json-post.ts`).
+  Guest and couple text reaches the model as data in a JSON message, and its answer is parsed,
+  bounded and rendered as plain text.
 - Remote images are not proxied through our optimiser (that would make it an open proxy).
 - Errors: public pages map error codes to generic bilingual copy (404 for missing, 500 for
   invalid); details go to server logs only. An e2e test asserts nothing leaks.

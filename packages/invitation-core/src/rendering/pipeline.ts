@@ -46,6 +46,8 @@ export interface PipelineOptions<TImpl> {
    * invitation (`undefined` for examples: the form then works without saving).
    */
   readonly rsvpUrl?: (invitationId: string) => string | undefined;
+  /** Endpoint that answers with gift ideas; offered only when the couple gave their wishes. */
+  readonly giftsUrl?: (invitationId: string) => string;
   /** Observability hook, called after each stage with its duration in ms. */
   readonly onStage?: (stage: PipelineStage, durationMs: number) => void;
   /** Clock used only for stage timings. */
@@ -151,6 +153,7 @@ export const createRenderPipeline = <TImpl>(
         resolveImage: imageResolver,
         ...(options.calendarUrl ? { calendarUrl: options.calendarUrl(invitation.id) } : {}),
         ...rsvpUrlOf(invitation.id),
+        ...(options.giftsUrl ? { giftsUrl: options.giftsUrl(invitation.id) } : {}),
       }),
     );
     return ok({ context, manifest });

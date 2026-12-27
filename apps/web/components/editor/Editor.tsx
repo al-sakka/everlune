@@ -11,6 +11,7 @@ import {
   CoupleStep,
   DayStep,
   DetailsStep,
+  GiftsStep,
   LookStep,
   PhotosStep,
   RsvpStep,
@@ -40,6 +41,7 @@ const STEP_VIEWS: Record<Exclude<StepId, 'review'>, () => JSX.Element> = {
   story: StoryStep,
   details: DetailsStep,
   rsvp: RsvpStep,
+  gifts: GiftsStep,
   look: LookStep,
 };
 

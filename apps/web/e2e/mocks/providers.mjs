@@ -1,6 +1,6 @@
-// Stand-ins for Google sign-in and Paymob's server API, for the browser tests. The app talks to
-// them through the same code paths as the real services (GOOGLE_*_URL and PAYMOB_API_BASE point
-// here; see playwright.config.ts). Each sign-in gets a new address, so every test is a new
+// Stand-ins for Google sign-in, Paymob's server API and Workers AI, for the browser tests. The app
+// talks to them through the same code paths as the real services (GOOGLE_*_URL, PAYMOB_API_BASE
+// and EVERLUNE_AI_API_BASE point here; see playwright.config.ts). Each sign-in gets a new address, so every test is a new
 // customer. Never used outside tests.
 import { createHash, randomUUID } from 'node:crypto';
 import { createServer } from 'node:http';
@@ -108,6 +108,22 @@ createServer(async (request, response) => {
       return json(response, 201, intention);
     }
 
+    // Workers AI, for gift ideas: names that say what was asked, so tests can check it.
+    if (request.method === 'POST' && url.pathname.startsWith('/workers-ai/accounts/')) {
+      const { messages } = JSON.parse(await readBody(request));
+      const { loves, alreadySeen } = JSON.parse(messages.at(-1).content);
+      const gifts = Array.from({ length: 5 }, (_, i) => ({
+        name: `${loves[0]} gift ${alreadySeen.length + i + 1}`,
+        reason: 'Chosen from what they love.',
+      }));
+      return json(response, 200, {
+        success: true,
+        result: {
+          choices: [{ message: { role: 'assistant', content: JSON.stringify({ gifts }) } }],
+        },
+      });
+    }
+
     // For the tests: the intention a customer's checkout created.
     if (request.method === 'GET' && url.pathname === '/__intention') {
       const intention = intentions.get(url.searchParams.get('email'));
@@ -120,5 +136,7 @@ createServer(async (request, response) => {
     return json(response, 500, { error: String(error) });
   }
 }).listen(PORT, () => {
-  process.stdout.write(`[e2e] Google and Paymob stand-ins on http://localhost:${String(PORT)}\n`);
+  process.stdout.write(
+    `[e2e] Google, Paymob and Workers AI stand-ins on http://localhost:${String(PORT)}\n`,
+  );
 });

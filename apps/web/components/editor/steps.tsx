@@ -1,8 +1,9 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { RSVP_MAX_GUESTS } from '@everlune/invitation-core';
+import { GIFT_NOTE_MAX, type GiftInterest, RSVP_MAX_GUESTS } from '@everlune/invitation-core';
 import { COMMON_TIME_ZONES, currentPortrait } from '@/lib/editor/draft';
+import { GIFT_LABELS, HOME_INTERESTS, PERSON_INTERESTS } from '@/lib/gifts';
 import {
   type Mood,
   previewOf,
@@ -689,6 +690,100 @@ export function RsvpStep() {
           hint="A small line under your RSVP, with a discount for guests who want their own."
         />
       </Card>
+    </>
+  );
+}
+
+// ------------------------------------------------------------------------------ gifts
+
+/** What one of them (or their home) would love: chips to tap and a note in their own words. */
+function GiftWishCard({
+  who,
+  title,
+  interests,
+  placeholder,
+}: {
+  who: 'bride' | 'groom' | 'home';
+  title: string;
+  interests: readonly GiftInterest[];
+  placeholder: string;
+}) {
+  const { draft, update } = useEditor();
+  const chosen = draft.gifts[who].interests;
+  return (
+    <Card title={title}>
+      <fieldset className={styles['chips']}>
+        <legend className={styles['label']}>Choose what fits best</legend>
+        <div className={styles['chipList']}>
+          {interests.map((interest) => (
+            <label key={interest} className={styles['chip']}>
+              <input
+                type="checkbox"
+                checked={chosen.includes(interest)}
+                onChange={(event) => {
+                  update(
+                    `gifts.${who}.interests`,
+                    event.target.checked
+                      ? [...chosen, interest]
+                      : chosen.filter((other) => other !== interest),
+                  );
+                }}
+              />
+              {GIFT_LABELS[interest]}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <TextArea
+        field={`gifts.${who}.note`}
+        label="Anything else"
+        hint="What you already have, sizes, colours or brands."
+        optional
+        placeholder={placeholder}
+        max={GIFT_NOTE_MAX}
+        rows={2}
+      />
+    </Card>
+  );
+}
+
+export function GiftsStep() {
+  const { draft } = useEditor();
+  return (
+    <>
+      <Card
+        title="Help guests choose"
+        description="Your invitation gets a “Gift ideas” button. A guest says who the gift is for, and AI suggests a short list from what you choose here."
+        aside={<span className={styles['badge']}>AI ideas</span>}
+      >
+        <Toggle
+          field="gifts.enabled"
+          label="Offer gift ideas"
+          hint="Guests see the ideas, not your answers. An idea can still hint at what you wrote."
+        />
+      </Card>
+      {draft.gifts.enabled && (
+        <>
+          <GiftWishCard
+            who="bride"
+            title={`For ${displayNameOf(draft.bride) || 'the bride'}`}
+            interests={PERSON_INTERESTS}
+            placeholder="Loves gold jewellery, not silver."
+          />
+          <GiftWishCard
+            who="groom"
+            title={`For ${displayNameOf(draft.groom) || 'the groom'}`}
+            interests={PERSON_INTERESTS}
+            placeholder="Already has an espresso machine."
+          />
+          <GiftWishCard
+            who="home"
+            title="For your home"
+            interests={HOME_INTERESTS}
+            placeholder="A small flat in warm, neutral colours."
+          />
+        </>
+      )}
     </>
   );
 }

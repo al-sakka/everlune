@@ -1,5 +1,6 @@
 import type { ResolvedSectionOf } from '@everlune/invitation-core';
 import {
+  GiftIdeas,
   Countdown,
   countdownLabels,
   Layer,
@@ -560,7 +561,17 @@ function Invitation({ context, sections, scene }: WorldSceneProps) {
                 />
               </p>
             )}
-            <RsvpAction context={context} rsvp={rsvp} className={styles.button} />
+            <RsvpAction
+              context={context}
+              rsvp={rsvp}
+              className={styles.button}
+              giftClassName={styles.pill}
+            />
+          </Layer>
+        )}
+        {!rsvp && context.giftsUrl && (
+          <Layer scene={scene} id="reply" className={styles.reply}>
+            <GiftIdeas context={context} className={styles.button} main />
           </Layer>
         )}
         {closing && (

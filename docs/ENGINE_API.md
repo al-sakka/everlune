@@ -37,6 +37,8 @@ return <InvitationView context={context} template={template} />;
 | `registry`     | `TemplateRegistry<TImpl>`                    | Template lookup and lazy loading                       |
 | `resolveImage` | `ImageResolver`                              | Maps `ImageAsset` → `{ src, srcSet? }` (optimiser/CDN) |
 | `calendarUrl`  | `(invitationId) => string`                   | Populates `details.calendarUrl`                        |
+| `rsvpUrl`      | `(invitationId) => string \| undefined`      | Where the reply form posts; none: nothing is saved     |
+| `giftsUrl`     | `(invitationId) => string`                   | Populates `context.giftsUrl` when `gifts` is set       |
 | `onStage`      | `(stage: PipelineStage, durationMs) => void` | Observability hook                                     |
 | `now`          | `() => number`                               | Clock for timings only (default `Date.now`)            |
 

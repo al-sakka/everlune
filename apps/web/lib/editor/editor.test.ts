@@ -264,6 +264,38 @@ describe('validation', () => {
   });
 });
 
+describe('gift ideas', () => {
+  it('publishes what the couple would love only when they offer gift ideas', () => {
+    const draft = complete();
+    draft.gifts.groom = { interests: ['coffee'], note: 'Has a grinder' };
+    expect(validateDraft(draft).invitation?.gifts).toBeUndefined();
+    draft.gifts.enabled = true;
+    expect(validateDraft(draft).invitation?.gifts).toEqual({
+      partner1: { interests: [] },
+      partner2: { interests: ['coffee'], note: 'Has a grinder' },
+      home: { interests: [] },
+    });
+  });
+
+  it('asks for at least one wish, and points at a note that is too long', () => {
+    const draft = complete();
+    draft.gifts.enabled = true;
+    expect(validateDraft(draft).errors).toHaveProperty(['gifts.enabled']);
+    draft.gifts.bride.note = 'x'.repeat(201);
+    expect(validateDraft(draft).errors).toEqual({
+      'gifts.bride.note': 'Keep it under 200 characters',
+    });
+    expect(stepOfField('gifts.bride.note')).toBe('gifts');
+  });
+
+  it('keeps drafts from before gift ideas, and drops interests it does not know', () => {
+    const { gifts, ...before } = complete();
+    expect(readDraft(before)).toEqual({ ...before, gifts });
+    const odd = { ...gifts, home: { interests: ['kitchen', 'yacht', 'kitchen'], note: '' } };
+    expect(readDraft({ ...before, gifts: odd }).gifts.home.interests).toEqual(['kitchen']);
+  });
+});
+
 describe('draft storage', () => {
   it('reads back what it saves and rejects foreign media keys', () => {
     const draft = complete();

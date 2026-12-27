@@ -33,6 +33,7 @@ export const pipeline = createRenderPipeline({
   calendarUrl: (id) => `/i/${id}/calendar.ics`,
   // Couples' invitations store their guests' replies; examples show the form without saving.
   rsvpUrl: (id) => (EXAMPLE_IDS.has(id) ? undefined : `/i/${id}/rsvp`),
+  giftsUrl: (id) => `/i/${id}/gifts`,
   onStage,
   now: () => performance.now(),
 });

@@ -1,5 +1,5 @@
 /**
- * Google sign-in and Paymob point at local stand-ins (e2e/mocks/providers.mjs), so the real
+ * Google sign-in, Paymob and the AI that suggests gifts point at local stand-ins (e2e/mocks/providers.mjs), so the real
  * sign-in and payment code runs without real accounts. playwright.config.ts passes these to the
  * server (they override .env.local); the specs use them to sign Paymob notifications.
  */
@@ -22,4 +22,5 @@ export const PROVIDERS = {
   PAYMOB_GOOGLE_PAY_INTEGRATION_ID: '',
   PAYMOB_API_KEY: '',
   EVERLUNE_PUBLIC_URL: '',
+  EVERLUNE_AI_API_BASE: `${MOCKS}/workers-ai`,
 };

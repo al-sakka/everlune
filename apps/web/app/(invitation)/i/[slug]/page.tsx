@@ -2,7 +2,7 @@ import { isNotFoundError } from '@everlune/invitation-core';
 import { InvitationView } from '@everlune/invitation-react';
 import type { Metadata, Viewport } from 'next';
 import { notFound } from 'next/navigation';
-import { InvitationCredit } from '@/components/InvitationCredit';
+import { hasFooter, InvitationFooter } from '@/components/InvitationFooter';
 import { invitationMetadata, invitationViewport, unavailableMetadata } from '@/lib/metadata';
 import { staticInvitationSlugs } from '@/lib/invitation-source';
 import { loadInvitation, reportInvitationError } from '@/lib/pipeline';
@@ -38,7 +38,7 @@ export default async function InvitationPage({ params }: PageProps) {
     <InvitationView
       context={context}
       template={template}
-      footer={context.credit ? <InvitationCredit context={context} /> : null}
+      footer={hasFooter(context) ? <InvitationFooter context={context} /> : null}
     />
   );
 }

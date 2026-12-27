@@ -1,4 +1,5 @@
 import { findPublishedRecord } from '@/lib/server/invitations';
+import { readJsonPost } from '@/lib/server/json-post';
 import { getPlatform } from '@/lib/server/platform';
 import { clientAddress } from '@/lib/server/request';
 import { receiveReply, replySettingsOf } from '@/lib/server/rsvp-endpoint';
@@ -12,23 +13,8 @@ const json = (status: number, body: unknown) =>
 
 /** A guest's reply from the invitation's RSVP form (see lib/server/rsvp-endpoint.ts). */
 export async function POST(request: Request, { params }: { params: Promise<{ slug: string }> }) {
-  // Only the invitation page itself may send replies (no cross-site posting).
-  const origin = request.headers.get('origin');
-  const host = request.headers.get('x-forwarded-host') ?? request.headers.get('host');
-  if (origin && host && new URL(origin).host !== host.split(',')[0]?.trim()) {
-    return json(403, { ok: false, error: 'invalid' });
-  }
-  if (!request.headers.get('content-type')?.startsWith('application/json')) {
-    return json(415, { ok: false, error: 'invalid' });
-  }
-  const text = await request.text();
-  if (text.length > MAX_BODY_BYTES) return json(413, { ok: false, error: 'invalid' });
-  let body: unknown;
-  try {
-    body = JSON.parse(text);
-  } catch {
-    return json(400, { ok: false, error: 'invalid' });
-  }
+  const post = await readJsonPost(request, MAX_BODY_BYTES);
+  if (!post.ok) return json(post.status, { ok: false, error: 'invalid' });
 
   const { slug } = await params;
   const { db } = await getPlatform();
@@ -44,7 +30,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
   const outcome = await receiveReply({
     db,
     settings,
-    body,
+    body: post.body,
     address: await clientAddress(),
     now: Date.now(),
   });

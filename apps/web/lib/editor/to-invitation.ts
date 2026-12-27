@@ -323,6 +323,12 @@ export const toInvitation = (draft: Draft, id: string): Conversion => {
     );
   }
 
+  const giftWish = (who: 'bride' | 'groom' | 'home', target: 'partner1' | 'partner2' | 'home') => {
+    const { interests, note } = draft.gifts[who];
+    at(`gifts.${target}.note`, `gifts.${who}.note`);
+    return { interests, ...(filled(note) ? { note } : {}) };
+  };
+
   const invitation: Conversion['invitation'] = {
     schemaVersion: 1,
     id,
@@ -341,6 +347,15 @@ export const toInvitation = (draft: Draft, id: string): Conversion => {
       },
     },
     sections,
+    ...(draft.gifts.enabled
+      ? {
+          gifts: {
+            partner1: giftWish('bride', 'partner1'),
+            partner2: giftWish('groom', 'partner2'),
+            home: giftWish('home', 'home'),
+          },
+        }
+      : {}),
     theme: draft.mood === 'dark' ? { preset: 'dark' } : {},
     settings: { numerals: 'latin', credit: draft.credit },
   };
