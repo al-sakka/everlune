@@ -5,6 +5,13 @@
   line-height: 1.47;
   letter-spacing: -0.011em;
   -webkit-font-smoothing: antialiased;
+  accent-color: var(--site-accent);
+  caret-color: var(--site-accent);
+}
+
+.body ::selection {
+  color: var(--site-white);
+  background: var(--site-accent);
 }
 
 .page {
@@ -77,6 +84,9 @@
 }
 
 .links a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 1.75rem;
   color: var(--site-accent);
 }
 

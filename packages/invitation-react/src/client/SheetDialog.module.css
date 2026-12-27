@@ -8,6 +8,10 @@
 .sheet {
   --sheet-radius: 1.75rem;
   --sheet-ease: cubic-bezier(0.32, 0.72, 0, 1);
+  /* Red drawn towards the theme's text, so an error reads on light and dark moods alike. */
+  --sheet-danger: color-mix(in oklab, #d92d20 50%, var(--el-color-text));
+  /* Edges of fields and choices: the theme's hairline is too faint to show where to type. */
+  --sheet-field-line: color-mix(in oklab, var(--el-color-text) 55%, var(--el-color-surface));
 
   position: fixed;
   inset: auto 0 0;
@@ -50,16 +54,7 @@
 
 .panel {
   position: relative;
-  padding: 0.6rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom));
-}
-
-.grabber {
-  display: block;
-  inline-size: 2.5rem;
-  block-size: 0.3rem;
-  margin: 0 auto 0.75rem;
-  border-radius: 999px;
-  background: color-mix(in oklab, var(--el-color-text) 18%, transparent);
+  padding: 1.25rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom));
 }
 
 .close {
@@ -68,8 +63,8 @@
   inset-inline-end: 0.75rem;
   display: grid;
   place-items: center;
-  inline-size: 2.25rem;
-  block-size: 2.25rem;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
   padding: 0;
   border: 0;
   border-radius: 50%;
@@ -111,7 +106,7 @@
   min-block-size: 1.2em;
   margin: -0.35rem 0 -0.5rem;
   font-size: 0.875rem;
-  color: #b3261e;
+  color: var(--sheet-danger);
 }
 
 .problem:empty {
@@ -179,10 +174,6 @@
 
   .panel {
     padding: 2rem 2rem 1.75rem;
-  }
-
-  .grabber {
-    display: none;
   }
 
   .close {

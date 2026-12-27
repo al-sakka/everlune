@@ -13,6 +13,7 @@ import { slugFromNames } from '@/lib/editor/slug';
 import { coupleNames, displayNameOf } from '@/lib/editor/to-invitation';
 import { errorsByStep, localDate } from '@/lib/editor/validate';
 import { templateInfo } from '@/lib/showcase-templates';
+import { AlertIcon, CheckIcon } from '../icons';
 import { Card } from './fields';
 import { photoUrl } from './photos';
 import { fieldId, useEditor } from './state';
@@ -99,12 +100,20 @@ export function ReviewStep({ email, publishedSlug, goTo }: ReviewProps) {
   };
   useEffect(() => {
     if (publishedSlug || slugState.kind !== 'checking') return;
+    let stale = false;
     const timer = setTimeout(() => {
-      void checkSlugAction(id, slug.replace(/^-|-$/g, '')).then((result) => {
-        setSlugState(result.ok ? { kind: 'ok' } : { kind: 'error', message: result.message });
-      });
+      checkSlugAction(id, slug.replace(/^-|-$/g, ''))
+        .then((result) => {
+          if (stale) return;
+          setSlugState(result.ok ? { kind: 'ok' } : { kind: 'error', message: result.message });
+        })
+        // Offline for a moment: publishing checks the link again, so do not hold it back.
+        .catch(() => {
+          if (!stale) setSlugState({ kind: 'idle' });
+        });
     }, 400);
     return () => {
+      stale = true;
       clearTimeout(timer);
     };
   }, [id, slug, slugState.kind, publishedSlug]);
@@ -114,7 +123,7 @@ export function ReviewStep({ email, publishedSlug, goTo }: ReviewProps) {
     revealAll();
     if (Object.keys(errors).length > 0) {
       checklist.current?.focus();
-      checklist.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      checklist.current?.scrollIntoView({ block: 'start' });
       return;
     }
     setPublishing(true);
@@ -190,7 +199,7 @@ export function ReviewStep({ email, publishedSlug, goTo }: ReviewProps) {
                 data-state={fields.length > 0 ? 'issues' : 'ok'}
               >
                 <span className={styles['checkIcon']} aria-hidden="true">
-                  {fields.length > 0 ? '!' : '✓'}
+                  {fields.length > 0 ? <AlertIcon /> : <CheckIcon />}
                 </span>
                 <span className={styles['checkText']}>
                   <span className={styles['checkTitle']}>{step.title}</span>
@@ -365,7 +374,7 @@ function Creating({ names }: { names: string }) {
             aria-current={index === stage ? 'step' : undefined}
           >
             <span className={styles['stageIcon']} aria-hidden="true">
-              {index < stage ? '✓' : ''}
+              {index < stage && <CheckIcon />}
             </span>
             {text}
           </li>
@@ -405,11 +414,15 @@ function Published({
   }, []);
   const message = `${names ? `${names} are getting married! ` : ''}Here is our invitation: ${url}`;
   const copy = async () => {
-    await navigator.clipboard.writeText(url);
-    setCopied(true);
-    setTimeout(() => {
-      setCopied(false);
-    }, 2000);
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => {
+        setCopied(false);
+      }, 2000);
+    } catch {
+      window.prompt('Copy your invitation link', url);
+    }
   };
   const canShare = typeof navigator !== 'undefined' && 'share' in navigator;
   return (

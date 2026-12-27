@@ -14,6 +14,7 @@
   --site-white: #fff; /* cards and fields */
   --site-ink: #2b1424;
   --site-muted: #6d5967;
+  --site-muted-strong: #5a4654; /* muted text on tinted or translucent fills */
   --site-accent: #7a1f47;
   --site-accent-hover: #93295a;
   --site-bronze: #7d5d2f; /* champagne darkened for small text */
@@ -23,9 +24,13 @@
   --site-night-text: #cdb6c4;
   --site-danger: #b8291a;
   --site-ok: #2c7048;
+  --site-ok-strong: #245c3b; /* on its own tint */
   --site-warning: #8a4b00;
+  --site-notice: #fbf1e0; /* behind a notice */
   --site-hairline: rgb(43 20 36 / 0.1);
   --site-line: rgb(43 20 36 / 0.18);
+  --site-field-line: rgb(43 20 36 / 0.5); /* edges of fields: at least 3:1 on white */
+  --site-focus: rgb(122 31 71 / 0.65); /* ring around a focused field: at least 3:1 */
   --site-moon: radial-gradient(circle at 36% 32%, #fff, #f5e8ee 45%, #dfc3d0);
   --site-sans:
     -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', 'Segoe UI', Roboto, Arial,

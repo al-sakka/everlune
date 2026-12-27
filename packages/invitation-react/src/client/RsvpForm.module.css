@@ -21,10 +21,18 @@
   inline-size: 1.25rem;
   block-size: 1.25rem;
   border-radius: 50%;
-  font-size: 0.7rem;
-  font-weight: 700;
   color: var(--el-color-on-primary);
   background: var(--el-color-text-muted);
+}
+
+.statusMark svg {
+  inline-size: 0.8rem;
+  block-size: 0.8rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .status[data-attending] .statusMark {

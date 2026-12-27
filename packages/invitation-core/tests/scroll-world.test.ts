@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  beatLayer,
   beatWindow,
   byComposition,
   cameraAt,
@@ -76,6 +77,7 @@ const definitionInput: ScrollWorldDefinitionInput = {
     {
       id: 'finale',
       length: 1.5,
+      rest: 1,
       layers: [{ id: 'cta', box: { x: 50, y: 80, w: 30 } }],
       transition: { type: 'pan', length: 1 },
     },
@@ -204,6 +206,19 @@ describe('timeline', () => {
     expect(timeline.screens).toBeCloseTo(5.9);
   });
 
+  it('ends as soon as the last scene is composed', () => {
+    const [, story] = resolveTimeline(definition, [
+      { scene: 'opening' },
+      { scene: 'story', beats: 2 },
+    ]).scenes;
+    // The last of two paragraphs owns 0.443–0.9 and has arrived after 30% of that.
+    const { from, to } = beatWindow({ from: 0.1, to: 0.9, overlap: 0.25 }, 1, 2);
+    const arrived = from + (to - from) * 0.3;
+    expect(story?.end).toBeCloseTo(1.5 + arrived * 2.5);
+    // A scene of its own keeps its whole length.
+    expect(resolveTimeline(definition, [{ scene: 'opening' }]).total).toBe(2);
+  });
+
   it('pairs hand-overs and drops the last scene’s outgoing transition', () => {
     const [opening, story, finale] = timeline.scenes;
     expect(opening?.transitionIn).toBeUndefined();
@@ -281,6 +296,50 @@ describe('timeline', () => {
   });
 });
 
+describe('the last beats of the world', () => {
+  const beats = (from: number, to: number) => ({ from, to, overlap: 0.2 });
+  const exit = { preset: 'fade', from: 0.8, to: 1 };
+  const layer = (id: string, from: number, to: number) => ({
+    id,
+    box: { x: 50, y: 50, w: 50 },
+    beats: beats(from, to),
+    exit,
+  });
+  const world = scrollWorldDefinitionSchema.parse({
+    ...definitionInput,
+    scenes: [
+      {
+        id: 'moments',
+        length: 1,
+        perBeat: 1,
+        transition: { type: 'dissolve', length: 0.5 },
+        layers: [layer('text', 0, 0.4), layer('left', 0.3, 0.78), layer('right', 0.32, 0.8)],
+      },
+      { id: 'end', length: 1, layers: [{ id: 'bye', box: { x: 50, y: 50, w: 50 } }] },
+    ],
+  });
+  const leaves = (id: string, index: number, last: boolean) => {
+    const timeline = resolveTimeline(world, [
+      { scene: 'moments', beats: 2 },
+      ...(last ? [] : [{ scene: 'end' }]),
+    ]);
+    const scene = timeline.scenes[0]!;
+    const defined = scene.definition.layers.find((candidate) => candidate.id === id)!;
+    return beatLayer(defined, scene, timeline, { index, count: 2 }).exit !== undefined;
+  };
+
+  it('stay when nothing follows them, so the page does not end empty', () => {
+    expect(leaves('left', 1, true)).toBe(false);
+    expect(leaves('right', 1, true)).toBe(false);
+  });
+
+  it('leave for the next beat, for later beats and for the next scene', () => {
+    expect(leaves('left', 0, true)).toBe(true);
+    expect(leaves('text', 1, true)).toBe(true);
+    expect(leaves('right', 1, false)).toBe(true);
+  });
+});
+
 describe('rest points', () => {
   const timeline = resolveTimeline(definition, [
     { scene: 'opening' },
@@ -295,9 +354,9 @@ describe('rest points', () => {
     // Finale: the story's 0.6-screen zoom hands over during its first 0.4; an early rest is
     // pushed after it.
     const early = { ...finale, definition: { ...finale.definition, rest: 0.1 } };
-    expect(sceneRestTime(finale)).toBe(0.5);
+    expect(sceneRestTime(finale)).toBe(1);
     expect(sceneRestTime(early)).toBeCloseTo(0.4);
-    expect(restProgress(finale, timeline)).toBeCloseTo((finale.start + 0.75) / timeline.total);
+    expect(restProgress(finale, timeline)).toBe(1);
   });
 
   it('finds when each layer instance is fully on stage, per composition and beat', () => {

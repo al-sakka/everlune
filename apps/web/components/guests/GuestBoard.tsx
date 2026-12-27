@@ -185,14 +185,14 @@ export function GuestBoard({
   return (
     <main className={styles['board']} aria-busy={removing || undefined}>
       <section className={styles['hero']} aria-labelledby="guests-title">
-        <p className={styles['eyebrow']}>
-          <span className={styles['liveDot']} aria-hidden="true" />
-          Guest list{collecting ? ' · Live' : ''}
-        </p>
         <h1 id="guests-title" className={styles['title']}>
           {names}
         </h1>
         {date && <p className={styles['date']}>{date}</p>}
+        <p className={styles['context']}>
+          {collecting && <span className={styles['liveDot']} aria-hidden="true" />}
+          Guest list{collecting ? ' · Live' : ''}
+        </p>
       </section>
 
       <section className={styles['stats']} aria-label="Totals">
@@ -209,7 +209,10 @@ export function GuestBoard({
               role="img"
               aria-label={`${String(totals.accepted)} of ${String(total)} replies are coming`}
             >
-              <span className={styles['ratioFill']} style={{ inlineSize: `${acceptedShare}%` }} />
+              <span
+                className={styles['ratioFill']}
+                style={{ translate: `${acceptedShare - 100}% 0` }}
+              />
             </span>
           )}
         </div>

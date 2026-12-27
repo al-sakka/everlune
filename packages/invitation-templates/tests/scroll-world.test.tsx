@@ -104,6 +104,41 @@ describe.each(templates.map((t) => [t.id] as const))('scroll-world "%s"', (templ
     expect(cut).toEqual([]);
   });
 
+  it('shows gallery photos one pair per scroll stop, whether or not a scene follows', async () => {
+    const base = SAMPLES[0]?.invitation;
+    const original = base?.sections ?? [];
+    if (!base) throw new Error('no sample');
+    const image = { width: 800, height: 1000, alt: 'A photo' };
+    for (const followed of [true, false]) {
+      for (let count = 1; count <= 7; count += 1) {
+        const images = Array.from({ length: count }, (_, i) => ({ ...image, src: `/g${i}.jpg` }));
+        const sections = original
+          .filter(({ type }) => type !== 'gallery' && type !== 'rsvp' && type !== 'closing')
+          .concat({ type: 'gallery', data: { images } })
+          .concat(followed ? original.filter(({ type }) => type === 'closing') : []);
+        const result = await pipeline.prepare(
+          { ...base, sections },
+          { templateOverride: { id: templateId } },
+        );
+        if (!result.ok) throw result.error;
+        const { context, template } = result.value as Awaited<ReturnType<typeof prepare>>;
+        const html = renderToStaticMarkup(<InvitationView context={context} template={template} />);
+        const gallery = html.split('data-sw-scene="gallery"')[1]?.split('<section')[0] ?? '';
+        COMPOSITIONS.forEach((composition, side) => {
+          // Stops closer than 0.35 screens are one stop (WorldSnap).
+          const stops = [...gallery.matchAll(/data-sw-at="([^"]+)"/g)]
+            .map((match) => Number(match[1]?.split(' ')[side]))
+            .concat(Number(/data-sw-rest="([^"]+)"/.exec(gallery)?.[1]))
+            .concat(followed ? [] : Number(/--sw-screens:([\d.]+)/.exec(html)?.[1]) - 1)
+            .sort((x, y) => x - y)
+            .reduce<number[]>((all, t) => (t - (all.at(-1) ?? -1) < 0.35 ? all : [...all, t]), []);
+          const what = `${String(count)} photos, ${composition}, followed: ${String(followed)}`;
+          expect(stops, what).toHaveLength(Math.ceil(count / 2));
+        });
+      }
+    }
+  });
+
   describe.each(SAMPLES.map((s) => [s.id] as const))('sample "%s"', (sampleId) => {
     it('renders through the scroll-world engine with a coherent plan', async () => {
       const { context, template } = await prepare(sampleId, templateId);

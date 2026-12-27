@@ -80,13 +80,13 @@ export function LandingPage() {
       <main>
         <section className={styles['hero']} data-landing-hero aria-labelledby="hero-title">
           <div className={styles['heroCopy']}>
-            <p className={styles['eyebrow']}>Cinematic wedding invitations</p>
             <h1 id="hero-title" className={styles['heroTitle']}>
               Your love story, <em className={styles['heroAccent']}>told like a film.</em>
             </h1>
             <p className={styles['heroLead']}>
-              An invitation that unfolds as your guests scroll: from the two of you as children to
-              your wedding day, then the date, the venue and RSVP. One link, sent on WhatsApp.
+              A cinematic wedding invitation that unfolds as your guests scroll: from the two of you
+              as children to your wedding day, then the date, the venue and RSVP. One link, sent on
+              WhatsApp.
             </p>
             <div className={styles['heroActions']}>
               <Link href={createHref()} className={styles['primary']} prefetch={false}>
@@ -107,7 +107,6 @@ export function LandingPage() {
           className={`${styles['section']} ${styles['sectionAlt']}`}
           aria-labelledby="templates-title"
         >
-          <p className={styles['eyebrow']}>Moods</p>
           <h2 id="templates-title" className={styles['title']}>
             Choose your mood.
           </h2>
@@ -157,7 +156,6 @@ export function LandingPage() {
         <section id="how" className={styles['section']} aria-labelledby="how-title">
           <div className={styles['split']}>
             <div className={styles['splitCopy']}>
-              <p className={styles['eyebrow']}>How it works</p>
               <h2 id="how-title" className={styles['title']}>
                 Three simple steps.
               </h2>
@@ -177,7 +175,6 @@ export function LandingPage() {
 
         <section id="pricing" className={styles['section']} aria-labelledby="pricing-title">
           <div className={styles['pricing']}>
-            <p className={styles['eyebrow']}>Pricing</p>
             <h2 id="pricing-title" className={styles['title']}>
               One invitation. One price.
             </h2>

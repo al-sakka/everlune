@@ -33,7 +33,7 @@
   gap: 0.45rem;
   min-block-size: 6rem;
   padding: 0.9rem 0.6rem;
-  border: 1.5px solid var(--el-color-border);
+  border: 1.5px solid var(--sheet-field-line);
   border-radius: 1.1rem;
   text-align: center;
   background: var(--el-color-background);
@@ -106,7 +106,7 @@
   min-block-size: 3rem;
   margin: 0;
   padding: 0.7rem 0.95rem;
-  border: 1.5px solid var(--el-color-border);
+  border: 1.5px solid var(--sheet-field-line);
   border-radius: 0.9rem;
   /* 16px or more: iOS zooms into smaller fields on focus. */
   font: inherit;
@@ -124,17 +124,18 @@ textarea.input {
 }
 
 .input::placeholder {
-  color: color-mix(in oklab, var(--el-color-text-muted) 75%, transparent);
+  color: var(--el-color-text-muted);
+  opacity: 1; /* Firefox fades placeholders */
 }
 
 .input:focus {
   border-color: var(--el-color-primary);
   outline: none;
-  box-shadow: 0 0 0 3px color-mix(in oklab, var(--el-color-primary) 22%, transparent);
+  box-shadow: 0 0 0 1.5px var(--el-color-primary);
 }
 
 .input[aria-invalid] {
-  border-color: #c0392b;
+  border-color: var(--sheet-danger);
 }
 
 .stepper {
@@ -150,7 +151,7 @@ textarea.input {
   inline-size: 2.75rem;
   block-size: 2.75rem;
   padding: 0;
-  border: 1.5px solid var(--el-color-border);
+  border: 1.5px solid var(--sheet-field-line);
   border-radius: 50%;
   color: var(--el-color-text);
   background: var(--el-color-background);

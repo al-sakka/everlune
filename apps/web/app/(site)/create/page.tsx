@@ -75,14 +75,14 @@ export default async function CreatePage({
         <div className={styles['moon']} aria-hidden="true" />
         <Track step="create" />
         {look && <RememberLook look={look} />}
-        <p className={styles['eyebrow']}>
-          {look ? `${templateInfo(look.template).name}, ${look.mood}` : 'Seven designs'} ·{' '}
-          {PRICE.label}
-        </p>
         <h1 className={styles['welcomeTitle']}>Let’s create your invitation</h1>
         <p className={styles['lead']}>
           Sign in, pay once, then about ten minutes of details. Everything saves as you go, so you
           can stop and come back whenever you like.
+        </p>
+        <p className={styles['context']}>
+          {look ? `${templateInfo(look.template).name}, ${look.mood}` : 'Seven designs'} ·{' '}
+          {PRICE.label}
         </p>
         {existing ? (
           <div className={styles['resume']}>

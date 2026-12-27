@@ -1,4 +1,5 @@
 import {
+  beatLayer,
   beatWindow,
   byComposition,
   layerRestTime,
@@ -156,17 +157,14 @@ export interface LayerProps {
  * the wrappers that play them are only rendered when the layer uses them.
  */
 export function Layer({ scene, id, beat, of, decor, only, className, children }: LayerProps) {
-  const definition = scene.scene.definition.layers.find((layer) => layer.id === id);
-  if (!definition) {
+  const defined = scene.scene.definition.layers.find((layer) => layer.id === id);
+  if (!defined) {
     throw new Error(`Layer "${id}" is not defined in scene "${scene.scene.id}"`);
   }
   const count = Math.max(1, of ?? scene.scene.beats);
-  const compiled = layerStyle(
-    definition,
-    scene.scene,
-    scene.timeline,
-    beat === undefined ? undefined : { index: beat, count },
-  );
+  const slice = beat === undefined ? undefined : { index: beat, count };
+  const definition = slice ? beatLayer(defined, scene.scene, scene.timeline, slice) : defined;
+  const compiled = layerStyle(definition, scene.scene, scene.timeline, slice);
   let content = children;
   if (compiled.drift) content = <div className="sw-drift">{content}</div>;
   if (compiled.enter) {

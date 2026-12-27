@@ -17,6 +17,7 @@
   --ok: var(--site-ok);
   --line: var(--site-line);
   --hairline: var(--site-hairline);
+  --field-line: var(--site-field-line);
   --field: var(--site-white);
   --field-hover: var(--site-pearl);
   --glass: var(--site-white);
@@ -58,7 +59,7 @@
   scroll-margin-block: calc(var(--header) + 5rem) 6rem;
 }
 
-.studio :focus-visible {
+.studio :focus-visible:not([tabindex='-1']) {
   outline: 2px solid var(--gold);
   outline-offset: 3px;
 }
@@ -92,6 +93,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
+  min-block-size: 2.75rem;
   font-family: var(--serif);
   font-size: 1.2rem;
   font-weight: 400;
@@ -156,7 +158,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  min-block-size: 2.5rem;
+  min-block-size: 2.75rem;
   padding: 0.45rem 0.9rem;
   border: 1px solid var(--line);
   border-radius: 999px;
@@ -257,16 +259,13 @@
   padding-block: 2.5rem 6rem;
 }
 
-.stepProgress {
-  display: none;
-}
-
 .stepHead {
   margin-block-end: 1.75rem;
 }
 
-.eyebrow {
-  margin: 0 0 0.35rem;
+/* The design and price an invitation starts from, or whose account this is. */
+.context {
+  margin: 0;
   font-size: 0.9375rem;
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -282,6 +281,12 @@
   line-height: 1.08;
   letter-spacing: -0.01em;
   outline: none;
+}
+
+.stepCount {
+  font-weight: 600;
+  color: var(--rose);
+  font-variant-numeric: tabular-nums;
 }
 
 .stepDescription,
@@ -449,6 +454,11 @@
   color: var(--faint);
 }
 
+.hint a {
+  color: var(--gold);
+  text-underline-offset: 0.2em;
+}
+
 /* The couple step: how the full name will read on the invitation. */
 .namePreview {
   display: grid;
@@ -462,9 +472,7 @@
 }
 
 .namePreviewLabel {
-  font-size: 0.7rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font-size: 0.8rem;
   color: var(--faint);
 }
 
@@ -506,7 +514,7 @@
   inline-size: 100%;
   min-block-size: 3rem;
   padding: 0.7rem 0.9rem;
-  border: 1px solid var(--hairline);
+  border: 1px solid var(--field-line);
   border-radius: var(--radius);
   font: inherit;
   font-size: 1rem; /* 16px: no zoom on focus in iOS Safari */
@@ -519,7 +527,8 @@
 
 .input::placeholder,
 .textarea::placeholder {
-  color: color-mix(in srgb, var(--muted) 75%, transparent);
+  color: var(--muted);
+  opacity: 1; /* Firefox fades placeholders */
 }
 
 .input:hover,
@@ -538,14 +547,14 @@
 .studio .input:focus-visible,
 .studio .textarea:focus-visible,
 .studio .select:focus-visible {
-  outline: 3px solid color-mix(in srgb, var(--site-accent) 28%, transparent);
+  outline: 2px solid var(--site-focus);
   outline-offset: 0;
 }
 
 .field[data-invalid] .input,
 .field[data-invalid] .textarea,
 .field[data-invalid] .select {
-  border-color: color-mix(in srgb, var(--site-danger) 70%, transparent);
+  border-color: var(--danger);
 }
 
 .textarea {
@@ -612,7 +621,7 @@
   inline-size: 2.75rem;
   block-size: 1.6rem;
   margin: 0.1rem 0 0;
-  border: 1px solid var(--line);
+  border: 1px solid var(--field-line);
   border-radius: 999px;
   background: var(--field);
   appearance: none;
@@ -752,6 +761,7 @@
 
 .choice[data-checked] {
   border-color: var(--gold);
+  box-shadow: inset 0 0 0 1px var(--gold);
   background: color-mix(in srgb, var(--site-accent) 8%, transparent);
 }
 
@@ -827,8 +837,14 @@
 
 /* Not by colour alone. */
 .chip:has(input:checked)::before {
-  content: '✓' / '';
+  content: '';
+  flex: none;
+  inline-size: 0.8rem;
+  block-size: 0.8rem;
   margin-inline-end: 0.4rem;
+  background: currentcolor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3 8.5 3.4 3.4L13 4.8' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    center / contain no-repeat;
 }
 
 .chip:has(input:focus-visible) {
@@ -906,6 +922,7 @@
 }
 
 .textButton {
+  position: relative;
   padding: 0.2rem 0;
   border: 0;
   font: inherit;
@@ -918,6 +935,13 @@
   cursor: pointer;
 }
 
+/* A text-sized button with a 44px target; rows of them keep 1rem apart. */
+.textButton::after {
+  content: '';
+  position: absolute;
+  inset: -0.55rem -0.75rem;
+}
+
 .textButton:disabled {
   color: var(--faint);
   cursor: default;
@@ -926,8 +950,8 @@
 .iconButton {
   display: grid;
   place-items: center;
-  inline-size: 2.25rem;
-  block-size: 2.25rem;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
   border: 1px solid var(--hairline);
   border-radius: 50%;
   color: var(--muted);
@@ -1068,7 +1092,7 @@
   display: block;
   block-size: 100%;
   background: var(--shine);
-  transition: inline-size 0.2s;
+  transition: translate 0.2s;
 }
 
 .photo {
@@ -1123,7 +1147,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.35rem 1rem;
+  gap: 0.35rem 1.5rem;
 }
 
 .photoTip {
@@ -1135,7 +1159,7 @@
 
 .gallery {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5rem), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.25rem), 1fr));
   gap: 0.6rem;
   margin: 0;
   padding: 0;
@@ -1163,19 +1187,17 @@
   inset: auto 0 0;
   display: flex;
   justify-content: space-between;
-  padding: 0.35rem;
+  padding: 0.25rem;
   background: linear-gradient(transparent, rgb(0 0 0 / 0.6));
 }
 
 .galleryTools button {
   display: grid;
   place-items: center;
-  inline-size: 2rem;
-  block-size: 2rem;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
   border: 0;
   border-radius: 50%;
-  font-size: 1.15rem;
-  line-height: 1;
   color: #fff;
   background: rgb(0 0 0 / 0.5);
   cursor: pointer;
@@ -1196,7 +1218,7 @@
   display: grid;
   place-content: center;
   justify-items: center;
-  gap: 0.15rem;
+  gap: 0.35rem;
   inline-size: 100%;
   border: 1.5px dashed var(--line);
   font: inherit;
@@ -1204,11 +1226,6 @@
   color: var(--gold);
   background: transparent;
   cursor: pointer;
-}
-
-.galleryAdd span {
-  font-size: 1.6rem;
-  line-height: 1;
 }
 
 .spinner {
@@ -1274,14 +1291,18 @@
 
 .checkDetail {
   font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.checkItem[data-state='issues'] .checkDetail {
   color: var(--danger);
 }
 
 .suggestions ul {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 1.25rem;
-  margin: 0.4rem 0 0;
+  gap: 1rem 1.5rem;
+  margin: 0.75rem 0 0;
   padding: 0;
   list-style: none;
 }
@@ -1290,13 +1311,19 @@
   display: flex;
   align-items: stretch;
   overflow: hidden;
-  border: 1px solid var(--hairline);
+  border: 1px solid var(--field-line);
   border-radius: var(--radius);
   background: var(--field);
 }
 
 .slugInput:focus-within {
   border-color: var(--gold);
+  outline: 2px solid var(--site-focus);
+}
+
+/* The ring goes around the whole link, not only its last part. */
+.studio .slugInput .input:focus-visible {
+  outline: none;
 }
 
 .slugInput > span {
@@ -1319,7 +1346,7 @@
 }
 
 .field[data-invalid] .slugInput {
-  border-color: color-mix(in srgb, var(--site-danger) 70%, transparent);
+  border-color: var(--danger);
 }
 
 .linkPreview {
@@ -1602,6 +1629,7 @@
 .linkText {
   flex: 1 1 auto;
   min-inline-size: 0;
+  padding-block: 0.7rem;
   overflow: hidden;
   font-size: 0.9375rem;
   color: var(--cream);
@@ -1617,7 +1645,7 @@
 
 .linkBox .secondary {
   flex: none;
-  min-block-size: 2.5rem;
+  min-block-size: 2.75rem;
   padding-block: 0.45rem;
   padding-inline: 1.1rem;
   background: var(--ink);
@@ -1765,7 +1793,7 @@
   }
 
   .railLink {
-    min-block-size: 2.5rem;
+    min-block-size: 2.75rem;
     padding: 0.3rem 0.75rem 0.3rem 0.35rem;
     border: 1px solid var(--hairline);
     border-radius: 999px;
@@ -1798,8 +1826,14 @@
     flex: 1;
   }
 
-  .saveLabel {
-    display: none;
+  /* The dot is enough while all is well; a problem is always said in words. */
+  .save:not([data-status='error']) .saveLabel {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   .headerTitle {
@@ -1819,9 +1853,16 @@
     white-space: nowrap;
   }
 
+  /* The moon alone: still a full-size target, and still on the page's edge. */
+  .header:has(.headerTitle:not(:empty)) .brand {
+    justify-content: center;
+    inline-size: 2.75rem;
+    margin-inline: -0.75rem;
+  }
+
   .accountIcon {
-    inline-size: 2.5rem;
-    block-size: 2.5rem;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
     padding: 0;
     justify-content: center;
   }

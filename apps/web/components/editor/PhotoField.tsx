@@ -3,7 +3,7 @@
 import {
   type DragEvent,
   type KeyboardEvent,
-  type PointerEvent,
+  type MouseEvent,
   type ReactNode,
   useId,
   useRef,
@@ -94,7 +94,10 @@ export function PhotoField({
     const clamp = (n: number) => Math.round(Math.min(100, Math.max(0, n)));
     update(field, { ...photo, focus: { x: clamp(x), y: clamp(y) } });
   };
-  const onPointer = (event: PointerEvent<HTMLButtonElement>) => {
+  // On a completed tap, so a swipe that starts on the photo scrolls the page and moves nothing.
+  const onTap = (event: MouseEvent<HTMLButtonElement>) => {
+    // Enter and Space click without a position: the arrow keys move the point instead.
+    if (event.detail === 0) return;
     const box = event.currentTarget.getBoundingClientRect();
     setFocus(
       ((event.clientX - box.left) / box.width) * 100,
@@ -149,9 +152,8 @@ export function PhotoField({
             type="button"
             className={styles['photoFrame']}
             style={{ aspectRatio: String(aspect), backgroundColor: photo.color }}
-            onPointerDown={focus ? onPointer : undefined}
             onKeyDown={focus ? onKey : undefined}
-            onClick={focus ? undefined : () => input.current?.click()}
+            onClick={focus ? onTap : () => input.current?.click()}
             aria-label={
               focus
                 ? `${label}: set the point to keep in frame (arrow keys move it)`
@@ -221,7 +223,7 @@ export function PhotoField({
           {working ? (
             <span className={styles['uploadProgress']} role="status">
               <span className={styles['progressBar']}>
-                <span style={{ inlineSize: `${Math.round(progress * 100)}%` }} />
+                <span style={{ translate: `${Math.round(progress * 100) - 100}% 0` }} />
               </span>
               {progress && progress > 0
                 ? `Uploading… ${Math.round(progress * 100)}%`

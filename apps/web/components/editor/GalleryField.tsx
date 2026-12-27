@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react';
 import type { DraftPhoto } from '@/lib/editor/draft';
+import { PlusIcon } from '../icons';
 import { PhotoError, photoUrl, preparePhoto, uploadPhoto } from './photos';
 import { fieldId, useEditor } from './state';
 import styles from './Editor.module.css';
@@ -102,7 +103,22 @@ export function GalleryField() {
                   move(index, index - 1);
                 }}
               >
-                <span aria-hidden="true">‹</span>
+                <svg
+                  aria-hidden="true"
+                  focusable="false"
+                  viewBox="0 0 16 16"
+                  width="16"
+                  height="16"
+                >
+                  <path
+                    d="m10 4-4 4 4 4"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
               </button>
               <button
                 type="button"
@@ -111,7 +127,22 @@ export function GalleryField() {
                   remove(index);
                 }}
               >
-                <span aria-hidden="true">×</span>
+                <svg
+                  aria-hidden="true"
+                  focusable="false"
+                  viewBox="0 0 16 16"
+                  width="16"
+                  height="16"
+                >
+                  <path
+                    d="m4.5 4.5 7 7m0-7-7 7"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
               </button>
               <button
                 type="button"
@@ -121,7 +152,22 @@ export function GalleryField() {
                   move(index, index + 1);
                 }}
               >
-                <span aria-hidden="true">›</span>
+                <svg
+                  aria-hidden="true"
+                  focusable="false"
+                  viewBox="0 0 16 16"
+                  width="16"
+                  height="16"
+                >
+                  <path
+                    d="m6 4 4 4-4 4"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
               </button>
             </div>
           </li>
@@ -139,7 +185,7 @@ export function GalleryField() {
               className={styles['galleryAdd']}
               onClick={() => input.current?.click()}
             >
-              <span aria-hidden="true">+</span>
+              <PlusIcon size={22} />
               Add photos
             </button>
           </li>

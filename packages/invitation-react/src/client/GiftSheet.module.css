@@ -30,7 +30,7 @@
   place-items: center;
   min-block-size: 3.5rem;
   padding: 0.5rem;
-  border: 1.5px solid var(--el-color-border);
+  border: 1.5px solid var(--sheet-field-line);
   border-radius: 0.9rem;
   font-size: 0.95rem;
   line-height: 1.25;

@@ -5,6 +5,7 @@ import { type JSX, useCallback, useEffect, useRef, useState, useSyncExternalStor
 import type { Draft } from '@/lib/editor/draft';
 import { STEPS, type StepId, stepOfField } from '@/lib/editor/steps';
 import { coupleNames } from '@/lib/editor/to-invitation';
+import { AlertIcon, CheckIcon } from '../icons';
 import { ReviewStep } from './ReviewStep';
 import { EditorProvider, fieldId, type SaveStatus, useEditor } from './state';
 import {
@@ -95,6 +96,7 @@ function EditorShell({ email, publishedSlug }: EditorProps) {
   const step = useSyncExternalStore<StepId>(subscribeStep, readStep, () => 'couple');
   const [visited, setVisited] = useState<ReadonlySet<StepId>>(() => new Set(['couple']));
   const heading = useRef<HTMLHeadingElement>(null);
+  const rail = useRef<HTMLElement>(null);
   const first = useRef(true);
 
   const index = STEPS.findIndex((s) => s.id === step);
@@ -122,6 +124,19 @@ function EditorShell({ email, publishedSlug }: EditorProps) {
     heading.current?.focus({ preventScroll: true });
   }, [step]);
 
+  // Phones show the steps as a sideways strip: keep the current one in the middle of it.
+  useEffect(() => {
+    const strip = rail.current;
+    const link = strip?.querySelector<HTMLElement>('[aria-current="step"]');
+    if (!strip || !link) return;
+    const from = strip.getBoundingClientRect();
+    const to = link.getBoundingClientRect();
+    strip.scrollBy({
+      left: to.left + to.width / 2 - (from.left + from.width / 2),
+      behavior: 'instant',
+    });
+  }, [step]);
+
   const stepFields = (id: StepId) =>
     Object.keys(errors).filter((field) => stepOfField(field) === id);
 
@@ -130,7 +145,7 @@ function EditorShell({ email, publishedSlug }: EditorProps) {
     if (fields.length > 0) {
       reveal(fields);
       const target = document.getElementById(fieldId(fields[0] ?? ''));
-      target?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      target?.scrollIntoView({ block: 'center' });
       target?.focus({ preventScroll: true });
       return;
     }
@@ -176,7 +191,7 @@ function EditorShell({ email, publishedSlug }: EditorProps) {
       </header>
 
       <div className={styles['layout']}>
-        <nav className={styles['rail']} aria-label="Steps">
+        <nav ref={rail} className={styles['rail']} aria-label="Steps">
           <ol>
             {STEPS.map((s, i) => {
               const issues = visited.has(s.id) && s.id !== step ? stepFields(s.id).length : 0;
@@ -193,7 +208,7 @@ function EditorShell({ email, publishedSlug }: EditorProps) {
                     }}
                   >
                     <span className={styles['railIndex']} aria-hidden="true">
-                      {done ? '✓' : issues > 0 ? '!' : i + 1}
+                      {done ? <CheckIcon /> : issues > 0 ? <AlertIcon /> : i + 1}
                     </span>
                     <span className={styles['railLabel']}>{s.short}</span>
                     {issues > 0 && (
@@ -208,17 +223,16 @@ function EditorShell({ email, publishedSlug }: EditorProps) {
         </nav>
 
         <main className={styles['main']}>
-          <div className={styles['stepProgress']} aria-hidden="true">
-            <span style={{ inlineSize: `${((index + 1) / STEPS.length) * 100}%` }} />
-          </div>
           <div className={styles['stepHead']}>
-            <p className={styles['eyebrow']}>
-              Step {index + 1} of {STEPS.length}
-            </p>
             <h1 ref={heading} tabIndex={-1} className={styles['stepTitle']}>
               {current.title}
             </h1>
-            <p className={styles['stepDescription']}>{current.description}</p>
+            <p className={styles['stepDescription']}>
+              <span className={styles['stepCount']}>
+                Step {index + 1} of {STEPS.length}.
+              </span>{' '}
+              {current.description}
+            </p>
           </div>
 
           <div className={styles['stepBody']} key={step}>

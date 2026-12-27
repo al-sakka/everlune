@@ -552,6 +552,17 @@ export const decoWorld = defineScrollWorld({
           enter: shutterDown(0.06, 0.3),
           exit: nextFloor(0.74, 1),
         },
+        // An odd photo at the end, on its own in the middle.
+        {
+          id: 'window-solo',
+          box: {
+            landscape: { x: 50, y: 56, w: 24, aspect: 0.74 },
+            portrait: { x: 50, y: 52, w: 70, aspect: 0.76, fitHeight: true },
+          },
+          beats: { from: 0.12, to: 0.78, overlap: 0.2 },
+          enter: shutterUp(0, 0.3),
+          exit: nextFloor(0.74, 1),
+        },
         ...diamonds(7),
       ],
     },

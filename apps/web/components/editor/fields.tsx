@@ -357,7 +357,7 @@ export function Card({
       {(title ?? aside) && (
         <header className={styles['cardHeader']}>
           <div>
-            {title && <h3 className={styles['cardTitle']}>{title}</h3>}
+            {title && <h2 className={styles['cardTitle']}>{title}</h2>}
             {description && <p className={styles['cardDescription']}>{description}</p>}
           </div>
           {aside}

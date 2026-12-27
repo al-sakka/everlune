@@ -582,6 +582,17 @@ export const voyageWorld = defineScrollWorld({
           exit: depart(0.74, 1),
           drift: { x: 2, y: -1 },
         },
+        // An odd photo at the end, on its own in the middle.
+        {
+          id: 'window-solo',
+          box: {
+            landscape: { x: 50, y: 54, w: 27, aspect: 0.84 },
+            portrait: { x: 50, y: 52, w: 70, aspect: 0.84, fitHeight: true },
+          },
+          beats: { from: 0.12, to: 0.78, overlap: 0.2 },
+          enter: press(0, 0.3),
+          exit: depart(0.74, 1),
+        },
         ...planes(7),
       ],
     },

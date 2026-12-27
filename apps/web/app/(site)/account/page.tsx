@@ -48,8 +48,8 @@ export default async function AccountPage() {
         </form>
       </header>
       <main className={styles['welcome']}>
-        <p className={styles['eyebrow']}>{user.name ?? user.email}</p>
         <h1 className={styles['welcomeTitle']}>My invitations</h1>
+        <p className={styles['context']}>{user.name ?? user.email}</p>
         {invitations.length === 0 ? (
           <p className={styles['lead']}>You have no invitations yet.</p>
         ) : (

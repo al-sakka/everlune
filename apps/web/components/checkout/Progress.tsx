@@ -1,3 +1,4 @@
+import { CheckIcon } from '../icons';
 import styles from './Checkout.module.css';
 
 const STEPS = ['Sign in', 'Payment', 'Your invitation'] as const;
@@ -14,7 +15,7 @@ export function Progress({ current }: { readonly current: 0 | 1 | 2 }) {
           {...(index === current ? { 'aria-current': 'step' as const } : {})}
         >
           <span className={styles['progressDot']} aria-hidden="true">
-            {index < current ? '✓' : index + 1}
+            {index < current ? <CheckIcon /> : index + 1}
           </span>
           <span>{label}</span>
         </li>

@@ -46,8 +46,8 @@
 .home {
   display: grid;
   place-items: center;
-  inline-size: 2.5rem;
-  block-size: 2.5rem;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
   margin-inline-end: 0.5rem;
   border-radius: 999px;
   text-decoration: none;
@@ -159,23 +159,32 @@
   gap: 0.4rem;
   box-sizing: border-box;
   /* With the list's 0.2rem inset: as tall as the home button, and concentric with the list. */
-  min-block-size: 2.1rem;
+  min-block-size: 2.35rem;
   padding: 0.4rem 0.9rem;
   border-radius: 999px;
   font-size: 0.875rem;
   font-weight: 500;
   text-decoration: none;
-  color: #45303e; /* stays above 4.5:1 on the translucent pill, even over the dark mood */
+  position: relative;
+  color: var(--site-ink); /* the translucent pill darkens over the dark mood */
   transition:
     background-color 200ms ease,
     color 200ms ease;
 }
 
-.switcherLink:hover {
-  color: var(--text);
+/* The target fills the list's inset too: 44px tall. */
+.switcherLink::before {
+  content: '';
+  position: absolute;
+  inset: -0.2rem 0;
 }
 
-.switcherLink[aria-current='page'] {
+.switcherLink:hover {
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+}
+
+.switcherLink[aria-current='page'],
+.switcherLink[aria-current='page']:hover {
   color: #fff;
   background: var(--text);
 }
@@ -193,10 +202,10 @@
 
 /* Phones: icons only, so the corners stay small and the top centre stays free. */
 @media (max-width: 47.99rem) {
-  /* A circle inside the list's capsule, with the same 0.2rem inset all round. */
+  /* A pill inside the list's capsule, with the same 0.2rem inset all round. */
   .switcherLink {
-    inline-size: 2.1rem;
-    block-size: 2.1rem;
+    inline-size: 2.75rem;
+    block-size: 2.35rem;
     padding: 0;
   }
 

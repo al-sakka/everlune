@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import './globals.css';
+import './brand.css';
 
 export const metadata: Metadata = {
   title: 'Page not found · Everlune',
@@ -20,10 +21,9 @@ export default function GlobalNotFound() {
             minBlockSize: '100vh',
             padding: '2rem',
             textAlign: 'center',
-            fontFamily:
-              "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', 'Segoe UI', Roboto, Arial, sans-serif",
-            color: '#2b1424',
-            background: '#fbf8fa',
+            fontFamily: 'var(--site-sans)',
+            color: 'var(--site-ink)',
+            background: 'var(--site-pearl)',
           }}
         >
           <h1
@@ -41,8 +41,8 @@ export default function GlobalNotFound() {
           <p style={{ margin: 0 }}>
             {/* A plain link keeps this page JavaScript-free; client navigation adds nothing here. */}
             {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-            <a href="/" style={{ color: '#7a1f47', textDecoration: 'none' }}>
-              Everlune
+            <a href="/" style={{ color: 'var(--site-accent)', textUnderlineOffset: '0.2em' }}>
+              Go to Everlune
             </a>
           </p>
         </main>

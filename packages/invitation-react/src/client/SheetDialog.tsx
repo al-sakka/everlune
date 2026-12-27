@@ -53,7 +53,6 @@ export function SheetDialog({ host, titleId, closeLabel, onClose, children }: Sh
       }}
     >
       <div className={styles['panel']}>
-        <span className={styles['grabber']} aria-hidden="true" />
         <button type="button" className={styles['close']} aria-label={closeLabel} onClick={onClose}>
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M6 6l12 12M18 6 6 18" />

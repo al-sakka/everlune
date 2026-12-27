@@ -545,6 +545,17 @@ export const celestialWorld = defineScrollWorld({
           exit: setBelow(0.74, 1),
           drift: { y: 3 },
         },
+        // An odd photo at the end, on its own in the middle.
+        {
+          id: 'window-solo',
+          box: {
+            landscape: { x: 50, y: 56, w: 22, aspect: 0.66 },
+            portrait: { x: 50, y: 52, w: 70, aspect: 0.62, fitHeight: true },
+          },
+          beats: { from: 0.12, to: 0.78, overlap: 0.2 },
+          enter: eclipse(0, 0.3),
+          exit: setBelow(0.74, 1),
+        },
         ...stars(7),
       ],
     },

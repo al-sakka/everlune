@@ -32,7 +32,10 @@ export interface TimelineScene {
   readonly index: number;
   readonly definition: ScrollWorldScene;
   readonly beats: number;
-  /** Start, end and length in screens. */
+  /**
+   * Start, end and length in screens. `end` is `start + length`, except in the last scene, where
+   * it is the moment everything has arrived (see `composedTime`).
+   */
   readonly start: number;
   readonly end: number;
   readonly length: number;
@@ -113,8 +116,13 @@ export const resolveTimeline = (
     start = end - (transitionOut?.overlap ?? 0);
   });
 
-  const last = scenes[scenes.length - 1];
-  const total = last ? last.end : 0;
+  // Nothing follows the last scene, so scrolling stops once it is composed: the rest of its
+  // length would be a screen or more in which nothing happens. A lone scene keeps its length.
+  const last = scenes.at(-1);
+  if (last && scenes.length > 1) {
+    scenes[last.index] = { ...last, end: last.start + composedTime(last) * last.length };
+  }
+  const total = scenes.at(-1)?.end ?? 0;
   return { scenes, total, screens: total + 1 };
 };
 
@@ -181,6 +189,27 @@ export const beatWindow = (
   return { from, to: Math.min(window.to, from + width) };
 };
 
+/** Beat windows ending this close together (a share of the scene) finish at the same time. */
+const SAME_END = 0.1;
+
+/**
+ * The layer as one beat should play it. Beats leave to make room for what follows, but nothing
+ * follows the world's last beats: those stay, or the page would end on an empty scene. Beats
+ * that other beats in the scene still follow (paragraphs before milestones) leave as usual.
+ */
+export const beatLayer = (
+  layer: SceneLayer,
+  scene: TimelineScene,
+  timeline: Timeline,
+  beat: { readonly index: number; readonly count: number },
+): SceneLayer => {
+  const { beats, exit, ...staying } = layer;
+  if (!beats || !exit) return layer;
+  if (scene.index < timeline.scenes.length - 1 || beat.index < beat.count - 1) return layer;
+  const sceneEnds = Math.max(...scene.definition.layers.map((other) => other.beats?.to ?? 0));
+  return beats.to < sceneEnds - SAME_END ? layer : { ...staying, beats };
+};
+
 const clamp = (value: number, lo: number, hi: number) => Math.min(Math.max(value, lo), hi);
 
 /**
@@ -192,6 +221,25 @@ export const sceneRestTime = (scene: TimelineScene): number => {
   const hi = 1 - (scene.transitionOut?.overlap ?? 0) / scene.length;
   return hi >= lo ? clamp(scene.definition.rest, lo, hi) : (lo + hi) / 2;
 };
+
+/**
+ * Scene-local time by which a scene is at rest and every layer in it, the last beat included, has
+ * arrived in both compositions. A layer repeated for fewer beats than the scene arrives earlier.
+ */
+const composedTime = (scene: TimelineScene): number =>
+  Math.max(
+    sceneRestTime(scene),
+    ...scene.definition.layers.flatMap((layer) => {
+      const window =
+        layer.beats && scene.beats > 0
+          ? beatWindow(layer.beats, scene.beats - 1, scene.beats)
+          : { from: 0, to: 1 };
+      return (['landscape', 'portrait'] as const).map(
+        (composition) =>
+          window.from + (window.to - window.from) * (motionFor(layer.enter, composition)?.to ?? 0),
+      );
+    }),
+  );
 
 /**
  * Scene-local time at which one layer instance is fully on stage in a composition: as close to

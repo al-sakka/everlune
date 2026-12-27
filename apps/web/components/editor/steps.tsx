@@ -13,6 +13,7 @@ import {
 } from '@/lib/showcase-templates';
 import { coupleNames, displayNameOf, familyLineOf } from '@/lib/editor/to-invitation';
 import { localDate } from '@/lib/editor/validate';
+import { PlusIcon } from '../icons';
 import { Card, SelectField, StepperField, TextArea, TextField, Toggle } from './fields';
 import { GalleryField } from './GalleryField';
 import { PhotoField } from './PhotoField';
@@ -109,7 +110,7 @@ function AddButton({
 }) {
   return (
     <button type="button" className={styles['addButton']} onClick={onClick} disabled={disabled}>
-      <span aria-hidden="true">+</span> {children}
+      <PlusIcon /> {children}
     </button>
   );
 }
