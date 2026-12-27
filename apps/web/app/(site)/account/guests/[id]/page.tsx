@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
+import { AccountLink } from '@/components/checkout/AccountLink';
 import { GuestBoard } from '@/components/guests/GuestBoard';
+import { SignOut } from '@/components/SignOut';
 import styles from '@/components/editor/Editor.module.css';
 import { dialCodeFor, readDraft } from '@/lib/editor/draft';
 import { coupleNames } from '@/lib/editor/to-invitation';
@@ -41,9 +43,11 @@ export default async function GuestsPage({ params }: { params: Promise<{ id: str
           <span className={styles['brandText']}>Everlune</span>
         </Link>
         <span className={styles['headerTitle']} />
-        <Link href="/account" className={styles['account']}>
-          My invitations
-        </Link>
+        <AccountLink />
+        <SignOut
+          buttonClassName={`${styles['account']} ${styles['accountIcon']}`}
+          labelClassName={styles['accountLabel']}
+        />
       </header>
       <GuestBoard
         invitationId={id}

@@ -5,7 +5,9 @@ import { type JSX, useCallback, useEffect, useRef, useState, useSyncExternalStor
 import type { Draft } from '@/lib/editor/draft';
 import { STEPS, type StepId, stepOfField } from '@/lib/editor/steps';
 import { coupleNames } from '@/lib/editor/to-invitation';
+import { AccountLink } from '../checkout/AccountLink';
 import { AlertIcon, CheckIcon } from '../icons';
+import { SignOut } from '../SignOut';
 import { ReviewStep } from './ReviewStep';
 import { EditorProvider, fieldId, type SaveStatus, useEditor } from './state';
 import {
@@ -92,7 +94,7 @@ function EditorShell({ email, publishedSlug }: EditorProps) {
     if (typeof window !== 'undefined') currentStep = fromHash() ?? 'couple';
     return null;
   });
-  const { draft, errors, reveal, status } = useEditor();
+  const { draft, errors, reveal, status, flush } = useEditor();
   const step = useSyncExternalStore<StepId>(subscribeStep, readStep, () => 'couple');
   const [visited, setVisited] = useState<ReadonlySet<StepId>>(() => new Set(['couple']));
   const heading = useRef<HTMLHeadingElement>(null);
@@ -171,23 +173,12 @@ function EditorShell({ email, publishedSlug }: EditorProps) {
         </Link>
         <span className={styles['headerTitle']}>{names || 'Your invitation'}</span>
         <SaveIndicator status={status} />
-        <Link
-          href="/account"
-          className={`${styles['account']} ${styles['accountIcon']}`}
-          title={email}
-        >
-          <svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16">
-            <circle cx="10" cy="7" r="3.2" fill="none" stroke="currentColor" strokeWidth="1.5" />
-            <path
-              d="M3.5 17c1.2-3 3.6-4.5 6.5-4.5s5.3 1.5 6.5 4.5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-            />
-          </svg>
-          <span className={styles['accountLabel']}>My invitations</span>
-        </Link>
+        <AccountLink title={email} />
+        <SignOut
+          buttonClassName={`${styles['account']} ${styles['accountIcon']}`}
+          labelClassName={styles['accountLabel']}
+          before={flush}
+        />
       </header>
 
       <div className={styles['layout']}>

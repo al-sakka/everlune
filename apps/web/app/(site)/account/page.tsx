@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import styles from '@/components/editor/Editor.module.css';
-import { signOutAction } from '@/app/(site)/create/actions';
+import { SignOut } from '@/components/SignOut';
 import { readDraft } from '@/lib/editor/draft';
 import { coupleNames } from '@/lib/editor/to-invitation';
 import { listInvitations } from '@/lib/server/invitations';
@@ -41,11 +41,7 @@ export default async function AccountPage() {
           <span className={styles['brandText']}>Everlune</span>
         </Link>
         <span className={styles['headerTitle']} />
-        <form action={signOutAction}>
-          <button type="submit" className={styles['account']}>
-            Sign out
-          </button>
-        </form>
+        <SignOut buttonClassName={styles['account']} />
       </header>
       <main className={styles['welcome']}>
         <h1 className={styles['welcomeTitle']}>My invitations</h1>

@@ -1,0 +1,84 @@
+/* Drops from under the header, near the button that was pressed, and clear of the calls to
+   action at the foot of the page. */
+.toast {
+  position: fixed;
+  inset: 4.75rem 0 auto;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  box-sizing: border-box;
+  inline-size: fit-content;
+  max-inline-size: calc(100vw - 2rem);
+  margin: 0 auto;
+  padding: 0.8rem 1.35rem 0.8rem 1.1rem;
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  font-family: var(--site-sans);
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  letter-spacing: -0.011em;
+  color: var(--site-white);
+  background: var(--site-ink);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.22);
+  pointer-events: none;
+  animation: visit 5.5s linear both;
+}
+
+.moon {
+  flex: none;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  color: var(--site-champagne-light);
+  animation: moonrise 1.1s 0.15s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes visit {
+  0% {
+    opacity: 0;
+    transform: translateY(-1.25rem);
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  10%,
+  94% {
+    opacity: 1;
+    transform: none;
+    animation-timing-function: ease-in;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+  }
+}
+
+/* The moon comes up from behind the edge. */
+@keyframes moonrise {
+  from {
+    transform: translateY(2.25rem) rotate(-70deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation-name: visit-still;
+  }
+
+  .moon {
+    animation: none;
+  }
+}
+
+@keyframes visit-still {
+  0%,
+  100% {
+    opacity: 0;
+  }
+
+  4%,
+  96% {
+    opacity: 1;
+  }
+}

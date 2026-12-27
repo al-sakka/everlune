@@ -67,7 +67,7 @@
   inset-block-start: 0;
   display: flex;
   align-items: center;
-  gap: 1.75rem;
+  gap: 0.75rem;
   min-block-size: 3.25rem;
   padding: 0.5rem clamp(1rem, 4vw, 2.5rem);
   background: color-mix(in srgb, var(--site-pearl) 90%, transparent);
@@ -142,11 +142,58 @@
   background: var(--accent-hover);
 }
 
+/* Signed-in visitors only. On phones, an icon beside the call to action. */
+.signOut {
+  margin-inline-start: auto;
+}
+
+.signOut + .headerCta {
+  margin-inline-start: 0;
+}
+
+.signOutButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-inline-size: 2.75rem;
+  min-block-size: 2.75rem;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  color: color-mix(in srgb, var(--text) 80%, transparent);
+  background: none;
+  cursor: pointer;
+  transition: color 150ms ease;
+}
+
+.signOutButton:hover {
+  color: var(--text);
+}
+
+@media (max-width: 51.99rem) {
+  .signOutLabel {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
 @media (min-width: 52rem) {
+  .header {
+    gap: 1.75rem;
+  }
+
   .nav {
     display: flex;
   }
 
+  .signOut,
   .headerCta {
     margin-inline-start: 0;
   }

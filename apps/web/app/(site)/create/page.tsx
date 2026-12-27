@@ -2,6 +2,9 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import styles from '@/components/editor/Editor.module.css';
 import { RememberLook } from '@/components/editor/RememberLook';
+import { AccountLink } from '@/components/checkout/AccountLink';
+import { SignedOutToast } from '@/components/SignedOutToast';
+import { SignOut } from '@/components/SignOut';
 import { Track } from '@/components/Track';
 import { readDraft } from '@/lib/editor/draft';
 import { coupleNames } from '@/lib/editor/to-invitation';
@@ -34,9 +37,16 @@ const NEEDS = [
 export default async function CreatePage({
   searchParams,
 }: {
-  searchParams: Promise<{ template?: string | string[]; mode?: string | string[] }>;
+  searchParams: Promise<{
+    template?: string | string[];
+    mode?: string | string[];
+    'signed-out'?: string;
+  }>;
 }) {
-  const [{ template, mode }, user] = await Promise.all([searchParams, currentUser()]);
+  const [{ template, mode, 'signed-out': signedOut }, user] = await Promise.all([
+    searchParams,
+    currentUser(),
+  ]);
   // Coming from an example: the invitation starts in that design.
   const look = parseLook(template, mode);
   // A paid invitation that is not live yet: offer to continue it.
@@ -57,23 +67,18 @@ export default async function CreatePage({
           <span className={styles['brandText']}>Everlune</span>
         </Link>
         <span className={styles['headerTitle']} />
-        <Link href="/account" className={styles['account']}>
-          <svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16">
-            <circle cx="10" cy="7" r="3.2" fill="none" stroke="currentColor" strokeWidth="1.5" />
-            <path
-              d="M3.5 17c1.2-3 3.6-4.5 6.5-4.5s5.3 1.5 6.5 4.5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-            />
-          </svg>
-          <span className={styles['accountLabel']}>{user ? 'My invitations' : 'Sign in'}</span>
-        </Link>
+        <AccountLink label={user ? 'My invitations' : 'Sign in'} />
+        {user && (
+          <SignOut
+            buttonClassName={`${styles['account']} ${styles['accountIcon']}`}
+            labelClassName={styles['accountLabel']}
+          />
+        )}
       </header>
       <main className={styles['welcome']}>
         <div className={styles['moon']} aria-hidden="true" />
         <Track step="create" />
+        {signedOut && !user && <SignedOutToast />}
         {look && <RememberLook look={look} />}
         <h1 className={styles['welcomeTitle']}>Let’s create your invitation</h1>
         <p className={styles['lead']}>

@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { siteUrl } from '@/lib/env';
 import { SiteFooter } from '@/components/SiteFooter';
+import { SignOutIfSignedIn } from '@/components/SignOut';
 import { Track } from '@/components/Track';
 import { CONTACT } from '@/lib/contact';
 import { PRICE } from '@/lib/pricing';
@@ -72,6 +73,11 @@ export function LandingPage() {
           <a href="#how">How it works</a>
           <a href="#pricing">Pricing</a>
         </nav>
+        <SignOutIfSignedIn
+          className={styles['signOut']}
+          buttonClassName={styles['signOutButton']}
+          labelClassName={styles['signOutLabel']}
+        />
         <Link href={createHref()} className={styles['headerCta']} prefetch={false}>
           Create yours
         </Link>

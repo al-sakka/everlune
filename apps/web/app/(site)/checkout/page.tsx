@@ -5,7 +5,9 @@ import styles from '@/components/editor/Editor.module.css';
 import checkout from '@/components/checkout/Checkout.module.css';
 import { Checkout } from '@/components/checkout/Checkout';
 import { Progress } from '@/components/checkout/Progress';
+import { AccountLink } from '@/components/checkout/AccountLink';
 import { StudioHeader } from '@/components/checkout/StudioHeader';
+import { SignOut } from '@/components/SignOut';
 import { Track } from '@/components/Track';
 import { ORDER_AMOUNT, ORDER_CURRENCY } from '@/lib/server/payments';
 import { currentUser } from '@/lib/server/request';
@@ -33,19 +35,11 @@ export default async function CheckoutPage({
   return (
     <div className={styles['studio']}>
       <StudioHeader>
-        <Link href="/account" className={`${styles['account']} ${styles['accountIcon']}`}>
-          <svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16">
-            <circle cx="10" cy="7" r="3.2" fill="none" stroke="currentColor" strokeWidth="1.5" />
-            <path
-              d="M3.5 17c1.2-3 3.6-4.5 6.5-4.5s5.3 1.5 6.5 4.5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-            />
-          </svg>
-          <span className={styles['accountLabel']}>My invitations</span>
-        </Link>
+        <AccountLink />
+        <SignOut
+          buttonClassName={`${styles['account']} ${styles['accountIcon']}`}
+          labelClassName={styles['accountLabel']}
+        />
       </StudioHeader>
       <main className={`${styles['welcome']} ${checkout['page']}`}>
         <Track step="checkout" />

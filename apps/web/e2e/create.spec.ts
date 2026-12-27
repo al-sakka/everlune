@@ -70,6 +70,64 @@ test('the welcome, sign-in, payment and first step are accessible', async ({ pag
   expect(await hasHorizontalOverflow(page)).toBe(false);
 });
 
+test('signing out is offered on every site screen while signed in', async ({ page, request }) => {
+  test.setTimeout(90_000);
+  const signOut = page.getByRole('button', { name: 'Sign out' });
+  // Asked and answered: signed out, there is nothing to show.
+  const answered = page.waitForResponse('**/api/session');
+  await page.goto('/');
+  expect(await (await answered).json()).toEqual({ signedIn: false });
+  await expect(signOut).toHaveCount(0);
+
+  await signInAndPay(page, request);
+  const editor = page.url();
+  const id = new URL(editor).pathname.split('/').at(-1) ?? '';
+  for (const path of [
+    '/account',
+    `/account/guests/${id}`,
+    '/checkout',
+    '/create',
+    '/privacy',
+    '/terms',
+    '/refunds',
+    '/',
+  ]) {
+    await page.goto(path);
+    await expect(signOut, path).toBeVisible();
+    expect(await hasHorizontalOverflow(page), path).toBe(false);
+  }
+
+  // The live examples are the invitation alone.
+  await page.goto('/showcase/floral');
+  await expect(page.getByRole('link', { name: 'Everlune home' })).toBeVisible();
+  await expect(signOut).toHaveCount(0);
+
+  // The last edit is saved before leaving the editor.
+  await page.goto(editor);
+  await page.getByLabel('Full name').first().fill('Layla Haddad');
+  await signOut.click();
+  const goodbye = page.getByText('You’re signed out.');
+  await expect(goodbye).toBeVisible();
+  // Said once: the address is clean again, and the message leaves by itself.
+  await page.waitForURL(/\/create$/);
+  await expect(goodbye).toHaveCount(0, { timeout: 10_000 });
+  await expect(page.getByRole('link', { name: 'Sign in' })).toBeVisible();
+  await expect(signOut).toHaveCount(0);
+  await page.goto('/account');
+  await page.waitForURL(/\/sign-in/);
+
+  // Public pages stay where they are.
+  await page.goto('/create');
+  await signInAndPay(page, request);
+  await page.goto('/');
+  await signOut.click();
+  await expect(goodbye).toBeInViewport();
+  await expect(signOut).toHaveCount(0);
+  expect(new URL(page.url()).pathname).toBe('/');
+  await page.goto('/account');
+  await page.waitForURL(/\/sign-in/);
+});
+
 test('a couple can create an invitation and publish its link', async ({
   page,
   browser,

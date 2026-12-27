@@ -97,11 +97,17 @@ export async function saveDraftAction(id: string, input: unknown): Promise<SaveR
   return { ok: true, savedAt: now };
 }
 
-export async function signOutAction(): Promise<void> {
+/** Signs out and stays: for pages that anyone may see. */
+export async function signOutHereAction(): Promise<void> {
   const token = await sessionToken();
   if (token) await deleteSession((await getPlatform()).db, token);
   await clearSessionCookie();
-  redirect('/create');
+}
+
+export async function signOutAction(): Promise<void> {
+  await signOutHereAction();
+  // The page says so (components/SignedOutToast.tsx).
+  redirect('/create?signed-out=1');
 }
 
 export type SlugResult =
