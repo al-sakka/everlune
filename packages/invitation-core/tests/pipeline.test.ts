@@ -82,6 +82,18 @@ describe('render pipeline', () => {
     );
   });
 
+  it('points to gift ideas without giving away what the couple wrote', () => {
+    const pipeline = createRenderPipeline({
+      registry: testRegistry(),
+      giftsUrl: (id) => `/i/${id}/gifts`,
+    });
+    const gifts = { partner1: { note: 'Gold, not silver' } };
+    const context = prepareOk(testInvitation({ gifts }), pipeline);
+    expect(context.giftsUrl).toBe('/i/layla-and-omar/gifts');
+    expect(JSON.stringify(context)).not.toContain('Gold');
+    expect(prepareOk(testInvitation(), pipeline)).not.toHaveProperty('giftsUrl');
+  });
+
   it('is deterministic for identical input', () => {
     const a = prepareOk(testInvitation());
     const b = prepareOk(structuredClone(testInvitation()));

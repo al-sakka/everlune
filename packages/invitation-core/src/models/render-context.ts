@@ -181,6 +181,11 @@ export interface RenderContext {
   readonly motion: MotionLevel;
   /** The couple allows a small host credit on the last scene (`InvitationView`'s `footer`). */
   readonly credit: boolean;
+  /**
+   * Where the host answers with gift ideas (POST), when the couple asked for it. Their wishes stay
+   * out of the context: it can reach the page's source, and they are not for display.
+   */
+  readonly giftsUrl?: string;
   readonly messages: MessageCatalog;
   readonly diagnostics: readonly Diagnostic[];
 }

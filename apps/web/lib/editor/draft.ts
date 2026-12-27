@@ -1,4 +1,4 @@
-import { RSVP_MAX_GUESTS } from '@everlune/invitation-core';
+import { GIFT_INTERESTS, type GiftInterest, RSVP_MAX_GUESTS } from '@everlune/invitation-core';
 import { z } from 'zod';
 import { type Look, TEMPLATE_IDS } from '../showcase-templates';
 
@@ -56,6 +56,25 @@ export const RSVP_METHODS = ['form', 'none'] as const;
 
 /** How many people one reply may bring by default (the guest included). */
 export const DEFAULT_MAX_GUESTS = 4;
+
+const isGiftInterest = (value: string): value is GiftInterest =>
+  (GIFT_INTERESTS as readonly string[]).includes(value);
+
+const giftWishSchema = z.strictObject({
+  interests: z
+    .array(z.string().max(40))
+    .max(60)
+    .catch([])
+    .transform((ids) => [...new Set(ids)].filter(isGiftInterest)),
+  note: str(400),
+});
+
+const noGifts = () => ({
+  enabled: false,
+  bride: { interests: [], note: '' },
+  groom: { interests: [], note: '' },
+  home: { interests: [], note: '' },
+});
 
 export const draftSchema = z.strictObject({
   v: z.literal(DRAFT_VERSION),
@@ -123,6 +142,15 @@ export const draftSchema = z.strictObject({
   countdown: z.boolean().catch(true),
   /** The small "Made with Everlune" line under the RSVP. */
   credit: z.boolean().catch(true),
+  /** What the couple would love, for the AI that suggests gifts. Missing from earlier drafts. */
+  gifts: z
+    .strictObject({
+      enabled: z.boolean().catch(false),
+      bride: giftWishSchema,
+      groom: giftWishSchema,
+      home: giftWishSchema,
+    })
+    .default(noGifts),
 });
 
 export type Draft = z.output<typeof draftSchema>;
@@ -159,6 +187,7 @@ export const emptyDraft = (
   closing: { message: '', signature: '' },
   countdown: true,
   credit: true,
+  gifts: noGifts(),
 });
 
 /** Parses a stored draft, falling back to an empty one if it is unreadable. */

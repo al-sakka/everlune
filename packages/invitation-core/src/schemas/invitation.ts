@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { SUPPORTED_LOCALES } from '../localization/locales';
+import { giftsSchema } from './gifts';
 import { sectionSchema } from './sections';
 import { invitationThemeSchema } from './theme';
 import { httpsUrl, isoDate, slug, text, timeOfDay, timeZone, versionSpec } from './primitives';
@@ -69,6 +70,8 @@ export const invitationSchema = z
     }),
     event: eventSchema,
     sections: z.array(sectionSchema).max(20).default([]),
+    /** What the couple would love to receive. Without it, guests are offered no gift ideas. */
+    gifts: giftsSchema.optional(),
     theme: invitationThemeSchema,
     settings: invitationSettingsSchema,
   })

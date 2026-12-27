@@ -780,6 +780,62 @@
   color: var(--faint);
 }
 
+.chips {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.chipList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block-start: 0.6rem;
+}
+
+.chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  padding: 0.4rem 1rem;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  background: var(--field);
+  font-size: 0.9375rem;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background-color 0.2s;
+}
+
+.chip:hover {
+  background: var(--field-hover);
+}
+
+.chip input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.chip:has(input:checked) {
+  border-color: var(--gold);
+  background: color-mix(in srgb, var(--site-accent) 12%, transparent);
+}
+
+/* Not by colour alone. */
+.chip:has(input:checked)::before {
+  content: '✓' / '';
+  margin-inline-end: 0.4rem;
+}
+
+.chip:has(input:focus-visible) {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
 .moodImage {
   display: block;
   inline-size: 100%;

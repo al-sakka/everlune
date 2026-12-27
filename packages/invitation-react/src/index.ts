@@ -31,6 +31,7 @@ export type {
   SceneHandle,
   SectionMap,
 } from './world/types';
+export { GiftIdeas, type GiftIdeasProps } from './primitives/GiftIdeas';
 export { InvitationImage, type InvitationImageProps } from './primitives/InvitationImage';
 export { Message, type MessageProps } from './primitives/Message';
 export { Paragraphs, type ParagraphsProps } from './primitives/Paragraphs';
@@ -47,7 +48,13 @@ export {
   type RsvpSheetKey,
   type RsvpSheetLabels,
 } from './client/rsvp-sheet-labels';
-export { RsvpForm, RSVP_FORM_LIMITS, type RsvpFormProps } from './client/RsvpForm';
+export {
+  GIFT_SHEET_KEYS,
+  loadGiftSheetLabels,
+  type GiftSheetLabels,
+} from './client/gift-sheet-labels';
+export { RsvpForm, type RsvpFormProps } from './client/RsvpForm';
+export { RSVP_FORM_LIMITS } from './client/rsvp-reply-store';
 export {
   remainingTime,
   countdownPhase,

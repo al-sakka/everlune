@@ -46,6 +46,27 @@ describe.each(templates.map((t) => [t.id, t] as const))('template "%s"', (templa
     expect(summary.previewImage.width).toBeGreaterThan(0);
   });
 
+  it('offers gift ideas once when the couple offers them, with or without replies', async () => {
+    const withGifts = createRenderPipeline({ registry, giftsUrl: (id) => `/i/${id}/gifts` });
+    const sample = SAMPLES.find((s) => s.id === 'en-classic');
+    if (!sample) throw new Error('unknown sample');
+    const { sections = [] } = sample.invitation;
+    const links = async (overrides: object) => {
+      const result = await withGifts.prepare(
+        { ...sample.invitation, ...overrides },
+        { templateOverride: { id: templateId } },
+      );
+      if (!result.ok) throw result.error;
+      const { context, template } = result.value;
+      const html = renderToStaticMarkup(<InvitationView context={context} template={template} />);
+      return count(html, /<\/svg>Gift ideas<\/button>/g);
+    };
+    const gifts = { home: { interests: ['kitchen'] } };
+    expect(await links({ gifts })).toBe(1);
+    expect(await links({ gifts, sections: sections.filter((s) => s.type !== 'rsvp') })).toBe(1);
+    expect(await links({})).toBe(0);
+  });
+
   describe.each(SAMPLES.map((s) => [s.id] as const))('with sample "%s"', (sampleId) => {
     let output: { context: RenderContext; html: string };
 

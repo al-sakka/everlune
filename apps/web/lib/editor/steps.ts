@@ -43,6 +43,13 @@ export const STEPS = [
     owns: ['rsvp', 'closing', 'countdown', 'credit'],
   },
   {
+    id: 'gifts',
+    title: 'Gift ideas',
+    short: 'Gifts',
+    description: 'Tell us what you love, and AI helps your guests choose a gift you will enjoy.',
+    owns: ['gifts'],
+  },
+  {
     id: 'look',
     title: 'The look',
     short: 'Look',

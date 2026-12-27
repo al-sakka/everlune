@@ -100,7 +100,7 @@ export const validateDraft = (draft: Draft, options: ValidateOptions = {}): Draf
   }
 
   // Rules only the editor knows.
-  const { event, rsvp, story, childhood } = draft;
+  const { event, rsvp, story, childhood, gifts } = draft;
   if (options.today && /^\d{4}-\d{2}-\d{2}$/.test(event.date) && event.date < options.today) {
     set('event.date', 'This date has already passed');
   }
@@ -113,6 +113,11 @@ export const validateDraft = (draft: Draft, options: ValidateOptions = {}): Draf
   }
   if ((childhood.bride ?? childhood.groom) && !childhood.consent) {
     set('childhood.consent', 'Please confirm you may use these photos');
+  }
+
+  const wishes = [gifts.bride, gifts.groom, gifts.home];
+  if (gifts.enabled && !wishes.some((wish) => wish.interests.length > 0 || wish.note.trim())) {
+    set('gifts.enabled', 'Choose at least one thing you would love, or turn this off');
   }
 
   const clean = Object.keys(errors).length === 0;

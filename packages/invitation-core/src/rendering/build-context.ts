@@ -29,6 +29,8 @@ export interface BuildContextInput {
   readonly calendarUrl?: string;
   /** Where the built-in reply form sends replies, if the host stores them. */
   readonly rsvpUrl?: string;
+  /** Where the host answers with gift ideas. */
+  readonly giftsUrl?: string;
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -239,6 +241,7 @@ export const buildRenderContext = (input: BuildContextInput): RenderContext => {
     theme,
     motion: invitation.settings.motion,
     credit: invitation.settings.credit,
+    ...optional('giftsUrl', invitation.gifts && input.giftsUrl),
     messages,
     diagnostics: input.diagnostics,
   };
