@@ -7,7 +7,8 @@ on:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # A merge is never cut off half-way through publishing; the next one waits.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   checks:
@@ -46,3 +47,49 @@ jobs:
           name: playwright-report
           path: apps/web/playwright-report
           retention-days: 7
+
+  # Every merge to main goes live on everlune.me, once all the tests above have passed.
+  deploy:
+    runs-on: ubuntu-latest
+    needs: [checks, e2e]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    timeout-minutes: 20
+    environment:
+      name: production
+      url: https://everlune.me
+    env:
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_DEPLOY_TOKEN }}
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # The site's keys live in Cloudflare, not here. Without them sign-in and payments would stop.
+      - name: Check the live site has its keys
+        working-directory: apps/web
+        run: |
+          pnpm exec wrangler secret list --format json > "$RUNNER_TEMP/secrets.json"
+          for key in CLOUDFLARE_ACCOUNT_ID CLOUDFLARE_API_TOKEN GOOGLE_CLIENT_ID \
+            GOOGLE_CLIENT_SECRET PAYMOB_SECRET_KEY PAYMOB_PUBLIC_KEY PAYMOB_HMAC_SECRET \
+            PAYMOB_CARD_INTEGRATION_ID; do
+            jq -e --arg key "$key" 'any(.[]; .name == $key)' "$RUNNER_TEMP/secrets.json" > /dev/null ||
+              { echo "::error::$key is missing from the live site's keys in Cloudflare"; exit 1; }
+          done
+      # The live database is only ever changed by a person.
+      - name: Check the live database is up to date
+        working-directory: apps/web
+        run: |
+          pnpm exec wrangler d1 migrations list DB --remote | tee "$RUNNER_TEMP/migrations.txt"
+          grep -q 'No migrations to apply' "$RUNNER_TEMP/migrations.txt" ||
+            { echo "::error::Run 'pnpm --filter @everlune/web db:migrate', then re-run this job"; exit 1; }
+      - run: pnpm --filter @everlune/web run deploy
+      - name: Check the live site answers
+        run: |
+          for path in / /sign-in /create /api/session; do
+            curl -fsS --retry 5 --retry-delay 5 --retry-all-errors -o /dev/null "https://everlune.me$path"
+          done
