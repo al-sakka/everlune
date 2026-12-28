@@ -135,6 +135,20 @@ const nextConfig: NextConfig = {
     // Sample media is immutable; real customer uploads will use content-hashed URLs.
     minimumCacheTTL: 60 * 60 * 24 * 365,
   },
+  redirects() {
+    // One address for everyone: sign-in cookies and payments belong to it. Not for /api, where
+    // Paymob may still confirm a payment started at the old address.
+    return Promise.resolve([
+      {
+        source: '/:path((?!api/).*)*',
+        has: [
+          { type: 'host', value: '(?:www\\.everlune\\.me|everlune\\.[a-z0-9-]+\\.workers\\.dev)' },
+        ],
+        destination: 'https://everlune.me/:path*',
+        permanent: true,
+      },
+    ]);
+  },
   headers() {
     const security = [
       { key: 'X-Content-Type-Options', value: 'nosniff' },
