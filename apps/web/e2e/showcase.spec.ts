@@ -452,19 +452,30 @@ test.describe('site pages', () => {
     expect(image.headers()['content-type']).toBe('image/jpeg');
   });
 
-  test('the policies and both contacts are a tap from the homepage', async ({ page }) => {
+  test('the policies and both contacts are a tap from the homepage', async ({ page, context }) => {
     await page.goto('/');
     const footer = page.getByRole('contentinfo');
-    await expect(footer.getByRole('link', { name: 'WhatsApp', exact: true })).toHaveAttribute(
+    await expect(footer.getByRole('link', { name: 'Chat on WhatsApp' })).toHaveAttribute(
       'href',
       'https://wa.me/201010406009',
     );
-    await expect(footer.getByRole('link', { name: 'Email', exact: true })).toHaveAttribute(
+    await expect(footer.getByRole('link', { name: 'info@everlune.me' })).toHaveAttribute(
       'href',
       'mailto:info@everlune.me',
     );
-    // The number and the address are in the links, not in the text.
-    await expect(footer).not.toContainText(/@|\d{3}/);
+    // The number is in the link, not in the text.
+    await expect(footer).not.toContainText('2010');
+    // This browser has no email app, so on a computer the message opens in Gmail instead.
+    if (test.info().project.name === 'desktop') {
+      await context.route('https://mail.google.com/**', (route) =>
+        route.fulfill({ body: 'Gmail' }),
+      );
+      const gmail = context.waitForEvent('page');
+      await footer.getByRole('link', { name: 'info@everlune.me' }).click();
+      const compose = new URL((await gmail).url());
+      expect(compose.hostname).toBe('mail.google.com');
+      expect(compose.searchParams.get('to')).toBe('info@everlune.me');
+    }
     for (const name of ['Privacy', 'Terms', 'Refunds']) {
       await page.goto('/');
       await page.getByRole('contentinfo').getByRole('link', { name }).click();

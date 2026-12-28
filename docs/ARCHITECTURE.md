@@ -287,8 +287,12 @@ presets that fail are rejected at registration.
   Worker and in `next dev`. `next start`, the e2e tests and offline development use a SQLite and
   filesystem stand-in in `apps/web/.data`, which applies `apps/web/migrations` automatically. The
   cloud database is migrated with `pnpm --filter @everlune/web db:migrate`.
-- **Accounts** (`auth.ts`, `google.ts`): Google sign-in only. A session is a random 256-bit token
-  in an httpOnly cookie, and only its SHA-256 is stored.
+- **Accounts** (`auth.ts`, `google.ts`, `email-codes.ts`): Google, or a six-digit code sent by email
+  through Resend (`email.ts`). Both prove the address, so they open the same account. A code works
+  once, for ten minutes and five tries, only in the browser that asked for it, and sending is
+  limited per visitor, per inbox and per day. A session is a random 256-bit token in an httpOnly
+  cookie, and only its SHA-256 is stored. It lasts 30 days after the last visit to a page with the
+  account menu, which asks `/api/session` to renew it.
 - **Checkout** (`payments.ts`, `paymob.ts`, `referrals.ts`, `checkout.ts`): one order per attempt,
   priced on the server. A payment counts only when Paymob reports a settled transaction for that
   exact amount. Applying it is idempotent, and it unlocks the invitation in the same transaction.

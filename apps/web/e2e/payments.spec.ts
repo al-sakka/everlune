@@ -248,3 +248,29 @@ test('a failed checkout request shows an error and can be retried', async ({ pag
   await page.getByRole('button', { name: 'Apply' }).click();
   await expect(page.getByText(`Referral code ${code} (100% off)`)).toBeVisible();
 });
+
+test('a visit keeps a customer signed in for another 30 days', async ({ page, context }) => {
+  const email = await signIn(page);
+  const day = 24 * 60 * 60 * 1000;
+  const file = path.resolve(process.env['EVERLUNE_DATA_DIR'] ?? '.data', 'everlune.sqlite');
+  const db = new DatabaseSync(file);
+  try {
+    // As if they had signed in three weeks ago.
+    db.prepare(
+      'UPDATE sessions SET expires_at = ? WHERE user_id = (SELECT id FROM users WHERE email = ?)',
+    ).run(Date.now() + 9 * day, email);
+  } finally {
+    db.close();
+  }
+  const session = async () =>
+    (await context.cookies()).find(({ name }) => name === 'everlune_session');
+  const old = await session();
+  if (!old) throw new Error('Not signed in');
+  await context.addCookies([{ ...old, expires: Math.round((Date.now() + 9 * day) / 1000) }]);
+
+  await page.goto('/account');
+  await expect
+    .poll(async () => (await session())?.expires ?? 0)
+    .toBeGreaterThan((Date.now() + 29 * day) / 1000);
+  expect((await session())?.value).toBe(old.value);
+});

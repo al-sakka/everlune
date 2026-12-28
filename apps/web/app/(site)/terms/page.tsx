@@ -55,8 +55,8 @@ export default function TermsPage() {
 
       <h2>Your account</h2>
       <p>
-        You must be at least 18 to buy an invitation. Keep your Google account secure, because
-        anyone who can use it can edit your invitation.
+        You must be at least 18 to buy an invitation. Keep your email and Google account secure,
+        because anyone who can use them can edit your invitation.
       </p>
 
       <h2>If something goes wrong</h2>

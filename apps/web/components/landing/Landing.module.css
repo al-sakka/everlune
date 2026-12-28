@@ -1240,7 +1240,7 @@
 
 .page .footer {
   /* Room for the sticky button on phones. */
-  padding-block-end: calc(1.25rem + 5rem + env(safe-area-inset-bottom));
+  padding-block-end: calc(5rem + env(safe-area-inset-bottom));
 }
 
 /* ---------------------------------------------------------------- sticky cta (phones) */
@@ -1298,7 +1298,7 @@
   }
 
   .page .footer {
-    padding-block-end: 1.25rem;
+    padding-block-end: 0;
   }
 }
 

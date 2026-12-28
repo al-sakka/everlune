@@ -2,12 +2,15 @@ import { randomId, randomToken, sha256 } from './crypto';
 import type { SqlDatabase } from './platform/types';
 
 /**
- * Accounts and sessions. Couples sign in with Google (see ./google); a session is a random
+ * Accounts and sessions. Couples sign in with Google (./google) or a code sent by email
+ * (./email-codes); both prove the address, so they open the same account. A session is a random
  * 256-bit token in an httpOnly cookie, and only its SHA-256 is stored, so a database leak does
  * not leak sessions.
  */
 
-export const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
+/** How long a sign-in lasts after the last visit (`renewSession`). */
+export const SESSION_TTL_MS = 30 * DAY_MS;
 
 export interface User {
   readonly id: string;
@@ -51,6 +54,31 @@ export interface ProviderProfile {
 
 const USER_COLUMNS = 'users.id, users.email, users.name';
 
+/** The account with a verified address, created when there is none. */
+const accountFor = async (
+  db: SqlDatabase,
+  email: string,
+  name: string | null,
+  now: number,
+): Promise<User> => {
+  await db
+    .prepare(
+      'INSERT INTO users (id, email, name, created_at) VALUES (?, ?, ?, ?) ON CONFLICT (email) DO NOTHING',
+    )
+    .bind(randomId(), email, name, now)
+    .run();
+  const user = await db
+    .prepare(`SELECT ${USER_COLUMNS} FROM users WHERE email = ?`)
+    .bind(email)
+    .first<User>();
+  if (!user) throw new Error('User was not created');
+  return user;
+};
+
+/** The account of someone who proved the address is theirs (./email-codes). */
+export const signInWithEmail = (db: SqlDatabase, email: string, now: number): Promise<User> =>
+  accountFor(db, normalizeEmail(email), null, now);
+
 /**
  * Finds or creates the account for a provider identity:
  *  1. the account already linked to this provider id;
@@ -74,18 +102,7 @@ export const signInWithProvider = async (
 
   let userId = linked?.id;
   if (!userId) {
-    await db
-      .prepare(
-        'INSERT INTO users (id, email, name, created_at) VALUES (?, ?, ?, ?) ON CONFLICT (email) DO NOTHING',
-      )
-      .bind(randomId(), email, profile.name, now)
-      .run();
-    const user = await db
-      .prepare('SELECT id FROM users WHERE email = ?')
-      .bind(email)
-      .first<{ id: string }>();
-    if (!user) throw new Error('User was not created');
-    userId = user.id;
+    userId = (await accountFor(db, email, profile.name, now)).id;
     await db
       .prepare(
         `INSERT INTO oauth_accounts (provider, subject, user_id, created_at) VALUES (?, ?, ?, ?)
@@ -136,6 +153,25 @@ export const userForSession = async (
     )
     .bind(await sha256(token), now)
     .first<User>();
+
+/**
+ * A visit starts the session's time again, at most once a day to spare the database. False when
+ * there was nothing to do, or the session has ended.
+ */
+export const renewSession = async (
+  db: SqlDatabase,
+  token: string,
+  now: number,
+): Promise<boolean> => {
+  const { meta } = await db
+    .prepare(
+      `UPDATE sessions SET expires_at = ?1
+       WHERE token_hash = ?2 AND expires_at > ?3 AND expires_at <= ?4`,
+    )
+    .bind(now + SESSION_TTL_MS, await sha256(token), now, now + SESSION_TTL_MS - DAY_MS)
+    .run();
+  return meta.changes > 0;
+};
 
 export const deleteSession = async (db: SqlDatabase, token: string): Promise<void> => {
   await db
