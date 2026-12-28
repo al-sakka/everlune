@@ -9,20 +9,11 @@ import type {
   GiftResponse,
 } from '@everlune/invitation-core';
 import { useEffect, useId, useRef, useState } from 'react';
+import { GIFT_SHEET_CHOICES } from './gift-lists';
 import type { GiftSheetLabels } from './gift-sheet-labels';
 import styles from './GiftSheet.module.css';
 import { SheetDialog } from './SheetDialog';
 import sheetStyles from './SheetDialog.module.css';
-
-/*
- * Mirrors of the choices and limits in invitation-core (schemas/gifts.ts), kept here so the
- * guest's download stays free of the schema library; a unit test keeps the two in step.
- */
-export const GIFT_SHEET_CHOICES = {
-  recipients: ['partner1', 'partner2', 'both'],
-  budgets: ['small', 'medium', 'special'],
-  seen: 20,
-} as const;
 
 /** Ideas shown at a time, from a list written ahead. */
 const SHOWN = 5;

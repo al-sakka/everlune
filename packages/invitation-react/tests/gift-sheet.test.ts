@@ -1,7 +1,6 @@
 import { GIFT_BUDGETS, GIFT_RECIPIENTS, GIFT_SEEN_LIMITS } from '@everlune/invitation-core';
 import { describe, expect, it } from 'vitest';
-import { GIFT_SHEET_CHOICES } from '../src/client/GiftSheet';
-import { isComplete } from '../src/client/gift-lists';
+import { GIFT_SHEET_CHOICES, isComplete } from '../src/client/gift-lists';
 import { GIFT_SHEET_KEYS, loadGiftSheetLabels } from '../src/index';
 
 describe('gift sheet', () => {
