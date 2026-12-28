@@ -28,7 +28,7 @@ import {
   suggestSlug,
 } from '@/lib/server/invitations';
 import { getPlatform } from '@/lib/server/platform';
-import { joinPortrait, type PortraitResult, wantsPortrait } from '@/lib/server/portrait';
+import { joinFinishedPortrait, type PortraitResult, wantsPortrait } from '@/lib/server/portrait';
 import {
   clearSessionCookie,
   currentUser,
@@ -73,7 +73,12 @@ export async function startCheckoutAction(
 }
 
 export type SaveResult =
-  | { readonly ok: true; readonly savedAt: number }
+  | {
+      readonly ok: true;
+      readonly savedAt: number;
+      /** Photos that no longer exist: the saved draft has lost them. */
+      readonly gone: readonly string[];
+    }
   | { readonly ok: false; readonly reason: 'forbidden' | 'invalid' };
 
 /** Autosave. Photos may only reference this invitation's own uploads. */
@@ -87,8 +92,8 @@ export async function saveDraftAction(id: string, input: unknown): Promise<SaveR
     return { ok: false, reason: 'invalid' };
   }
   const now = Date.now();
-  await saveDraft((await getPlatform()).db, id, parsed.data, now);
-  return { ok: true, savedAt: now };
+  const gone = await saveDraft((await getPlatform()).db, id, parsed.data, now);
+  return { ok: true, savedAt: now, gone };
 }
 
 /** Signs out and stays: for pages that anyone may see. */
@@ -195,9 +200,6 @@ export async function publishAction(
   const painted = currentPortrait(draft);
   const ready = painted && uploads.get(painted.key)?.private === false;
   if (!ready) delete draft.childhood.portrait;
-  let portrait: PortraitResult = ready
-    ? { status: 'ready', portrait: painted }
-    : { status: wantsPortrait(draft) ? 'pending' : 'none' };
 
   const today_ = /^\d{4}-\d{2}-\d{2}$/.test(today) ? today : undefined;
   const { errors, invitation } = validateDraft(draft, {
@@ -215,6 +217,12 @@ export async function publishAction(
     return { ok: false, reason: 'error', message: 'Something went wrong. Please try again.' };
   }
 
+  // The portrait opens the story: without one there is no place for it.
+  const hasStory = invitation.sections.some(({ type }) => type === 'story');
+  let portrait: PortraitResult = { status: 'none' };
+  if (hasStory && ready) portrait = { status: 'ready', portrait: painted };
+  else if (hasStory && wantsPortrait(draft)) portrait = { status: 'pending' };
+
   // Remembered until it is painted, so the editor can carry on if this visit ends first.
   const awaited = portrait.status === 'pending' ? portraitSource(draft) : undefined;
   try {
@@ -224,7 +232,7 @@ export async function publishAction(
   }
   if (awaited !== undefined) {
     // An earlier publish's portrait may have been finished while this one was being prepared.
-    const finished = await joinPortrait(db, id, awaited).catch((error: unknown) => {
+    const finished = await joinFinishedPortrait(db, id, awaited).catch((error: unknown) => {
       console.error('[everlune] portrait not joined', id, error);
       return undefined;
     });

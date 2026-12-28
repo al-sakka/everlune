@@ -12,12 +12,13 @@ import {
   findPublished,
   getInvitation,
   getMedia,
+  listMedia,
   publishInvitation,
   removeUnusedMedia,
   saveDraft,
 } from './invitations';
 import { createLocalPlatform } from './platform/local';
-import { joinPortrait, paintPublished } from './portrait';
+import { joinFinishedPortrait, paintPublished } from './portrait';
 
 vi.mock('server-only', () => ({}));
 /** A 1×1 PNG: enough for the size to be read. */
@@ -45,8 +46,8 @@ const setup = async () => {
   const owner = await signInWithProvider(db, profile, 0);
   const draft: Draft = emptyDraft('Africa/Cairo');
   const id = await createInvitation(db, { draft, ownerId: owner.id, now: 0 });
-  for (const who of ['bride', 'groom'] as const) {
-    const key = `inv/${id}/${who}.png`;
+  const upload = async (name: string) => {
+    const key = `inv/${id}/${name}.png`;
     await media.put(key, PNG);
     await addMedia(db, {
       key,
@@ -58,8 +59,10 @@ const setup = async () => {
       bytes: PNG.length,
       now: 0,
     });
-    draft.childhood[who] = { key, width: 1, height: 1 };
-  }
+    return { key, width: 1, height: 1 };
+  };
+  draft.childhood.bride = await upload('bride');
+  draft.childhood.groom = await upload('groom');
   draft.childhood.consent = true;
   draft.bride.fullName = 'Layla Haddad';
   draft.groom.fullName = 'Omar Nasser';
@@ -79,7 +82,7 @@ const setup = async () => {
     const { sections } = (await findPublished(db, 'layla-and-omar')) as Invitation;
     return sections.flatMap((section) => (section.type === 'story' ? [section.data] : []))[0];
   };
-  return { platform, db, id, draft, story, awaited, publish };
+  return { platform, db, id, draft, document, upload, story, awaited, publish };
 };
 
 describe('the portrait of a published invitation', () => {
@@ -129,8 +132,8 @@ describe('the portrait of a published invitation', () => {
   });
 
   it('joins the live invitation when the photos in the draft change meanwhile', async () => {
-    const { platform, db, id, draft, story, awaited } = await setup();
-    const other = { key: `inv/${id}/other.png`, width: 1, height: 1 };
+    const { platform, db, id, draft, upload, story, awaited } = await setup();
+    const other = await upload('other');
     paint.mockImplementation(async () => {
       await saveDraft(db, id, { ...draft, childhood: { ...draft.childhood, bride: other } }, 1);
       return { bytes: PNG };
@@ -152,6 +155,46 @@ describe('the portrait of a published invitation', () => {
     });
     expect((await paintPublished(platform, id, 0)).result.status).toBe('none');
     expect((await story())?.childhood).toBeUndefined();
+    // Nor left where anyone could open it.
+    expect((await listMedia(db, id)).filter((item) => !item.private)).toEqual([]);
+  });
+
+  it('is of the photos it was published with, also when a later visit paints it', async () => {
+    const { platform, db, id, draft, upload, story, awaited } = await setup();
+    const childhood = { ...draft.childhood, bride: await upload('other') };
+    await saveDraft(db, id, { ...draft, childhood }, 1);
+    expect(awaitsPortrait(readDraft((await getInvitation(db, id))?.draft))).toBe(true);
+    // Until then its photos are not cleared up, though the draft has moved on.
+    await removeUnusedMedia(platform, id, [draft.childhood.bride?.key ?? '']);
+    const { result } = await paintPublished(platform, id, 0);
+    expect(result).toMatchObject({ status: 'ready', portrait: { source: awaited } });
+    expect((await story())?.childhood).toBeDefined();
+  });
+
+  it('is not said to be ready when the live invitation has no story for it', async () => {
+    const { platform, db, id, document, awaited } = await setup();
+    const sections = document.sections.filter(({ type }) => type !== 'story');
+    const bare = { ...document, sections };
+    await publishInvitation(db, { id, slug: 'layla-and-omar', document: bare, awaited, now: 2 });
+    expect((await paintPublished(platform, id, 0)).result.status).toBe('none');
+    // Kept for when they write one.
+    const { portrait } = readDraft((await getInvitation(db, id))?.draft).childhood;
+    expect(portrait && (await getMedia(db, portrait.key))).toBeTruthy();
+  });
+
+  it('is deleted when they publish without permission, not only hidden', async () => {
+    const { platform, db, id, draft, document } = await setup();
+    await paintPublished(platform, id, 0);
+    const key = readDraft((await getInvitation(db, id))?.draft).childhood.portrait?.key ?? '';
+    await saveDraft(db, id, { ...draft, childhood: { ...draft.childhood, consent: false } }, 2);
+    // Still on the live invitation: nothing goes until they publish.
+    await removeUnusedMedia(platform, id, [key]);
+    expect(await getMedia(db, key)).not.toBeNull();
+    await publishInvitation(db, { id, slug: 'layla-and-omar', document, now: 3 });
+    await removeUnusedMedia(platform, id, [key]);
+    expect(await getMedia(db, key)).toBeNull();
+    expect(await platform.media.get(key)).toBeNull();
+    expect(readDraft((await getInvitation(db, id))?.draft).childhood.portrait).toBeUndefined();
   });
 
   it('comes back when a publish that began without it lands after it', async () => {
@@ -159,7 +202,7 @@ describe('the portrait of a published invitation', () => {
     await paintPublished(platform, id, 0);
     await publish();
     expect((await story())?.childhood).toBeUndefined();
-    expect(await joinPortrait(db, id, awaited)).toMatchObject({ source: awaited });
+    expect(await joinFinishedPortrait(db, id, awaited)).toMatchObject({ source: awaited });
     expect((await story())?.childhood).toBeDefined();
     expect(paint).toHaveBeenCalledTimes(1);
   });
@@ -205,6 +248,16 @@ describe('writes at the same moment', () => {
     expect(raced).toBe(true);
     expect(saved.story.title).toBe('Mine');
     expect(saved.childhood.portrait).toBeDefined();
+  });
+
+  it('a save after clearing up drops the photos that are gone, and says which', async () => {
+    const { platform, db, id, draft, upload } = await setup();
+    const [kept, gone] = [await upload('kept'), await upload('gone')];
+    await removeUnusedMedia(platform, id, [gone.key]);
+    expect(await saveDraft(db, id, { ...draft, gallery: [kept, gone] }, 2)).toEqual([gone.key]);
+    expect(readDraft((await getInvitation(db, id))?.draft).gallery).toEqual([kept]);
+    await removeUnusedMedia(platform, id, [kept.key]);
+    expect(await getMedia(db, kept.key)).not.toBeNull();
   });
 
   it('clearing up spares photos the draft uses by now, private ones too', async () => {

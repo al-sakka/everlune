@@ -379,7 +379,8 @@ export function StoryStep() {
         </div>
         <p className={styles['note']}>
           Clear, front-facing photos work best: one child per photo, face visible. They stay private
-          and are used only to create your portrait, which we paint when you publish.
+          and are used only to create your portrait, which we paint when you publish. It opens your
+          story, so write at least one paragraph below.
         </p>
         <PortraitStatus />
         {portrait && (

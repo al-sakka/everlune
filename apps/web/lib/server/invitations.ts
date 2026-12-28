@@ -1,5 +1,11 @@
 import { type Invitation, slug as slugSchema } from '@everlune/invitation-core';
-import { type Draft, readDraft } from '../editor/draft';
+import {
+  currentPortrait,
+  type Draft,
+  draftMediaKeys,
+  readDraft,
+  withoutPhotos,
+} from '../editor/draft';
 import { slugFromNames } from '../editor/slug';
 import { randomId } from './crypto';
 import type { Platform, SqlDatabase } from './platform/types';
@@ -133,21 +139,49 @@ export const changeInvitation = async (
   throw new Error(`Invitation ${id} kept changing`);
 };
 
-/** Saves the couple's edits. The generated portrait is the server's: what is stored is kept. */
-export const saveDraft = async (db: SqlDatabase, id: string, draft: Draft, now: number) => {
+/**
+ * Saves the couple's edits. The generated portrait is the server's: what is stored is kept.
+ * Returns the photos that were deleted meanwhile (removeUnusedMedia), which the draft loses too.
+ */
+export const saveDraft = async (
+  db: SqlDatabase,
+  id: string,
+  draft: Draft,
+  now: number,
+): Promise<readonly string[]> => {
+  const childhood = { ...draft.childhood };
+  delete childhood.portrait;
+  delete childhood.awaited;
   await changeInvitation(
     db,
     id,
-    ({ draft: { childhood: stored } }) => {
-      const childhood = { ...draft.childhood };
-      delete childhood.portrait;
-      delete childhood.awaited;
-      if (stored.portrait) childhood.portrait = stored.portrait;
-      if (stored.awaited) childhood.awaited = stored.awaited;
-      return { draft: { ...draft, childhood } };
-    },
+    ({ draft: { childhood: stored } }) => ({
+      draft: {
+        ...draft,
+        childhood: {
+          ...childhood,
+          ...(stored.portrait ? { portrait: stored.portrait } : {}),
+          ...(stored.awaited ? { awaited: stored.awaited } : {}),
+        },
+      },
+    }),
     now,
   );
+  const { public: open, private: hidden } = draftMediaKeys({ ...draft, childhood });
+  const used = [...open, ...hidden];
+  if (used.length === 0) return [];
+  // Looked up after saving: from then on, none of these can be deleted as unused.
+  const kept = new Set((await listMedia(db, id)).map(({ key }) => key));
+  const gone = used.filter((key) => !kept.has(key));
+  if (gone.length > 0) {
+    await changeInvitation(
+      db,
+      id,
+      (current) => ({ draft: withoutPhotos(current.draft, gone) }),
+      now,
+    );
+  }
+  return gone;
 };
 
 /** A published invitation's id and document at a link, or undefined. */
@@ -328,13 +362,10 @@ export const listMedia = async (db: SqlDatabase, invitationId: string) => {
   return results.map(media);
 };
 
-export const removeMedia = async (db: SqlDatabase, keys: readonly string[]) => {
-  for (const key of keys) await db.prepare('DELETE FROM media WHERE key = ?').bind(key).run();
-};
-
 /**
  * Deletes photos a publish no longer needs, except any that the draft (private childhood photos
- * included) or the published invitation refers to by now.
+ * included) or the published invitation refers to by now. A portrait of other photos, or without
+ * permission, does not count as in use: it leaves the draft and goes too.
  */
 export const removeUnusedMedia = async (
   { db, media: bucket }: Pick<Platform, 'db' | 'media'>,
@@ -342,15 +373,31 @@ export const removeUnusedMedia = async (
   keys: readonly string[],
 ) => {
   if (keys.length === 0) return;
-  const row = await db
-    .prepare('SELECT draft, published FROM invitations WHERE id = ?')
-    .bind(id)
-    .first<{ draft: string; published: string | null }>();
-  if (!row) return;
-  // Keys are random, so finding one anywhere in the text means it is in use.
-  const used = row.draft + (row.published ?? '');
-  const gone = keys.filter((key) => !used.includes(key));
-  if (gone.length === 0) return;
-  await bucket.delete(gone);
-  await removeMedia(db, gone);
+  await changeInvitation(
+    db,
+    id,
+    ({ draft }) => {
+      const { portrait } = draft.childhood;
+      if (!portrait || !keys.includes(portrait.key) || currentPortrait(draft)) return null;
+      delete draft.childhood.portrait;
+      return { draft };
+    },
+    Date.now(),
+  );
+  const gone: string[] = [];
+  for (const key of keys) {
+    // The check and the delete are one statement, so a save lands before it (and the photo stays)
+    // or after it (and saveDraft finds the photo gone). Keys are random: one found anywhere in
+    // the text is in use.
+    const { meta } = await db
+      .prepare(
+        `DELETE FROM media WHERE key = ?1 AND NOT EXISTS (
+           SELECT 1 FROM invitations WHERE id = ?2
+           AND (instr(draft, ?1) > 0 OR instr(COALESCE(published, ''), ?1) > 0))`,
+      )
+      .bind(key, id)
+      .run();
+    if (meta.changes > 0) gone.push(key);
+  }
+  if (gone.length > 0) await bucket.delete(gone);
 };

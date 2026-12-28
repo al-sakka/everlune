@@ -23,7 +23,9 @@ import {
   changeInvitation,
   getInvitation,
   listMedia,
+  getMedia,
   type MediaRecord,
+  removeUnusedMedia,
 } from './invitations';
 import type { ObjectBucket, SqlDatabase } from './platform/types';
 
@@ -41,9 +43,8 @@ export type PortraitResult =
   | { readonly status: 'ready'; readonly portrait: DraftPortrait }
   | { readonly status: 'failed'; readonly message: string };
 
-export type PortraitOutcome =
-  | { readonly status: 'none' }
-  | { readonly status: 'ready'; readonly portrait: DraftPortrait; readonly created: boolean }
+type PortraitOutcome =
+  | { readonly status: 'ready'; readonly portrait: DraftPortrait }
   | { readonly status: 'failed'; readonly message: string };
 
 /** Generations per invitation per day: protects the Workers AI quota from repeated retries. */
@@ -77,30 +78,24 @@ const toReference = async (bytes: Uint8Array): Promise<ReferencePhoto | undefine
   }
 };
 
-/** Whether publishing this draft will create (or reuse) a childhood portrait. */
+/** Whether this draft has all a childhood portrait needs. */
 export const wantsPortrait = (draft: Draft): boolean =>
   Boolean(draft.childhood.bride && draft.childhood.groom && draft.childhood.consent);
 
-export const ensurePortrait = async (
+/** Paints the couple from the childhood photos `source` (portraitSource). */
+const paintPortrait = async (
   platform: { readonly db: SqlDatabase; readonly media: ObjectBucket },
   invitationId: string,
-  draft: Draft,
+  source: string,
   uploads: ReadonlyMap<string, MediaRecord>,
 ): Promise<PortraitOutcome> => {
-  const { bride, groom } = draft.childhood;
-  if (!wantsPortrait(draft) || !bride || !groom) return { status: 'none' };
-  const source = portraitSource(draft);
-  const existing = draft.childhood.portrait;
-  if (existing?.source === source && uploads.get(existing.key)?.private === false) {
-    return { status: 'ready', portrait: existing, created: false };
-  }
-
+  const [bride = '', groom = ''] = source.split('|');
   const config = workersAiFromEnv();
   if (!config) {
     console.error('[everlune] portrait skipped: Workers AI is not configured');
     return { status: 'failed', message: 'Portraits are not available right now.' };
   }
-  if (uploads.get(bride.key)?.private !== true || uploads.get(groom.key)?.private !== true) {
+  if (uploads.get(bride)?.private !== true || uploads.get(groom)?.private !== true) {
     return { status: 'failed', message: 'Please upload both childhood photos again.' };
   }
   const { db, media } = platform;
@@ -112,7 +107,7 @@ export const ensurePortrait = async (
   }
 
   const [first, second] = await Promise.all(
-    [bride.key, groom.key].map(async (key) => {
+    [bride, groom].map(async (key) => {
       const bytes = await readAll(media, key);
       return bytes && toReference(bytes);
     }),
@@ -140,7 +135,6 @@ export const ensurePortrait = async (
     return {
       status: 'ready',
       portrait: { key, width: info.width, height: info.height, source },
-      created: true,
     };
   } catch (error) {
     console.error(
@@ -159,37 +153,49 @@ export const ensurePortrait = async (
 const PAINTING_MS = 90 * 1000;
 
 /**
- * Adds the portrait of the photos `source` where it belongs: to the published invitation if it
- * still waits for a portrait of those photos, and to the draft if they are still the ones in it.
- * Without `painted`, one that is already in the draft. Undefined when neither has a use for it.
+ * Adds the portrait to the published invitation, if it still waits for one of the same photos, and
+ * to the draft, if those are still the photos in it. Whether the live invitation now has it.
  */
 export const joinPortrait = async (
   db: SqlDatabase,
   id: string,
-  source: string,
-  painted?: DraftPortrait,
-): Promise<DraftPortrait | undefined> => {
-  let joined: DraftPortrait | undefined;
-  const changed = await changeInvitation(
+  portrait: DraftPortrait,
+): Promise<boolean> => {
+  let live = false;
+  await changeInvitation(
     db,
     id,
     ({ draft, published }) => {
+      live = false;
       const { childhood } = draft;
-      const portrait = painted ?? childhood.portrait;
-      const awaited = childhood.awaited === source;
-      const current = portraitSource(draft) === source;
-      if (portrait?.source !== source || !childhood.consent || !(awaited || current)) return null;
-      joined = portrait;
+      const awaited = childhood.awaited === portrait.source;
+      const current = portraitSource(draft) === portrait.source;
+      if (!childhood.consent || !(awaited || current)) return null;
       if (current) childhood.portrait = portrait;
       if (!awaited) return { draft };
       delete childhood.awaited;
       const document = validateInvitation(published);
       const next = document.ok ? withPortrait(document.value, portrait) : null;
-      return next ? { draft, published: next } : { draft };
+      if (!next) return { draft };
+      live = true;
+      return { draft, published: next };
     },
     Date.now(),
   );
-  return changed ? joined : undefined;
+  return live;
+};
+
+/** Joins a portrait of the photos `source` that is in the draft already, if there is one. */
+export const joinFinishedPortrait = async (
+  db: SqlDatabase,
+  id: string,
+  source: string,
+): Promise<DraftPortrait | undefined> => {
+  const { portrait } = readDraft((await getInvitation(db, id))?.draft).childhood;
+  if (portrait?.source !== source || (await getMedia(db, portrait.key))?.private !== false) {
+    return undefined;
+  }
+  return (await joinPortrait(db, id, portrait)) ? portrait : undefined;
 };
 
 /** Paints the portrait of a published invitation that lacks one, and adds it there. */
@@ -205,23 +211,29 @@ export const paintPublished = async (
     const [record, uploads] = await Promise.all([getInvitation(db, id), listMedia(db, id)]);
     if (!record?.publishedAt || !record.slug) return { result: { status: 'none' } };
     const draft = readDraft(record.draft);
-    const source = portraitSource(draft);
-    if (draft.childhood.awaited !== source) {
-      // Nothing to paint: it is there already, or the photos changed since publishing.
+    // The photos it was published with: the draft may hold others by now.
+    const { awaited, consent } = draft.childhood;
+    if (awaited === undefined) {
       const portrait = currentPortrait(draft);
       return { result: portrait ? { status: 'ready', portrait } : { status: 'none' } };
     }
-    const outcome = await ensurePortrait(
+    if (!consent) return { result: { status: 'none' } };
+    const finished = await joinFinishedPortrait(db, id, awaited);
+    if (finished) return { result: { status: 'ready', portrait: finished }, slug: record.slug };
+    const outcome = await paintPortrait(
       platform,
       id,
-      draft,
+      awaited,
       new Map(uploads.map((item) => [item.key, item])),
     );
     if (outcome.status !== 'ready') return { result: outcome };
     // The couple may have edited or published again while it was being made.
-    const portrait = await joinPortrait(db, id, source, outcome.portrait);
-    if (!portrait) return { result: { status: 'none' } };
-    return { result: { status: 'ready', portrait }, slug: record.slug };
+    if (await joinPortrait(db, id, outcome.portrait)) {
+      return { result: outcome, slug: record.slug };
+    }
+    // Not wanted any more, or the draft keeps it for later. Public, so it is not left behind.
+    await removeUnusedMedia(platform, id, [outcome.portrait.key]);
+    return { result: { status: 'none' } };
   } finally {
     await db.prepare('DELETE FROM rate_limits WHERE key = ?').bind(lock).run();
   }

@@ -14,7 +14,7 @@ import {
   WRITES_PER_INVITATION,
   writeGiftLists,
 } from './gift-lists';
-import { createInvitation } from './invitations';
+import { createInvitation, publishInvitation } from './invitations';
 import { createLocalPlatform } from './platform/local';
 
 const setup = async () => {
@@ -46,7 +46,15 @@ const setup = async () => {
   const suggest = vi.fn<(request: GiftRequest) => Promise<GiftIdea[]>>((request) =>
     Promise.resolve([{ name: `${request.recipient} ${request.budget}`, reason: 'Why' }]),
   );
-  return { db, published, suggest };
+  /** The wishes as they are live. */
+  const publish = async (...choice: Parameters<typeof published>) => {
+    const live = published(...choice);
+    const { invitation: document } = live;
+    await publishInvitation(db, { id, slug: 'layla-and-omar', document, now: 0 });
+    return live;
+  };
+  await publish('coffee');
+  return { db, published, publish, suggest };
 };
 
 describe('gift ideas written ahead', () => {
@@ -73,8 +81,9 @@ describe('gift ideas written ahead', () => {
   });
 
   it('rewrites only the lists whose wishes changed, and never shows the old ones', async () => {
-    const { db, published, suggest } = await setup();
+    const { db, published, publish, suggest } = await setup();
     await writeGiftLists(db, published('coffee'), suggest, 0);
+    await publish('music');
     const changed = await readGiftLists(db, published('music'));
     expect(changed.lists.partner1).toBeUndefined();
     expect(changed.lists.both?.special).toHaveLength(1);
@@ -92,6 +101,59 @@ describe('gift ideas written ahead', () => {
     expect((await readGiftLists(db, published('coffee'))).missing).toHaveLength(1);
     await writeGiftLists(db, published('coffee'), suggest, 60_000);
     expect((await readGiftLists(db, published('coffee'))).missing).toEqual([]);
+  });
+
+  it('shares the work with a writer that is part of the way through', async () => {
+    const { db, published, suggest } = await setup();
+    const slow: (() => void)[] = [];
+    suggest.mockImplementation(({ recipient }) =>
+      recipient === 'both'
+        ? new Promise((resolve) =>
+            slow.push(() => {
+              resolve([]);
+            }),
+          )
+        : Promise.resolve([]),
+    );
+    const first = writeGiftLists(db, published('coffee'), suggest, 0);
+    await vi.waitFor(async () => {
+      expect((await readGiftLists(db, published('coffee'))).missing).toHaveLength(3);
+    });
+    await writeGiftLists(db, published('coffee'), suggest, 1);
+    expect(suggest).toHaveBeenCalledTimes(9);
+    slow.forEach((finish) => {
+      finish();
+    });
+    await first;
+    expect((await readGiftLists(db, published('coffee'))).missing).toEqual([]);
+  });
+
+  it('a slow writer never replaces the lists of newer wishes', async () => {
+    const { db, published, publish, suggest } = await setup();
+    const slow: (() => void)[] = [];
+    suggest.mockImplementation(
+      () =>
+        new Promise((resolve) =>
+          slow.push(() => {
+            resolve([]);
+          }),
+        ),
+    );
+    const old = writeGiftLists(db, published('coffee'), suggest, 0);
+    await vi.waitFor(() => {
+      expect(slow).toHaveLength(9);
+    });
+    await publish('music');
+    suggest.mockResolvedValue([{ name: 'New', reason: 'Why' }]);
+    await writeGiftLists(db, published('music'), suggest, 1);
+    slow.forEach((finish) => {
+      finish();
+    });
+    await old;
+    const { lists, missing } = await readGiftLists(db, published('music'));
+    expect(lists.partner1?.small?.[0]?.name).toBe('New');
+    // The lists both have in common were still good.
+    expect(missing).toEqual([]);
   });
 
   it('writes nothing for couples who offer none, nor without end', async () => {

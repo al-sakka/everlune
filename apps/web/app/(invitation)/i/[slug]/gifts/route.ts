@@ -30,21 +30,23 @@ const publishedAt = async (db: SqlDatabase, slug: string): Promise<Published | u
   return undefined;
 };
 
-/** Every gift idea written so far, by who it is for and its size (lib/server/gift-lists.ts). */
+/**
+ * Every gift idea written so far, by who it is for and its size (lib/server/gift-lists.ts). Only
+ * reads: any site can cause a GET, so it must not cost AI.
+ */
 export async function GET(_request: Request, { params }: Context) {
   const { slug } = await params;
   const { db } = await getPlatform();
   const published = await publishedAt(db, slug);
   if (!published?.invitation.gifts) return json(404, {} satisfies GiftLists);
-  const { lists, missing } = await readGiftLists(db, published);
-  const config = giftAiFromEnv();
-  if (missing.length > 0 && config) {
-    after(() => writeGiftLists(db, published, (gift) => suggestGifts(gift, config), Date.now()));
-  }
-  return json(200, lists);
+  return json(200, (await readGiftLists(db, published)).lists);
 }
 
-/** One list on request, for answers whose list is not written yet (lib/server/gift-endpoint.ts). */
+/**
+ * One list on request, for answers whose list is not written yet (lib/server/gift-endpoint.ts).
+ * The missing lists are then written for the next guests: the request came from our own page and
+ * was within the guest's limits.
+ */
 export async function POST(request: Request, { params }: Context) {
   const post = await readJsonPost(request, MAX_BODY_BYTES);
   if (!post.ok) return json(post.status, { ok: false, error: 'invalid' });
@@ -52,13 +54,17 @@ export async function POST(request: Request, { params }: Context) {
   const { slug } = await params;
   const { db } = await getPlatform();
   const config = giftAiFromEnv();
+  const published = await publishedAt(db, slug);
   const outcome = await giftList({
     db,
-    published: await publishedAt(db, slug),
+    published,
     body: post.body,
     address: await clientAddress(),
     now: Date.now(),
     suggest: config && ((gift) => suggestGifts(gift, config)),
   });
+  if (outcome.body.ok && published && config) {
+    after(() => writeGiftLists(db, published, (gift) => suggestGifts(gift, config), Date.now()));
+  }
   return json(outcome.status, outcome.body);
 }

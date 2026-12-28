@@ -208,11 +208,12 @@ export const currentPortrait = (draft: Draft): DraftPortrait | undefined => {
   return portrait && consent && portrait.source === portraitSource(draft) ? portrait : undefined;
 };
 
-/** Whether the published invitation is still waiting for its portrait. */
+/**
+ * Whether the published invitation is still waiting for its portrait. It is of the photos it was
+ * published with, whatever the draft holds by now.
+ */
 export const awaitsPortrait = (draft: Draft): boolean =>
-  draft.childhood.consent &&
-  draft.childhood.awaited === portraitSource(draft) &&
-  !currentPortrait(draft);
+  draft.childhood.consent && draft.childhood.awaited !== undefined;
 
 /** Every media key a draft references, including private childhood photos. */
 export const draftMediaKeys = (draft: Draft): { public: string[]; private: string[] } => {
@@ -228,6 +229,22 @@ export const draftMediaKeys = (draft: Draft): { public: string[]; private: strin
   const keys = (photos: (DraftPhoto | undefined)[]) =>
     photos.filter((p): p is DraftPhoto => p !== undefined).map((p) => p.key);
   return { public: keys(pub), private: keys(priv) };
+};
+
+/** The draft without the couple's photos in `keys`: ones whose files are gone. */
+export const withoutPhotos = (draft: Draft, keys: readonly string[]): Draft => {
+  const next = structuredClone(draft);
+  const isGone = (photo: DraftPhoto | undefined) => photo !== undefined && keys.includes(photo.key);
+  if (isGone(next.hero.photo)) delete next.hero.photo;
+  if (isGone(next.couple.bridePhoto)) delete next.couple.bridePhoto;
+  if (isGone(next.couple.groomPhoto)) delete next.couple.groomPhoto;
+  for (const milestone of next.story.milestones) {
+    if (isGone(milestone.photo)) delete milestone.photo;
+  }
+  next.gallery = next.gallery.filter((photo) => !isGone(photo));
+  if (isGone(next.childhood.bride)) delete next.childhood.bride;
+  if (isGone(next.childhood.groom)) delete next.childhood.groom;
+  return next;
 };
 
 /** Common dialling codes for the venues we serve first, by venue time zone. */

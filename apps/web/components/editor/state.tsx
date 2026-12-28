@@ -11,7 +11,7 @@ import {
   useState,
 } from 'react';
 import { saveDraftAction } from '@/app/(site)/create/actions';
-import { type Draft, portraitSource } from '@/lib/editor/draft';
+import { type Draft, portraitSource, withoutPhotos } from '@/lib/editor/draft';
 import { localDate, validateDraft, type FieldErrors } from '@/lib/editor/validate';
 import type { PortraitResult } from '@/lib/server/portrait';
 
@@ -142,6 +142,11 @@ export function EditorProvider({
             const result = await saveDraftAction(id, snapshot);
             if (result.ok) {
               savedVersion.current = snapshot;
+              if (result.gone.length > 0) {
+                // Deleted as unused by a publish in another tab, before this draft used them again.
+                latest.current = withoutPhotos(latest.current, result.gone);
+                setDraft(latest.current);
+              }
               return true;
             }
             if (result.reason === 'forbidden') return false;
@@ -199,32 +204,37 @@ export function EditorProvider({
   // The portrait is painted after the invitation is live, and joins it there by itself. Kept here
   // rather than on a step, so its progress and any failure follow the couple around the editor.
   const [painting, setPainting] = useState<{ result: PortraitResult; source: string } | null>(() =>
-    awaitsPortrait ? { result: { status: 'pending' }, source: portraitSource(initial) } : null,
+    awaitsPortrait
+      ? { result: { status: 'pending' }, source: initial.childhood.awaited ?? '' }
+      : null,
   );
   const run = useRef(0);
-  const paint = useCallback(async () => {
-    const current = (run.current += 1);
-    const source = portraitSource(latest.current);
-    const result = await paintPortrait(id);
-    // Published again since: that run has the answer.
-    if (run.current !== current) return;
-    if (result.status === 'ready' && portraitSource(latest.current) === source) {
-      replace((next) => {
-        next.childhood.portrait = result.portrait;
-      });
-    }
-    setPainting({ result, source });
-  }, [id, replace]);
+  const paint = useCallback(
+    async (source: string) => {
+      const current = (run.current += 1);
+      const result = await paintPortrait(id);
+      // Published again since: that run has the answer.
+      if (run.current !== current) return;
+      if (result.status === 'ready' && result.portrait.source === portraitSource(latest.current)) {
+        replace((next) => {
+          next.childhood.portrait = result.portrait;
+        });
+      }
+      setPainting({ result, source });
+    },
+    [id, replace],
+  );
   const followPortrait = useCallback(
     (result: PortraitResult) => {
-      setPainting({ result, source: portraitSource(latest.current) });
-      if (result.status === 'pending') void paint();
+      const source = portraitSource(latest.current);
+      setPainting({ result, source });
+      if (result.status === 'pending') void paint(source);
     },
     [paint],
   );
   // An earlier visit ended before the portrait was done: carry on.
   useEffect(() => {
-    if (awaitsPortrait) void paint();
+    if (awaitsPortrait) void paint(initial.childhood.awaited ?? '');
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, for what the page loaded with
   }, []);
   const portrait = painting?.source === portraitSource(draft) ? painting.result : null;
