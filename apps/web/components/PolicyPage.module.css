@@ -44,6 +44,7 @@
 
 .main a {
   color: var(--site-accent);
+  text-underline-offset: 0.2em;
 }
 
 .main a:focus-visible {

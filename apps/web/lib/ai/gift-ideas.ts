@@ -13,8 +13,8 @@ import { GIFT_LABELS } from '../gifts';
  * A short list of gifts for the bride, the groom or both, from what the couple said they love.
  *
  * Written by Gemma 4 (26B) on Cloudflare Workers AI, whose free plan covers 10,000 neurons a day:
- * a list costs about 7, so more than a thousand a day are free. The childhood portraits share
- * that allowance (about 3,750 each), which is why the endpoint caps gift lists per day.
+ * a list of five costs about 7, one of fifteen about 12. The childhood portraits share that
+ * allowance (about 3,750 each), which is why gift lists are capped per day.
  *
  * The model is never told the couple's names, and it is only asked for kinds of product: it does
  * not know today's prices or what a shop has in stock, so it is told not to mention them.
@@ -50,6 +50,8 @@ export interface GiftRequest {
   readonly locale: Locale;
   /** Ideas the guest has already seen. */
   readonly seen: readonly string[];
+  /** How many ideas to write; IDEAS_PER_LIST unless said otherwise. */
+  readonly count?: number;
 }
 
 export class GiftIdeasError extends Error {
@@ -95,7 +97,7 @@ export const giftMessages = (request: GiftRequest) => [
     role: 'system',
     content: [
       'You help a wedding guest choose a gift.',
-      `Suggest exactly ${String(IDEAS_PER_LIST)} different gifts that a guest can really buy in a shop or online near the given time zone.`,
+      `Suggest exactly ${String(request.count ?? IDEAS_PER_LIST)} different gifts that a guest can really buy in a shop or online near the given time zone.`,
       'Follow what the couple loves and their note, and never suggest something the note says they have or do not want.',
       'Fit the size of gift asked for. Make the gifts clearly different from each other and from the ones already seen.',
       'name: the product in 2 to 7 words, specific enough to search for, without a brand unless the note names one.',
@@ -120,13 +122,13 @@ export const giftMessages = (request: GiftRequest) => [
   },
 ];
 
-const ANSWER_SCHEMA = {
+const answerFormat = (count: number) => ({
   type: 'object',
   properties: {
     gifts: {
       type: 'array',
-      minItems: IDEAS_PER_LIST,
-      maxItems: IDEAS_PER_LIST,
+      minItems: count,
+      maxItems: count,
       items: {
         type: 'object',
         properties: { name: { type: 'string' }, reason: { type: 'string' } },
@@ -137,7 +139,7 @@ const ANSWER_SCHEMA = {
   },
   required: ['gifts'],
   additionalProperties: false,
-};
+});
 
 const completionSchema = z.object({
   result: z.object({
@@ -156,7 +158,11 @@ const parseJson = (value: string): unknown => {
 };
 
 /** The usable ideas in the model's answer: well-formed, not repeated and not seen before. */
-export const readIdeas = (content: string, seen: readonly string[]): GiftIdea[] => {
+export const readIdeas = (
+  content: string,
+  seen: readonly string[],
+  count = IDEAS_PER_LIST,
+): GiftIdea[] => {
   const answer = answerSchema.safeParse(parseJson(content));
   if (!answer.success) return [];
   const taken = new Set(seen.map((name) => name.trim().toLowerCase()));
@@ -167,13 +173,14 @@ export const readIdeas = (content: string, seen: readonly string[]): GiftIdea[] 
     taken.add(idea.data.name.toLowerCase());
     ideas.push(idea.data);
   }
-  return ideas.slice(0, IDEAS_PER_LIST);
+  return ideas.slice(0, count);
 };
 
 export const suggestGifts = async (
   request: GiftRequest,
   config: GiftAiConfig,
 ): Promise<GiftIdea[]> => {
+  const count = request.count ?? IDEAS_PER_LIST;
   const url = `${config.apiBase}/accounts/${encodeURIComponent(config.accountId)}/ai/run/${config.model}`;
   let response: Response;
   let body: unknown;
@@ -183,11 +190,11 @@ export const suggestGifts = async (
       headers: { Authorization: `Bearer ${config.apiToken}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         messages: giftMessages(request),
-        max_completion_tokens: 700,
+        max_completion_tokens: 140 * count,
         temperature: 0.8,
         response_format: {
           type: 'json_schema',
-          json_schema: { name: 'gifts', schema: ANSWER_SCHEMA, strict: true },
+          json_schema: { name: 'gifts', schema: answerFormat(count), strict: true },
         },
         // Answer straight away: thinking first is slower and costs far more neurons.
         chat_template_kwargs: { enable_thinking: false },
@@ -209,7 +216,7 @@ export const suggestGifts = async (
   }
   const completion = completionSchema.safeParse(body);
   const content = completion.success ? completion.data.result.choices[0]?.message.content : '';
-  const ideas = readIdeas(content ?? '', request.seen);
+  const ideas = readIdeas(content ?? '', request.seen, count);
   if (ideas.length < FEWEST_IDEAS) {
     throw new GiftIdeasError('Workers AI returned no usable gift ideas.');
   }

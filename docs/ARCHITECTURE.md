@@ -302,16 +302,23 @@ presets that fail are rejected at registration.
   homepage with the same design and the guests' discount (`GUEST_OFFER`).
 - **Editor and publishing** (`invitations.ts`, `lib/editor/`): the editor saves a draft, which
   `to-invitation.ts` turns into a validated invitation document for the chosen design (light or
-  dark). Publishing makes it live at `/i/<slug>`, and also generates the AI childhood portrait
-  (`portrait.ts`, Cloudflare Workers AI) from the two private childhood photos.
+  dark). Publishing makes it live at `/i/<slug>` without waiting for any AI. The editor then asks
+  `/api/portrait` for the AI childhood portrait (`portrait.ts`, Cloudflare Workers AI), made from
+  the two private childhood photos, which joins the published invitation when it is ready. The
+  draft remembers which photos it is awaited of (`childhood.awaited`), so a visit that ends early
+  is finished by the next one, even if the draft's photos changed. An invitation without a story
+  has no place for a portrait, so none is painted.
 - **Guests** (`rsvps.ts`, `rsvp-endpoint.ts`): replies from the RSVP sheet, shown in the couple's
   guest list at `/account/guests/[id]` with totals, search, filters and a CSV export.
 - **Gift ideas** (`gift-endpoint.ts`, `lib/ai/gift-ideas.ts`): a couple who offers them picks what
   they love in the editor, and the invitation's last scene gets a button that opens a sheet, like the
-  RSVP's. The guest says who the gift is for and its size, and a language model on Cloudflare Workers AI (Gemma 4)
-  answers with five ideas. The wishes stay on the server, and the model never gets the couple's
-  names. Workers AI's free allowance is shared with the childhood portraits, so lists are limited
-  per guest, per invitation and per day across the site.
+  RSVP's. After publishing, a language model on Cloudflare Workers AI (Gemma 4) writes fifteen
+  ideas for each of the nine answers a guest can give (`gift-lists.ts`, table `gift_ideas`), so
+  the sheet shows five at once with no wait. Lists are written again when the wishes change. A
+  guest whose list is missing gets a live answer (`gift-endpoint.ts`), and the missing lists are
+  written after it. The wishes stay on the server, and the model never gets the couple's
+  names. Workers AI's free allowance is shared with the childhood portraits, so writing
+  ahead is limited per invitation and per day, and live answers per guest too.
 - **Site photos** (`site-photos.ts`): example and showcase photos live in KV, not in the
   repository, and are managed with `pnpm photos`. Template artwork stays in
   `apps/web/public/templates`.
@@ -330,7 +337,8 @@ presets that fail are rejected at registration.
   a rate limit. Each reply is keyed by a random token that the guest's browser keeps, and only
   its SHA-256 is stored. Replies close when the celebration ends. The couple's CSV export starts
   with a byte-order mark and escapes spreadsheet formulas.
-- Gift ideas (`POST /i/[slug]/gifts`): the same origin check and body cap (`json-post.ts`).
+- Gift ideas (`GET /i/[slug]/gifts` for the written lists, `POST` for a live one): the `GET` only
+  reads, and the `POST` has the same origin check and body cap (`json-post.ts`).
   Guest and couple text reaches the model as data in a JSON message, and its answer is parsed,
   bounded and rendered as plain text.
 - Remote images are not proxied through our optimiser (that would make it an open proxy).

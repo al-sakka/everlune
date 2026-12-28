@@ -563,6 +563,17 @@ export const dunesWorld = defineScrollWorld({
           exit: sunset(0.74, 1),
           drift: { y: -2, x: 1 },
         },
+        // An odd photo at the end, on its own in the middle.
+        {
+          id: 'window-solo',
+          box: {
+            landscape: { x: 50, y: 53, w: 26, aspect: 0.8 },
+            portrait: { x: 50, y: 52, w: 70, aspect: 0.8, fitHeight: true },
+          },
+          beats: { from: 0.12, to: 0.78, overlap: 0.2 },
+          enter: sunrise(0, 0.3),
+          exit: sunset(0.74, 1),
+        },
         ...grains(7),
       ],
     },

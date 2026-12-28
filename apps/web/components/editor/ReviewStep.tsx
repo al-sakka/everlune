@@ -1,21 +1,16 @@
 'use client';
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import {
-  checkSlugAction,
-  type PortraitResult,
-  publishAction,
-  suggestSlugAction,
-} from '@/app/(site)/create/actions';
-import { currentPortrait } from '@/lib/editor/draft';
+import { checkSlugAction, publishAction, suggestSlugAction } from '@/app/(site)/create/actions';
 import { type StepId, STEPS } from '@/lib/editor/steps';
 import { slugFromNames } from '@/lib/editor/slug';
 import { coupleNames, displayNameOf } from '@/lib/editor/to-invitation';
 import { errorsByStep, localDate } from '@/lib/editor/validate';
 import { templateInfo } from '@/lib/showcase-templates';
+import { AlertIcon, CheckIcon } from '../icons';
 import { Card } from './fields';
-import { photoUrl } from './photos';
 import { fieldId, useEditor } from './state';
+import { PortraitMoment, PortraitStatus } from './PortraitStatus';
 import styles from './Editor.module.css';
 
 interface ReviewProps {
@@ -33,7 +28,7 @@ type SlugState =
   | { readonly kind: 'error'; readonly message: string };
 
 export function ReviewStep({ email, publishedSlug, goTo }: ReviewProps) {
-  const { id, draft, errors, revealAll, flush, replace } = useEditor();
+  const { id, draft, errors, revealAll, flush, followPortrait } = useEditor();
   // A link from the names straight away, so the field is never blank while the server finds a
   // free one (slow networks, a sleeping phone): the server's suggestion replaces it unless the
   // couple has started typing their own.
@@ -45,16 +40,6 @@ export function ReviewStep({ email, publishedSlug, goTo }: ReviewProps) {
   const [publishing, setPublishing] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [live, setLive] = useState<string | null>(null);
-  const [portrait, setPortrait] = useState<PortraitResult | null>(null);
-  // Publishing also paints the couple as children when both photos and consent are in and
-  // there is no portrait yet for these photos: that takes a while, so it gets its own screen.
-  const willPaint = Boolean(
-    draft.childhood.bride &&
-    draft.childhood.groom &&
-    draft.childhood.consent &&
-    !currentPortrait(draft),
-  );
-  const [painting, setPainting] = useState(false);
   const origin = useSyncExternalStore(
     noSubscribe,
     () => window.location.origin,
@@ -99,12 +84,20 @@ export function ReviewStep({ email, publishedSlug, goTo }: ReviewProps) {
   };
   useEffect(() => {
     if (publishedSlug || slugState.kind !== 'checking') return;
+    let stale = false;
     const timer = setTimeout(() => {
-      void checkSlugAction(id, slug.replace(/^-|-$/g, '')).then((result) => {
-        setSlugState(result.ok ? { kind: 'ok' } : { kind: 'error', message: result.message });
-      });
+      checkSlugAction(id, slug.replace(/^-|-$/g, ''))
+        .then((result) => {
+          if (stale) return;
+          setSlugState(result.ok ? { kind: 'ok' } : { kind: 'error', message: result.message });
+        })
+        // Offline for a moment: publishing checks the link again, so do not hold it back.
+        .catch(() => {
+          if (!stale) setSlugState({ kind: 'idle' });
+        });
     }, 400);
     return () => {
+      stale = true;
       clearTimeout(timer);
     };
   }, [id, slug, slugState.kind, publishedSlug]);
@@ -114,11 +107,10 @@ export function ReviewStep({ email, publishedSlug, goTo }: ReviewProps) {
     revealAll();
     if (Object.keys(errors).length > 0) {
       checklist.current?.focus();
-      checklist.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      checklist.current?.scrollIntoView({ block: 'start' });
       return;
     }
     setPublishing(true);
-    setPainting(willPaint);
     try {
       if (!(await flush())) {
         setProblem('We could not save your latest changes. Check your connection and try again.');
@@ -126,13 +118,7 @@ export function ReviewStep({ email, publishedSlug, goTo }: ReviewProps) {
       }
       const result = await publishAction(id, slug.replace(/^-|-$/g, ''), localDate());
       if (result.ok) {
-        const outcome = result.portrait;
-        if (outcome.status === 'ready') {
-          replace((next) => {
-            next.childhood.portrait = outcome.portrait;
-          });
-        }
-        setPortrait(outcome);
+        followPortrait(result.portrait);
         setLive(result.url);
         return;
       }
@@ -144,11 +130,8 @@ export function ReviewStep({ email, publishedSlug, goTo }: ReviewProps) {
       setProblem('Something went wrong. Check your connection and try again.');
     } finally {
       setPublishing(false);
-      setPainting(false);
     }
   };
-
-  if (painting) return <Creating names={coupleNames(draft)} />;
 
   if (live) {
     return (
@@ -156,9 +139,6 @@ export function ReviewStep({ email, publishedSlug, goTo }: ReviewProps) {
         url={`${origin}${live}`}
         names={coupleNames(draft)}
         guestsHref={draft.rsvp.method === 'form' ? `/account/guests/${id}` : null}
-        portrait={portrait}
-        retrying={publishing}
-        onRetry={() => void publish()}
         onKeepEditing={() => {
           setLive(null);
         }}
@@ -179,6 +159,7 @@ export function ReviewStep({ email, publishedSlug, goTo }: ReviewProps) {
 
   return (
     <>
+      <PortraitStatus />
       <Card title="Checklist">
         <div ref={checklist} tabIndex={-1} className={styles['checklist']} aria-live="polite">
           {STEPS.filter((step) => step.id !== 'review').map((step) => {
@@ -190,7 +171,7 @@ export function ReviewStep({ email, publishedSlug, goTo }: ReviewProps) {
                 data-state={fields.length > 0 ? 'issues' : 'ok'}
               >
                 <span className={styles['checkIcon']} aria-hidden="true">
-                  {fields.length > 0 ? '!' : '✓'}
+                  {fields.length > 0 ? <AlertIcon /> : <CheckIcon />}
                 </span>
                 <span className={styles['checkText']}>
                   <span className={styles['checkTitle']}>{step.title}</span>
@@ -322,79 +303,16 @@ export function ReviewStep({ email, publishedSlug, goTo }: ReviewProps) {
   );
 }
 
-const PAINTING_STAGES = [
-  'Saving your details',
-  'Painting the two of you as children',
-  'Adding it to your story',
-] as const;
-
-/** Shown while publishing creates the childhood portrait (usually 15–40 seconds). */
-function Creating({ names }: { names: string }) {
-  const [stage, setStage] = useState(0);
-  const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' });
-    heading.current?.focus({ preventScroll: true });
-    const timers = [
-      setTimeout(() => {
-        setStage(1);
-      }, 1200),
-      setTimeout(() => {
-        setStage(2);
-      }, 30_000),
-    ];
-    return () => {
-      timers.forEach(clearTimeout);
-    };
-  }, []);
-  return (
-    <section className={styles['creating']} aria-labelledby="creating-title" aria-busy="true">
-      <div className={styles['creatingMoon']} aria-hidden="true" />
-      <h2 id="creating-title" ref={heading} tabIndex={-1} className={styles['publishedTitle']}>
-        Creating your invitation
-      </h2>
-      <p className={styles['lead']}>
-        {names ? `${names}, we` : 'We'} are painting the two of you as children from your childhood
-        photos. This usually takes under a minute; please keep this page open.
-      </p>
-      <ol className={styles['stages']}>
-        {PAINTING_STAGES.map((text, index) => (
-          <li
-            key={text}
-            data-state={index < stage ? 'done' : index === stage ? 'active' : 'waiting'}
-            aria-current={index === stage ? 'step' : undefined}
-          >
-            <span className={styles['stageIcon']} aria-hidden="true">
-              {index < stage ? '✓' : ''}
-            </span>
-            {text}
-          </li>
-        ))}
-      </ol>
-      <div className={styles['creatingBar']} aria-hidden="true" />
-      <p className={styles['visuallyHidden']} aria-live="polite">
-        {PAINTING_STAGES[stage]}
-      </p>
-    </section>
-  );
-}
-
 function Published({
   url,
   names,
   guestsHref,
-  portrait,
-  retrying,
-  onRetry,
   onKeepEditing,
 }: {
   url: string;
   names: string;
   /** The couple's guest list, when guests reply in the invitation. */
   guestsHref: string | null;
-  portrait: PortraitResult | null;
-  retrying: boolean;
-  onRetry: () => void;
   onKeepEditing: () => void;
 }) {
   const [copied, setCopied] = useState(false);
@@ -405,11 +323,15 @@ function Published({
   }, []);
   const message = `${names ? `${names} are getting married! ` : ''}Here is our invitation: ${url}`;
   const copy = async () => {
-    await navigator.clipboard.writeText(url);
-    setCopied(true);
-    setTimeout(() => {
-      setCopied(false);
-    }, 2000);
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => {
+        setCopied(false);
+      }, 2000);
+    } catch {
+      window.prompt('Copy your invitation link', url);
+    }
   };
   const canShare = typeof navigator !== 'undefined' && 'share' in navigator;
   return (
@@ -418,6 +340,7 @@ function Published({
       <h2 id="published-title" ref={heading} tabIndex={-1} className={styles['publishedTitle']}>
         Your invitation is live
       </h2>
+      <PortraitMoment names={names} />
       <p className={styles['lead']}>
         Share it with your guests. Every change you publish appears at the same link.
       </p>
@@ -468,34 +391,6 @@ function Published({
             <path d="m9 6 6 6-6 6" />
           </svg>
         </a>
-      )}
-      {portrait?.status === 'ready' && (
-        <figure className={styles['portraitResult']}>
-          {/* eslint-disable-next-line @next/next/no-img-element -- uploaded media, sized by the record */}
-          <img
-            src={photoUrl(portrait.portrait)}
-            width={portrait.portrait.width}
-            height={portrait.portrait.height}
-            alt={names ? `${names} as children` : 'The two of you as children'}
-          />
-          <figcaption>The two of you as children: it opens your story.</figcaption>
-        </figure>
-      )}
-      {portrait?.status === 'failed' && (
-        <div className={styles['portraitFailed']} role="status">
-          <p>
-            Your invitation is live, but the portrait of you two as children is missing:{' '}
-            {portrait.message}
-          </p>
-          <button
-            type="button"
-            className={styles['secondary']}
-            disabled={retrying}
-            onClick={onRetry}
-          >
-            {retrying ? 'Trying again…' : 'Try again'}
-          </button>
-        </div>
       )}
       <button type="button" className={styles['textButton']} onClick={onKeepEditing}>
         Keep editing

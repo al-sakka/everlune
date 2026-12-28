@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { StudioHeader } from '@/components/checkout/StudioHeader';
+import { AccountMenuIfSignedIn } from '@/components/AccountMenu';
 import { SiteFooter } from '@/components/SiteFooter';
 import { CONTACT } from '@/lib/contact';
 import styles from './PolicyPage.module.css';
@@ -28,7 +29,9 @@ export function PolicyPage({
 }) {
   return (
     <div className={styles['page']}>
-      <StudioHeader />
+      <StudioHeader>
+        <AccountMenuIfSignedIn />
+      </StudioHeader>
       <main className={styles['main']}>
         <h1>{title}</h1>
         <p className={styles['summary']}>{summary}</p>

@@ -4,5 +4,5 @@
  */
 export const CONTACT = {
   whatsapp: 'https://wa.me/201010406009',
-  email: 'mailto:sakka.bt@gmail.com',
+  email: 'mailto:info@everlune.me',
 } as const;

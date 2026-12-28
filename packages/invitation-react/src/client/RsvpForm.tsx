@@ -54,7 +54,9 @@ export function RsvpForm({ action, labels, deadline, buttonClassName }: RsvpForm
       {stored && (
         <p className={styles['status']} data-attending={stored.attending || undefined}>
           <span className={styles['statusMark']} aria-hidden="true">
-            {stored.attending ? '✓' : '–'}
+            <svg viewBox="0 0 16 16" focusable="false">
+              <path d={stored.attending ? 'm3.5 8.5 3 3 6-6.6' : 'M4 8h8'} />
+            </svg>
           </span>
           {stored.attending ? fill(labels.repliedYes, { count: stored.guests }) : labels.repliedNo}
         </p>

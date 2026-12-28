@@ -1,10 +1,11 @@
 'use client';
 
-import Link from 'next/link';
 import { type JSX, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { Draft } from '@/lib/editor/draft';
 import { STEPS, type StepId, stepOfField } from '@/lib/editor/steps';
 import { coupleNames } from '@/lib/editor/to-invitation';
+import { AccountMenu } from '../AccountMenu';
+import { AlertIcon, CheckIcon } from '../icons';
 import { ReviewStep } from './ReviewStep';
 import { EditorProvider, fieldId, type SaveStatus, useEditor } from './state';
 import {
@@ -17,6 +18,7 @@ import {
   RsvpStep,
   StoryStep,
 } from './steps';
+import { Brand } from '@/components/Brand';
 import styles from './Editor.module.css';
 
 interface EditorProps {
@@ -24,11 +26,13 @@ interface EditorProps {
   readonly initial: Draft;
   readonly email: string;
   readonly publishedSlug: string | null;
+  /** Published while its childhood portrait was still to be painted. */
+  readonly awaitsPortrait: boolean;
 }
 
 export function Editor(props: EditorProps) {
   return (
-    <EditorProvider id={props.id} initial={props.initial}>
+    <EditorProvider id={props.id} initial={props.initial} awaitsPortrait={props.awaitsPortrait}>
       <EditorShell {...props} />
     </EditorProvider>
   );
@@ -91,10 +95,11 @@ function EditorShell({ email, publishedSlug }: EditorProps) {
     if (typeof window !== 'undefined') currentStep = fromHash() ?? 'couple';
     return null;
   });
-  const { draft, errors, reveal, status } = useEditor();
+  const { draft, errors, reveal, status, flush } = useEditor();
   const step = useSyncExternalStore<StepId>(subscribeStep, readStep, () => 'couple');
   const [visited, setVisited] = useState<ReadonlySet<StepId>>(() => new Set(['couple']));
   const heading = useRef<HTMLHeadingElement>(null);
+  const rail = useRef<HTMLElement>(null);
   const first = useRef(true);
 
   const index = STEPS.findIndex((s) => s.id === step);
@@ -122,6 +127,19 @@ function EditorShell({ email, publishedSlug }: EditorProps) {
     heading.current?.focus({ preventScroll: true });
   }, [step]);
 
+  // Phones show the steps as a sideways strip: keep the current one in the middle of it.
+  useEffect(() => {
+    const strip = rail.current;
+    const link = strip?.querySelector<HTMLElement>('[aria-current="step"]');
+    if (!strip || !link) return;
+    const from = strip.getBoundingClientRect();
+    const to = link.getBoundingClientRect();
+    strip.scrollBy({
+      left: to.left + to.width / 2 - (from.left + from.width / 2),
+      behavior: 'instant',
+    });
+  }, [step]);
+
   const stepFields = (id: StepId) =>
     Object.keys(errors).filter((field) => stepOfField(field) === id);
 
@@ -130,7 +148,7 @@ function EditorShell({ email, publishedSlug }: EditorProps) {
     if (fields.length > 0) {
       reveal(fields);
       const target = document.getElementById(fieldId(fields[0] ?? ''));
-      target?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      target?.scrollIntoView({ block: 'center' });
       target?.focus({ preventScroll: true });
       return;
     }
@@ -148,35 +166,14 @@ function EditorShell({ email, publishedSlug }: EditorProps) {
   return (
     <div className={styles['studio']}>
       <header className={styles['header']}>
-        <Link href="/" className={styles['brand']} aria-label="Everlune home">
-          <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20">
-            <path d="M15.5 3.5a8.5 8.5 0 1 0 5 15.4A9.5 9.5 0 0 1 15.5 3.5Z" fill="currentColor" />
-          </svg>
-          <span className={styles['brandText']}>Everlune</span>
-        </Link>
+        <Brand />
         <span className={styles['headerTitle']}>{names || 'Your invitation'}</span>
         <SaveIndicator status={status} />
-        <Link
-          href="/account"
-          className={`${styles['account']} ${styles['accountIcon']}`}
-          title={email}
-        >
-          <svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16">
-            <circle cx="10" cy="7" r="3.2" fill="none" stroke="currentColor" strokeWidth="1.5" />
-            <path
-              d="M3.5 17c1.2-3 3.6-4.5 6.5-4.5s5.3 1.5 6.5 4.5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-            />
-          </svg>
-          <span className={styles['accountLabel']}>My invitations</span>
-        </Link>
+        <AccountMenu email={email} before={flush} />
       </header>
 
       <div className={styles['layout']}>
-        <nav className={styles['rail']} aria-label="Steps">
+        <nav ref={rail} className={styles['rail']} aria-label="Steps">
           <ol>
             {STEPS.map((s, i) => {
               const issues = visited.has(s.id) && s.id !== step ? stepFields(s.id).length : 0;
@@ -193,7 +190,7 @@ function EditorShell({ email, publishedSlug }: EditorProps) {
                     }}
                   >
                     <span className={styles['railIndex']} aria-hidden="true">
-                      {done ? '✓' : issues > 0 ? '!' : i + 1}
+                      {done ? <CheckIcon /> : issues > 0 ? <AlertIcon /> : i + 1}
                     </span>
                     <span className={styles['railLabel']}>{s.short}</span>
                     {issues > 0 && (
@@ -208,17 +205,16 @@ function EditorShell({ email, publishedSlug }: EditorProps) {
         </nav>
 
         <main className={styles['main']}>
-          <div className={styles['stepProgress']} aria-hidden="true">
-            <span style={{ inlineSize: `${((index + 1) / STEPS.length) * 100}%` }} />
-          </div>
           <div className={styles['stepHead']}>
-            <p className={styles['eyebrow']}>
-              Step {index + 1} of {STEPS.length}
-            </p>
             <h1 ref={heading} tabIndex={-1} className={styles['stepTitle']}>
               {current.title}
             </h1>
-            <p className={styles['stepDescription']}>{current.description}</p>
+            <p className={styles['stepDescription']}>
+              <span className={styles['stepCount']}>
+                Step {index + 1} of {STEPS.length}.
+              </span>{' '}
+              {current.description}
+            </p>
           </div>
 
           <div className={styles['stepBody']} key={step}>

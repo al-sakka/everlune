@@ -60,9 +60,12 @@ export interface Access {
 /** The invitation if the signed-in account owns it and it is paid for, else null. */
 export const editableInvitation = cache(async (id: string): Promise<Access | null> => {
   if (!/^[a-z0-9]{8,32}$/.test(id)) return null;
-  const user = await currentUser();
+  // Asked together: the database can be a long way off.
+  const [user, invitation] = await Promise.all([
+    currentUser(),
+    getPlatform().then(({ db }) => getInvitation(db, id)),
+  ]);
   if (!user) return null;
-  const invitation = await getInvitation((await getPlatform()).db, id);
   if (invitation?.ownerId !== user.id || invitation.paidAt === null) return null;
   return { invitation, user };
 });

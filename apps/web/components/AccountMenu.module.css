@@ -1,0 +1,164 @@
+/*
+ * The account in a page's header. The menu and the message hang from the header itself (it is
+ * positioned), so nothing here is.
+ */
+.root {
+  flex: none;
+  font-family: var(--site-sans);
+  letter-spacing: -0.011em;
+}
+
+.items {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.item,
+.toggle {
+  box-sizing: border-box;
+  border: 1px solid var(--site-line);
+  font: inherit;
+  color: var(--site-ink);
+  background: transparent;
+  cursor: pointer;
+  transition: background-color 200ms ease;
+}
+
+.item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 2.75rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.item:hover,
+.toggle:hover,
+.toggle[aria-expanded='true'] {
+  background: var(--site-mist);
+}
+
+.item[aria-disabled] {
+  cursor: progress;
+}
+
+.item:focus-visible,
+.toggle:focus-visible {
+  outline: 2px solid var(--site-accent);
+  outline-offset: 2px;
+}
+
+.toggle {
+  display: none;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.root[data-look='quiet'] .items {
+  gap: 0.25rem;
+}
+
+.root[data-look='quiet'] .items .item {
+  padding-inline: 0.7rem;
+  border: 0;
+  font-size: 0.8125rem;
+}
+
+.problem {
+  position: absolute;
+  inset-block-start: calc(100% + 0.4rem);
+  inset-inline-end: 1rem;
+  box-sizing: border-box;
+  inline-size: min(23rem, calc(100% - 2rem));
+  padding: 1rem;
+  border: 1px solid var(--site-line);
+  border-radius: 14px;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  color: var(--site-ink);
+  background: var(--site-white);
+  box-shadow: 0 12px 32px rgb(43 20 36 / 0.18);
+}
+
+.problem p {
+  margin: 0 0 0.75rem;
+}
+
+.answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+@media (width < 520px) {
+  .root[data-look='pills'] .toggle {
+    display: grid;
+  }
+
+  .root[data-look='pills'] .items:not([data-single]) {
+    position: absolute;
+    inset-block-start: calc(100% + 0.4rem);
+    inset-inline-end: 1rem;
+    display: none;
+    gap: 0;
+    min-inline-size: 13rem;
+    padding: 0.4rem;
+    border: 1px solid var(--site-line);
+    border-radius: 14px;
+    background: var(--site-white);
+    box-shadow: 0 12px 32px rgb(43 20 36 / 0.18);
+  }
+
+  .root[data-look='pills'] .items[data-open]:not([data-single]) {
+    display: grid;
+  }
+
+  .root[data-look='pills'] .items:not([data-single]) .item {
+    min-block-size: 3rem;
+    padding-inline: 0.85rem;
+    border: 0;
+    border-radius: 10px;
+    font-size: 1rem;
+    color: var(--site-ink);
+  }
+}
+
+@media (width < 64rem) {
+  .root[data-look='quiet'] .toggle {
+    display: grid;
+  }
+
+  .root[data-look='quiet'] .items:not([data-single]) {
+    position: absolute;
+    inset-block-start: calc(100% + 0.4rem);
+    inset-inline-end: 1rem;
+    display: none;
+    gap: 0;
+    min-inline-size: 13rem;
+    padding: 0.4rem;
+    border: 1px solid var(--site-line);
+    border-radius: 14px;
+    background: var(--site-white);
+    box-shadow: 0 12px 32px rgb(43 20 36 / 0.18);
+  }
+
+  .root[data-look='quiet'] .items[data-open]:not([data-single]) {
+    display: grid;
+  }
+
+  .root[data-look='quiet'] .items:not([data-single]) .item {
+    min-block-size: 3rem;
+    padding-inline: 0.85rem;
+    border: 0;
+    border-radius: 10px;
+    font-size: 1rem;
+    color: var(--site-ink);
+  }
+}

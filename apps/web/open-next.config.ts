@@ -9,6 +9,6 @@ export default {
   ...defineCloudflareConfig({
     incrementalCache: staticAssetsIncrementalCache,
   }),
-  // Tells next.config.ts which images settings to use.
-  buildCommand: 'EVERLUNE_BUILD_TARGET=cloudflare pnpm build',
+  // The images settings (next.config.ts), and the address in sharing previews and calendar files.
+  buildCommand: 'EVERLUNE_BUILD_TARGET=cloudflare EVERLUNE_SITE_URL=https://everlune.me pnpm build',
 };

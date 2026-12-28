@@ -30,7 +30,7 @@
   place-items: center;
   min-block-size: 3.5rem;
   padding: 0.5rem;
-  border: 1.5px solid var(--el-color-border);
+  border: 1.5px solid var(--sheet-field-line);
   border-radius: 0.9rem;
   font-size: 0.95rem;
   line-height: 1.25;
@@ -75,6 +75,8 @@
 
 .list h4 {
   margin: 0;
+  outline: none;
+  scroll-margin-block-start: 5rem;
   font-size: 1rem;
   font-weight: 600;
 }
@@ -92,6 +94,13 @@
   font-size: 0.95rem;
   color: inherit;
   text-underline-offset: 0.25em;
+}
+
+.finished {
+  margin: 0;
+  font-size: 0.95rem;
+  text-align: center;
+  text-wrap: balance;
 }
 
 .note {

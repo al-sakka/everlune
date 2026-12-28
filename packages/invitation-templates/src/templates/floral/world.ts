@@ -584,6 +584,17 @@ export const floralWorld = defineScrollWorld({
           exit: floatAway(0.74, 1, 10),
           drift: { landscape: { y: 4, rotate: 2 }, portrait: { y: 3, rotate: 2 } },
         },
+        // An odd photo at the end, on its own in the middle.
+        {
+          id: 'window-solo',
+          box: {
+            landscape: { x: 50, y: 55, w: 25, aspect: 0.72 },
+            portrait: { x: 50, y: 52, w: 70, aspect: 0.72, fitHeight: true },
+          },
+          beats: { from: 0.12, to: 0.78, overlap: 0.2 },
+          enter: rise(0, 0.3, 8),
+          exit: floatAway(0.74, 1, 10),
+        },
         ...petals(7),
       ],
     },

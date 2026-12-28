@@ -1,4 +1,9 @@
-import type { ImageAsset, InvitationInput, SectionInput } from '@everlune/invitation-core';
+import type {
+  ImageAsset,
+  Invitation,
+  InvitationInput,
+  SectionInput,
+} from '@everlune/invitation-core';
 import { currentPortrait, type Draft, type DraftPhoto } from './draft';
 
 /**
@@ -56,6 +61,38 @@ export const internationalPhone = (dialCode: string, local: string): string => {
   return `+${code}${digits.replace(/^0+/, '')}`;
 };
 
+const imageOf = (photo: DraftPhoto, alt: string): ImageAsset => ({
+  src: mediaUrl(photo.key),
+  width: photo.width,
+  height: photo.height,
+  alt,
+  ...(photo.focus ? { focalPoint: photo.focus } : {}),
+  ...(photo.color ? { placeholderColor: photo.color } : {}),
+});
+
+const portraitAlt = (names: string) => `${names} as children`;
+
+/**
+ * A published document with the portrait painted after it went live, or null when it has no story
+ * to open. Only the portrait changes: edits the couple has not published yet stay out.
+ */
+export const withPortrait = (document: Invitation, portrait: DraftPhoto): Invitation | null => {
+  if (!document.sections.some(({ type }) => type === 'story')) return null;
+  const { partner1, partner2 } = document.couple;
+  const names = [partner1, partner2].map((p) => p.displayName ?? p.fullName).join(' & ');
+  return {
+    ...document,
+    sections: document.sections.map((section) =>
+      section.type === 'story'
+        ? {
+            ...section,
+            data: { ...section.data, childhood: imageOf(portrait, portraitAlt(names)) },
+          }
+        : section,
+    ),
+  };
+};
+
 export const toInvitation = (draft: Draft, id: string): Conversion => {
   const origin = new Map<string, string>();
   const at = (path: string, field: string) => origin.set(path, field);
@@ -63,14 +100,7 @@ export const toInvitation = (draft: Draft, id: string): Conversion => {
 
   const image = (photo: DraftPhoto, alt: string, path: string, field: string): ImageAsset => {
     at(path, field);
-    return {
-      src: mediaUrl(photo.key),
-      width: photo.width,
-      height: photo.height,
-      alt,
-      ...(photo.focus ? { focalPoint: photo.focus } : {}),
-      ...(photo.color ? { placeholderColor: photo.color } : {}),
-    };
+    return imageOf(photo, alt);
   };
 
   const person = (who: 'bride' | 'groom', partner: 'partner1' | 'partner2') => {
@@ -196,7 +226,7 @@ export const toInvitation = (draft: Draft, id: string): Conversion => {
             ? {
                 childhood: image(
                   portrait,
-                  `${names} as children`,
+                  portraitAlt(names),
                   `sections.${index}.data.childhood`,
                   'childhood.bride',
                 ),

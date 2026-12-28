@@ -3,29 +3,32 @@
 import { revalidatePath } from 'next/cache';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { after } from 'next/server';
 import { CODE_COOKIE, readSource, SOURCE_COOKIE } from '@/lib/attribution';
 import {
+  currentPortrait,
   type Draft,
-  type DraftPortrait,
   draftMediaKeys,
   draftSchema,
+  portraitSource,
   readDraft,
 } from '@/lib/editor/draft';
+import { giftAiFromEnv, suggestGifts } from '@/lib/ai/gift-ideas';
 import { displayNameOf } from '@/lib/editor/to-invitation';
 import { validateDraft, type FieldErrors } from '@/lib/editor/validate';
 import { deleteSession } from '@/lib/server/auth';
 import { type CheckoutSession, startCheckout } from '@/lib/server/checkout';
+import { writeGiftLists } from '@/lib/server/gift-lists';
 import {
   checkSlug,
-  getInvitation,
   listMedia,
   publishInvitation,
-  removeMedia,
+  removeUnusedMedia,
   saveDraft,
   suggestSlug,
 } from '@/lib/server/invitations';
 import { getPlatform } from '@/lib/server/platform';
-import { ensurePortrait } from '@/lib/server/portrait';
+import { joinFinishedPortrait, type PortraitResult, wantsPortrait } from '@/lib/server/portrait';
 import {
   clearSessionCookie,
   currentUser,
@@ -70,7 +73,12 @@ export async function startCheckoutAction(
 }
 
 export type SaveResult =
-  | { readonly ok: true; readonly savedAt: number }
+  | {
+      readonly ok: true;
+      readonly savedAt: number;
+      /** Photos that no longer exist: the saved draft has lost them. */
+      readonly gone: readonly string[];
+    }
   | { readonly ok: false; readonly reason: 'forbidden' | 'invalid' };
 
 /** Autosave. Photos may only reference this invitation's own uploads. */
@@ -79,26 +87,26 @@ export async function saveDraftAction(id: string, input: unknown): Promise<SaveR
   if (!access) return { ok: false, reason: 'forbidden' };
   const parsed = draftSchema.safeParse(input);
   if (!parsed.success) return { ok: false, reason: 'invalid' };
-  // The generated portrait belongs to the server: keep the stored one, whatever the editor sent.
-  const stored = readDraft(access.invitation.draft).childhood.portrait;
-  const childhood = { ...parsed.data.childhood };
-  delete childhood.portrait;
-  if (stored) childhood.portrait = stored;
-  parsed.data.childhood = childhood;
   const keys = draftMediaKeys(parsed.data);
   if ([...keys.public, ...keys.private].some((key) => !key.startsWith(`inv/${id}/`))) {
     return { ok: false, reason: 'invalid' };
   }
   const now = Date.now();
-  await saveDraft((await getPlatform()).db, id, parsed.data, now);
-  return { ok: true, savedAt: now };
+  const gone = await saveDraft((await getPlatform()).db, id, parsed.data, now);
+  return { ok: true, savedAt: now, gone };
 }
 
-export async function signOutAction(): Promise<void> {
+/** Signs out and stays: for pages that anyone may see. */
+export async function signOutHereAction(): Promise<void> {
   const token = await sessionToken();
   if (token) await deleteSession((await getPlatform()).db, token);
   await clearSessionCookie();
-  redirect('/create');
+}
+
+export async function signOutAction(): Promise<void> {
+  await signOutHereAction();
+  // The page says so (components/SignedOutToast.tsx).
+  redirect('/create?signed-out=1');
 }
 
 export type SlugResult =
@@ -134,17 +142,12 @@ export async function checkSlugAction(id: string, slug: string): Promise<SlugRes
   return problem ? { ok: false, message: SLUG_MESSAGES[problem] } : { ok: true, slug };
 }
 
-/** What happened to the childhood portrait while publishing. */
-export type PortraitResult =
-  | { readonly status: 'none' }
-  | { readonly status: 'ready'; readonly portrait: DraftPortrait }
-  | { readonly status: 'failed'; readonly message: string };
-
 export type PublishResult =
   | {
       readonly ok: true;
       readonly slug: string;
       readonly url: string;
+      /** `pending`: the editor asks for it next (app/api/portrait). */
       readonly portrait: PortraitResult;
     }
   | { readonly ok: false; readonly reason: 'invalid'; readonly errors: FieldErrors }
@@ -154,6 +157,7 @@ export type PublishResult =
 /**
  * Publishes the saved draft at `slug` (fixed after the first publish). Only the paid
  * invitation's owner may. Photo dimensions are taken from the uploads, never from the draft.
+ * Nothing slow happens here: gift ideas and clearing up follow once the couple has their answer.
  */
 export async function publishAction(
   id: string,
@@ -171,11 +175,15 @@ export async function publishAction(
   const { db, media } = await getPlatform();
 
   const slug = access.invitation.slug ?? requestedSlug;
-  const problem = await checkSlug(db, slug, { exceptId: id, fixtureIds: FIXTURE_IDS });
+  const [problem, photos] = await Promise.all([
+    // A link never changes once it is taken, so there is nothing to check again.
+    access.invitation.slug ? null : checkSlug(db, slug, { exceptId: id, fixtureIds: FIXTURE_IDS }),
+    listMedia(db, id),
+  ]);
   if (problem) return { ok: false, reason: 'slug', message: SLUG_MESSAGES[problem] };
 
   // Trust only uploads recorded for this invitation; correct dimensions from the record.
-  const uploads = new Map((await listMedia(db, id)).map((item) => [item.key, item]));
+  const uploads = new Map(photos.map((item) => [item.key, item]));
   const draft: Draft = structuredClone(readDraft(access.invitation.draft));
   const fix = <T extends { key: string; width: number; height: number }>(photo: T | undefined) => {
     const upload = photo && uploads.get(photo.key);
@@ -188,22 +196,10 @@ export async function publishAction(
   draft.story.milestones = draft.story.milestones.map((m) => ({ ...m, photo: fix(m.photo) }));
   draft.gallery = draft.gallery.flatMap((photo) => fix(photo) ?? []);
 
-  // The couple as children, created from the childhood photos (or reused: same photos).
-  const outcome = await ensurePortrait({ db, media }, id, draft, uploads);
-  if (outcome.status === 'ready') {
-    draft.childhood.portrait = outcome.portrait;
-    if (outcome.created) {
-      // Re-read: the editor may have saved changes while the portrait was being made.
-      const latest = await getInvitation(db, id);
-      const stored = readDraft(latest?.draft ?? access.invitation.draft);
-      stored.childhood.portrait = outcome.portrait;
-      await saveDraft(db, id, stored, Date.now());
-    }
-  } else {
-    delete draft.childhood.portrait;
-  }
-  const portrait: PortraitResult =
-    outcome.status === 'ready' ? { status: 'ready', portrait: outcome.portrait } : outcome;
+  // The couple as children: a portrait of the same photos is used again, a new one comes later.
+  const painted = currentPortrait(draft);
+  const ready = painted && uploads.get(painted.key)?.private === false;
+  if (!ready) delete draft.childhood.portrait;
 
   const today_ = /^\d{4}-\d{2}-\d{2}$/.test(today) ? today : undefined;
   const { errors, invitation } = validateDraft(draft, {
@@ -221,22 +217,41 @@ export async function publishAction(
     return { ok: false, reason: 'error', message: 'Something went wrong. Please try again.' };
   }
 
+  // The portrait opens the story: without one there is no place for it.
+  const hasStory = invitation.sections.some(({ type }) => type === 'story');
+  let portrait: PortraitResult = { status: 'none' };
+  if (hasStory && ready) portrait = { status: 'ready', portrait: painted };
+  else if (hasStory && wantsPortrait(draft)) portrait = { status: 'pending' };
+
+  // Remembered until it is painted, so the editor can carry on if this visit ends first.
+  const awaited = portrait.status === 'pending' ? portraitSource(draft) : undefined;
   try {
-    await publishInvitation(db, { id, slug, document: invitation, now: Date.now() });
+    await publishInvitation(db, { id, slug, document: invitation, awaited, now: Date.now() });
   } catch {
     return { ok: false, reason: 'slug', message: SLUG_MESSAGES.taken };
+  }
+  if (awaited !== undefined) {
+    // An earlier publish's portrait may have been finished while this one was being prepared.
+    const finished = await joinFinishedPortrait(db, id, awaited).catch((error: unknown) => {
+      console.error('[everlune] portrait not joined', id, error);
+      return undefined;
+    });
+    if (finished) portrait = { status: 'ready', portrait: finished };
   }
 
   // Photos no longer used anywhere in the draft are deleted.
   const keep = new Set([
     ...draftMediaKeys(draft).public,
-    ...(outcome.status === 'ready' ? [outcome.portrait.key] : []),
-    ...draftMediaKeys(readDraft(access.invitation.draft)).private,
+    ...(ready ? [painted.key] : []),
+    ...draftMediaKeys(draft).private,
   ]);
   const unused = [...uploads.keys()].filter((key) => !keep.has(key));
-  if (unused.length > 0) {
-    await media.delete(unused);
-    await removeMedia(db, unused);
+  const ai = giftAiFromEnv();
+  after(() => removeUnusedMedia({ db, media }, id, unused));
+  if (ai) {
+    after(() =>
+      writeGiftLists(db, { id, invitation }, (gift) => suggestGifts(gift, ai), Date.now()),
+    );
   }
 
   revalidatePath(`/i/${slug}`);

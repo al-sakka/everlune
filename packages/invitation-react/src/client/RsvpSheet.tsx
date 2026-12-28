@@ -1,7 +1,7 @@
 'use client';
 
 import type { RsvpFormAction, RsvpResponse } from '@everlune/invitation-core';
-import { type SyntheticEvent, useId, useRef, useState } from 'react';
+import { type SyntheticEvent, useId, useRef, useState, useEffect } from 'react';
 import styles from './RsvpSheet.module.css';
 import {
   fill,
@@ -46,7 +46,10 @@ interface RsvpSheetProps {
 /** The reply form, in the sheet the invitation's reply button opens (see RsvpForm). */
 export function RsvpSheet({ action, labels, deadline, stored, host, onClose }: RsvpSheetProps) {
   const id = useId();
+  const choiceInput = useRef<HTMLInputElement>(null);
   const nameInput = useRef<HTMLInputElement>(null);
+  const phoneInput = useRef<HTMLInputElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
   const [view, setView] = useState<View>(stored ? 'replied' : 'form');
   const [attending, setAttending] = useState<boolean | null>(stored?.attending ?? null);
   const [name, setName] = useState(stored?.name ?? nameFromLink());
@@ -71,6 +74,7 @@ export function RsvpSheet({ action, labels, deadline, stored, host, onClose }: R
     const form = event.currentTarget;
     const trimmed = name.trim();
     if (attending === null) {
+      choiceInput.current?.focus();
       setProblem('choice');
       return;
     }
@@ -80,6 +84,7 @@ export function RsvpSheet({ action, labels, deadline, stored, host, onClose }: R
       return;
     }
     if (phone.trim() && !PHONE_PATTERN.test(phone.trim())) {
+      phoneInput.current?.focus();
       setProblem('phone');
       return;
     }
@@ -123,6 +128,16 @@ export function RsvpSheet({ action, labels, deadline, stored, host, onClose }: R
   const shown = view === 'done' || view === 'replied' ? stored : null;
   const titleId = `${id}-title`;
 
+  // The form and the thank-you replace each other: move to the new one's heading, as the button
+  // that was pressed has gone.
+  const replied = shown !== null;
+  const wasReplied = useRef(replied);
+  useEffect(() => {
+    if (wasReplied.current === replied) return;
+    wasReplied.current = replied;
+    heading.current?.focus();
+  }, [replied]);
+
   return (
     <SheetDialog host={host} titleId={titleId} closeLabel={labels.close} onClose={onClose}>
       {shown ? (
@@ -133,7 +148,7 @@ export function RsvpSheet({ action, labels, deadline, stored, host, onClose }: R
               {shown.attending ? <path d="M15 27l7 7 15-16" /> : <path d="M18 26h16" />}
             </svg>
           </span>
-          <h2 id={titleId} className={styles['resultTitle']}>
+          <h2 id={titleId} ref={heading} tabIndex={-1} className={styles['resultTitle']}>
             {fill(shown.attending ? labels.thanksYes : labels.thanksNo, { name: shown.name })}
           </h2>
           <p className={styles['resultText']}>
@@ -162,7 +177,7 @@ export function RsvpSheet({ action, labels, deadline, stored, host, onClose }: R
       ) : (
         <form className={sheetStyles['form']} noValidate onSubmit={(event) => void submit(event)}>
           <header className={sheetStyles['head']}>
-            <h2 id={titleId} className={sheetStyles['title']}>
+            <h2 id={titleId} ref={heading} tabIndex={-1} className={sheetStyles['title']}>
               {labels.title}
             </h2>
             {deadline && <p className={styles['deadline']}>{deadline}</p>}
@@ -177,6 +192,7 @@ export function RsvpSheet({ action, labels, deadline, stored, host, onClose }: R
                 data-checked={attending === value || undefined}
               >
                 <input
+                  ref={value ? choiceInput : undefined}
                   type="radio"
                   name="attending"
                   className={styles['hidden']}
@@ -216,7 +232,9 @@ export function RsvpSheet({ action, labels, deadline, stored, host, onClose }: R
               autoCapitalize="words"
               enterKeyHint="next"
               placeholder={labels.namePlaceholder}
+              aria-required="true"
               aria-invalid={problem === 'name' || undefined}
+              aria-describedby={problem === 'name' ? `${id}-problem` : undefined}
               onChange={(event) => {
                 setName(event.target.value);
                 if (problem === 'name') setProblem(null);
@@ -269,6 +287,7 @@ export function RsvpSheet({ action, labels, deadline, stored, host, onClose }: R
               {labels.phone} <span className={styles['optional']}>{labels.optional}</span>
             </label>
             <input
+              ref={phoneInput}
               id={`${id}-phone`}
               className={styles['input']}
               type="tel"
@@ -279,6 +298,7 @@ export function RsvpSheet({ action, labels, deadline, stored, host, onClose }: R
               autoComplete="tel"
               enterKeyHint="next"
               aria-invalid={problem === 'phone' || undefined}
+              aria-describedby={problem === 'phone' ? `${id}-problem` : undefined}
               onChange={(event) => {
                 setPhone(event.target.value);
                 if (problem === 'phone') setProblem(null);

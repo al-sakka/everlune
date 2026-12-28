@@ -5,6 +5,17 @@
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // The site's own address; Cloudflare makes the DNS records and certificates. The others lead to it
+  // (redirects in next.config.ts), so links shared before the domain keep working.
+  "routes": [
+    { "pattern": "everlune.me", "custom_domain": true },
+    { "pattern": "www.everlune.me", "custom_domain": true },
+  ],
+  "workers_dev": true,
+  "vars": {
+    // Where Google and Paymob send people back to.
+    "EVERLUNE_PUBLIC_URL": "https://everlune.me",
+  },
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS",

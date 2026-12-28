@@ -2,6 +2,7 @@ import 'server-only';
 import { join } from 'node:path';
 import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { type KvNamespace, KvBucket } from './kv';
+import { patientDatabase } from './patient';
 import type { ObjectBucket, Platform, SqlDatabase } from './types';
 
 export type * from './types';
@@ -40,7 +41,8 @@ const cloudflare = (): Platform | undefined => {
     return undefined;
   }
   const media = env.MEDIA ?? (env.MEDIA_KV ? new KvBucket(env.MEDIA_KV) : undefined);
-  return env.DB && media ? { db: env.DB, media } : undefined;
+  if (!env.DB || !media) return undefined;
+  return { db: onWorkers() ? env.DB : patientDatabase(env.DB), media };
 };
 
 declare global {

@@ -1,6 +1,6 @@
 'use client';
 
-import { type MouseEvent as ReactMouseEvent, useEffect, useRef, useState } from 'react';
+import { type MouseEvent as ReactMouseEvent, useEffect, useState } from 'react';
 
 /** The theme a sheet takes from the invitation around its button. */
 const THEME_PROPERTIES = [
@@ -44,18 +44,24 @@ const themedLayer = (trigger: HTMLElement): HTMLElement => {
  * starts as the guest reaches for the button, so it is usually there by the time the tap lands.
  */
 export const useSheet = <T>(load: () => Promise<T>) => {
-  const button = useRef<HTMLElement | null>(null);
   // The layer the sheet is placed in (see themedLayer) and what was loaded; null when closed.
-  const [open, setOpen] = useState<{ host: HTMLElement; content: T } | null>(null);
+  const [open, setOpen] = useState<{
+    host: HTMLElement;
+    content: T;
+    button: HTMLElement;
+  } | null>(null);
   const [opening, setOpening] = useState(false);
-  const host = open?.host ?? null;
+  const host = open?.host;
+  const button = open?.button;
 
-  // The layer leaves with the sheet, and with the invitation if it goes first.
+  // The layer leaves with the sheet, and with the invitation if it goes first. Only then can the
+  // button take the focus back: while the sheet is modal, the page behind it is inert.
   useEffect(
     () => () => {
       host?.remove();
+      button?.focus({ preventScroll: true });
     },
-    [host],
+    [host, button],
   );
 
   const preload = () => {
@@ -66,7 +72,6 @@ export const useSheet = <T>(load: () => Promise<T>) => {
     open,
     close: () => {
       setOpen(null);
-      button.current?.focus({ preventScroll: true });
     },
     /** For the button that opens the sheet. */
     trigger: {
@@ -78,12 +83,11 @@ export const useSheet = <T>(load: () => Promise<T>) => {
       onClick: (event: ReactMouseEvent<HTMLElement>) => {
         if (opening || open) return;
         const element = event.currentTarget;
-        button.current = element;
         setOpening(true);
         load().then(
           (content) => {
             setOpening(false);
-            setOpen({ host: themedLayer(element), content });
+            setOpen({ host: themedLayer(element), content, button: element });
           },
           () => {
             // Offline: the button stays as it was and the next tap tries again.

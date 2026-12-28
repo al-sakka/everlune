@@ -46,7 +46,8 @@ story                        [=======]
          0                            total
 ```
 
-- `length`: base screens. `perBeat` adds screens per beat for data-driven content.
+- `length`: base screens. `perBeat` adds screens per beat for data-driven content. The last scene
+  ends as soon as it is at rest and all of it has arrived, so no scroll is left with nothing to see.
 - Overlaps are capped at 75 % of the shorter neighbour, so every scene keeps time of its own.
 - Global progress `p = position / total`. The world element is `total + 1` screens tall, and the
   sticky stage spans exactly `total` screens of scroll (the CSS `contain` view-timeline range).
@@ -103,7 +104,8 @@ A layer is a positioned element of a scene:
   nested wrappers.
 - **Beats** repeat a layer for each data item. Beat _i_ of _n_ owns a slice of the window, and
   neighbouring slices overlap so one beat leaves as the next arrives. A layer's enter, exit and
-  drift are relative to its slice. `Layer` takes `beat` and, when a scene has several kinds of
+  drift are relative to its slice. When the scene is the world's last, its final beats skip their
+  exit, so the page never ends on an empty scene. `Layer` takes `beat` and, when a scene has several kinds of
   beats, `of`.
 - **Drift** travels from −½ to +½ of its values over its window, so the rest pose is the middle.
   Never combine it with a `reveal-*` entrance: the reveal clips to the layer's resting box, so the

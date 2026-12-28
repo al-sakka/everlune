@@ -70,6 +70,95 @@ test('the welcome, sign-in, payment and first step are accessible', async ({ pag
   expect(await hasHorizontalOverflow(page)).toBe(false);
 });
 
+/** The account's menu on phones, its buttons side by side on larger screens. */
+const openAccount = async (page: Page) => {
+  const toggle = page.getByRole('button', { name: 'Your account' });
+  const signOut = page.getByRole('button', { name: 'Sign out' });
+  await expect(toggle.or(signOut).first()).toBeVisible();
+  if (await toggle.isVisible()) await toggle.click();
+  await expect(signOut).toBeVisible();
+  return signOut;
+};
+
+test('the account is in reach on every site screen, and signing out is safe', async ({
+  page,
+  request,
+}) => {
+  test.setTimeout(120_000);
+  const account = page.getByRole('button', { name: /^(Your account|Sign out)$/ });
+  // Asked and answered: signed out, there is nothing to show.
+  const answered = page.waitForResponse('**/api/session');
+  await page.goto('/');
+  expect(await (await answered).json()).toEqual({ signedIn: false });
+  await expect(account).toHaveCount(0);
+
+  await signInAndPay(page, request);
+  const editor = page.url();
+  const id = new URL(editor).pathname.split('/').at(-1) ?? '';
+  for (const path of [
+    '/account',
+    `/account/guests/${id}`,
+    '/checkout',
+    '/create',
+    '/privacy',
+    '/terms',
+    '/refunds',
+    '/',
+  ]) {
+    await page.goto(path);
+    await openAccount(page);
+    if (path !== '/account')
+      await expect(page.getByRole('link', { name: 'My invitations' }), path).toBeVisible();
+    expect(await hasHorizontalOverflow(page), path).toBe(false);
+  }
+  // Escape closes the menu and hands the keyboard back.
+  const toggle = page.getByRole('button', { name: 'Your account' });
+  if (await toggle.isVisible()) {
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('button', { name: 'Sign out' })).toBeHidden();
+    await expect(toggle).toBeFocused();
+  }
+
+  // The live examples are the invitation alone.
+  await page.goto('/showcase/floral');
+  await expect(page.getByRole('link', { name: 'Everlune home' })).toBeVisible();
+  await expect(account).toHaveCount(0);
+
+  // An edit that cannot be saved keeps the couple signed in, and says so.
+  await page.goto(editor);
+  await page.route('**/create/**', (route) =>
+    route.request().method() === 'POST' ? route.abort() : route.fallback(),
+  );
+  await page.getByLabel('Full name').first().fill('Layla Haddad');
+  await (await openAccount(page)).click();
+  await expect(page.getByText('You’re still signed in')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole('button', { name: 'Try again' })).toBeFocused();
+  expect(await audit(page)).toEqual([]);
+  await page.unroute('**/create/**');
+  await page.getByRole('button', { name: 'Try again' }).click();
+  const goodbye = page.getByRole('status').filter({ hasText: 'You’re signed out.' });
+  await expect(goodbye).toBeVisible();
+  // Said once: the address is clean again, and the message leaves by itself.
+  await page.waitForURL(/\/create$/);
+  await expect(goodbye).toHaveCount(0, { timeout: 10_000 });
+  await expect(page.getByRole('link', { name: 'Sign in' })).toBeVisible();
+  await expect(account).toHaveCount(0);
+  await page.goto('/account');
+  await page.waitForURL(/\/sign-in/);
+
+  // Public pages stay where they are.
+  await page.goto('/create');
+  await signInAndPay(page, request);
+  await page.goto('/');
+  await (await openAccount(page)).click();
+  await expect(page.locator('[popover]', { hasText: 'You’re signed out.' })).toBeInViewport();
+  await expect(account).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Everlune home' })).toBeFocused();
+  expect(new URL(page.url()).pathname).toBe('/');
+  await page.goto('/account');
+  await page.waitForURL(/\/sign-in/);
+});
+
 test('a couple can create an invitation and publish its link', async ({
   page,
   browser,
@@ -101,6 +190,10 @@ test('a couple can create an invitation and publish its link', async ({
 
   await step(page, 'Your story');
   await page.getByLabel('Your story').fill('Two children who grew up a few streets apart.');
+  await page.setInputFiles('#f-childhood-bride', await showcasePhoto(request, 'bride.jpg'));
+  await page.setInputFiles('#f-childhood-groom', await showcasePhoto(request, 'groom.jpg'));
+  await expect(page.locator('main img[src^="/media/"]')).toHaveCount(2, { timeout: 30_000 });
+  await page.getByRole('switch', { name: 'I have permission to use these photos' }).check();
   await next(page);
 
   await step(page, 'Details');
@@ -153,10 +246,16 @@ test('a couple can create an invitation and publish its link', async ({
   await expect(page.getByRole('heading', { name: 'Your invitation is live' })).toBeVisible({
     timeout: 20_000,
   });
+  // The link is there at once; the portrait is painted meanwhile and joins the invitation.
+  await expect(page.getByText('We are painting the two of you as children.')).toBeVisible();
   const link = page.getByRole('link', { name: 'Open invitation' });
   await expect(link).toHaveAttribute('href', new RegExp(`/i/${slug}$`));
   const href = await link.getAttribute('href');
   if (!href) throw new Error('No invitation link');
+  await expect(page.getByRole('img', { name: 'Layla & Omar as children' })).toBeVisible({
+    timeout: 20_000,
+  });
+  expect(await audit(page)).toEqual([]);
 
   // A guest opens their personal link on a phone and replies for three people.
   const { viewport, userAgent, deviceScaleFactor, isMobile, hasTouch } = devices['iPhone 13'];
@@ -171,7 +270,9 @@ test('a couple can create an invitation and publish its link', async ({
   const guestErrors = trackErrors(guestPage);
   const response = await guestPage.goto(`${href}?to=${encodeURIComponent('Sara Ahmed')}`);
   expect(response?.status()).toBe(200);
-  expect(await response?.text()).toContain('Layla');
+  const html = await response?.text();
+  expect(html).toContain('Layla');
+  expect(html).toContain('Layla &amp; Omar as children');
   await expect(guestPage.locator('[data-template="pearl"]')).toHaveCount(1);
   await guestPage.getByRole('button', { name: 'Open the invitation' }).click({ force: true });
   await expect(guestPage.locator('.sw-world')).toBeVisible({ timeout: 6000 });
@@ -190,7 +291,7 @@ test('a couple can create an invitation and publish its link', async ({
   await expect(sheet.getByText('Including you, up to 5')).toBeVisible();
   await sheet.getByLabel('A note for the couple').fill('So happy for you both!');
   await sheet.getByRole('button', { name: 'Send reply' }).click();
-  await expect(sheet.getByText('Thank you, Sara Ahmed!')).toBeVisible({ timeout: 10_000 });
+  await expect(sheet.getByText('Thank you, Sara Ahmed!')).toBeFocused({ timeout: 10_000 });
   await expect(sheet.getByText('We have saved 3 seats.', { exact: false })).toBeVisible();
   await sheet.getByRole('button', { name: 'Done' }).click();
   await expect(sheet).toBeHidden();
@@ -209,6 +310,11 @@ test('a couple can create an invitation and publish its link', async ({
   // Beside the reply, the guest gets a short list of gifts for the groom, then a different one.
   await sheet.getByRole('button', { name: 'Done' }).click();
   expect(await guestPage.content()).not.toContain('espresso');
+  // They were written when the invitation was published: the guest never waits for the AI.
+  const asked: string[] = [];
+  guestPage.on('request', (request) => {
+    if (request.url().endsWith('/gifts')) asked.push(request.method());
+  });
   await guestPage.getByRole('button', { name: 'Gift ideas' }).click();
   await expect(sheet).toHaveAccessibleName('Find them a gift');
   await sheet.getByText('Omar', { exact: true }).click();
@@ -220,13 +326,24 @@ test('a couple can create an invitation and publish its link', async ({
   await settleAnimations(guestPage);
   const giftAudit = await new AxeBuilder({ page: guestPage }).include('dialog').analyze();
   expect(giftAudit.violations.map((v) => v.id)).toEqual([]);
-  await sheet.getByRole('button', { name: 'Show different ideas' }).click();
-  await expect(sheet.getByRole('heading', { name: 'Coffee & tea gift 6' })).toBeVisible();
+  await sheet.getByRole('button', { name: 'Show more ideas' }).click();
+  // Joined to the ones already there, and the keyboard is at the first new one.
+  await expect(sheet.getByRole('heading', { name: 'Coffee & tea gift 6' })).toBeFocused();
+  await expect(sheet.getByRole('listitem')).toHaveCount(10);
+  // The third round is the last of the fifteen.
+  await sheet.getByRole('button', { name: 'Show more ideas' }).click();
+  await expect(sheet.getByRole('heading', { name: 'Coffee & tea gift 11' })).toBeFocused();
+  await expect(sheet.getByRole('button', { name: 'Show more ideas' })).toHaveCount(0);
+  await expect(sheet.getByText('Those are all our ideas.')).toBeVisible();
+  // The way out stays in view, however long the list.
+  await expect(sheet.getByRole('button', { name: 'Close' })).toBeInViewport();
+  expect(asked).toEqual(['GET']);
   // A new answer clears the list made for the old one.
   await sheet.getByText('Layla', { exact: true }).click();
   await expect(sheet.getByRole('listitem')).toHaveCount(0);
   await sheet.getByRole('button', { name: 'Close' }).click();
   await expect(sheet).toBeHidden();
+  await expect(guestPage.getByRole('button', { name: 'Gift ideas' })).toBeFocused();
 
   expect(guestErrors).toEqual([]);
   await guest.close();
@@ -249,4 +366,102 @@ test('a couple can create an invitation and publish its link', async ({
   expect(csv.headers()['content-type']).toContain('text/csv');
   expect(await csv.text()).toContain('Sara Ahmed,Coming,2');
   expect(errors).toEqual([]);
+});
+
+test('a portrait that fails is never lost, and gallery photos can be moved and put back', async ({
+  page,
+  request,
+}) => {
+  test.setTimeout(120_000);
+  await signInAndPay(page, request);
+  const editor = page.url();
+  const goTo = async (id: string, title: string) => {
+    await page.locator(`a[href="#${id}"]`).click();
+    await step(page, title);
+  };
+  await page.getByLabel('Full name').first().fill('Layla Haddad');
+  await page.getByLabel('Full name').nth(1).fill('Omar Khalil');
+  await goTo('day', 'The day');
+  await page.getByLabel('Date').fill('2031-06-12');
+  await page.getByLabel('Guests arrive').fill('18:30');
+  await page.getByLabel('Venue', { exact: true }).fill('The Pearl Garden');
+  await page.getByLabel('Address').fill('Jumeirah Beach Road, Dubai');
+  const [bride, groom, hero] = [
+    await showcasePhoto(request, 'bride.jpg'),
+    await showcasePhoto(request, 'groom.jpg'),
+    await showcasePhoto(request, 'hero.jpg'),
+  ];
+  await goTo('story', 'Your story');
+  await page.getByLabel('Your story').fill('Two children who grew up a few streets apart.');
+  await page.setInputFiles('#f-childhood-bride', bride);
+  await page.setInputFiles('#f-childhood-groom', groom);
+  await expect(page.locator('main img[src^="/media/"]')).toHaveCount(2, { timeout: 30_000 });
+  await page.getByRole('switch', { name: 'I have permission to use these photos' }).check();
+
+  await goTo('details', 'Details');
+  await page.locator('input[type=file][multiple]').setInputFiles([bride, groom, hero]);
+  const photos = page.getByRole('list', { name: 'Gallery photos' }).locator('img');
+  await expect(photos).toHaveCount(3, { timeout: 30_000 });
+  const order = () => photos.evaluateAll((all) => all.map((img) => img.getAttribute('src')));
+  const before = await order();
+  // At the end of the row the pressed arrow is disabled: the photo's other one takes over.
+  await page.getByRole('button', { name: 'Move photo 2 later' }).press('Enter');
+  await expect(page.getByRole('button', { name: 'Move photo 3 earlier' })).toBeFocused();
+  await expect(page.getByText('Photo moved to 3 of 3')).toBeAttached();
+  const moved = await order();
+  expect(moved).toEqual([before[0], before[2], before[1]]);
+  await page.getByRole('button', { name: 'Remove photo 2' }).press('Enter');
+  await expect(photos).toHaveCount(2);
+  await expect(page.getByRole('button', { name: 'Undo' })).toBeFocused();
+  await page.getByRole('button', { name: 'Undo' }).press('Enter');
+  await expect(photos).toHaveCount(3);
+  expect(await order()).toEqual(moved);
+  // The only photo left has no arrow to go to.
+  await page.getByRole('button', { name: 'Remove photo 3' }).press('Enter');
+  await page.getByRole('button', { name: 'Remove photo 2' }).press('Enter');
+  await page.getByRole('button', { name: 'Remove photo 1' }).press('Enter');
+  await expect(photos).toHaveCount(0);
+  await page.getByRole('button', { name: 'Undo' }).press('Enter');
+  await expect(page.getByRole('button', { name: 'Remove photo 1' })).toBeFocused();
+
+  await page.route('**/api/portrait', (route) => route.abort());
+  await goTo('review', 'Review & publish');
+  await expect(page.locator('#f-slug')).not.toHaveValue('', { timeout: 10_000 });
+  await page
+    .locator('#f-slug')
+    .fill(`e2e-p-${String(Date.now())}-${String(test.info().parallelIndex)}`);
+  await expect(page.getByText('This link is available.')).toBeVisible({ timeout: 10_000 });
+  await page.getByRole('button', { name: 'Publish invitation' }).click();
+  await expect(page.getByRole('heading', { name: 'Your invitation is live' })).toBeVisible({
+    timeout: 20_000,
+  });
+  const missing = page.getByText('the portrait of you two as children is missing');
+  await expect(missing).toBeInViewport();
+  expect(await audit(page)).toEqual([]);
+
+  // It follows the couple around the editor.
+  await page.getByRole('button', { name: 'Keep editing' }).click();
+  await expect(missing).toBeVisible();
+  await goTo('story', 'Your story');
+  await expect(missing).toBeVisible();
+
+  // The next visit carries on by itself.
+  await page.unroute('**/api/portrait');
+  await page.goto('/account');
+  await page.goto(`${editor}#story`);
+  await expect(page.getByText('We are painting the two of you as children.')).toBeVisible();
+  await expect(
+    page.getByRole('img', { name: 'Your portrait: the two of you as children' }),
+  ).toBeVisible({ timeout: 20_000 });
+  await expect(missing).toHaveCount(0);
+  // Done once: opening the editor again has nothing left to paint.
+  const asked: string[] = [];
+  page.on('request', (sent) => {
+    if (sent.url().endsWith('/api/portrait')) asked.push(sent.method());
+  });
+  await page.reload();
+  await expect(
+    page.getByRole('img', { name: 'Your portrait: the two of you as children' }),
+  ).toBeVisible();
+  expect(asked).toEqual([]);
 });

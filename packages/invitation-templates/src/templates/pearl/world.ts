@@ -557,6 +557,17 @@ export const pearlWorld = defineScrollWorld({
           exit: surface(0.74, 1),
           drift: { y: -2, rotate: 2 },
         },
+        // An odd photo at the end, on its own in the middle.
+        {
+          id: 'window-solo',
+          box: {
+            landscape: { x: 50, y: 53, w: 26, aspect: 0.82 },
+            portrait: { x: 50, y: 52, w: 70, aspect: 0.82, fitHeight: true },
+          },
+          beats: { from: 0.12, to: 0.78, overlap: 0.2 },
+          enter: buoy(0, 0.3),
+          exit: surface(0.74, 1),
+        },
         ...bubbles(7),
       ],
     },

@@ -13,7 +13,7 @@ import {
   type WorldScene,
   type WorldSceneProps,
 } from '@everlune/invitation-react';
-import { CoupleNames, externalLinkProps, RsvpAction } from '../../shared';
+import { CoupleNames, externalLinkProps, galleryWindow, RsvpAction } from '../../shared';
 import { chunk, initials, nameLength, pageText } from '../../shared/text';
 import styles from './pearl.styles';
 import { Coral, Divider, Drape, Scallop, Strand, Stream, Tide } from './ornaments';
@@ -190,7 +190,7 @@ function Couple({ context, sections, scene }: WorldSceneProps) {
           <Divider className={styles.ornament} />
         </Layer>
         {partners.map(({ person, profile, letter }, index) => (
-          <div key={person.fullName} className={styles.group}>
+          <div key={index} className={styles.group}>
             <Layer scene={scene} id={`photo-${String(index + 1)}`}>
               <Photo
                 image={profile.photo}
@@ -446,8 +446,8 @@ function Schedule({ sections, scene }: WorldSceneProps) {
         {pages.map((items, index) => (
           <Layer key={index} scene={scene} id="items" beat={index}>
             <ol className={styles.schedule} start={index * SCHEDULE_PAGE + 1}>
-              {items.map((item) => (
-                <li key={`${item.time}-${item.title}`} className={styles.scheduleItem}>
+              {items.map((item, index) => (
+                <li key={index} className={styles.scheduleItem}>
                   <time className={styles.scheduleTime} dateTime={item.time}>
                     {item.timeLabel}
                   </time>
@@ -476,7 +476,6 @@ function Gallery({ sections, scene }: WorldSceneProps) {
   const gallery = sections.gallery;
   if (!gallery) return null;
   const { images } = gallery;
-  const counts = { a: Math.ceil(images.length / 2), b: Math.floor(images.length / 2) };
   return (
     <Scene scene={scene} className={styles.scene}>
       <Ground scene={scene} />
@@ -488,18 +487,13 @@ function Gallery({ sections, scene }: WorldSceneProps) {
       <Plane scene={scene} depth="mid">
         <ul className={styles.list}>
           {images.map((image, index) => {
-            const side = index % 2 === 0 ? 'a' : 'b';
+            const at = galleryWindow(index, images.length);
             return (
-              <li key={image.src} className={styles.group}>
-                <Layer
-                  scene={scene}
-                  id={`window-${side}`}
-                  beat={Math.floor(index / 2)}
-                  of={counts[side]}
-                >
+              <li key={index} className={styles.group}>
+                <Layer scene={scene} id={at.id} beat={at.beat} of={at.of}>
                   <Photo
                     image={image}
-                    className={cx(styles.window, side === 'b' && styles.windowAlt)}
+                    className={cx(styles.window, at.id === 'window-b' && styles.windowAlt)}
                     sizes="(min-aspect-ratio: 4/5) 32vw, 70vw"
                   />
                 </Layer>

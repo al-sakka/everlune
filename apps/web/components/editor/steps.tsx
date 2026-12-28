@@ -13,11 +13,13 @@ import {
 } from '@/lib/showcase-templates';
 import { coupleNames, displayNameOf, familyLineOf } from '@/lib/editor/to-invitation';
 import { localDate } from '@/lib/editor/validate';
+import { PlusIcon } from '../icons';
 import { Card, SelectField, StepperField, TextArea, TextField, Toggle } from './fields';
 import { GalleryField } from './GalleryField';
 import { PhotoField } from './PhotoField';
 import { photoUrl } from './photos';
 import { fieldId, getIn, useEditor } from './state';
+import { PortraitStatus } from './PortraitStatus';
 import styles from './Editor.module.css';
 
 const newId = () => Math.random().toString(36).slice(2, 10);
@@ -109,7 +111,7 @@ function AddButton({
 }) {
   return (
     <button type="button" className={styles['addButton']} onClick={onClick} disabled={disabled}>
-      <span aria-hidden="true">+</span> {children}
+      <PlusIcon /> {children}
     </button>
   );
 }
@@ -377,8 +379,10 @@ export function StoryStep() {
         </div>
         <p className={styles['note']}>
           Clear, front-facing photos work best: one child per photo, face visible. They stay private
-          and are used only to create your portrait, which we paint when you publish.
+          and are used only to create your portrait, which we paint when you publish. It opens your
+          story, so write at least one paragraph below.
         </p>
+        <PortraitStatus />
         {portrait && (
           <figure className={styles['portraitResult']}>
             {/* eslint-disable-next-line @next/next/no-img-element -- uploaded media, sized by the record */}

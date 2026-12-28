@@ -1,6 +1,8 @@
 'use client';
 
-import type { Locale } from '@everlune/invitation-core';
+import type { GiftLists, Locale } from '@everlune/invitation-core';
+import { useRef } from 'react';
+import { fetchGiftLists, isComplete } from './gift-lists';
 import { loadGiftSheetLabels } from './gift-sheet-labels';
 import type { GiftNames } from './GiftSheet';
 import styles from './GiftButton.module.css';
@@ -19,16 +21,24 @@ export interface GiftButtonProps {
 }
 
 /**
- * Client island: the invitation's gift button and the sheet it opens. The sheet's code and text
- * are fetched only by guests who reach for the button.
+ * Client island: the invitation's gift button and the sheet it opens. The sheet's code, its text
+ * and the ideas are fetched only by guests who reach for the button.
  */
 export function GiftButton({ endpoint, locale, label, names, className, main }: GiftButtonProps) {
+  const lists = useRef<Promise<GiftLists> | null>(null);
   const sheet = useSheet(async () => {
+    // Not waited for: the guest answers two questions first. Lists still being written are asked
+    // for again the next time the sheet opens.
+    lists.current ??= fetchGiftLists(endpoint).then((found) => {
+      if (!isComplete(found)) lists.current = null;
+      return found;
+    });
+    const ideas = lists.current;
     const [{ GiftSheet }, labels] = await Promise.all([
       import('./GiftSheet'),
       loadGiftSheetLabels(locale),
     ]);
-    return { GiftSheet, labels };
+    return { GiftSheet, labels, ideas };
   });
   const content = sheet.open?.content;
   return (
@@ -48,6 +58,7 @@ export function GiftButton({ endpoint, locale, label, names, className, main }: 
       {sheet.open && content && (
         <content.GiftSheet
           endpoint={endpoint}
+          lists={content.ideas}
           labels={content.labels}
           names={names}
           host={sheet.open.host}

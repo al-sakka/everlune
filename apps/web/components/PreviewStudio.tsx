@@ -214,12 +214,14 @@ export function PreviewStudio({ templates, samples }: StudioProps) {
           Static presentation
         </label>
         <a href={src} target="_blank" rel="noreferrer">
-          Open page ↗
+          Open page
         </a>
       </header>
 
-      <div className={styles['body']}>
-        <div className={styles['viewport']}>
+      <main className={styles['body']}>
+        {/* Focusable, so the keyboard can scroll a frame larger than the window. */}
+        {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex */}
+        <div className={styles['viewport']} role="region" aria-label="Preview" tabIndex={0}>
           <div
             className={styles['device']}
             style={{
@@ -287,7 +289,7 @@ export function PreviewStudio({ templates, samples }: StudioProps) {
             <p>Loading…</p>
           )}
         </aside>
-      </div>
+      </main>
     </div>
   );
 }

@@ -151,11 +151,15 @@ export function TemplateSwitcher({ current }: { readonly current: ShowcaseTempla
         </ul>
       </nav>
       {/* Visitors can act at any point of the story, not only at the end. */}
-      <div className={styles['useBar']} data-hidden={tucked || undefined}>
+      <aside
+        className={styles['useBar']}
+        aria-label="Use this template"
+        data-hidden={tucked || undefined}
+      >
         <Link href={createHref(current)} className={styles['useLink']} prefetch={false}>
           Use this template <span className={styles['usePrice']}>· {PRICE.label}</span>
         </Link>
-      </div>
+      </aside>
     </>
   );
 }

@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { siteUrl } from '@/lib/env';
 import { SiteFooter } from '@/components/SiteFooter';
+import { AccountMenuIfSignedIn } from '@/components/AccountMenu';
 import { Track } from '@/components/Track';
 import { CONTACT } from '@/lib/contact';
 import { PRICE } from '@/lib/pricing';
@@ -15,6 +16,7 @@ import {
   TEMPLATES,
   tourOf,
 } from '@/lib/showcase-templates';
+import { Brand } from '@/components/Brand';
 import styles from './Landing.module.css';
 import { PhonePreview } from './PhonePreview';
 import { StickyCta } from './StickyCta';
@@ -64,14 +66,13 @@ export function LandingPage() {
       <Track step="visit" />
       <Welcome />
       <header className={styles['header']}>
-        <Link href="/" className={styles['brand']}>
-          Everlune
-        </Link>
+        <Brand />
         <nav aria-label="Sections" className={styles['nav']}>
           <a href="#templates">Moods</a>
           <a href="#how">How it works</a>
           <a href="#pricing">Pricing</a>
         </nav>
+        <AccountMenuIfSignedIn look="quiet" className={styles['account']} />
         <Link href={createHref()} className={styles['headerCta']} prefetch={false}>
           Create yours
         </Link>
@@ -80,13 +81,13 @@ export function LandingPage() {
       <main>
         <section className={styles['hero']} data-landing-hero aria-labelledby="hero-title">
           <div className={styles['heroCopy']}>
-            <p className={styles['eyebrow']}>Cinematic wedding invitations</p>
             <h1 id="hero-title" className={styles['heroTitle']}>
               Your love story, <em className={styles['heroAccent']}>told like a film.</em>
             </h1>
             <p className={styles['heroLead']}>
-              An invitation that unfolds as your guests scroll: from the two of you as children to
-              your wedding day, then the date, the venue and RSVP. One link, sent on WhatsApp.
+              A cinematic wedding invitation that unfolds as your guests scroll: from the two of you
+              as children to your wedding day, then the date, the venue and RSVP. One link, sent on
+              WhatsApp.
             </p>
             <div className={styles['heroActions']}>
               <Link href={createHref()} className={styles['primary']} prefetch={false}>
@@ -107,7 +108,6 @@ export function LandingPage() {
           className={`${styles['section']} ${styles['sectionAlt']}`}
           aria-labelledby="templates-title"
         >
-          <p className={styles['eyebrow']}>Moods</p>
           <h2 id="templates-title" className={styles['title']}>
             Choose your mood.
           </h2>
@@ -157,7 +157,6 @@ export function LandingPage() {
         <section id="how" className={styles['section']} aria-labelledby="how-title">
           <div className={styles['split']}>
             <div className={styles['splitCopy']}>
-              <p className={styles['eyebrow']}>How it works</p>
               <h2 id="how-title" className={styles['title']}>
                 Three simple steps.
               </h2>
@@ -177,7 +176,6 @@ export function LandingPage() {
 
         <section id="pricing" className={styles['section']} aria-labelledby="pricing-title">
           <div className={styles['pricing']}>
-            <p className={styles['eyebrow']}>Pricing</p>
             <h2 id="pricing-title" className={styles['title']}>
               One invitation. One price.
             </h2>
