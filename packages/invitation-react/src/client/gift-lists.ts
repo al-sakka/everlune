@@ -1,4 +1,4 @@
-import type { GiftLists } from '@everlune/invitation-core';
+import { GIFT_BUDGETS, GIFT_RECIPIENTS, type GiftLists } from '@everlune/invitation-core';
 
 /** Without the lists in this time, the sheet asks for one when the guest presses the button. */
 const TIMEOUT_MS = 8000;
@@ -12,3 +12,7 @@ export const fetchGiftLists = async (endpoint: string): Promise<GiftLists> => {
     return {};
   }
 };
+
+/** Whether every answer a guest can give has its list. */
+export const isComplete = (lists: GiftLists): boolean =>
+  GIFT_RECIPIENTS.every((recipient) => GIFT_BUDGETS.every((budget) => lists[recipient]?.[budget]));

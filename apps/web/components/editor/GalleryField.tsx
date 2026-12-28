@@ -62,7 +62,9 @@ export function GalleryField() {
     );
     const pressed = item?.querySelector<HTMLButtonElement>(`[data-move=${focus.move}]`);
     const target = pressed?.disabled
-      ? item?.querySelector<HTMLButtonElement>('[data-move]:not(:disabled)')
+      ? // The only photo cannot move either way: its remove button is left.
+        (item?.querySelector<HTMLButtonElement>('[data-move]:not(:disabled)') ??
+        item?.querySelector<HTMLButtonElement>('button:not(:disabled)'))
       : pressed;
     target?.focus();
   }, [focus]);

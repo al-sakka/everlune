@@ -1,4 +1,5 @@
 import 'server-only';
+import { validateInvitation } from '@everlune/invitation-core';
 import {
   generateChildhoodPortrait,
   PortraitError,
@@ -19,11 +20,10 @@ import { randomId } from './crypto';
 import { imageInfo } from './image-info';
 import {
   addMedia,
-  addToPublished,
+  changeInvitation,
   getInvitation,
   listMedia,
   type MediaRecord,
-  saveDraft,
 } from './invitations';
 import type { ObjectBucket, SqlDatabase } from './platform/types';
 
@@ -158,6 +158,40 @@ export const ensurePortrait = async (
 /** Longer than a portrait takes: one painter at a time, even if the couple publishes again. */
 const PAINTING_MS = 90 * 1000;
 
+/**
+ * Adds the portrait of the photos `source` where it belongs: to the published invitation if it
+ * still waits for a portrait of those photos, and to the draft if they are still the ones in it.
+ * Without `painted`, one that is already in the draft. Undefined when neither has a use for it.
+ */
+export const joinPortrait = async (
+  db: SqlDatabase,
+  id: string,
+  source: string,
+  painted?: DraftPortrait,
+): Promise<DraftPortrait | undefined> => {
+  let joined: DraftPortrait | undefined;
+  const changed = await changeInvitation(
+    db,
+    id,
+    ({ draft, published }) => {
+      const { childhood } = draft;
+      const portrait = painted ?? childhood.portrait;
+      const awaited = childhood.awaited === source;
+      const current = portraitSource(draft) === source;
+      if (portrait?.source !== source || !childhood.consent || !(awaited || current)) return null;
+      joined = portrait;
+      if (current) childhood.portrait = portrait;
+      if (!awaited) return { draft };
+      delete childhood.awaited;
+      const document = validateInvitation(published);
+      const next = document.ok ? withPortrait(document.value, portrait) : null;
+      return next ? { draft, published: next } : { draft };
+    },
+    Date.now(),
+  );
+  return changed ? joined : undefined;
+};
+
 /** Paints the portrait of a published invitation that lacks one, and adds it there. */
 export const paintPublished = async (
   platform: { readonly db: SqlDatabase; readonly media: ObjectBucket },
@@ -170,22 +204,24 @@ export const paintPublished = async (
   try {
     const [record, uploads] = await Promise.all([getInvitation(db, id), listMedia(db, id)]);
     if (!record?.publishedAt || !record.slug) return { result: { status: 'none' } };
+    const draft = readDraft(record.draft);
+    const source = portraitSource(draft);
+    if (draft.childhood.awaited !== source) {
+      // Nothing to paint: it is there already, or the photos changed since publishing.
+      const portrait = currentPortrait(draft);
+      return { result: portrait ? { status: 'ready', portrait } : { status: 'none' } };
+    }
     const outcome = await ensurePortrait(
       platform,
       id,
-      readDraft(record.draft),
+      draft,
       new Map(uploads.map((item) => [item.key, item])),
     );
     if (outcome.status !== 'ready') return { result: outcome };
-    // Read again: the couple may have changed things while the portrait was being made.
-    const draft = readDraft((await getInvitation(db, id))?.draft ?? record.draft);
-    draft.childhood.portrait = outcome.portrait;
-    const waited = draft.childhood.awaited !== undefined;
-    delete draft.childhood.awaited;
-    if (!currentPortrait(draft)) return { result: { status: 'none' } };
-    if (outcome.created || waited) await saveDraft(db, id, draft, Date.now());
-    await addToPublished(db, id, (document) => withPortrait(document, outcome.portrait));
-    return { result: { status: 'ready', portrait: outcome.portrait }, slug: record.slug };
+    // The couple may have edited or published again while it was being made.
+    const portrait = await joinPortrait(db, id, source, outcome.portrait);
+    if (!portrait) return { result: { status: 'none' } };
+    return { result: { status: 'ready', portrait }, slug: record.slug };
   } finally {
     await db.prepare('DELETE FROM rate_limits WHERE key = ?').bind(lock).run();
   }

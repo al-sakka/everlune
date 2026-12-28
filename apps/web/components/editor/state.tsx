@@ -80,6 +80,8 @@ export const getIn = (target: unknown, path: string): unknown =>
 export const fieldId = (field: string): string => `f-${field.replace(/\./g, '-')}`;
 
 const SAVE_DELAY_MS = 700;
+/** Well over the 15–40 seconds a portrait takes: a request that hangs ends as a failure. */
+const PORTRAIT_TIMEOUT_MS = 90 * 1000;
 
 /** Paints the portrait of a published invitation, or waits for the visit already painting it. */
 const paintPortrait = async (id: string): Promise<PortraitResult> => {
@@ -88,6 +90,7 @@ const paintPortrait = async (id: string): Promise<PortraitResult> => {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id }),
+      signal: AbortSignal.timeout(PORTRAIT_TIMEOUT_MS),
     });
     if (!response.ok) throw new Error(String(response.status));
     return (await response.json()) as PortraitResult;

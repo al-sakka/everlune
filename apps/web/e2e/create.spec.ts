@@ -416,6 +416,13 @@ test('a portrait that fails is never lost, and gallery photos can be moved and p
   await page.getByRole('button', { name: 'Undo' }).press('Enter');
   await expect(photos).toHaveCount(3);
   expect(await order()).toEqual(moved);
+  // The only photo left has no arrow to go to.
+  await page.getByRole('button', { name: 'Remove photo 3' }).press('Enter');
+  await page.getByRole('button', { name: 'Remove photo 2' }).press('Enter');
+  await page.getByRole('button', { name: 'Remove photo 1' }).press('Enter');
+  await expect(photos).toHaveCount(0);
+  await page.getByRole('button', { name: 'Undo' }).press('Enter');
+  await expect(page.getByRole('button', { name: 'Remove photo 1' })).toBeFocused();
 
   await page.route('**/api/portrait', (route) => route.abort());
   await goTo('review', 'Review & publish');

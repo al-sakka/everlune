@@ -21,15 +21,14 @@ import { type CheckoutSession, startCheckout } from '@/lib/server/checkout';
 import { writeGiftLists } from '@/lib/server/gift-lists';
 import {
   checkSlug,
-  getInvitation,
   listMedia,
   publishInvitation,
-  removeMedia,
+  removeUnusedMedia,
   saveDraft,
   suggestSlug,
 } from '@/lib/server/invitations';
 import { getPlatform } from '@/lib/server/platform';
-import { type PortraitResult, wantsPortrait } from '@/lib/server/portrait';
+import { joinPortrait, type PortraitResult, wantsPortrait } from '@/lib/server/portrait';
 import {
   clearSessionCookie,
   currentUser,
@@ -83,14 +82,6 @@ export async function saveDraftAction(id: string, input: unknown): Promise<SaveR
   if (!access) return { ok: false, reason: 'forbidden' };
   const parsed = draftSchema.safeParse(input);
   if (!parsed.success) return { ok: false, reason: 'invalid' };
-  // The generated portrait belongs to the server: keep what is stored, whatever the editor sent.
-  const stored = readDraft(access.invitation.draft).childhood;
-  const childhood = { ...parsed.data.childhood };
-  delete childhood.portrait;
-  delete childhood.awaited;
-  if (stored.portrait) childhood.portrait = stored.portrait;
-  if (stored.awaited) childhood.awaited = stored.awaited;
-  parsed.data.childhood = childhood;
   const keys = draftMediaKeys(parsed.data);
   if ([...keys.public, ...keys.private].some((key) => !key.startsWith(`inv/${id}/`))) {
     return { ok: false, reason: 'invalid' };
@@ -204,7 +195,7 @@ export async function publishAction(
   const painted = currentPortrait(draft);
   const ready = painted && uploads.get(painted.key)?.private === false;
   if (!ready) delete draft.childhood.portrait;
-  const portrait: PortraitResult = ready
+  let portrait: PortraitResult = ready
     ? { status: 'ready', portrait: painted }
     : { status: wantsPortrait(draft) ? 'pending' : 'none' };
 
@@ -225,43 +216,30 @@ export async function publishAction(
   }
 
   // Remembered until it is painted, so the editor can carry on if this visit ends first.
-  const stored = readDraft(access.invitation.draft);
-  const awaited = portrait.status === 'pending' ? portraitSource(stored) : undefined;
-  const remember = async () => {
-    if (stored.childhood.awaited === awaited) return;
-    delete stored.childhood.awaited;
-    if (awaited) stored.childhood.awaited = awaited;
-    await saveDraft(db, id, stored, Date.now()).catch((error: unknown) => {
-      console.error('[everlune] awaited portrait not remembered', id, error);
-    });
-  };
+  const awaited = portrait.status === 'pending' ? portraitSource(draft) : undefined;
   try {
-    await Promise.all([
-      publishInvitation(db, { id, slug, document: invitation, now: Date.now() }),
-      remember(),
-    ]);
+    await publishInvitation(db, { id, slug, document: invitation, awaited, now: Date.now() });
   } catch {
     return { ok: false, reason: 'slug', message: SLUG_MESSAGES.taken };
+  }
+  if (awaited !== undefined) {
+    // An earlier publish's portrait may have been finished while this one was being prepared.
+    const finished = await joinPortrait(db, id, awaited).catch((error: unknown) => {
+      console.error('[everlune] portrait not joined', id, error);
+      return undefined;
+    });
+    if (finished) portrait = { status: 'ready', portrait: finished };
   }
 
   // Photos no longer used anywhere in the draft are deleted.
   const keep = new Set([
     ...draftMediaKeys(draft).public,
     ...(ready ? [painted.key] : []),
-    ...draftMediaKeys(stored).private,
+    ...draftMediaKeys(draft).private,
   ]);
   const unused = [...uploads.keys()].filter((key) => !keep.has(key));
   const ai = giftAiFromEnv();
-  after(async () => {
-    if (unused.length === 0) return;
-    // Read again: a portrait may have joined the draft since.
-    const latest = readDraft((await getInvitation(db, id))?.draft);
-    const joined = new Set(draftMediaKeys(latest).public);
-    const gone = unused.filter((key) => !joined.has(key));
-    if (gone.length === 0) return;
-    await media.delete(gone);
-    await removeMedia(db, gone);
-  });
+  after(() => removeUnusedMedia({ db, media }, id, unused));
   if (ai) {
     after(() =>
       writeGiftLists(db, { id, invitation }, (gift) => suggestGifts(gift, ai), Date.now()),

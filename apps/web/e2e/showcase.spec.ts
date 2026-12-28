@@ -461,7 +461,7 @@ test.describe('site pages', () => {
     );
     await expect(footer.getByRole('link', { name: 'Email', exact: true })).toHaveAttribute(
       'href',
-      'mailto:sakka.bt@gmail.com',
+      'mailto:info@everlune.me',
     );
     // The number and the address are in the links, not in the text.
     await expect(footer).not.toContainText(/@|\d{3}/);

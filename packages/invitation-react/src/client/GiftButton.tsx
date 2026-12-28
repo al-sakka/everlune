@@ -2,7 +2,7 @@
 
 import type { GiftLists, Locale } from '@everlune/invitation-core';
 import { useRef } from 'react';
-import { fetchGiftLists } from './gift-lists';
+import { fetchGiftLists, isComplete } from './gift-lists';
 import { loadGiftSheetLabels } from './gift-sheet-labels';
 import type { GiftNames } from './GiftSheet';
 import styles from './GiftButton.module.css';
@@ -27,9 +27,10 @@ export interface GiftButtonProps {
 export function GiftButton({ endpoint, locale, label, names, className, main }: GiftButtonProps) {
   const lists = useRef<Promise<GiftLists> | null>(null);
   const sheet = useSheet(async () => {
-    // Not waited for: the guest answers two questions first. Nothing written yet: ask again.
+    // Not waited for: the guest answers two questions first. Lists still being written are asked
+    // for again the next time the sheet opens.
     lists.current ??= fetchGiftLists(endpoint).then((found) => {
-      if (Object.keys(found).length === 0) lists.current = null;
+      if (!isComplete(found)) lists.current = null;
       return found;
     });
     const ideas = lists.current;
