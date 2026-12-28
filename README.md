@@ -62,8 +62,15 @@ database).
 
 ### Deploy
 
-`pnpm --filter @everlune/web deploy` builds with OpenNext and deploys the Worker
-(`apps/web/wrangler.jsonc`).
+Every merge to `main` goes live on everlune.me by itself (`.github/workflows/ci.yml`): after all
+the tests pass, GitHub builds with OpenNext and deploys the Worker (`apps/web/wrangler.jsonc`). It
+stops if the live database lacks a migration: apply it by hand (above), then re-run the job.
+
+The live site's keys are the Worker's secrets in Cloudflare (`wrangler secret put <NAME>`), not
+`.env.local`, which is for local development. GitHub needs two secrets of its own:
+`CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_DEPLOY_TOKEN`.
+
+To deploy by hand: `pnpm --filter @everlune/web run deploy`.
 
 ### Browser tests
 
