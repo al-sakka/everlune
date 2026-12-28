@@ -20,6 +20,14 @@ interface AccountMenuProps {
   readonly signOut?: () => Promise<void>;
 }
 
+/** Whether this page load has asked the server, which also keeps them signed in for longer. */
+let asked = false;
+
+const askSession = () => {
+  asked = true;
+  return fetch('/api/session');
+};
+
 type Problem = 'unsaved' | 'offline';
 
 /**
@@ -42,6 +50,10 @@ export function AccountMenu({
   const [problem, setProblem] = useState<Problem | null>(null);
   const [leaving, startLeaving] = useTransition();
   const shown = open || problem !== null;
+
+  useEffect(() => {
+    if (!asked) askSession().catch(() => undefined);
+  }, []);
 
   useEffect(() => {
     if (problem) retry.current?.focus();
@@ -185,7 +197,7 @@ export function AccountMenuIfSignedIn(props: Pick<AccountMenuProps, 'className' 
   const [state, setState] = useState<'in' | 'out' | 'left'>(known ? 'in' : 'out');
   useEffect(() => {
     let gone = false;
-    fetch('/api/session')
+    askSession()
       .then((response) => response.json() as Promise<{ signedIn: boolean }>)
       .then((session) => {
         known = session.signedIn;

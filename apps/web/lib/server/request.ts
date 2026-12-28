@@ -2,9 +2,17 @@ import 'server-only';
 import { BROKEN_INVITATION, SAMPLES } from '@everlune/fixtures';
 import { cookies, headers } from 'next/headers';
 import { cache } from 'react';
-import { SESSION_TTL_MS, type User, userForSession } from './auth';
+import {
+  createSession,
+  deleteSession,
+  renewSession,
+  SESSION_TTL_MS,
+  type User,
+  userForSession,
+} from './auth';
 import { getInvitation, type InvitationRecord } from './invitations';
 import { getPlatform } from './platform';
+import type { SqlDatabase } from './platform/types';
 
 /**
  * Who is asking, and what they may edit: a signed-in account (session cookie) may edit the
@@ -12,6 +20,8 @@ import { getPlatform } from './platform';
  */
 
 export const SESSION_COOKIE = 'everlune_session';
+/** This browser's attempt to sign in by email (./email-codes). */
+export const CODE_COOKIE = 'everlune_code';
 
 /** Link ids that belong to the built-in samples. */
 export const FIXTURE_IDS: ReadonlySet<string> = new Set([
@@ -41,12 +51,27 @@ export const currentUser = cache(async (): Promise<User | null> => {
   return userForSession(db, token, Date.now());
 });
 
-export const setSessionCookie = async (token: string): Promise<void> => {
+const setSessionCookie = async (token: string): Promise<void> => {
   (await cookies()).set(SESSION_COOKIE, token, await cookieOptions(SESSION_TTL_MS / 1000));
 };
 
 export const sessionToken = async (): Promise<string | undefined> =>
   (await cookies()).get(SESSION_COOKIE)?.value;
+
+/** Signs this browser in. Always a fresh session (no fixation); the previous one, if any, ends. */
+export const startSession = async (db: SqlDatabase, userId: string, now: number) => {
+  const previous = await sessionToken();
+  if (previous) await deleteSession(db, previous);
+  await setSessionCookie(await createSession(db, userId, now));
+};
+
+/** This visit keeps them signed in for another 30 days. Only where cookies can be set. */
+export const keepSignedIn = async (): Promise<void> => {
+  const token = await sessionToken();
+  if (!token) return;
+  const { db } = await getPlatform();
+  if (await renewSession(db, token, Date.now())) await setSessionCookie(token);
+};
 
 export const clearSessionCookie = async (): Promise<void> => {
   (await cookies()).delete(SESSION_COOKIE);

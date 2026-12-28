@@ -1,6 +1,6 @@
-// Stand-ins for Google sign-in, Paymob's server API and Workers AI, for the browser tests. The app
-// talks to them through the same code paths as the real services (GOOGLE_*_URL, PAYMOB_API_BASE
-// and EVERLUNE_AI_API_BASE point here; see playwright.config.ts). Each sign-in gets a new address, so every test is a new
+// Stand-ins for Google sign-in, Resend, Paymob's server API and Workers AI, for the browser tests. The app
+// talks to them through the same code paths as the real services (GOOGLE_*_URL, RESEND_API_BASE,
+// PAYMOB_API_BASE and EVERLUNE_AI_API_BASE point here; see playwright.config.ts). Each sign-in gets a new address, so every test is a new
 // customer. Never used outside tests.
 import { createHash, randomUUID } from 'node:crypto';
 import { createServer } from 'node:http';
@@ -13,6 +13,8 @@ const PAYMOB_SECRET = 'e2e-paymob-secret';
 const codes = new Map();
 /** customer email → their latest payment intention */
 const intentions = new Map();
+/** address → the last email sent to it */
+const inboxes = new Map();
 // Unique across runs: the local database keeps orders from earlier runs.
 let nextOrderId = Date.now();
 
@@ -85,6 +87,21 @@ createServer(async (request, response) => {
       };
       const idToken = [base64url('{"alg":"RS256"}'), base64url(JSON.stringify(claims)), 'sig'];
       return json(response, 200, { id_token: idToken.join('.'), token_type: 'Bearer' });
+    }
+
+    // Resend: keeps the email for the test to read.
+    if (request.method === 'POST' && url.pathname === '/resend/emails') {
+      if (request.headers.authorization !== 'Bearer e2e-resend-key') {
+        return json(response, 401, { name: 'invalid_api_key' });
+      }
+      const email = JSON.parse(await readBody(request));
+      if (email.to.startsWith('refused')) return json(response, 422, { name: 'validation_error' });
+      inboxes.set(email.to, email);
+      return json(response, 200, { id: randomUUID() });
+    }
+    if (request.method === 'GET' && url.pathname === '/__inbox') {
+      const email = inboxes.get(url.searchParams.get('email'));
+      return email ? json(response, 200, email) : json(response, 404, {});
     }
 
     // Paymob's Intention API.

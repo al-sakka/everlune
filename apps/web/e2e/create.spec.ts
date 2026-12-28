@@ -108,7 +108,10 @@ test('the account is in reach on every site screen, and signing out is safe', as
     await page.goto(path);
     await openAccount(page);
     if (path !== '/account')
-      await expect(page.getByRole('link', { name: 'My invitations' }), path).toBeVisible();
+      await expect(
+        page.locator('header').getByRole('link', { name: 'My invitations' }),
+        path,
+      ).toBeVisible();
     expect(await hasHorizontalOverflow(page), path).toBe(false);
   }
   // Escape closes the menu and hands the keyboard back.
@@ -153,7 +156,7 @@ test('the account is in reach on every site screen, and signing out is safe', as
   await (await openAccount(page)).click();
   await expect(page.locator('[popover]', { hasText: 'You’re signed out.' })).toBeInViewport();
   await expect(account).toHaveCount(0);
-  await expect(page.getByRole('link', { name: 'Everlune home' })).toBeFocused();
+  await expect(page.locator('header').getByRole('link', { name: 'Everlune home' })).toBeFocused();
   expect(new URL(page.url()).pathname).toBe('/');
   await page.goto('/account');
   await page.waitForURL(/\/sign-in/);

@@ -1,12 +1,17 @@
 import type { Metadata } from 'next';
+import { cookies, headers } from 'next/headers';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import styles from '@/components/editor/Editor.module.css';
 import checkout from '@/components/checkout/Checkout.module.css';
+import { EmailSignIn } from '@/components/checkout/EmailSignIn';
 import { Progress } from '@/components/checkout/Progress';
 import { StudioHeader } from '@/components/checkout/StudioHeader';
 import { googleConfig } from '@/lib/server/google';
-import { currentUser, safeNext } from '@/lib/server/request';
+import { emailFromEnv } from '@/lib/server/email';
+import { awaitedEmail } from '@/lib/server/email-codes';
+import { getPlatform } from '@/lib/server/platform';
+import { CODE_COOKIE, currentUser, safeNext } from '@/lib/server/request';
 
 export const metadata: Metadata = {
   title: 'Sign in',
@@ -19,7 +24,7 @@ const ERRORS: Readonly<Record<string, string>> = {
   google: 'Google could not sign you in just now. Please try again.',
   unverified:
     'That Google account’s email is not verified yet. Verify it with Google, or use another account.',
-  unconfigured: 'Google sign-in is not set up on this server yet.',
+  unconfigured: 'Sign-in is not set up on this server yet.',
 };
 
 /** The official multicolour "G" (Google's sign-in branding guidelines). */
@@ -46,6 +51,12 @@ function GoogleMark() {
   );
 }
 
+/** The address a code was sent to, for someone who left for their inbox and came back. */
+const awaiting = async (): Promise<string | undefined> => {
+  const token = (await cookies()).get(CODE_COOKIE)?.value;
+  return token ? awaitedEmail((await getPlatform()).db, token, Date.now()) : undefined;
+};
+
 export default async function SignInPage({
   searchParams,
 }: {
@@ -53,10 +64,20 @@ export default async function SignInPage({
 }) {
   const [{ next: rawNext, error }, user] = await Promise.all([searchParams, currentUser()]);
   const next = safeNext(rawNext);
-  if (user) redirect(next);
-  const configured = googleConfig() !== null;
+  // Signed in by this page's own form a moment ago: it shows that first, then moves on.
+  if (user && !(await headers()).has('next-action')) redirect(next);
+  const byEmail = emailFromEnv() !== undefined;
+  // An error is about Google: show that way in again.
+  const email = byEmail && !error ? await awaiting() : undefined;
   const message = error ? ERRORS[error] : undefined;
   const creating = next === '/checkout';
+  const google = googleConfig() && (
+    // A plain link, not <Link>: starting sign-in sets a cookie and must never be prefetched.
+    <a className={checkout['google']} href={`/auth/google?next=${encodeURIComponent(next)}`}>
+      <GoogleMark />
+      <span>Continue with Google</span>
+    </a>
+  );
 
   return (
     <div className={styles['studio']}>
@@ -75,25 +96,20 @@ export default async function SignInPage({
               {message}
             </p>
           )}
-          {configured ? (
-            // A plain link, not <Link>: starting sign-in sets a cookie and must never be prefetched.
-            <a
-              className={checkout['google']}
-              href={`/auth/google?next=${encodeURIComponent(next)}`}
-            >
-              <GoogleMark />
-              <span>Continue with Google</span>
-            </a>
+          {byEmail ? (
+            <EmailSignIn next={next} initial={email ? { step: 'code', email } : { step: 'email' }}>
+              {google}
+            </EmailSignIn>
           ) : (
-            !message && (
+            (google ??
+            (!message && (
               <p className={styles['error']} role="alert">
                 {ERRORS['unconfigured']}
               </p>
-            )
+            )))
           )}
-          <p className={styles['hint']}>
-            We only use your name and email address, to keep your invitations in your account.{' '}
-            <Link href="/privacy">How we handle your data</Link>
+          <p className={`${styles['hint']} ${checkout['privacy']}`}>
+            We only use this for your account. <Link href="/privacy">Privacy</Link>
           </p>
         </div>
       </main>

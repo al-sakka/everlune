@@ -3,6 +3,7 @@ import { StudioHeader } from '@/components/checkout/StudioHeader';
 import { AccountMenuIfSignedIn } from '@/components/AccountMenu';
 import { SiteFooter } from '@/components/SiteFooter';
 import { CONTACT } from '@/lib/contact';
+import { EmailLink } from './EmailLink';
 import styles from './PolicyPage.module.css';
 
 /** The two ways to reach us, inside a sentence. */
@@ -12,7 +13,7 @@ export function ContactLinks() {
       <a href={CONTACT.whatsapp} target="_blank" rel="noopener noreferrer">
         WhatsApp
       </a>{' '}
-      or <a href={CONTACT.email}>email</a>
+      or <EmailLink>email</EmailLink>
     </>
   );
 }

@@ -1,0 +1,423 @@
+/*
+ * Signing in by email, inside the studio's card (Editor.module.css gives the palette). The code is
+ * six squares that become a full moon when it is right.
+ */
+
+/* A hairline either side of the word, between the two ways in. */
+.or {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.or::before,
+.or::after {
+  content: '';
+  flex: 1;
+  border-block-start: 1px solid var(--hairline);
+}
+
+.form {
+  display: grid;
+  gap: 1rem;
+}
+
+.form button svg {
+  flex: none;
+}
+
+/* ----------------------------------------------------------------- the code */
+.codeForm {
+  display: grid;
+  justify-items: center;
+  gap: 1.25rem;
+  inline-size: 100%;
+  max-inline-size: 24rem;
+  margin-inline: auto;
+  padding-block: 0.75rem 0.5rem;
+  text-align: center;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 1.6rem;
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.sentTo {
+  margin: 0.4rem 0 0;
+  color: var(--muted);
+}
+
+.sentTo strong {
+  font-weight: 500;
+  color: var(--cream);
+  overflow-wrap: anywhere;
+}
+
+.label {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.answer {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  inline-size: 100%;
+  transition: translate 0.9s cubic-bezier(0.65, 0, 0.2, 1) 0.4s;
+}
+
+/* The moon takes the middle of the room that the buttons leave. */
+.answer[data-over] {
+  translate: 0 3.5rem;
+}
+
+.code {
+  --gap: clamp(0.35rem, 2vw, 0.6rem);
+
+  position: relative;
+  inline-size: 100%;
+}
+
+.squares {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--gap);
+}
+
+.square {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border: 1px solid var(--field-line);
+  border-radius: 26%;
+  background: var(--field);
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  transition:
+    border-color 0.2s,
+    background-color 0.2s,
+    box-shadow 0.2s;
+}
+
+.square b {
+  font-weight: 500;
+  animation: land 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes land {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    translate: 0 0.5rem;
+    scale: 0.7;
+  }
+}
+
+.square[data-filled] {
+  border-color: var(--gold);
+  background: var(--field-hover);
+}
+
+/* The real field, over the squares: it takes the taps and the typing, they do the drawing. */
+.codeInput {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 1rem;
+  opacity: 0;
+  cursor: text;
+}
+
+.code:has(.codeInput:focus) .square[data-next] {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px var(--site-focus);
+  /* Windows' high contrast draws this and drops the shadow. */
+  outline: 2px solid transparent;
+}
+
+/* The caret, in the square that is next. */
+.code:has(.codeInput:focus) .square[data-next]:not([data-filled])::after {
+  content: '';
+  inline-size: 2px;
+  block-size: 42%;
+  border-radius: 1px;
+  background: var(--gold);
+  animation: blink 1.1s steps(1) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Checking: a glint of champagne passes along the squares. */
+.code[data-state='checking'] .square {
+  box-shadow: none;
+  animation: glint 1.1s ease-in-out calc(var(--i) * 0.09s) infinite;
+}
+
+@keyframes glint {
+  0%,
+  60%,
+  100% {
+    border-color: var(--gold);
+    background: var(--field-hover);
+    translate: 0 0;
+  }
+
+  25% {
+    border-color: var(--site-champagne);
+    background: color-mix(in srgb, var(--site-champagne-light) 55%, var(--site-white));
+    translate: 0 -0.2rem;
+  }
+}
+
+.code[data-state='wrong'] .squares {
+  animation: refuse 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+.code[data-state='wrong'] .square:not([data-filled]) {
+  border-color: var(--danger);
+}
+
+@keyframes refuse {
+  20%,
+  60% {
+    translate: -0.4rem 0;
+  }
+
+  40%,
+  80% {
+    translate: 0.4rem 0;
+  }
+}
+
+/* ------------------------------------------------------- right: the moonrise */
+.code[data-state='right'] .square {
+  border-color: var(--site-champagne);
+  box-shadow: none;
+  animation:
+    light 0.3s ease-out calc(var(--i) * 0.05s) both,
+    gather 0.6s cubic-bezier(0.65, 0, 0.2, 1) 0.45s both;
+}
+
+.code[data-state='right'] .square::after {
+  content: none;
+}
+
+.code[data-state='right'] .square b {
+  animation: leave 0.25s ease-in 0.5s both;
+}
+
+@keyframes light {
+  to {
+    background: var(--site-champagne-light);
+  }
+}
+
+/* Each square goes to the middle, wherever it started. */
+@keyframes gather {
+  90% {
+    opacity: 1;
+  }
+
+  to {
+    border-radius: 50%;
+    opacity: 0;
+    translate: calc((2.5 - var(--i)) * (100% + var(--gap))) 0;
+  }
+}
+
+@keyframes leave {
+  to {
+    opacity: 0;
+    filter: blur(4px);
+  }
+}
+
+.moon {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  /* One cell the size of the squares, so the larger moon is centred on them. */
+  grid-template: 100% / 100%;
+  place-items: center;
+  pointer-events: none;
+}
+
+.moon > * {
+  grid-area: 1 / 1;
+}
+
+.moon svg {
+  inline-size: 4.75rem;
+  block-size: 4.75rem;
+  padding: 0.9rem;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 36% 32%,
+    #fff,
+    var(--site-champagne-light) 55%,
+    var(--site-champagne)
+  );
+  box-shadow: 0 0.4rem 2rem color-mix(in srgb, var(--site-champagne) 60%, transparent);
+  animation: rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.95s both;
+}
+
+.moon path {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  animation: draw 0.4s cubic-bezier(0.65, 0, 0.35, 1) 1.2s both;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+
+  1% {
+    opacity: 1;
+  }
+}
+
+/* Moonlight going out, and one star for each digit. */
+.ring {
+  inline-size: 4.75rem;
+  block-size: 4.75rem;
+  border: 1.5px solid var(--site-champagne);
+  border-radius: 50%;
+  animation: spread 0.9s cubic-bezier(0.16, 1, 0.3, 1) 1.05s both;
+}
+
+@keyframes spread {
+  from {
+    opacity: 0;
+    scale: 0.8;
+  }
+
+  10% {
+    opacity: 0.9;
+  }
+
+  to {
+    opacity: 0;
+    scale: 2;
+  }
+}
+
+.star {
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+  background: var(--site-champagne);
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  rotate: calc(var(--i) * 60deg + 30deg);
+  animation: shine 0.95s cubic-bezier(0.16, 1, 0.3, 1) calc(1.05s + var(--i) * 0.03s) both;
+}
+
+@keyframes shine {
+  from {
+    opacity: 0;
+    transform: translateY(-1.5rem) scale(0.2);
+  }
+
+  35% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(-4.25rem) scale(1);
+  }
+}
+
+/* Everything else has done its part. It keeps its place, so nothing jumps under the moon. */
+.rest {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  inline-size: 100%;
+  transition:
+    opacity 0.3s,
+    visibility 0.3s;
+}
+
+.rest[data-over] {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.verify {
+  display: grid;
+  inline-size: 100%;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem 1.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Counting down: words for now, a link again when it can be used. */
+.actions button:disabled {
+  text-decoration: none;
+  cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .square,
+  .square b,
+  .code .squares,
+  .code[data-state] .square,
+  .code[data-state] .square b,
+  .moon svg,
+  .moon path {
+    animation: none;
+  }
+
+  .code[data-state='right'] .square {
+    opacity: 0;
+  }
+
+  .answer {
+    transition: none;
+  }
+
+  .ring,
+  .star {
+    display: none;
+  }
+}

@@ -18,7 +18,19 @@
   color: var(--site-champagne);
 }
 
+.brand[data-night] {
+  color: var(--site-white);
+}
+
+.brand[data-night] svg {
+  color: var(--site-champagne-light);
+}
+
 .brand:focus-visible {
   outline: 2px solid var(--site-accent);
   outline-offset: 3px;
+}
+
+.brand[data-night]:focus-visible {
+  outline-color: var(--site-champagne-light);
 }

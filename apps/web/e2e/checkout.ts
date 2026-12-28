@@ -85,6 +85,16 @@ export const signIn = async (page: Page) => {
   return email;
 };
 
+/** The code in the newest email to this address. */
+export const emailedCode = async (request: APIRequestContext, email: string) => {
+  const response = await request.get(`${MOCKS}/__inbox?email=${encodeURIComponent(email)}`);
+  expect(response.status()).toBe(200);
+  const { subject } = (await response.json()) as { subject: string };
+  const code = /^\d{6}/.exec(subject)?.[0];
+  if (!code) throw new Error(`No code in "${subject}"`);
+  return code;
+};
+
 /** The intention the payment page created for this customer. */
 export const intentionFor = async (request: APIRequestContext, email: string) => {
   let intention: Intention | undefined;

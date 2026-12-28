@@ -1,33 +1,96 @@
 import Link from 'next/link';
 import { CONTACT } from '@/lib/contact';
+import { Brand } from './Brand';
+import { EmailLink } from './EmailLink';
+import { MailIcon, WhatsAppIcon } from './icons';
 import styles from './SiteFooter.module.css';
 
-/** Policies and contacts, at the foot of the homepage and the policies themselves. */
+const COLUMNS = [
+  {
+    title: 'Explore',
+    links: [
+      ['/#templates', 'Moods'],
+      ['/#how', 'How it works'],
+      ['/#pricing', 'Pricing'],
+    ],
+  },
+  {
+    title: 'Your invitation',
+    links: [
+      ['/create', 'Create one'],
+      ['/account', 'My invitations'],
+    ],
+  },
+  {
+    title: 'Legal',
+    links: [
+      ['/privacy', 'Privacy'],
+      ['/terms', 'Terms'],
+      ['/refunds', 'Refunds'],
+    ],
+  },
+] as const;
+
+/** Who we are and how to reach us, then every page, at the foot of the homepage and policies. */
 export function SiteFooter({ className }: { readonly className?: string | undefined }) {
   return (
     <footer className={className ? `${styles['footer']} ${className}` : styles['footer']}>
-      <nav aria-label="Policies and contact">
-        <ul className={styles['links']}>
-          <li>
-            <Link href="/privacy">Privacy</Link>
-          </li>
-          <li>
-            <Link href="/terms">Terms</Link>
-          </li>
-          <li>
-            <Link href="/refunds">Refunds</Link>
-          </li>
-          <li>
-            <a href={CONTACT.whatsapp} target="_blank" rel="noopener noreferrer">
-              WhatsApp
-            </a>
-          </li>
-          <li>
-            <a href={CONTACT.email}>Email</a>
-          </li>
-        </ul>
-      </nav>
-      <span>© Everlune</span>
+      <div className={styles['inner']}>
+        <div className={styles['about']}>
+          <Brand onNight />
+          <p className={styles['tagline']}>Cinematic wedding invitations to share as one link.</p>
+          <ul className={styles['contact']}>
+            <li>
+              <EmailLink>
+                <MailIcon />
+                {CONTACT.address}
+              </EmailLink>
+            </li>
+            <li>
+              <a href={CONTACT.whatsapp} target="_blank" rel="noopener noreferrer">
+                <WhatsAppIcon />
+                Chat on WhatsApp
+              </a>
+            </li>
+          </ul>
+        </div>
+        <nav aria-label="Footer" className={styles['columns']}>
+          {COLUMNS.map(({ title, links }) => (
+            <div key={title}>
+              <h2 className={styles['heading']}>{title}</h2>
+              <ul>
+                {links.map(([href, label]) => (
+                  <li key={href}>
+                    <Link href={href} prefetch={false}>
+                      {label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </nav>
+        <div className={styles['base']}>
+          <p>© {new Date().getFullYear()} Everlune. All rights reserved.</p>
+          <ul className={styles['icons']}>
+            <li>
+              <a
+                href={CONTACT.whatsapp}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="WhatsApp"
+              >
+                <WhatsAppIcon />
+              </a>
+            </li>
+            <li>
+              <EmailLink label="Email">
+                <MailIcon />
+              </EmailLink>
+            </li>
+          </ul>
+        </div>
+      </div>
     </footer>
   );
 }

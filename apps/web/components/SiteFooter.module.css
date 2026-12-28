@@ -1,38 +1,139 @@
 .footer {
-  display: grid;
-  justify-items: center;
-  gap: 0.75rem;
-  padding: 1.25rem 1rem;
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
   color: var(--site-night-text);
   background: var(--site-night);
   border-block-start: 1px solid color-mix(in srgb, var(--site-champagne) 28%, transparent);
 }
 
-.links {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0 1.5rem;
+.inner {
+  display: grid;
+  gap: 2.5rem;
+  max-inline-size: 70rem;
+  margin-inline: auto;
+  padding: clamp(2.5rem, 6vw, 4rem) clamp(1.25rem, 5vw, 2.5rem) 1.5rem;
+}
+
+.about {
+  /* The drawings start inside their boxes: this lines them up with the text. */
+  --inset: -0.15rem;
+
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: 0.5rem;
+}
+
+.about > a {
+  margin-inline-start: var(--inset);
+}
+
+.tagline {
+  max-inline-size: 22rem;
+  margin: 0 0 0.25rem;
+  line-height: 1.5;
+}
+
+.footer ul {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.links a {
+.footer li a {
   display: inline-flex;
   align-items: center;
-  gap: 0.35em;
   min-block-size: 2.75rem;
-  color: var(--site-champagne-light);
+  color: var(--site-night-text);
   text-decoration: none;
+  text-underline-offset: 0.25em;
+  transition: color 0.2s;
 }
 
-.links a:hover {
+.footer li a:hover {
+  color: var(--site-white);
   text-decoration: underline;
 }
 
-.links a:focus-visible {
+.footer li a:focus-visible {
   outline: 2px solid var(--site-champagne-light);
   outline-offset: 2px;
+}
+
+.contact a {
+  gap: 0.7rem;
+}
+
+.contact svg {
+  flex: none;
+  inline-size: 1.25rem;
+  margin-inline-start: var(--inset);
+  color: var(--site-champagne-light);
+}
+
+/* Side by side even on a small phone; larger text wraps. */
+.columns {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1.75rem 1rem;
+}
+
+.heading {
+  margin: 0 0 0.35rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--site-white);
+}
+
+.base {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  padding-block-start: 1rem;
+  border-block-start: 1px solid color-mix(in srgb, var(--site-champagne) 22%, transparent);
+  font-size: 0.875rem;
+}
+
+.base p {
+  margin: 0;
+}
+
+.footer .icons {
+  display: flex;
+  /* The icons, not their larger tap areas, line up with the text and the line above. */
+  margin-inline: -0.85rem;
+}
+
+.footer .icons a {
+  justify-content: center;
+  inline-size: 2.75rem;
+  min-block-size: 2.75rem;
+}
+
+/* A mouse needs less room than a thumb. */
+@media (hover: hover) and (pointer: fine) {
+  .footer li a {
+    min-block-size: 2.1rem;
+  }
+}
+
+@media (min-width: 52rem) {
+  .inner {
+    grid-template-columns: 1fr 1.35fr;
+    gap: 3rem 4rem;
+  }
+
+  .columns {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    /* The headings share the logo's line. */
+    padding-block-start: 0.65rem;
+  }
+
+  .base {
+    grid-column: 1 / -1;
+  }
 }

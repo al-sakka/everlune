@@ -29,6 +29,18 @@ export const randomId = (length = 16): string => {
   return id;
 };
 
+/** A random code of `length` digits (unbiased). */
+export const randomDigits = (length: number): string => {
+  let digits = '';
+  while (digits.length < length) {
+    for (const byte of crypto.getRandomValues(new Uint8Array(length * 2))) {
+      // 250 = 25 × 10: discard the tail so every digit is equally likely.
+      if (byte < 250 && digits.length < length) digits += String(byte % 10);
+    }
+  }
+  return digits;
+};
+
 export const sha256 = async (value: string): Promise<string> =>
   hex(await crypto.subtle.digest('SHA-256', encoder.encode(value)));
 

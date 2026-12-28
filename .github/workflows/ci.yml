@@ -76,7 +76,7 @@ jobs:
           pnpm exec wrangler secret list --format json > "$RUNNER_TEMP/secrets.json"
           for key in CLOUDFLARE_ACCOUNT_ID CLOUDFLARE_API_TOKEN GOOGLE_CLIENT_ID \
             GOOGLE_CLIENT_SECRET PAYMOB_SECRET_KEY PAYMOB_PUBLIC_KEY PAYMOB_HMAC_SECRET \
-            PAYMOB_CARD_INTEGRATION_ID; do
+            PAYMOB_CARD_INTEGRATION_ID RESEND_API_KEY; do
             jq -e --arg key "$key" 'any(.[]; .name == $key)' "$RUNNER_TEMP/secrets.json" > /dev/null ||
               { echo "::error::$key is missing from the live site's keys in Cloudflare"; exit 1; }
           done

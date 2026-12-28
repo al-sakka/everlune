@@ -1,9 +1,9 @@
-import { createSession, deleteSession, signInWithProvider } from '@/lib/server/auth';
+import { signInWithProvider } from '@/lib/server/auth';
 import { safeEqual } from '@/lib/server/crypto';
 import { exchangeCode, googleConfig } from '@/lib/server/google';
 import { takeAttempt } from '@/lib/server/oauth-state';
 import { getPlatform } from '@/lib/server/platform';
-import { publicOrigin, sessionToken, setSessionCookie } from '@/lib/server/request';
+import { publicOrigin, startSession } from '@/lib/server/request';
 
 const redirect = (location: string) =>
   new Response(null, { status: 303, headers: { Location: location, 'Cache-Control': 'no-store' } });
@@ -41,9 +41,6 @@ export async function GET(request: Request) {
 
   const { db } = await getPlatform();
   const user = await signInWithProvider(db, profile, Date.now());
-  // A fresh session every time (no fixation); the previous one, if any, ends.
-  const previous = await sessionToken();
-  if (previous) await deleteSession(db, previous);
-  await setSessionCookie(await createSession(db, user.id, Date.now()));
+  await startSession(db, user.id, Date.now());
   return redirect(`${origin}${attempt.next}`);
 }

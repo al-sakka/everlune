@@ -89,6 +89,10 @@
   outline-offset: 3px;
 }
 
+.privacy {
+  text-align: center;
+}
+
 /* ------------------------------------------------------------------ payment */
 .page {
   gap: 1.25rem;

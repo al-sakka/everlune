@@ -11,6 +11,7 @@ import {
   deleteSession,
   type ProviderProfile,
   signInWithProvider,
+  renewSession,
   userForSession,
 } from './auth';
 import { pkceChallenge, randomId, safeEqual } from './crypto';
@@ -122,6 +123,19 @@ describe('accounts and sessions', () => {
     expect(await userForSession(db, token, 31 * 24 * 60 * 60 * 1000)).toBeNull();
     await deleteSession(db, token);
     expect(await userForSession(db, token, 2)).toBeNull();
+  });
+
+  it('keeps a session for 30 days after the last visit', async () => {
+    const { db } = platform();
+    const day = 24 * 60 * 60 * 1000;
+    const user = await signInWithProvider(db, google(), 0);
+    const token = await createSession(db, user.id, 0);
+    expect(await renewSession(db, token, day / 2)).toBe(false); // renewed at most once a day
+    expect(await renewSession(db, token, 20 * day)).toBe(true);
+    expect(await userForSession(db, token, 49 * day)).toEqual(user);
+    // Ended is ended.
+    expect(await renewSession(db, token, 51 * day)).toBe(false);
+    expect(await userForSession(db, token, 51 * day)).toBeNull();
   });
 
   it('rate-limits in fixed windows', async () => {

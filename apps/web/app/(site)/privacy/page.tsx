@@ -14,7 +14,7 @@ export default function PrivacyPage() {
     >
       <h2>What we keep about couples</h2>
       <ul>
-        <li>Your name and email address, from Google when you sign in.</li>
+        <li>Your email address, and your name if you sign in with Google.</li>
         <li>What you write in your invitation, and the photos you upload.</li>
         <li>
           Your orders: the amount, the date, any discount code and where you heard about us. Paymob
@@ -53,7 +53,8 @@ export default function PrivacyPage() {
       <h2>Who helps us run Everlune</h2>
       <ul>
         <li>Cloudflare hosts the website, the data and the photos, and runs the AI models.</li>
-        <li>Google signs you in.</li>
+        <li>Google signs you in, if you choose to.</li>
+        <li>Resend delivers the sign-in codes we email, and receives your email address for it.</li>
         <li>Paymob takes the payment, and receives your name and email address for it.</li>
       </ul>
       <p>These companies may process data outside Egypt.</p>
