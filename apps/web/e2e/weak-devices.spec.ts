@@ -91,6 +91,70 @@ for (const template of TEMPLATES) {
   });
 }
 
+test('on a weak phone a second swipe during a glide is played after it', async ({ page }) => {
+  await pretendDevice(page, 4, 8);
+  await page.goto(previewUrl('floral', 'en-classic'), { waitUntil: 'networkidle' });
+  const at = () => page.evaluate(() => Math.round(window.scrollY));
+  const playing = () =>
+    page.evaluate(() => document.querySelectorAll('.sw-world [style*="animation"]').length);
+  const settled = async () => {
+    // Longer than the gap between a glide and the one queued behind it.
+    await expect.poll(playing).toBeGreaterThan(0);
+    await expect
+      .poll(async () => {
+        const before = await playing();
+        await page.waitForTimeout(300);
+        return before + (await playing());
+      })
+      .toBe(0);
+    return at();
+  };
+  await page.keyboard.press('ArrowDown');
+  await settled();
+  await page.keyboard.press('ArrowDown');
+  const second = await settled();
+  await page.keyboard.press('ArrowUp');
+  await settled();
+  await page.keyboard.press('ArrowUp');
+  await settled();
+
+  await page.keyboard.press('ArrowDown');
+  await expect.poll(playing).toBeGreaterThan(0);
+  await page.keyboard.press('ArrowDown');
+  expect(await settled()).toBe(second);
+});
+
+test('on a weak phone a rotation during a glide ends it on a stop', async ({ page }) => {
+  await pretendDevice(page, 4, 8);
+  await page.setViewportSize({ width: 412, height: 839 });
+  await page.goto(previewUrl('floral', 'en-classic'), { waitUntil: 'networkidle' });
+  const gliding = page.locator('.sw-world[data-sw-gliding]');
+  await page.keyboard.press('ArrowDown');
+  await expect(gliding).toHaveCount(1);
+  await page.setViewportSize({ width: 839, height: 500 });
+  await expect(gliding).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  expect(await page.locator('.sw-world [style*="animation"]').count()).toBe(0);
+});
+
+test('on a weak phone a glide the browser refuses is scrolled instead', async ({ page }) => {
+  await pretendDevice(page, 4, 8);
+  await page.goto(previewUrl('floral', 'en-classic'), { waitUntil: 'networkidle' });
+  await page.evaluate(() => {
+    // eslint-disable-next-line @typescript-eslint/unbound-method -- called with its element below
+    const animate = Element.prototype.animate;
+    let calls = 0;
+    Element.prototype.animate = function (...args) {
+      if (++calls > 3) throw new Error('refused');
+      return animate.apply(this, args);
+    };
+  });
+  const at = () => page.evaluate(() => window.scrollY);
+  await page.keyboard.press('ArrowDown');
+  await expect.poll(at).toBeGreaterThan(0);
+  await expect(page.locator('.sw-world [style*="animation"]')).toHaveCount(0);
+});
+
 test('a capable device keeps every effect', async ({ page }) => {
   await pretendDevice(page, 8, 8);
   await page.goto(previewUrl('floral', 'en-classic'), { waitUntil: 'networkidle' });

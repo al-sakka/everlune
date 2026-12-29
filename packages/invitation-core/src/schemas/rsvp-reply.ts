@@ -13,10 +13,10 @@ export const RSVP_NOTE_MAX = 300;
 export const RSVP_PHONE_MAX = 24;
 
 /** A phone number as guests type it: digits with optional +, spaces, dashes and brackets. */
-export const RSVP_PHONE_PATTERN = /^\+?[\d\s()-]{6,24}$/;
+const RSVP_PHONE_PATTERN = /^\+?[\d\s()-]{6,24}$/;
 
 /** Identifies a guest's earlier reply so a second send updates it instead of adding a row. */
-export const rsvpToken = z.string().regex(/^[A-Za-z0-9_-]{20,64}$/);
+const rsvpToken = z.string().regex(/^[A-Za-z0-9_-]{20,64}$/);
 
 const optionalText = (max: number, multiline = false) =>
   z

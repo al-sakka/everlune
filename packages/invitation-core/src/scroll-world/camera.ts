@@ -69,10 +69,10 @@ export interface LayerState {
   readonly clip: number;
 }
 
-export const REST: LayerState = { opacity: 1, x: 0, y: 0, scale: 1, clip: 0 };
+const REST: LayerState = { opacity: 1, x: 0, y: 0, scale: 1, clip: 0 };
 
 /** Default strength per preset (stage percent for movement, scale delta for zooms). */
-export const PRESET_AMOUNT: Readonly<Record<MotionPreset, number>> = {
+const PRESET_AMOUNT: Readonly<Record<MotionPreset, number>> = {
   fade: 0,
   rise: 6,
   drop: 6,

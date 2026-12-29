@@ -41,7 +41,7 @@ Keep the storage key `everlune:opened:${invitationId}` (`openingStorageKey`). It
 
 - One clear gesture: a single tap opens it. Make the tap target at least 44 px. Make it obvious on a 320 px wide phone and look composed on a 1440 px desktop.
 - Make the last frame of the opening hand over to the first scene (Floral's card grows to cover the screen, so the cinematic curtain is skipped: `:root[data-opened] .lens b { display: none }`). Match your lens or curtain to that.
-- Use only `transform`, `opacity` and `clip-path` for the animation, which run on the compositor. Avoid animating `filter: blur` on large areas on phones.
+- Use only `transform`, `opacity` and `clip-path` for the animation. The first two run on the compositor; `clip-path` still needs the main thread, so use it sparingly. Avoid animating `filter: blur` on large areas on phones.
 - Respect logical properties and RTL: the opening must look right in Arabic (`dir="rtl"`). Mirror anything directional.
 - Sound is optional. If you change `opening-audio.ts`, keep everything synthesised (no audio files, no licences) and keep the no-op guards.
 - Labels: reuse the existing `opening.*` / `music.*` message keys. If the new opening needs different wording (e.g. "Open the doors"), add **template messages** in the manifest (`template.opening.action`…). Don't change the shared `opening.*` strings, which Floral uses. Then update the e2e helpers that look for "Open the invitation" for your template.

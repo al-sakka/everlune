@@ -137,7 +137,7 @@ export const planeVars = (
  * their size, so they run into the text around them. Boxes marked `fitHeight` are therefore
  * also capped by the stage height: never larger than on the reference stage.
  */
-export const PORTRAIT_REFERENCE_ASPECT = 390 / 844;
+const PORTRAIT_REFERENCE_ASPECT = 390 / 844;
 
 const boxVars = (prefix: 'l' | 'p', box: Box): Record<`--${string}`, string> => ({
   ...(prefix === 'p' && box.fitHeight && box.aspect !== undefined

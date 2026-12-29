@@ -645,13 +645,13 @@
 
 /* Without the cinematic stage, ornaments would land on the text: only the edges keep theirs. */
 @media (prefers-reduced-motion: reduce), (max-height: 29.99rem), print {
-  .scene [data-sw-decor]:not([data-sw-layer^='corner'], [data-sw-layer^='ground']) {
+  .scene [data-sw-decor]:not([data-sw-layer^='corner']) {
     display: none;
   }
 }
 
 @supports not (animation-timeline: view()) {
-  .scene [data-sw-decor]:not([data-sw-layer^='corner'], [data-sw-layer^='ground']) {
+  .scene [data-sw-decor]:not([data-sw-layer^='corner']) {
     display: none;
   }
 }

@@ -133,9 +133,9 @@ See [TEMPLATE_DEVELOPMENT.md](./TEMPLATE_DEVELOPMENT.md).
 Templates render as cinematic, scroll-driven worlds. The engine lives in
 `invitation-core/src/scroll-world` (schema, timeline, camera model, compiler, stylesheet; no
 framework) and `invitation-react/src/world` (renderer components). Definitions compile to CSS
-custom properties that drive CSS scroll-driven animations, so no JavaScript animates the scenes.
-Small islands pace the scrolling, put distant scenes to sleep and lighten the rendering on weak
-devices. Reduced motion, unsupported browsers and short
+custom properties that drive CSS scroll-driven animations, which the browser plays against the scroll
+position. Small islands pace the scrolling and put distant scenes to sleep. On weak devices they
+also lighten the rendering and play each step as timed animations. Reduced motion, unsupported browsers and short
 viewports get a static, full-height presentation of the same markup. See
 [SCROLL_WORLD.md](./SCROLL_WORLD.md).
 
@@ -245,7 +245,7 @@ presets that fail are rejected at registration.
   via React `cache()`.
 - Templates are synchronous React Server Components. Their only JavaScript is a few small client
   islands: `Countdown`, the scroll-world helpers (`WorldSnap`, `WorldSleep`, `WorldFocus`), the RSVP sheet (`RsvpForm`,
-  whose labels load on first use) and the template's opening (Floral's envelope, Deco's doors…
+  whose labels load on first use), the gift button (`GiftButton`, whose sheet loads the same way) and the template's opening (Floral's envelope, Deco's doors…
   and music, with its CSS injected by the island rather than the page stylesheet). Each opening is
   a script of its own (`shared/opening/lazy-opening.tsx`): Next bundles the islands of every
   template together, so otherwise each guest would download all seven.
@@ -256,7 +256,8 @@ presets that fail are rejected at registration.
   JS and degrade gracefully (unsupported browsers just show the content).
   The engine root disables all motion for `prefers-reduced-motion` and for the customer's
   `motion: 'none'`.
-- Motion animates `transform` only, never opacity. Measurement showed why. Hero entrances that
+- Motion uses `transform`, `opacity` and `clip-path`, but nothing above the fold fades in, and text is
+  never at rest half faded. Measurement showed why. Hero entrances that
   faded in from 0 delayed LCP to 2.8–3.3 s on Lighthouse mobile (0.9–1.1 s after the change),
   because a hidden element doesn't count as painted. Scroll-driven fades rest wherever the user
   stops scrolling, which left text semi-transparent and failing contrast (found by Lighthouse's

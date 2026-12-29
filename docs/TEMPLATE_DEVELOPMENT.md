@@ -175,9 +175,9 @@ Layout rules:
 - **Logical properties only**: `margin-inline-start`, `padding-block`, `inset-inline-end`,
   `text-align: start`. `pnpm lint:css` fails on physical `left`/`right`.
 - Mobile-first; verify 360px width with the long-name samples.
-- Animate only `transform`. Don't fade content from `opacity: 0`: a hidden
-  hero delays LCP, and a scroll-linked fade leaves text semi-transparent when the user stops
-  scrolling. Avoid infinite animations.
+- Animate only `transform` (and `translate`, `scale`, `rotate`), `opacity` and `clip-path`. Never
+  fade in the hero, because a hidden hero delays LCP, and make sure every fade is over by the
+  layer's rest point, or text stays semi-transparent when the user stops scrolling. Avoid infinite animations.
 - Old-style figures (Cormorant, Playfair) look odd in countdowns: use `font-variant-numeric: lining-nums`.
 - Arabic faces usually ship only 400 and 700, and each Arabic weight is ~100 KB. A
   `font-weight: 600` silently downloads the bold file. Under `:lang(ar)`, prefer size or colour for

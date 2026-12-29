@@ -22,7 +22,7 @@ export type SectionType = (typeof SECTION_TYPES)[number];
  * (couple, event, venue). Only these may be declared `required` by a template,
  * because the engine can always render them even when the invitation omits them.
  */
-export const DERIVABLE_SECTION_TYPES = [
+const DERIVABLE_SECTION_TYPES = [
   'hero',
   'countdown',
   'details',

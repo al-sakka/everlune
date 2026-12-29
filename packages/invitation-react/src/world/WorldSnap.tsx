@@ -129,6 +129,9 @@ export function WorldSnap() {
     /** Weak devices only: plays a glide on the compositor (timed-glide.ts). */
     let timed: typeof timedGlide | undefined;
     let drop: (() => void) | undefined;
+    /** Where the timed glide started (px), and where it is going (screens into the world). */
+    let leftFrom = 0;
+    let bound = 0;
     let requested = false;
     const loadTimed = () => {
       if (requested) return;
@@ -166,8 +169,16 @@ export function WorldSnap() {
       }
       const duration = glideMs(Math.abs(distance) / stage.clientHeight);
       if (timed) {
-        drop = timed({ world, stage, from, to, duration, ease, done: arrive });
-        return;
+        leftFrom = from;
+        bound = (to - world.getBoundingClientRect().top - from) / stage.clientHeight;
+        // The page only scrolls at the end: tells WorldSleep to load photos now.
+        world.dispatchEvent(new Event('sw-glide'));
+        try {
+          drop = timed({ world, stage, from, to, duration, ease, done: arrive });
+          return;
+        } catch {
+          timed = undefined; // Glides scroll from now on, this one included.
+        }
       }
       let frames = 0;
       let slow = 0;
@@ -282,12 +293,24 @@ export function WorldSnap() {
       clearTimeout(settle);
       delete world.dataset['swScrolling'];
     };
-    /** A timed glide gives way to anything else that moves the page: focus, a resize. */
+    /** A timed glide gives way to anything else that moves the page, such as focus. */
     const giveWay = () => {
+      // The page rests where the glide began until it ends, so an unchanged position is only the
+      // late scroll event of the glide before it.
+      if (!drop || Math.abs(window.scrollY - leftFrom) < 1) return;
+      drop();
+      queued = 0;
+      arrive();
+    };
+    /** The stops have moved (a rotation): the timed glide ends at once, on the one it was bound for. */
+    const resized = () => {
       if (!drop) return;
       drop();
       queued = 0;
       arrive();
+      const goal = world.getBoundingClientRect().top + window.scrollY + bound * stage.clientHeight;
+      const top = positions().reduce((a, b) => (Math.abs(b - goal) < Math.abs(a - goal) ? b : a));
+      window.scrollTo({ top, behavior: 'instant' });
     };
     const moving = () => {
       giveWay();
@@ -302,7 +325,7 @@ export function WorldSnap() {
     window.addEventListener('keydown', key);
     window.addEventListener('scroll', moving, { passive: true });
     window.addEventListener('scrollend', still);
-    window.addEventListener('resize', giveWay);
+    window.addEventListener('resize', resized);
 
     return () => {
       cancelAnimationFrame(frame);
@@ -313,7 +336,7 @@ export function WorldSnap() {
       window.removeEventListener('keydown', key);
       window.removeEventListener('scroll', moving);
       window.removeEventListener('scrollend', still);
-      window.removeEventListener('resize', giveWay);
+      window.removeEventListener('resize', resized);
       drop?.();
       still();
     };

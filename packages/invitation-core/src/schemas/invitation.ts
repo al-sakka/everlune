@@ -6,7 +6,7 @@ import { invitationThemeSchema } from './theme';
 import { httpsUrl, isoDate, slug, text, timeOfDay, timeZone, versionSpec } from './primitives';
 
 /** Current invitation document schema version. Bump together with a migration. */
-export const INVITATION_SCHEMA_VERSION = 1;
+const INVITATION_SCHEMA_VERSION = 1;
 
 export const localeSchema = z.enum(SUPPORTED_LOCALES);
 

@@ -1,7 +1,8 @@
 # Performance
 
 Every number here was measured on the production build (`EVERLUNE_ENABLE_PREVIEW=1 next build &&
-next start`). Each section says how to reproduce it. Nothing was tuned from assumptions. Four
+next start`). Each section says how to reproduce it, except
+[Weak devices](#weak-devices), which used one-off scripts that were not kept. Nothing was tuned from assumptions. Four
 first-build assumptions turned out wrong, and the fixes are listed under
 [What measurement changed](#what-measurement-changed).
 
@@ -242,7 +243,7 @@ For template authors (details in [TEMPLATE_DEVELOPMENT.md](./TEMPLATE_DEVELOPMEN
 
 - Never import `.css` from template code. Author `*.module.css` and use the generated maps.
 - Only the hero image gets `priority`. Give every image an accurate `sizes`.
-- Animate `transform` only. Never hide above-the-fold content, even briefly.
+- Animate `transform`, `opacity` and `clip-path` only. Never hide above-the-fold content, even briefly.
 - Under `:lang(ar)`, avoid weights the Arabic face doesn't ship. Each extra Arabic weight is
   ~100 KB.
 - Add no client components. If interactivity is unavoidable, make it a small island like
@@ -254,8 +255,8 @@ For template authors (details in [TEMPLATE_DEVELOPMENT.md](./TEMPLATE_DEVELOPMEN
 - **CSP allows `'unsafe-inline'` scripts and styles.** Next's statically generated pages embed
   inline bootstrap scripts, and per-request nonces would force dynamic rendering (no SSG/CDN
   caching). Styles need it for the theme's CSS-variable `style` attribute and the inlined template
-  stylesheet. There is no user-controlled HTML anywhere (React escaping, no
-  `dangerouslySetInnerHTML`), and URLs and CSS values are validated, which limits the exposure.
+  stylesheet. There is no user-controlled HTML anywhere (React escaping; the
+  one `dangerouslySetInnerHTML` is the opening's own inline script), and URLs and CSS values are validated, which limits the exposure.
 - **The 135 KB JS floor belongs to the framework.** Removing it would mean leaving the App Router
   for invitation pages (e.g. a plain RSC/HTML renderer), which the engine allows but this
   foundation doesn't do.

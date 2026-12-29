@@ -14,7 +14,8 @@
 /** Points at which the pace of a glide is sampled; straight lines in between. */
 const SAMPLES = 32;
 
-const range = (value: string, total: number, fallback: number): number => {
+/** Where an `animation-range` offset lies on the world's timeline (0 to 1). */
+const timelineOffset = (value: string, total: number, fallback: number): number => {
   const percent = /(-?[\d.]+)%/.exec(value);
   const px = /([+-]?)\s*(-?[\d.]+)px/.exec(value);
   // The browser leaves the offset out when it is the range's own start or end.
@@ -41,7 +42,10 @@ interface Glide {
   readonly done: () => void;
 }
 
-/** Starts the glide. Returns a function that drops it, leaving the scroll position alone. */
+/**
+ * Starts the glide. Returns a function that drops it, leaving the scroll position alone. If the
+ * browser refuses any of it, throws with everything back as it was.
+ */
 export const timedGlide = (glide: Glide): (() => void) => {
   const { world, stage, from, to, duration, ease, done } = glide;
   const screen = stage.clientHeight;
@@ -54,9 +58,9 @@ export const timedGlide = (glide: Glide): (() => void) => {
 
   // Scenes the glide passes that are still asleep (WorldSleep puts them back to sleep).
   for (const scene of world.querySelectorAll<HTMLElement>('.sw-scene[data-sw-asleep]')) {
-    const from = parseFloat(scene.style.getPropertyValue('--sw-s')) / 100;
-    const to = parseFloat(scene.style.getPropertyValue('--sw-e')) / 100;
-    if (from <= high && to >= low) scene.removeAttribute('data-sw-asleep');
+    const sceneStart = parseFloat(scene.style.getPropertyValue('--sw-s')) / 100;
+    const sceneEnd = parseFloat(scene.style.getPropertyValue('--sw-e')) / 100;
+    if (sceneStart <= high && sceneEnd >= low) scene.removeAttribute('data-sw-asleep');
   }
 
   // Read everything first, then change everything: one style pass each.
@@ -74,8 +78,8 @@ export const timedGlide = (glide: Glide): (() => void) => {
     const index = style.animationName.split(', ').indexOf(animationName);
     const at = (side: 'start' | 'end') =>
       style.getPropertyValue(`animation-range-${side}`).split(', ')[index] ?? '';
-    const a = range(at('start'), total, 0);
-    const b = range(at('end'), total, 1);
+    const a = timelineOffset(at('start'), total, 0);
+    const b = timelineOffset(at('end'), total, 1);
     const list = crossed.get(target);
     if (list) list.push({ effect, a, b });
     else crossed.set(target, [{ effect, a, b }]);
@@ -110,21 +114,28 @@ export const timedGlide = (glide: Glide): (() => void) => {
 
   // Two animations of one property on an element keep it off the compositor, so the originals
   // must be gone before their replacements start.
-  for (const { target } of plan) target.style.setProperty('animation', 'none', 'important');
-  stage.getBoundingClientRect();
-  const playing = plan.flatMap(({ target, parts }) =>
-    parts.map(({ keyframes, easing }) =>
-      target.animate(keyframes, { duration, easing, fill: 'both' }),
-    ),
-  );
-
+  const playing: Animation[] = [];
   let over = false;
   const drop = () => {
     if (over) return;
     over = true;
     for (const animation of playing) animation.cancel();
     for (const { target } of plan) target.style.removeProperty('animation');
+    delete world.dataset['swGliding'];
   };
+  world.dataset['swGliding'] = '';
+  try {
+    for (const { target } of plan) target.style.setProperty('animation', 'none', 'important');
+    stage.getBoundingClientRect();
+    for (const { target, parts } of plan) {
+      for (const { keyframes, easing } of parts) {
+        playing.push(target.animate(keyframes, { duration, easing, fill: 'both' }));
+      }
+    }
+  } catch (error) {
+    drop();
+    throw error;
+  }
   const finish = () => {
     if (over) return;
     drop();

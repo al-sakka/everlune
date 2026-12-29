@@ -4,8 +4,8 @@ The Scroll-World engine turns an invitation into a continuous, cinematic experie
 native scroll: scenes with a moving camera, layers on depth planes, choreographed entrances and
 exits, and hand-overs in which two scenes share the stage. It is configuration-driven: a
 template describes its world as data, and the engine compiles that data into CSS scroll-driven
-animations, which the browser plays against the scroll position. No JavaScript animates the
-scenes, and there is no video.
+animations, which the browser plays against the scroll position. There is no video,
+and JavaScript only paces the scrolling (see _Paced scrolling_ below).
 
 The engine knows nothing about weddings. Scenes, layers, cameras and beats are generic; the
 templates decide what a scene shows.

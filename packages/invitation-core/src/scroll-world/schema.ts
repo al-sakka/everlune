@@ -76,7 +76,7 @@ export const boxSchema = boxShape
 const responsive = <T extends z.ZodType>(schema: T) =>
   z.union([z.strictObject({ landscape: schema, portrait: schema }), schema]);
 
-export const MOTION_PRESETS = [
+const MOTION_PRESETS = [
   'fade',
   'rise',
   'drop',
@@ -170,7 +170,7 @@ export const layerSchema = z.strictObject({
   beats: beatsSchema.optional(),
 });
 
-export const TRANSITION_TYPES = ['dissolve', 'zoom', 'pan', 'rise', 'veil'] as const;
+const TRANSITION_TYPES = ['dissolve', 'zoom', 'pan', 'rise', 'veil'] as const;
 
 /**
  * How a scene hands over to the next one. The two scenes overlap for `length` screens of
@@ -207,8 +207,6 @@ export const sceneSchema = z.strictObject({
   layers: z.array(layerSchema).max(40).default([]),
   transition: transitionSchema.optional(),
 });
-
-export const PLANES = ['back', 'mid', 'front', 'screen'] as const;
 
 export const scrollWorldSettingsSchema = z.strictObject({
   /**
@@ -302,7 +300,7 @@ export type ScrollWorldScene = z.output<typeof sceneSchema>;
 export type ScrollWorldSettings = z.output<typeof scrollWorldSettingsSchema>;
 export type ScrollWorldDefinition = z.output<typeof scrollWorldDefinitionSchema>;
 export type ScrollWorldDefinitionInput = z.input<typeof scrollWorldDefinitionSchema>;
-export type Plane = (typeof PLANES)[number];
+export type Plane = 'back' | 'mid' | 'front' | 'screen';
 export type Composition = 'landscape' | 'portrait';
 
 /**

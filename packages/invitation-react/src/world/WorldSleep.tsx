@@ -5,7 +5,7 @@ import { useEffect, useRef } from 'react';
 /** Screens either side of its window within which a scene is awake while the page is still. */
 const AHEAD = 1.25;
 const BEHIND = 0.5;
-/** Weak devices: the longest glide, so that a swipe never waits for a scene to wake. */
+/** Weak devices: more, so that a swipe rarely waits for a scene to wake (timed-glide.ts). */
 const AHEAD_LITE = 2.5;
 /** While the page moves only this much is woken, for jumps that outrun the stops. */
 const AHEAD_MOVING = 0.5;
@@ -28,7 +28,7 @@ const SETTLE_MS = 200;
  * Photos: waiting off stage (moved, scaled, clipped), a photo would only start its native lazy
  * loading when its scene is already playing, and on a slow connection the guest would see empty
  * frames. The photos of the scenes within a few screens ahead are switched to eager loading
- * instead. It starts with the first scroll, so the first screen loads exactly as before.
+ * instead. It starts with the first scroll or timed glide, so the first screen loads exactly as before.
  *
  * While the page moves, the position is read once a frame has been drawn: inside the scroll
  * event the read would force an extra style pass on every frame. Renders an empty marker; does nothing in the static presentation, where
@@ -57,12 +57,14 @@ export function WorldSleep() {
     const update = (moving: boolean) => {
       const at = (window.scrollY - top) / screen;
       const lite = document.documentElement.dataset['swLite'] !== undefined;
+      // A timed glide plays scenes the scroll position has not reached yet.
+      const gliding = world.dataset['swGliding'] !== undefined;
       const ahead = moving ? AHEAD_MOVING : lite ? AHEAD_LITE : AHEAD;
       for (const scene of scenes) {
         const asleep = at < scene.start - ahead || at > scene.end + BEHIND;
         // Read from the element: a timed glide wakes scenes too.
         const was = scene.element.hasAttribute('data-sw-asleep');
-        if (asleep === was || (asleep && moving)) continue;
+        if (asleep === was || (asleep && (moving || gliding))) continue;
         scene.element.toggleAttribute('data-sw-asleep', asleep);
       }
     };
@@ -97,10 +99,12 @@ export function WorldSleep() {
     measure();
     update(false);
     window.addEventListener('scroll', scroll, { passive: true });
+    world.addEventListener('sw-glide', loadPhotos);
     return () => {
       clearTimeout(settle);
       clearTimeout(afterFrame);
       window.removeEventListener('scroll', scroll);
+      world.removeEventListener('sw-glide', loadPhotos);
     };
   }, []);
 
