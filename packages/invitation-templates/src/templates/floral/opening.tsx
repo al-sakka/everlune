@@ -10,7 +10,7 @@ import {
   useSyncExternalStore,
   type CSSProperties,
 } from 'react';
-import { audioSupported, music, sealSound } from './opening-audio';
+import { audioSupported, loadSounds, music, sealSound } from './opening-audio';
 import { clearKeptClosed, nextEnvelopeKeptClosed } from '../../shared/opening/opening-navigation';
 import { scrolledAway, subscribeScroll } from '../../shared/opening/scrolled-away';
 import { sealsOnArrival } from '../../shared/opening/opening-script';
@@ -154,6 +154,8 @@ export function Opening({ storageKey, envelope, names, initials, date, labels }:
   useLayoutEffect(() => {
     if (phase === 'closed') {
       document.documentElement.dataset['envelope'] = 'on';
+      // Ready for the tap that breaks the seal.
+      void loadSounds();
       // Focus moves into the dialog (announcing it); Tab reaches the envelope button. Not when
       // framed (the homepage phone preview): that would pull focus out of the host page.
       if (window.self === window.top) hostRef.current?.focus({ preventScroll: true });

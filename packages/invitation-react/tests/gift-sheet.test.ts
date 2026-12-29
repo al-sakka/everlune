@@ -1,7 +1,12 @@
-import { GIFT_BUDGETS, GIFT_RECIPIENTS, GIFT_SEEN_LIMITS } from '@everlune/invitation-core';
+import {
+  GIFT_BUDGETS,
+  GIFT_RECIPIENTS,
+  GIFT_SEEN_LIMITS,
+  MESSAGE_KEYS,
+} from '@everlune/invitation-core';
 import { describe, expect, it } from 'vitest';
 import { GIFT_SHEET_CHOICES, isComplete } from '../src/client/gift-lists';
-import { GIFT_SHEET_KEYS, loadGiftSheetLabels } from '../src/index';
+import { loadGiftSheetLabels } from '../src/index';
 
 describe('gift sheet', () => {
   it('offers exactly what the host’s endpoint accepts', () => {
@@ -15,7 +20,11 @@ describe('gift sheet', () => {
   it('has its text in every language', async () => {
     for (const locale of ['en', 'ar'] as const) {
       const text = await loadGiftSheetLabels(locale);
-      for (const key of GIFT_SHEET_KEYS) expect(text[key], `${locale} ${key}`).not.toBe('');
+      const keys = MESSAGE_KEYS.filter((key) => key.startsWith('gifts.form.'));
+      expect(Object.keys(text)).toHaveLength(keys.length);
+      for (const [key, label] of Object.entries(text)) {
+        expect(label, `${locale} ${key}`).not.toBe('');
+      }
     }
   });
 

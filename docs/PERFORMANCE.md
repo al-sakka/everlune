@@ -111,7 +111,8 @@ app logs a warning when any pipeline stage exceeds 50 ms.
 - **JavaScript, 147–150 KB.** About 135 KB is the Next.js App Router runtime plus React DOM, the
   floor for any App Router page. Scenes are server components. The rest is the client islands: the
   countdown, the RSVP and gift buttons, the scroll-world helpers and the template's opening. The
-  sheets and `timed-glide.ts` load only when needed. Next's 39 KB polyfill chunk is
+  sheets, `timed-glide.ts` and the sounds of Floral's opening (`opening-score.ts`) load only when
+  needed. The budget test measures a phone with 4 cores, which also loads `timed-glide.ts`. Next's 39 KB polyfill chunk is
   `nomodule`, so modern browsers never download it. Scripts are async, which is why TBT stays
   near zero even with 4× CPU throttling.
 - **CSS.** Two linked files are shared by every page: `@font-face` rules for the font catalog
