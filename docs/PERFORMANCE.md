@@ -140,9 +140,10 @@ Same machine, same Lighthouse settings, same 12 pages.
 | Unit + integration tests        | 317                         | 435                              |
 | Browser tests                   | 128                         | 164                              |
 
-Motion costs no main-thread time: every animation is a CSS scroll-driven animation on
-`transform`/`opacity`/`clip-path`, so scrolling stays on the compositor. TBT is load-time work
-(hydrating the countdown and focus islands), within run-to-run noise.
+Every animation is a CSS scroll-driven animation on `transform`/`opacity`/`clip-path`, with no
+layout per frame. The browser still restyles them on the main thread as the page scrolls, which
+TBT does not show: see [Weak devices](#weak-devices). TBT is load-time work (hydrating the
+countdown and focus islands), within run-to-run noise.
 
 Fixes that measurement forced during phase 2:
 
@@ -153,6 +154,41 @@ Fixes that measurement forced during phase 2:
 - **Floral's HTML exceeded the 40 KB budget** (43–44 KB) because each ornament was inlined at every
   use, twice (HTML and RSC payload). The ornaments are now an SVG sprite: drawn once, then
   referenced with `<use>`.
+
+## Weak devices
+
+Everything above is load time. Scrolling is a separate cost: although the motion is declarative,
+the browser still restyles every scroll-linked animation on the main thread for each scrolled
+frame. An invitation has about 230 of them, and on a slow phone that was the whole frame budget.
+
+Three things keep it light (December 2026):
+
+- **Scenes sleep.** `WorldSleep` marks the scenes far from the guest with `data-sw-asleep`, and the
+  browser skips their contents (`content-visibility: auto`). The server marks them too, so the
+  first paint doesn't pay for them. It looks the same on every device, and assistive technology
+  still reads everything.
+- **One style pass per frame.** Reading or setting the scroll position inside a frame that has
+  already moved its animations forces another pass. The glide (`WorldSnap`), `WorldSleep` and the
+  scroll cue do it just after the frame instead. There were three passes per frame.
+- **The light rendering.** Weak devices carry `data-sw-lite` on `<html>`: the same scenes, camera
+  and choreography, without ambient motion on decoration, blurs and filters, and the moving parts
+  of the lens; the music's reverb is shorter and mono. The rules are in
+  `InvitationView.module.css`. It applies when the device reports 4 GB of memory or less, is a
+  phone with 4 cores or fewer (both Chromium only), or when most frames of one glide take longer
+  than 30 ms. The last rule covers every browser, and is remembered for the visit.
+
+Floral `en-classic`, 360×640 at 2×, headless Chromium with a 6× CPU slowdown and software
+rendering, one run each. These are lab numbers for comparison, not a real phone:
+
+| Measure                        | Before | After, light rendering |
+| ------------------------------ | ------ | ---------------------- |
+| Scrolling, average             | 11 fps | 45 fps                 |
+| Scrolling, 95th percentile     | 167 ms | 33 ms                  |
+| Opening the envelope, average  | 42 fps | 56 fps                 |
+| Main-thread work while loading | 5.3 s  | 2.0 s                  |
+
+A template must mark its lens with `data-sw-lens` and keep the moving parts in `i` and `::after`,
+so the light rendering can leave them out. `apps/web/e2e/weak-devices.spec.ts` checks all of this.
 
 ## What measurement changed
 

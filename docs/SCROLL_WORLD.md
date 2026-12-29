@@ -4,8 +4,8 @@ The Scroll-World engine turns an invitation into a continuous, cinematic experie
 native scroll: scenes with a moving camera, layers on depth planes, choreographed entrances and
 exits, and hand-overs in which two scenes share the stage. It is configuration-driven: a
 template describes its world as data, and the engine compiles that data into CSS scroll-driven
-animations. The browser plays them on the compositor. There is no per-frame JavaScript, no
-scroll hijacking and no video.
+animations, which the browser plays against the scroll position. No JavaScript animates the
+scenes, and there is no video.
 
 The engine knows nothing about weddings. Scenes, layers, cameras and beats are generic; the
 templates decide what a scene shows.
@@ -171,6 +171,11 @@ narrow desktop window gets the phone composition too.
 **Keyboard focus.** A tiny client island (`WorldFocus`) listens for `focusin`. It scrolls to the
 focused element's layer rest point (`data-sw-at`, per composition), so a focused link is never
 mid-fade. It is inactive in the static presentation.
+
+**Sleeping scenes and photos.** Another island (`WorldSleep`) keeps only the scenes around the
+guest alive (`data-sw-asleep` on the others) and starts loading photos about three screens ahead.
+Weak devices also get a lighter rendering (`data-sw-lite`). See
+[Weak devices](PERFORMANCE.md#weak-devices).
 
 ## Presentations: cinematic and static
 

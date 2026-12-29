@@ -9,7 +9,7 @@ import styles from './cinema.styles';
 export function Lens({ context }: { readonly context: RenderContext }) {
   if (context.motion !== 'full') return null;
   return (
-    <div className={styles.lens} aria-hidden="true">
+    <div className={styles.lens} data-sw-lens="" aria-hidden="true">
       <div>
         <i />
         <b />

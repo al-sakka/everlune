@@ -119,6 +119,12 @@ const STATIC = `
  * While scrolling (`data-sw-scrolling`), time-based ambient motion on decorative layers is
  * paused: on its own it is cheap, but alongside the scroll-driven animations it forces a
  * style pass on every frame.
+ *
+ * Scenes far from the guest are asleep (`data-sw-asleep`, WorldSleep.tsx): the browser skips
+ * their contents, animations included.
+ *
+ * Weak devices (`data-sw-lite` on <html>) get a lighter rendering of the same scenes:
+ * InvitationView.module.css in invitation-react, linked once instead of inlined in every page.
  */
 const CINEMATIC = `
 ${W}{block-size:calc(var(--sw-screens) * 100svh);overflow:clip;view-timeline:--sw-world block}
@@ -126,6 +132,7 @@ ${W} .sw-stage{position:sticky;top:0;block-size:100svh;container:sw-stage/size;o
 ${W}[data-sw-scrolling] [data-sw-decor]{animation-play-state:paused}
 ${W} .sw-set{position:absolute;inset:0 0 calc(100svh - 100lvh);display:block;min-block-size:0;padding:0;gap:0;isolation:auto}
 ${W} .sw-scene{position:absolute;inset:0;overflow:visible;isolation:auto;pointer-events:none;--sw-pe:none;animation:sw-pre linear backwards,sw-post linear forwards,sw-live linear none;animation-timeline:--sw-world,--sw-world,--sw-world;animation-range:contain 0% contain var(--sw-s),contain var(--sw-e) contain 100%,contain var(--sw-s) contain var(--sw-e)}
+${W} .sw-scene[data-sw-asleep]{content-visibility:auto}
 ${W} .sw-foot{pointer-events:none;animation:sw-foot linear both;animation-timeline:--sw-world;animation-range:contain calc(100% - 160svh) contain calc(100% - 115svh)}
 ${W} .sw-shot{position:absolute;inset:0;display:block;transform-origin:calc(50% + (var(--sw-t-ox,50) - 50) * ${DIR_X} * 1%) calc(var(--sw-t-oy,50) * 1%)}
 ${W} .sw-shot[data-sw-t]{animation:sw-dissolve-in linear both;animation-timeline:--sw-world;animation-range:contain var(--sw-t-a) contain var(--sw-t-b)}
