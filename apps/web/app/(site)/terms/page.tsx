@@ -38,7 +38,11 @@ export default function TermsPage() {
           Do not use Everlune for anything unlawful, hateful or misleading, or to pretend to be
           someone else. We may take down an invitation that does.
         </li>
-        <li>We ask for your permission before showing your invitation in our own marketing.</li>
+        <li>
+          We show your invitation in our own ads and social media only if you allow it in the
+          editor. It is off unless you turn it on. Turn it off any time and we stop using your
+          invitation.
+        </li>
       </ul>
 
       <h2>The AI portrait</h2>

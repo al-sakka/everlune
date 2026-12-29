@@ -37,6 +37,16 @@ const complete = (): Draft => {
   return draft;
 };
 
+describe('permission to show the invitation in ads', () => {
+  it('is off for new drafts and for drafts saved before it existed', () => {
+    const { promotion, ...earlier } = complete();
+    expect(promotion).toBe(false);
+    expect(readDraft(earlier).promotion).toBe(false);
+    expect(readDraft({ ...earlier, promotion: 'yes' }).promotion).toBe(false);
+    expect(readDraft({ ...earlier, promotion: true }).promotion).toBe(true);
+  });
+});
+
 describe('draft → invitation', () => {
   it('produces a valid Floral invitation from the essentials alone', () => {
     const { invitation } = toInvitation(complete(), 'layla-and-omar');
