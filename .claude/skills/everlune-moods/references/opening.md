@@ -6,17 +6,15 @@ Reference files: `floral/opening.tsx` (island), `floral/opening-island.tsx` (loa
 
 ## Shared modules
 
-`opening-script.ts` and `opening-navigation.ts` contain no Floral design. `opening-navigation.ts` holds **module state**: the showcase light/dark switch (`apps/web/components/showcase/TemplateSwitcher.tsx`, through the package export `@everlune/invitation-templates/opening-navigation`) sets a flag that the _next_ page's opening island reads. Two copies means two flags, and the switch would then re-open the new template's opening and jump to the top.
+Everything about the opening that isn't design lives once in `packages/invitation-templates/src/shared/opening/`. Import it; never copy it into a template.
 
-So, before the first non-Floral template, do this once:
-
-1. `git mv` both files to `packages/invitation-templates/src/shared/opening/`.
-2. Update Floral's imports (`opening.tsx`, `template.tsx`) to `../../shared/opening/…`.
-3. Point the `"./opening-navigation"` export in `packages/invitation-templates/package.json` to the new path.
-4. Make the doc comments template-neutral ("the opening" rather than "Floral's envelope"). Change no code.
-5. Run `pnpm --filter @everlune/invitation-templates typecheck` and `test`, and check the Floral e2e `opening.spec.ts`. Floral output must be unchanged.
-
-The scaffold script refuses to run until `src/shared/opening/` exists.
+| Module                  | What it does                                                                                                                                                                                                          |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `opening-gate.tsx`      | `OpeningGate`: renders the pre-paint script                                                                                                                                                                           |
+| `opening-script.ts`     | The script itself, the storage key and `sealsOnArrival`. It also marks weak devices with `data-sw-lite` before the first paint                                                                                        |
+| `opening-navigation.ts` | The flag that keeps the next opening closed on the showcase's light/dark switch. It is **module state**: two copies would mean two flags, and the switch would re-open the new template's opening and jump to the top |
+| `lazy-opening.tsx`      | `lazyOpening('<id>', load)`: the opening as a script of its own. The id must be the template's own, because the script is fetched early on that template's pages only                                                 |
+| `scrolled-away.ts`      | Whether the guest has scrolled, for the scroll cue, read without forcing an extra style pass                                                                                                                          |
 
 Keep the storage key `everlune:opened:${invitationId}` (`openingStorageKey`). It records that a guest opened _this invitation_, whatever its template.
 

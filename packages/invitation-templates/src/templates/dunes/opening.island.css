@@ -302,19 +302,6 @@
   }
 }
 
-@keyframes arrive {
-  from {
-    opacity: 0;
-    transform: scale(0.92);
-  }
-}
-
-@keyframes pulse {
-  50% {
-    opacity: 0.3;
-  }
-}
-
 @keyframes cover {
   from {
     opacity: 1;

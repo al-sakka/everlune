@@ -156,7 +156,7 @@ const PAINTING_MS = 90 * 1000;
  * Adds the portrait to the published invitation, if it still waits for one of the same photos, and
  * to the draft, if those are still the photos in it. Whether the live invitation now has it.
  */
-export const joinPortrait = async (
+const joinPortrait = async (
   db: SqlDatabase,
   id: string,
   portrait: DraftPortrait,

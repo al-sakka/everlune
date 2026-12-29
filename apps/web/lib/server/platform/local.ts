@@ -126,7 +126,7 @@ class LocalBucket implements ObjectBucket {
 }
 
 /** Applies pending `NNNN_name.sql` migrations in order. */
-export const applyMigrations = (database: DatabaseSync, directory: string): void => {
+const applyMigrations = (database: DatabaseSync, directory: string): void => {
   database.exec(
     'CREATE TABLE IF NOT EXISTS d1_migrations (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT UNIQUE, applied_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)',
   );

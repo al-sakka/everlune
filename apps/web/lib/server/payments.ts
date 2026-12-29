@@ -28,7 +28,7 @@ export const discountedAmount = (percent: number): number =>
 /** A Paymob client secret lasts an hour; reuse it only while it has time to spare. */
 const REUSE_MS = 45 * 60 * 1000;
 
-export type OrderStatus = 'pending' | 'paid' | 'refunded';
+type OrderStatus = 'pending' | 'paid' | 'refunded';
 
 export interface Order {
   readonly id: string;

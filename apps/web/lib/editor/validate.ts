@@ -39,7 +39,7 @@ const requiredMessage = (field: string): string => {
 };
 
 /** Rewrites an engine schema message for the field it belongs to. */
-export const friendlyMessage = (field: string, message: string): string => {
+const friendlyMessage = (field: string, message: string): string => {
   if (message === 'Must not be empty') return requiredMessage(field);
   const max = /^Must be at most (\d+) characters$/.exec(message);
   if (max) return `Keep it under ${max[1]} characters`;

@@ -621,18 +621,10 @@
   .scene [data-sw-decor]:not([data-sw-layer^='corner'], [data-sw-layer^='ground']) {
     display: none;
   }
-  .scene .ground.ground {
-    inset-block: auto 0;
-    translate: none;
-  }
 }
 
 @supports not (animation-timeline: view()) {
   .scene [data-sw-decor]:not([data-sw-layer^='corner'], [data-sw-layer^='ground']) {
     display: none;
-  }
-  .scene .ground.ground {
-    inset-block: auto 0;
-    translate: none;
   }
 }

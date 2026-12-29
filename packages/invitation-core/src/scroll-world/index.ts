@@ -1,5 +1,5 @@
 export * from './schema';
-export { EASINGS, EASING_NAMES, easingCss, ease, cubicBezier, type EasingName } from './easing';
+export { EASINGS, easingCss, ease, cubicBezier, type EasingName } from './easing';
 export * from './timeline';
 export * from './camera';
 export * from './compile';

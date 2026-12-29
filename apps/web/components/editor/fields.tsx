@@ -23,7 +23,7 @@ interface FieldShellProps {
   }) => ReactNode;
 }
 
-export function FieldShell({ field, label, hint, optional, count, children }: FieldShellProps) {
+function FieldShell({ field, label, hint, optional, count, children }: FieldShellProps) {
   const { visibleError } = useEditor();
   const id = fieldId(field);
   const error = visibleError(field);

@@ -29,7 +29,7 @@ const SCRIPT_TYPOGRAPHY = {
 } as const;
 
 /** Type-scale steps exposed as `--el-step-<n>`. */
-export const TYPE_SCALE_STEPS = [-1, 0, 1, 2, 3, 4, 5, 6] as const;
+const TYPE_SCALE_STEPS = [-1, 0, 1, 2, 3, 4, 5, 6] as const;
 
 const round = (value: number, digits = 4): string => String(Number(value.toFixed(digits)));
 

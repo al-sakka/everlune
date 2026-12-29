@@ -64,7 +64,6 @@ const classes = {
   "scheduleTitle": "qfOY2a_scheduleTitle",
   "signature": "qfOY2a_signature",
   "sky": "qfOY2a_sky",
-  "soft": "qfOY2a_soft",
   "stemLine": "qfOY2a_stemLine",
   "tagline": "qfOY2a_tagline",
   "window": "qfOY2a_window",

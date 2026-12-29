@@ -11,7 +11,7 @@ import { type Look, TEMPLATE_IDS } from '../showcase-templates';
  * are stored by media key only; their URL and true dimensions come from the server.
  */
 
-export const DRAFT_VERSION = 1;
+const DRAFT_VERSION = 1;
 
 /** Generous caps: the engine schema enforces the real limits with friendly messages. */
 const str = (max = 2000) => z.string().max(max).catch('');
@@ -52,10 +52,10 @@ const listItemId = z.string().max(40);
  * Guests reply in the invitation (`form`) or not at all. Earlier drafts could send replies to
  * WhatsApp, a phone, an email or a website: those read as `form` now.
  */
-export const RSVP_METHODS = ['form', 'none'] as const;
+const RSVP_METHODS = ['form', 'none'] as const;
 
 /** How many people one reply may bring by default (the guest included). */
-export const DEFAULT_MAX_GUESTS = 4;
+const DEFAULT_MAX_GUESTS = 4;
 
 const isGiftInterest = (value: string): value is GiftInterest =>
   (GIFT_INTERESTS as readonly string[]).includes(value);
@@ -248,7 +248,7 @@ export const withoutPhotos = (draft: Draft, keys: readonly string[]): Draft => {
 };
 
 /** Common dialling codes for the venues we serve first, by venue time zone. */
-export const DIAL_CODES = [
+const DIAL_CODES = [
   { code: '+20', country: 'Egypt', zones: ['Africa/Cairo'] },
   { code: '+971', country: 'UAE', zones: ['Asia/Dubai'] },
   { code: '+966', country: 'Saudi Arabia', zones: ['Asia/Riyadh'] },

@@ -24,7 +24,7 @@ Anything outside this list stays identical to Floral. If the user asks for somet
 
 ## Hard rules
 
-- **Never change Floral's design.** Moving shared code out of Floral is allowed (opening contract, step 1) only if Floral renders byte-for-byte the same and its tests still pass unchanged.
+- **Never change Floral's design.** Moving shared code out of Floral is allowed only if Floral renders byte-for-byte the same and its tests still pass unchanged.
 - **Never change the engine** (`invitation-core`, `invitation-react`) to suit one template. If the engine truly lacks something, stop and ask.
 - Read `docs/TEMPLATE_DEVELOPMENT.md` and `docs/SCROLL_WORLD.md` before you start. They are the engine's contract; this skill adds the Floral-parity rules on top.
 - Read `apps/web/AGENTS.md` before writing Next code in `apps/web`.
@@ -41,9 +41,9 @@ Do the steps in order and tick off [references/checklist.md](references/checklis
 
 Get from the user, or propose, the following: id (kebab-case, e.g. `celestial`), English and Arabic names, the opening idea, a palette for light and dark, fonts, the ornament vocabulary and the motion personality. Write it as a few lines in the manifest's doc comment. Don't start without an opening idea and a palette.
 
-### 1. Share the opening contract (first new template only)
+### 1. Know the shared opening contract
 
-Floral's pre-paint script and navigation flag are template-agnostic and **must be one module for every template**. `TemplateSwitcher` sets one flag that every opening island reads. If `src/shared/opening/` doesn't exist yet, move them there first. Follow [references/opening.md § Shared modules](references/opening.md#shared-modules).
+The pre-paint script, the navigation flag and the lazy loading of openings are **one module for every template**, in `src/shared/opening/`. The scaffold already imports them. Read [references/opening.md § Shared modules](references/opening.md#shared-modules) and never copy them into a template.
 
 ### 2. Scaffold from Floral
 
@@ -51,7 +51,7 @@ Floral's pre-paint script and navigation flag are template-agnostic and **must b
 node .claude/skills/everlune-moods/scripts/scaffold-template.mjs <id> "<English Name>"
 ```
 
-This copies Floral into `src/templates/<id>/`, renames the identifiers (`floralWorld` → `<camel>World`, the ornament symbol ids, asset paths, the CSS module), leaves out generated files, points the opening imports at `src/shared/opening/`, copies the public assets as placeholders and builds the styles. The result is a **working clone**: register it (step 3) and every test runs against it right away. Then redesign it piece by piece without breaking it.
+This copies Floral into `src/templates/<id>/`, renames the identifiers (`floralWorld` → `<camel>World`, the ornament symbol ids, the `lazyOpening` id, asset paths, the CSS module), leaves out generated files, points the opening imports at `src/shared/opening/`, copies the public assets as placeholders and builds the styles. The result is a **working clone**: register it (step 3) and every test runs against it right away. Then redesign it piece by piece without breaking it.
 
 The script prints a TODO list. Every item on it must be gone before you finish (`grep -rn "TODO(everlune-moods)" packages apps`).
 
@@ -73,7 +73,7 @@ Replace the envelope in `opening.tsx`, `opening.island.css` and (optionally) `op
 
 ### 7. Site wiring
 
-Offer it on the site: showcase styles, the editor's template and mood choice, the homepage cards, the create and checkout copy, the preview assets, fonts and e2e lists. Follow [references/site-wiring.md](references/site-wiring.md). Existing customer drafts and invitations must keep working, so new draft fields need a `.catch()` default of `'floral'`.
+Offer it on the site: showcase styles, the editor's template and mood choice, the homepage cards, the create and checkout copy, the preview assets, fonts and e2e lists. Follow [references/site-wiring.md](references/site-wiring.md). Existing customer drafts and invitations must keep working, so any new draft field needs a `.catch()` default.
 
 ### 8. Verify
 
@@ -84,7 +84,7 @@ Run everything in [references/verification.md](references/verification.md): styl
 1. Add `presets.<name>` to that template's manifest, with a `name` in `en` and `ar` and `tokens.colors` (contrast-checked: text and textMuted 4.5:1 against background and surface, accent 3:1, onPrimary on primary 4.5:1).
 2. Everything must derive from tokens. If a colour is hard-coded in the template's CSS, replace it with a token or `color-mix()` of tokens; check that the template's default rendering is unchanged.
 3. Site: add a showcase style `{ id: '<template>-<preset>', template, preset, … }`, and let the editor's mood field offer it. See [references/site-wiring.md](references/site-wiring.md#moods). The `icon` union (`'sun' | 'moon'`) may need a new member.
-4. Verify as in step 8 (visual baselines only for the new style).
+4. Verify as in step 8.
 
 ## When you're done
 

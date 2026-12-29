@@ -17,16 +17,16 @@ scroll position ─▶ progress (0…1) ─▶ active scene(s) ─▶ camera per
 
 ## Where the code lives
 
-| Package                | Path                                        | Role                                                                                  |
-| ---------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `invitation-core`      | `src/scroll-world/schema.ts`                | Zod schema for definitions (`defineScrollWorld`), types                               |
-|                        | `src/scroll-world/timeline.ts`              | Pure timeline: scene layout, overlaps, beats, progress ↔ scroll, rest points          |
-|                        | `src/scroll-world/camera.ts`                | Pure motion model: camera interpolation, plane depth, presets, layer states           |
-|                        | `src/scroll-world/easing.ts`                | Named cubic-bézier curves shared by CSS and the JS model                              |
-|                        | `src/scroll-world/compile.ts`               | Definition + timeline → CSS custom properties (numbers only)                          |
-|                        | `src/scroll-world/css.ts`                   | The engine stylesheet (`SCROLL_WORLD_CSS`): cinematic and static modes                |
-| `invitation-react`     | `src/world/*`                               | `ScrollWorld`, `Scene`, `Plane`, `Layer`, `Photo`, `planWorld`, keyboard-focus island |
-| `invitation-templates` | `src/templates/<id>/world.ts`, `scenes.tsx` | Each template's world and scene components                                            |
+| Package                | Path                                        | Role                                                                                                                            |
+| ---------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `invitation-core`      | `src/scroll-world/schema.ts`                | Zod schema for definitions (`defineScrollWorld`), types                                                                         |
+|                        | `src/scroll-world/timeline.ts`              | Pure timeline: scene layout, overlaps, beats, progress ↔ scroll, rest points                                                    |
+|                        | `src/scroll-world/camera.ts`                | Pure motion model: camera interpolation, plane depth, presets, layer states                                                     |
+|                        | `src/scroll-world/easing.ts`                | Named cubic-bézier curves shared by CSS and the JS model                                                                        |
+|                        | `src/scroll-world/compile.ts`               | Definition + timeline → CSS custom properties (numbers only)                                                                    |
+|                        | `src/scroll-world/css.ts`                   | The engine stylesheet (`SCROLL_WORLD_CSS`): cinematic and static modes                                                          |
+| `invitation-react`     | `src/world/*`                               | `ScrollWorld`, `Scene`, `Plane`, `Layer`, `Photo`, `planWorld`, and the client islands: `WorldSnap`, `WorldSleep`, `WorldFocus` |
+| `invitation-templates` | `src/templates/<id>/world.ts`, `scenes.tsx` | Each template's world and scene components                                                                                      |
 
 Core stays framework-free: everything up to `compile.ts` is plain TypeScript and can be sampled
 in tests, previews or a future non-React renderer. React only maps compiled variables onto
@@ -168,6 +168,11 @@ focus scrolling behaves as on a normal page.
 boxes, cameras, motions and drifts apply. This is a container query, not a device check, so a
 narrow desktop window gets the phone composition too.
 
+**Paced scrolling.** `WorldSnap` turns a swipe, a wheel gesture or a key into a glide to the next
+stop: a scene's or a content layer's rest point. Dialogs and anything marked `data-sw-free` keep
+native scrolling. On weak devices `timed-glide.ts`, a chunk only they download, plays the glide as
+timed animations.
+
 **Keyboard focus.** A tiny client island (`WorldFocus`) listens for `focusin`. It scrolls to the
 focused element's layer rest point (`data-sw-at`, per composition), so a focused link is never
 mid-fade. It is inactive in the static presentation.
@@ -189,8 +194,9 @@ The mode is chosen in CSS, so there is no flash and no hydration step:
   composition at rest: every layer, every beat, no animation. It is used for reduced motion,
   older browsers, no-JS-and-no-support, short viewports and print.
 
-Without JavaScript the cinematic presentation still runs (it is pure CSS). Only the countdown
-values and the focus helper need hydration.
+Without JavaScript the cinematic presentation still runs (it is pure CSS). Only the islands
+need hydration: countdown values, paced scrolling, sleeping scenes, keyboard focus, the reply and
+gift sheets, and the opening.
 
 ## Responsive composition and photos
 

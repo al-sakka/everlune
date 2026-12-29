@@ -27,7 +27,7 @@ import { GIFT_LABELS } from '../gifts';
  */
 
 export const GIFT_MODEL = '@cf/google/gemma-4-26b-a4b-it';
-export const IDEAS_PER_LIST = 5;
+const IDEAS_PER_LIST = 5;
 /** Fewer usable ideas than this is a failed answer. */
 const FEWEST_IDEAS = 3;
 const TIMEOUT_MS = 25_000;

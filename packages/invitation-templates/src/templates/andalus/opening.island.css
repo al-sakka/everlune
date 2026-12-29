@@ -486,7 +486,6 @@
  */
 .leaf {
   --wood: color-mix(in oklab, var(--el-color-primary) 62%, #14100a);
-  --hinge: 9%;
   inset-inline: 9% 50%;
   background: linear-gradient(
     90deg,

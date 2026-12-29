@@ -29,7 +29,7 @@ const DAY = 24 * 60 * 60 * 1000;
 /** Rounds of writing per invitation per day, for couples who keep changing their wishes. */
 export const WRITES_PER_INVITATION = 12;
 /** Across the site: nine lists cost about 110 neurons of the 10,000 a day that are free. */
-export const WRITES_PER_DAY = 30;
+const WRITES_PER_DAY = 30;
 
 /** Raise this when the prompt changes enough to rewrite every list. */
 const VERSION = 1;

@@ -15,7 +15,7 @@ import { fieldId, getIn, useEditor } from './state';
 import styles from './Editor.module.css';
 
 /** Upload state shared by single photos and the gallery. */
-export function usePhotoUpload(maxSide: number, isPrivate = false) {
+function usePhotoUpload(maxSide: number, isPrivate = false) {
   const { id } = useEditor();
   const [progress, setProgress] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);

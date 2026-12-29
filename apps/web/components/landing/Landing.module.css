@@ -13,7 +13,6 @@
   --accent-hover: var(--site-accent-hover);
   --accent-link: var(--site-accent);
   --gold: var(--site-champagne);
-  --brand: var(--site-champagne);
   --hairline: var(--site-hairline);
   --gold-line: color-mix(in srgb, var(--site-champagne) 45%, transparent);
   --sans: var(--site-sans);

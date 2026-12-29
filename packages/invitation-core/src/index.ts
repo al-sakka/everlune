@@ -16,15 +16,11 @@ export * from './errors';
 
 // Sections
 export * from './sections/definitions';
-export {
-  TEMPLATE_REQUIREMENTS,
-  type TemplateRequirement,
-  unmetRequirements,
-} from './sections/requirements';
+export { type TemplateRequirement, unmetRequirements } from './sections/requirements';
 export { resolveSections } from './sections/resolve';
 
 // Validation
-export { validateInvitation, formatIssues } from './validation/validate-invitation';
+export { validateInvitation } from './validation/validate-invitation';
 
 // Themes
 export { BASE_THEME } from './themes/defaults';
@@ -39,7 +35,6 @@ export {
 export {
   themeToCssVariables,
   serializeCssVariables,
-  TYPE_SCALE_STEPS,
   type CssVariables,
   type CssVariableName,
 } from './themes/css';
@@ -63,11 +58,9 @@ export { resolveLocale, type ResolvedLocale } from './localization/resolve';
 // Registry
 export * from './registry/registry';
 export { validateManifest } from './registry/validate-manifest';
-export { compareVersions, satisfiesSpec } from './registry/semver';
 
 // Rendering
 export * from './rendering/pipeline';
-export { buildRenderContext } from './rendering/build-context';
 export { passthroughImageResolver, resolveImage, type ImageResolver } from './rendering/images';
 export { buildCalendarFile, type CalendarOptions } from './rendering/calendar';
 export { mapSearchUrl, rsvpHref } from './rendering/links';

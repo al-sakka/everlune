@@ -8,7 +8,8 @@ This document describes the system as implemented in this repository.
 1. **Templates are data + presentation, never engine changes.** Adding a template touches its
    own folder and one registry line.
 2. **Guests get static HTML.** The invitation is fully readable before (and without) JavaScript;
-   the only hydrated component is the countdown.
+   JavaScript only adds small islands (countdown, reply form, paced
+   scrolling, the opening).
 3. **Nothing from storage is trusted.** Every invitation is validated on every render.
 4. **Arabic and English are first-class.** Direction, digits, typography and layout mirroring are
    engine concerns, not template afterthoughts.
@@ -22,7 +23,7 @@ apps/web                     Next.js site: routes, fonts, image optimisation, ed
   ├── @everlune/invitation-templates   The seven templates + registry (React + precompiled CSS Modules)
   │     │
   │     └── @everlune/invitation-react   React adapter: template contract, renderer, primitives,
-  │           │                          the Countdown island
+  │           │                          client islands
   │           │
   │           └── @everlune/invitation-core   Framework-independent domain: schemas, validation,
   │                                           theming, localisation, registry, pipeline
@@ -30,13 +31,13 @@ apps/web                     Next.js site: routes, fonts, image optimisation, ed
   └── @everlune/fixtures       Sample invitations (preview, tests, benchmarks)
 ```
 
-| Package                          | Responsibility                                                                                                                                                            | May depend on       |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
-| `@everlune/invitation-core`      | Zod schemas and domain types, validation, theme engine (merge, contrast checks, CSS variables), en/ar localisation, template manifest contract, registry, render pipeline | `zod` only          |
-| `@everlune/invitation-react`     | React half of the template contract (`ReactTemplate`), `InvitationView` renderer, primitives (`InvitationImage`, `Message`, `Paragraphs`), `Countdown` client island      | core, React (peer)  |
-| `@everlune/invitation-templates` | Template manifests + implementations, the registry instance, shared template helpers, conformance tests                                                                   | core, react adapter |
-| `@everlune/fixtures`             | Sample invitation documents, including a deliberately broken one                                                                                                          | core (types)        |
-| `apps/web`                       | Next.js App Router integration: invitation routes, calendar export, preview tool, fonts, image optimiser, security headers                                                | everything          |
+| Package                          | Responsibility                                                                                                                                                                                | May depend on       |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| `@everlune/invitation-core`      | Zod schemas and domain types, validation, theme engine (merge, contrast checks, CSS variables), en/ar localisation, template manifest contract, registry, render pipeline                     | `zod` only          |
+| `@everlune/invitation-react`     | React half of the template contract (`ReactTemplate`), `InvitationView` renderer, primitives (`InvitationImage`, `Message`, `Paragraphs`), client islands (countdown, RSVP, gifts, scrolling) | core, React (peer)  |
+| `@everlune/invitation-templates` | Template manifests + implementations, the registry instance, shared template helpers, conformance tests                                                                                       | core, react adapter |
+| `@everlune/fixtures`             | Sample invitation documents, including a deliberately broken one                                                                                                                              | core (types)        |
+| `apps/web`                       | Next.js App Router integration: invitation routes, calendar export, preview tool, fonts, image optimiser, security headers                                                                    | everything          |
 
 These boundaries are **enforced** by `no-restricted-imports` rules in
 [`eslint.config.mjs`](../eslint.config.mjs): the core cannot import React, Next.js or other
@@ -116,7 +117,7 @@ A template has two halves:
   customisable theme paths, and template messages.
 - **Implementation** (adapter-specific; for React a `ReactTemplate`): a `Frame` component plus
   either a **world** (a validated scroll-world definition and scene components that cover every
-  declared section; the shipped Floral template) or one component per declared section (the
+  declared section; every shipped template) or one component per declared section (the
   simpler legacy form, still supported). Loaded lazily.
 
 Manifests are validated at registration with both structural (Zod) and semantic rules: section
@@ -132,8 +133,9 @@ See [TEMPLATE_DEVELOPMENT.md](./TEMPLATE_DEVELOPMENT.md).
 Templates render as cinematic, scroll-driven worlds. The engine lives in
 `invitation-core/src/scroll-world` (schema, timeline, camera model, compiler, stylesheet; no
 framework) and `invitation-react/src/world` (renderer components). Definitions compile to CSS
-custom properties that drive CSS scroll-driven animations, so motion runs on the compositor with
-native scroll and no per-frame JavaScript. Reduced motion, unsupported browsers and short
+custom properties that drive CSS scroll-driven animations, so no JavaScript animates the scenes.
+Small islands pace the scrolling, put distant scenes to sleep and lighten the rendering on weak
+devices. Reduced motion, unsupported browsers and short
 viewports get a static, full-height presentation of the same markup. See
 [SCROLL_WORLD.md](./SCROLL_WORLD.md).
 
@@ -242,7 +244,7 @@ presets that fail are rejected at registration.
   slugs render on demand. Layout, metadata, viewport and page share one pipeline run per request
   via React `cache()`.
 - Templates are synchronous React Server Components. Their only JavaScript is a few small client
-  islands: `Countdown`, the scroll-world snapping and focus helpers, the RSVP sheet (`RsvpForm`,
+  islands: `Countdown`, the scroll-world helpers (`WorldSnap`, `WorldSleep`, `WorldFocus`), the RSVP sheet (`RsvpForm`,
   whose labels load on first use) and the template's opening (Floral's envelope, Deco's doors…
   and music, with its CSS injected by the island rather than the page stylesheet). Each opening is
   a script of its own (`shared/opening/lazy-opening.tsx`): Next bundles the islands of every
@@ -251,7 +253,7 @@ presets that fail are rejected at registration.
   mismatch and nothing shifts. Ticks align to minute boundaries (seconds only when enabled) and
   pause while the tab is hidden.
 - Scroll reveals use CSS scroll-driven animations (`animation-timeline: view()`). They need no
-  JS, run on the compositor and degrade gracefully (unsupported browsers just show the content).
+  JS and degrade gracefully (unsupported browsers just show the content).
   The engine root disables all motion for `prefers-reduced-motion` and for the customer's
   `motion: 'none'`.
 - Motion animates `transform` only, never opacity. Measurement showed why. Hero entrances that
@@ -277,7 +279,7 @@ presets that fail are rejected at registration.
   optimiser (AVIF/WebP), lazy loading except the hero (`fetchpriority="high"`, which React 19
   also hoists as a `<link rel="preload">`).
 - Fonts are self-hosted via `next/font` (no runtime third-party requests), with metric-adjusted
-  fallbacks, `unicode-range` subsets and no preloading (each invitation uses 2–4 of 8 fonts).
+  fallbacks, `unicode-range` subsets and no preloading (each invitation uses 2–4 of the 15 fonts in the catalog).
 
 ## The site: accounts, editor, payments and guests
 

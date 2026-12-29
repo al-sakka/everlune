@@ -24,7 +24,6 @@ const classes = {
   "fill": "J5aFGa_fill",
   "garland": "J5aFGa_garland",
   "glow": "J5aFGa_glow",
-  "ground": "J5aFGa_ground",
   "group": "J5aFGa_group",
   "heading": "J5aFGa_heading",
   "hero": "J5aFGa_hero",

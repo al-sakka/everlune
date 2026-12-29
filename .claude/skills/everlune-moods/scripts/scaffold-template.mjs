@@ -76,6 +76,7 @@ const transform = (text) =>
     .replace(/\/templates\/floral\//g, `/templates/${id}/`)
     .replace(/\bfloral\.(styles|module\.css)\b/g, `${id}.$1`)
     .replace(/\bid: 'floral'/g, `id: '${id}'`)
+    .replace(/\blazyOpening\('floral'/g, `lazyOpening('${id}'`)
     .replace(/\bFloral\b/g, name)
     .replace(
       /name: \{ en: ('[^']*'), ar: '[^']*' \}/,

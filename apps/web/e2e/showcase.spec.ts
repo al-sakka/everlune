@@ -356,7 +356,6 @@ test.describe('template examples', () => {
       window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
     });
     // No closing sales section after the invitation: its own last scene is the end.
-    await expect(page.locator('[data-showcase-ending]')).toHaveCount(0);
     await expect(page.getByRole('heading', { name: 'Want an invitation like this?' })).toHaveCount(
       0,
     );

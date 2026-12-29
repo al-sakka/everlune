@@ -28,7 +28,7 @@ export const mergeTheme = (base: ThemeTokens, ...patches: readonly ThemePatch[])
   ) as unknown as ThemeTokens;
 
 /** True when `path` is `rule` or nested under it (segment-aware prefix match). */
-export const pathMatchesRule = (path: string, rule: string): boolean =>
+const pathMatchesRule = (path: string, rule: string): boolean =>
   path === rule || path.startsWith(`${rule}.`);
 
 /**
