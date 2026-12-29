@@ -63,6 +63,8 @@ export function Scene({ scene, className, label, children }: SceneProps) {
       className="sw-scene"
       data-sw-scene={instance.id}
       data-sw-rest={round(rest)}
+      // Far below the first screen: skipped until the guest comes near (WorldSleep).
+      data-sw-asleep={instance.start > 1.25 ? '' : undefined}
       aria-label={label}
       style={style(sceneVars(instance, timeline))}
     >

@@ -33,13 +33,15 @@ export const audioSupported = (): boolean =>
 /** A small, soft room: decaying stereo noise as the impulse response. */
 const reverb = (ctx: Ctx): ConvolverNode => {
   if (room) return room;
-  const seconds = 3.2;
+  // Weak devices get a shorter, mono room: far cheaper to build (on the tap) and to play through.
+  const lite = document.documentElement.dataset['swLite'] !== undefined;
+  const seconds = lite ? 1.2 : 3.2;
   const length = Math.floor(ctx.sampleRate * seconds);
-  const impulse = ctx.createBuffer(2, length, ctx.sampleRate);
-  for (let channel = 0; channel < 2; channel++) {
+  const impulse = ctx.createBuffer(lite ? 1 : 2, length, ctx.sampleRate);
+  for (let channel = 0; channel < impulse.numberOfChannels; channel++) {
     const data = impulse.getChannelData(channel);
     for (let i = 0; i < length; i++) {
-      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, 3);
+      data[i] = (Math.random() * 2 - 1) * (1 - i / length) ** 3;
     }
   }
   room = ctx.createConvolver();

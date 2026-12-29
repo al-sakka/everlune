@@ -50,3 +50,34 @@
     scroll-behavior: auto !important;
   }
 }
+
+/*
+ * Weak devices: `data-sw-lite` on <html>, set before the first paint for little memory or few
+ * cores (openingScript in invitation-templates) and by WorldSnap once a glide drops frames. The
+ * same scenes, camera and choreography, without what costs these devices the most: ambient
+ * motion on decoration, the opening titles' focus pull, filters, and the moving parts of
+ * the template's lens (`data-sw-lens`: its `i` and `::after`; the curtain, `b`, stays).
+ */
+:global(:root[data-sw-lite])
+  .root
+  :is(:global([data-sw-decor]), :global([data-sw-scene^='opening']) :global(.sw-layer)) {
+  animation: none !important;
+}
+
+:global(:root[data-sw-lite])
+  .root
+  :is(:global(.sw-set), :global(.sw-layer), :global(.sw-layer) *, :global([data-opening]) *) {
+  filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+:global(:root[data-sw-lite]) .root :global([data-opening]) *::before,
+:global(:root[data-sw-lite]) .root :global([data-opening]) *::after {
+  filter: none !important;
+}
+
+:global(:root[data-sw-lite]) .root :global([data-sw-lens]) i,
+:global(:root[data-sw-lite]) .root :global([data-sw-lens]) > div::after {
+  display: none;
+}

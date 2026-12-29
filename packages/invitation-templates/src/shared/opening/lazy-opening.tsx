@@ -20,7 +20,18 @@ const neverChanges = () => () => undefined;
  * If the script cannot be fetched the invitation simply has no opening: `openingScript` reveals
  * the page by itself after a few seconds.
  */
-export const lazyOpening = <Props extends object>(load: () => Promise<ComponentType<Props>>) => {
+export const lazyOpening = <Props extends object>(
+  template: string,
+  load: () => Promise<ComponentType<Props>>,
+) => {
+  // On this template's own page, fetched right away rather than after hydration, which takes a
+  // slow phone a while. A failure here is retried, and handled, below.
+  if (
+    typeof document !== 'undefined' &&
+    document.querySelector(`[data-template="${template}"]`) !== null
+  ) {
+    load().catch(() => undefined);
+  }
   const Loaded = lazy(async () => ({
     default: await load().catch((): ComponentType<Props> => () => null),
   }));
@@ -30,7 +41,11 @@ export const lazyOpening = <Props extends object>(load: () => Promise<ComponentT
       () => false,
       () => true,
     );
-    const [fullLoad] = useState(hydrating);
+    const [fullLoad] = useState(() => {
+      // Belongs to the page it was set on, not to the ones reached from it.
+      if (!hydrating) delete document.documentElement.dataset['unsealed'];
+      return hydrating;
+    });
     // Memoised so that this component's own update after hydrating leaves the boundary alone.
     return useMemo(() => {
       const { rootClass, ...rest } = props;

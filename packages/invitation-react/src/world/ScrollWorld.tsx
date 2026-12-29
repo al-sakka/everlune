@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { planWorld } from './select';
 import type { TemplateWorld } from './types';
 import { WorldFocus } from './WorldFocus';
-import { WorldPreload } from './WorldPreload';
+import { WorldSleep } from './WorldSleep';
 import { WorldSnap } from './WorldSnap';
 
 /** FNV-1a, so the stylesheet id changes whenever the engine CSS does. */
@@ -32,8 +32,8 @@ export interface ScrollWorldProps {
 /**
  * Renders an invitation as a scroll-world: a sticky stage on which the chosen scenes play
  * against native scroll. All motion is declarative CSS compiled from the definition; the only
- * scripts are a tiny keyboard-focus helper and the scroll stops that keep sections from being
- * skipped. Without support for scroll-driven animations, with
+ * scripts are a tiny keyboard-focus helper, the scroll stops that keep sections from being
+ * skipped, and the one that puts far-off scenes to sleep. Without support for scroll-driven animations, with
  * reduced motion, or on short viewports the same markup renders as a static sequence of
  * full-height scenes.
  */
@@ -87,7 +87,7 @@ export function ScrollWorld({ world, context, className, footer }: ScrollWorldPr
           <>
             <WorldFocus />
             <WorldSnap />
-            <WorldPreload />
+            <WorldSleep />
           </>
         ) : null}
       </div>

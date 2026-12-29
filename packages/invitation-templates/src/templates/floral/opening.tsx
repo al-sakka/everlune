@@ -12,6 +12,7 @@ import {
 } from 'react';
 import { audioSupported, music, sealSound } from './opening-audio';
 import { clearKeptClosed, nextEnvelopeKeptClosed } from '../../shared/opening/opening-navigation';
+import { scrolledAway, subscribeScroll } from '../../shared/opening/scrolled-away';
 import { sealsOnArrival } from '../../shared/opening/opening-script';
 import styles, { islandStylesheet } from './opening.island';
 
@@ -79,15 +80,6 @@ const guestFromUrl = (): string | null => {
 const neverChanges = () => () => undefined;
 const useClientValue = <T,>(read: () => T, onServer: T): T =>
   useSyncExternalStore(neverChanges, read, () => onServer);
-
-/** Whether the guest has scrolled away from the top: hides the scroll cue. */
-const subscribeScroll = (onChange: () => void) => {
-  window.addEventListener('scroll', onChange, { passive: true });
-  return () => {
-    window.removeEventListener('scroll', onChange);
-  };
-};
-const scrolledAway = () => window.scrollY > 24;
 
 const injectStylesheet = () => {
   if (document.getElementById(islandStylesheet.id)) return;

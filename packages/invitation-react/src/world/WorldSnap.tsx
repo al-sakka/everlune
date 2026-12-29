@@ -13,6 +13,29 @@ const WHEEL_PX = 40;
 /** A pause this long (ms) separates wheel gestures; shorter gaps are one gesture's momentum. */
 const WHEEL_GESTURE_GAP_MS = 140;
 
+/** A frame longer than this (ms) is a slow one: under about 33 frames a second. */
+const SLOW_FRAME_MS = 30;
+const LITE_KEY = 'everlune:lite';
+
+/**
+ * Whether this device needs the light rendering: little memory, a phone with few cores, or one
+ * that has already dropped frames in this visit. `openingScript` (invitation-templates) makes
+ * the same decision before the first paint; keep the two in step.
+ */
+const needsLite = () => {
+  try {
+    if (window.sessionStorage.getItem(LITE_KEY)) return true;
+  } catch {
+    // Blocked storage: decide from the device alone.
+  }
+  const { deviceMemory, hardwareConcurrency } = navigator as Navigator & { deviceMemory?: number };
+  return (
+    deviceMemory !== undefined &&
+    (deviceMemory <= 4 ||
+      (hardwareConcurrency <= 4 && window.matchMedia('(pointer: coarse)').matches))
+  );
+};
+
 /** How long a glide takes: brisk, yet long enough to see the motion; longer for longer moves. */
 const glideMs = (screens: number) => Math.min(1400, 650 + 300 * screens);
 /** Gentle in and out, like a camera dolly. */
@@ -41,6 +64,9 @@ const free = (target: EventTarget | null) =>
  * While the page scrolls, the world carries `data-sw-scrolling`; the engine pauses ambient,
  * time-based motion on decorative layers then, so every frame goes to the scroll.
  *
+ * Glides also measure the device: when most frames of one come late, the page switches to the
+ * light rendering (`data-sw-lite` on <html>, InvitationView.module.css) as the next one starts, for this visit.
+ *
  * Renders an empty marker; does nothing in the static presentation or behind the envelope.
  */
 export function WorldSnap() {
@@ -51,6 +77,7 @@ export function WorldSnap() {
     const stage = world?.querySelector<HTMLElement>('.sw-stage');
     if (!world || !stage) return;
     const root = document.documentElement;
+    if (needsLite()) root.dataset['swLite'] = '';
 
     const active = () =>
       root.dataset['envelope'] === undefined && getComputedStyle(stage).position === 'sticky';
@@ -91,26 +118,50 @@ export function WorldSnap() {
     };
 
     let frame = 0;
+    let task: ReturnType<typeof setTimeout> | undefined;
     let gliding = false;
     let queued: 1 | -1 | 0 = 0;
+    let struggling = false;
 
     const glide = (to: number) => {
       const from = window.scrollY;
       const distance = to - from;
       gliding = true;
+      // With the page already moving, ambient motion stopping goes unnoticed.
+      if (struggling && root.dataset['swLite'] === undefined) {
+        root.dataset['swLite'] = '';
+        try {
+          window.sessionStorage.setItem(LITE_KEY, '1');
+        } catch {
+          // Blocked storage: measured again on the next page.
+        }
+      }
+      let frames = 0;
+      let slow = 0;
+      let last = 0;
       const duration = glideMs(Math.abs(distance) / stage.clientHeight);
       const start = performance.now();
-      const step = (now: number) => {
-        const t = Math.min(1, (now - start) / duration);
+      const move = (t: number) => {
         window.scrollTo({ top: from + distance * ease(t), behavior: 'instant' });
         if (t < 1) {
           frame = requestAnimationFrame(step);
           return;
         }
         gliding = false;
+        if (frames > 3 && slow * 2 > frames) struggling = true;
         const next = queued;
         queued = 0;
         if (next !== 0) go(next);
+      };
+      const step = (now: number) => {
+        if (last > 0) {
+          frames++;
+          if (now - last > SLOW_FRAME_MS) slow++;
+        }
+        last = now;
+        // Scrolled just after this frame is drawn, not inside it: here the frame's animations have
+        // moved on already, so scrolling would restyle the page twice per frame.
+        task = setTimeout(move, 0, Math.min(1, (now - start) / duration));
       };
       frame = requestAnimationFrame(step);
     };
@@ -217,6 +268,7 @@ export function WorldSnap() {
 
     return () => {
       cancelAnimationFrame(frame);
+      clearTimeout(task);
       window.removeEventListener('touchstart', touchStart);
       window.removeEventListener('touchmove', touchMove);
       window.removeEventListener('wheel', wheel);
