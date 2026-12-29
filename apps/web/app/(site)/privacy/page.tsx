@@ -74,11 +74,11 @@ export default function PrivacyPage() {
 
       <h2>Cookies and visit counts</h2>
       <p>
-        We use cookies to keep you signed in, and to remember the design you chose, the discount
-        code in your link and which link or website brought you here. We count how many people visit
-        our main pages, without recording who they are. We have no advertising cookies. An
-        invitation also remembers on the guest’s own device that it was opened, their music choice
-        and their reply.
+        We use cookies to keep you signed in, to recognise a device you asked us to remember for
+        signing in (for 90 days), and to remember the design you chose, the discount code in your
+        link and which link or website brought you here. We count how many people visit our main
+        pages, without recording who they are. We have no advertising cookies. An invitation also
+        remembers on the guest’s own device that it was opened, their music choice and their reply.
       </p>
       <p>
         To stop abuse, we briefly keep technical information such as an internet address, and clear

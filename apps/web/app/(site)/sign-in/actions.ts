@@ -4,35 +4,39 @@ import { cookies } from 'next/headers';
 import { CODE_LENGTH, codeDigits } from '@/lib/code-digits';
 import { signInWithEmail } from '@/lib/server/auth';
 import { emailFromEnv, sendEmail } from '@/lib/server/email';
-import {
-  awaitedEmail,
-  checkCode,
-  CODE_TTL_MS,
-  readEmail,
-  sendCode,
-} from '@/lib/server/email-codes';
+import { awaitedCode, checkCode, CODE_TTL_MS, readEmail, sendCode } from '@/lib/server/email-codes';
 import { getPlatform } from '@/lib/server/platform';
+import { userForDevice } from '@/lib/server/remembered-devices';
 import {
   clientAddress,
   CODE_COOKIE,
   cookieOptions,
+  deviceToken,
+  rememberThisDevice,
   safeNext,
   startSession,
 } from '@/lib/server/request';
 
 /** Where signing in by email is: asking for the address, or for the code sent to it. */
 export type EmailSignInState =
-  | { readonly step: 'email'; readonly email?: string; readonly error?: string }
+  | {
+      readonly step: 'email';
+      readonly email?: string;
+      readonly remember?: boolean;
+      readonly error?: string;
+    }
   | {
       readonly step: 'code';
       readonly email: string;
+      /** They asked for this browser to be remembered. */
+      readonly remember?: boolean;
       readonly error?: string;
       /** The error is not about the digits they typed: those stay in the squares. */
       readonly keep?: boolean;
       /** When this page sent a code, and whether it was another one. */
       readonly sentAt?: number;
       readonly again?: boolean;
-      /** The code was right: they are signed in, and this is where they were going. */
+      /** The code was right, or this browser needs none: they are signed in, and this is where they were going. */
       readonly goTo?: string;
     };
 
@@ -48,7 +52,8 @@ const MESSAGES = {
 
 /**
  * One form with three answers (`intent`): `send` a code (again), `verify` it, or `restart` with
- * another way in. The address awaiting a code is remembered by cookie.
+ * another way in. The address awaiting a code is remembered by cookie. A browser remembered for the
+ * address is signed in straight away instead.
  */
 export async function emailSignInAction(
   next: string,
@@ -79,24 +84,42 @@ async function answer(
 
   if (intent === 'restart') {
     jar.delete(CODE_COOKIE);
-    return { step: 'email', ...(state.email ? { email: state.email } : {}) };
+    return {
+      step: 'email',
+      remember: state.remember ?? false,
+      ...(state.email ? { email: state.email } : {}),
+    };
   }
 
   if (intent === 'send') {
     const again = state.step === 'code';
     const typed = again ? state.email : form.get('email');
+    const remember = again ? (state.remember ?? false) : form.get('remember') === 'on';
     const email = readEmail(typed);
     const stay = (error: string): EmailSignInState =>
       again
         ? { ...state, error, keep: true }
-        : { step: 'email', error, ...(typeof typed === 'string' ? { email: typed } : {}) };
+        : {
+            step: 'email',
+            error,
+            remember,
+            ...(typeof typed === 'string' ? { email: typed } : {}),
+          };
     if (!email) return stay(MESSAGES.email);
+    const device = again ? undefined : await deviceToken();
+    const known = device ? await userForDevice(db, { token: device, email, now }) : null;
+    if (known) {
+      jar.delete(CODE_COOKIE);
+      await startSession(db, known.id, now);
+      return { step: 'code', email, goTo: safeNext(next) };
+    }
     const config = emailFromEnv();
     if (!config) return stay(MESSAGES.failed);
     const sent = await sendCode(db, {
       email,
       address: await clientAddress(),
       previous: token,
+      remember,
       now,
       send: (message) => sendEmail(config, message),
     });
@@ -106,17 +129,19 @@ async function answer(
     }
     if (sent.status !== 'sent') return stay(MESSAGES[sent.status]);
     jar.set(CODE_COOKIE, sent.token, await cookieOptions(CODE_TTL_MS / 1000));
-    return { step: 'code', email, sentAt: now, again };
+    return { step: 'code', email, remember, sentAt: now, again };
   }
 
-  const waiting = token ? await awaitedEmail(db, token, now) : undefined;
-  const email = waiting ?? state.email;
+  const waiting = token ? await awaitedCode(db, token, now) : undefined;
+  const email = waiting?.email ?? state.email;
+  const remember = waiting?.remember ?? state.remember ?? false;
   if (!email) return { step: 'email' };
-  if (!token || !waiting) return { step: 'code', email, error: MESSAGES.over };
+  if (!token || !waiting) return { step: 'code', email, remember, error: MESSAGES.over };
   // As it was, with the wait before another code still running.
   const retry = (error: string, keep = false): EmailSignInState => ({
     ...(state.step === 'code' ? state : { step: 'code' }),
     email,
+    remember,
     error,
     keep,
   });
@@ -125,10 +150,12 @@ async function answer(
   // Not a guess: a slip of the finger does not cost a try.
   if (code.length !== CODE_LENGTH) return retry(MESSAGES.code, true);
   const check = await checkCode(db, { token, code, now });
-  if (check.status === 'over') return { step: 'code', email, error: MESSAGES.over };
+  if (check.status === 'over') return { step: 'code', email, remember, error: MESSAGES.over };
   if (check.status === 'wrong') return retry(MESSAGES.wrong);
   jar.delete(CODE_COOKIE);
-  await startSession(db, (await signInWithEmail(db, check.email, now)).id, now);
+  const user = await signInWithEmail(db, check.email, now);
+  if (check.remember) await rememberThisDevice(db, user.id, now);
+  await startSession(db, user.id, now);
   // The page says so and moves on by itself (EmailSignIn.tsx).
   return { step: 'code', email, goTo: safeNext(next) };
 }

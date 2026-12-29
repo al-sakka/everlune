@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { type APIRequestContext, expect, type Page, test } from '@playwright/test';
 import { blockPaymentProviders, emailedCode } from './checkout';
 import { hasHorizontalOverflow } from './helpers';
 
@@ -8,9 +8,12 @@ const address = (name: string) =>
   `${name}-${String(Date.now())}-${String(test.info().workerIndex)}@example.com`;
 
 // Codes are limited per visitor; every test is a different one.
-test.beforeEach(async ({ context }) => {
+const visitor = () => {
   const part = () => String(Math.floor(Math.random() * 254) + 1);
-  await context.setExtraHTTPHeaders({ 'x-forwarded-for': `10.${part()}.${part()}.${part()}` });
+  return { 'x-forwarded-for': `10.${part()}.${part()}.${part()}` };
+};
+test.beforeEach(async ({ context }) => {
+  await context.setExtraHTTPHeaders(visitor());
 });
 
 test('a visitor signs in with a code from their inbox', async ({ page, request }) => {
@@ -82,4 +85,91 @@ test('a new code replaces the old one, and another way in is a tap away', async 
     page.getByText('We could not send the email just now.', { exact: false }),
   ).toBeVisible();
   await expect(page.getByLabel('Email address')).toHaveValue(`refused-${email}`);
+});
+
+/** Asks for a code, enters it, and waits to be let in. */
+const signInByCode = async (
+  page: Page,
+  request: APIRequestContext,
+  { email, remember }: { email: string; remember: boolean },
+) => {
+  await page.goto('/sign-in?next=/account');
+  await page.getByLabel('Email address').fill(email);
+  const box = page.getByRole('checkbox', { name: /Remember this device/ });
+  await expect(box).not.toBeChecked();
+  if (remember) await box.check();
+  await page.getByRole('button', { name: 'Email me a code' }).click();
+  await expect(page.getByLabel('Your six-digit code')).toBeVisible();
+  // The choice outlives a reload on the way back from the inbox.
+  await page.reload();
+  await page.getByLabel('Your six-digit code').fill(await emailedCode(request, email));
+  await page.waitForURL((url) => url.pathname === '/account');
+};
+
+const signOut = async (page: Page, name: string) => {
+  await page.getByRole('button', { name, exact: true }).click();
+  await page.waitForURL((url) => url.pathname === '/create');
+};
+
+const submitAddress = async (page: Page, email: string) => {
+  await page.goto('/sign-in?next=/account');
+  await page.getByLabel('Email address').fill(email);
+  await page.getByRole('button', { name: 'Email me a code' }).click();
+};
+
+test('a remembered device needs no code, and nothing else does without one', async ({
+  page,
+  request,
+  browser,
+}) => {
+  test.setTimeout(90_000);
+  const email = address('noura');
+  await signInByCode(page, request, { email, remember: true });
+  await expect(page.getByText(/^This device is remembered: no code needed until /)).toBeVisible();
+  const audit = await new AxeBuilder({ page }).analyze();
+  expect(audit.violations.map((v) => v.id)).toEqual([]);
+  expect(await hasHorizontalOverflow(page)).toBe(false);
+
+  await signOut(page, 'Sign out');
+  await submitAddress(page, email.toUpperCase());
+  await expect(page.getByRole('heading', { name: 'You’re in' })).toBeVisible();
+  await page.waitForURL((url) => url.pathname === '/account');
+
+  // Another browser with the same address, and this one with another address, wait for a code.
+  const stranger = await browser.newContext({ extraHTTPHeaders: visitor() });
+  const elsewhere = await stranger.newPage();
+  await submitAddress(elsewhere, email);
+  await expect(elsewhere.getByRole('heading', { name: 'Check your email' })).toBeVisible();
+  await elsewhere.goto('/account');
+  await elsewhere.waitForURL((url) => url.pathname === '/sign-in');
+  await stranger.close();
+  await signOut(page, 'Sign out');
+  await submitAddress(page, address('other'));
+  await expect(page.getByRole('heading', { name: 'Check your email' })).toBeVisible();
+  await page.getByRole('button', { name: 'Use a different email' }).click();
+
+  // Forgotten, it asks for a code like any other.
+  await page.getByLabel('Email address').fill(email);
+  await page.getByRole('button', { name: 'Email me a code' }).click();
+  await page.waitForURL((url) => url.pathname === '/account');
+  await signOut(page, 'Sign out and forget this device');
+  await submitAddress(page, email);
+  await expect(page.getByRole('heading', { name: 'Check your email' })).toBeVisible();
+});
+
+test('signing out everywhere ends the other devices too', async ({ page, request, browser }) => {
+  test.setTimeout(90_000);
+  const email = address('khalid');
+  await signInByCode(page, request, { email, remember: false });
+  await expect(page.getByText(/^This device is remembered/)).toHaveCount(0);
+  const other = await browser.newContext({ extraHTTPHeaders: visitor() });
+  const phone = await other.newPage();
+  await signInByCode(phone, request, { email, remember: true });
+
+  await signOut(page, 'Sign out everywhere');
+  await phone.goto('/account');
+  await phone.waitForURL((url) => url.pathname === '/sign-in');
+  await submitAddress(phone, email);
+  await expect(phone.getByRole('heading', { name: 'Check your email' })).toBeVisible();
+  await other.close();
 });

@@ -65,6 +65,7 @@ export const sendCode = async (
     email,
     address,
     previous,
+    remember = false,
     now,
     send,
   }: {
@@ -72,6 +73,8 @@ export const sendCode = async (
     readonly address: string;
     /** This browser's earlier attempt, which the new code replaces. */
     readonly previous?: string | undefined;
+    /** Whether to remember this browser once the code is right (remembered-devices.ts). */
+    readonly remember?: boolean;
     readonly now: number;
     readonly send: (email: Email) => Promise<boolean>;
   },
@@ -101,9 +104,9 @@ export const sendCode = async (
   const attempt = await sha256(token);
   await db
     .prepare(
-      'INSERT INTO email_codes (attempt_hash, email, code_hash, expires_at) VALUES (?, ?, ?, ?)',
+      'INSERT INTO email_codes (attempt_hash, email, code_hash, expires_at, remember) VALUES (?, ?, ?, ?, ?)',
     )
-    .bind(attempt, email, await hashOf(token, code), now + CODE_TTL_MS)
+    .bind(attempt, email, await hashOf(token, code), now + CODE_TTL_MS, remember ? 1 : 0)
     .run();
   if (!(await send(codeEmail(email, code)))) {
     await db.prepare('DELETE FROM email_codes WHERE attempt_hash = ?').bind(attempt).run();
@@ -116,23 +119,23 @@ export const sendCode = async (
   return { status: 'sent', token };
 };
 
-/** The address this browser is waiting for a code at, while the code still works. */
-export const awaitedEmail = async (
+/** What this browser is waiting for a code for, while the code still works. */
+export const awaitedCode = async (
   db: SqlDatabase,
   token: string,
   now: number,
-): Promise<string | undefined> => {
+): Promise<{ readonly email: string; readonly remember: boolean } | undefined> => {
   const row = await db
     .prepare(
-      'SELECT email FROM email_codes WHERE attempt_hash = ? AND expires_at > ? AND tries < ?',
+      'SELECT email, remember FROM email_codes WHERE attempt_hash = ? AND expires_at > ? AND tries < ?',
     )
     .bind(await sha256(token), now, TRIES_PER_CODE)
-    .first<{ email: string }>();
-  return row?.email;
+    .first<{ email: string; remember: number }>();
+  return row ? { email: row.email, remember: row.remember === 1 } : undefined;
 };
 
 export type CodeCheck =
-  | { readonly status: 'right'; readonly email: string }
+  | { readonly status: 'right'; readonly email: string; readonly remember: boolean }
   | { readonly status: 'wrong' }
   /** Too old, used, or guessed at too often: only a new code helps. */
   | { readonly status: 'over' };
@@ -146,10 +149,10 @@ export const checkCode = async (
   const row = await db
     .prepare(
       `UPDATE email_codes SET tries = tries + 1
-       WHERE attempt_hash = ? AND expires_at > ? AND tries < ? RETURNING email, code_hash, tries`,
+       WHERE attempt_hash = ? AND expires_at > ? AND tries < ? RETURNING email, code_hash, tries, remember`,
     )
     .bind(attempt, now, TRIES_PER_CODE)
-    .first<{ email: string; code_hash: string; tries: number }>();
+    .first<{ email: string; code_hash: string; tries: number; remember: number }>();
   if (!row) return { status: 'over' };
   if (!safeEqual(row.code_hash, await hashOf(token, code))) {
     return { status: row.tries < TRIES_PER_CODE ? 'wrong' : 'over' };
@@ -165,5 +168,5 @@ export const checkCode = async (
     .prepare('DELETE FROM rate_limits WHERE key = ?')
     .bind(await inboxKey(row.email))
     .run();
-  return { status: 'right', email: row.email };
+  return { status: 'right', email: row.email, remember: row.remember === 1 };
 };

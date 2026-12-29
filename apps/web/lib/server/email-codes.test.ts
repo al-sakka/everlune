@@ -6,7 +6,7 @@ import { signInWithEmail, signInWithProvider } from './auth';
 import { randomId } from './crypto';
 import { type Email, emailFromEnv, sendEmail } from './email';
 import {
-  awaitedEmail,
+  awaitedCode,
   checkCode,
   CODE_TTL_MS,
   CODES_PER_ADDRESS,
@@ -49,7 +49,10 @@ describe('sign-in codes by email', () => {
     const { token, code } = await ask();
     expect(code).toMatch(/^\d{6}$/);
     expect(inbox[0]?.text).toContain(code);
-    expect(await awaitedEmail(db, token, 1)).toBe('layla@example.com');
+    expect(await awaitedCode(db, token, 1)).toEqual({
+      email: 'layla@example.com',
+      remember: false,
+    });
     expect(await checkCode(db, { token: 'another', code, now: 1 })).toEqual({ status: 'over' });
     const both = await Promise.all([
       checkCode(db, { token, code, now: 1 }),
@@ -72,7 +75,7 @@ describe('sign-in codes by email', () => {
     }
     expect((await checkCode(db, { token, code: wrong(code), now: 1 })).status).toBe('over');
     expect((await checkCode(db, { token, code, now: 1 })).status).toBe('over');
-    expect(await awaitedEmail(db, token, 1)).toBeUndefined();
+    expect(await awaitedCode(db, token, 1)).toBeUndefined();
   });
 
   it('expires, and is replaced by a newer one from the same browser only', async () => {
@@ -82,9 +85,9 @@ describe('sign-in codes by email', () => {
     expect((await checkCode(db, late)).status).toBe('over');
     // Someone else asking for the same address does not end this attempt.
     await ask({ address: '2.2.2.2' });
-    expect(await awaitedEmail(db, old.token, 1)).toBeDefined();
+    expect(await awaitedCode(db, old.token, 1)).toBeDefined();
     const newer = await ask({ previous: old.token });
-    expect(await awaitedEmail(db, old.token, 1)).toBeUndefined();
+    expect(await awaitedCode(db, old.token, 1)).toBeUndefined();
     expect((await checkCode(db, { ...newer, now: 1 })).status).toBe('right');
   });
 

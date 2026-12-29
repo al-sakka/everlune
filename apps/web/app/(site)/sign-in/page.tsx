@@ -9,7 +9,7 @@ import { Progress } from '@/components/checkout/Progress';
 import { StudioHeader } from '@/components/checkout/StudioHeader';
 import { googleConfig } from '@/lib/server/google';
 import { emailFromEnv } from '@/lib/server/email';
-import { awaitedEmail } from '@/lib/server/email-codes';
+import { awaitedCode } from '@/lib/server/email-codes';
 import { getPlatform } from '@/lib/server/platform';
 import { CODE_COOKIE, currentUser, safeNext } from '@/lib/server/request';
 
@@ -51,10 +51,10 @@ function GoogleMark() {
   );
 }
 
-/** The address a code was sent to, for someone who left for their inbox and came back. */
-const awaiting = async (): Promise<string | undefined> => {
+/** What a code was sent for, when someone left for their inbox and came back. */
+const awaiting = async () => {
   const token = (await cookies()).get(CODE_COOKIE)?.value;
-  return token ? awaitedEmail((await getPlatform()).db, token, Date.now()) : undefined;
+  return token ? awaitedCode((await getPlatform()).db, token, Date.now()) : undefined;
 };
 
 export default async function SignInPage({
@@ -68,7 +68,7 @@ export default async function SignInPage({
   if (user && !(await headers()).has('next-action')) redirect(next);
   const byEmail = emailFromEnv() !== undefined;
   // An error is about Google: show that way in again.
-  const email = byEmail && !error ? await awaiting() : undefined;
+  const awaited = byEmail && !error ? await awaiting() : undefined;
   const message = error ? ERRORS[error] : undefined;
   const creating = next === '/checkout';
   const google = googleConfig() && (
@@ -97,7 +97,10 @@ export default async function SignInPage({
             </p>
           )}
           {byEmail ? (
-            <EmailSignIn next={next} initial={email ? { step: 'code', email } : { step: 'email' }}>
+            <EmailSignIn
+              next={next}
+              initial={awaited ? { step: 'code', ...awaited } : { step: 'email' }}
+            >
               {google}
             </EmailSignIn>
           ) : (

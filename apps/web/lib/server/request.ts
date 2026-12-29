@@ -13,6 +13,7 @@ import {
 import { getInvitation, type InvitationRecord } from './invitations';
 import { getPlatform } from './platform';
 import type { SqlDatabase } from './platform/types';
+import { forgetDevice, REMEMBER_MS, rememberDevice, rememberedUntil } from './remembered-devices';
 
 /**
  * Who is asking, and what they may edit: a signed-in account (session cookie) may edit the
@@ -22,6 +23,9 @@ import type { SqlDatabase } from './platform/types';
 const SESSION_COOKIE = 'everlune_session';
 /** This browser's attempt to sign in by email (./email-codes). */
 export const CODE_COOKIE = 'everlune_code';
+
+/** This browser's secret, when it signs in without codes (./remembered-devices). */
+const DEVICE_COOKIE = 'everlune_device';
 
 /** Link ids that belong to the built-in samples. */
 export const FIXTURE_IDS: ReadonlySet<string> = new Set([
@@ -75,6 +79,34 @@ export const keepSignedIn = async (): Promise<void> => {
 
 export const clearSessionCookie = async (): Promise<void> => {
   (await cookies()).delete(SESSION_COOKIE);
+};
+
+export const deviceToken = async (): Promise<string | undefined> =>
+  (await cookies()).get(DEVICE_COOKIE)?.value;
+
+/** From now on this browser signs in to this account without a code. */
+export const rememberThisDevice = async (
+  db: SqlDatabase,
+  userId: string,
+  now: number,
+): Promise<void> => {
+  const token = await rememberDevice(db, { userId, previous: await deviceToken(), now });
+  (await cookies()).set(DEVICE_COOKIE, token, await cookieOptions(REMEMBER_MS / 1000));
+};
+
+/** Until when this browser is remembered for this account; undefined when it is not. */
+export const thisDeviceUntil = async (
+  db: SqlDatabase,
+  userId: string,
+): Promise<number | undefined> => {
+  const token = await deviceToken();
+  return token ? rememberedUntil(db, { token, userId, now: Date.now() }) : undefined;
+};
+
+export const forgetThisDevice = async (db: SqlDatabase): Promise<void> => {
+  const token = await deviceToken();
+  if (token) await forgetDevice(db, token);
+  (await cookies()).delete(DEVICE_COOKIE);
 };
 
 export interface Access {

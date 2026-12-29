@@ -66,7 +66,7 @@ test('the welcome, sign-in, payment and first step are accessible', async ({ pag
 /** The account's menu on phones, its buttons side by side on larger screens. */
 const openAccount = async (page: Page) => {
   const toggle = page.getByRole('button', { name: 'Your account' });
-  const signOut = page.getByRole('button', { name: 'Sign out' });
+  const signOut = page.getByRole('button', { name: 'Sign out', exact: true });
   await expect(toggle.or(signOut).first()).toBeVisible();
   if (await toggle.isVisible()) await toggle.click();
   await expect(signOut).toBeVisible();
@@ -111,7 +111,7 @@ test('the account is in reach on every site screen, and signing out is safe', as
   const toggle = page.getByRole('button', { name: 'Your account' });
   if (await toggle.isVisible()) {
     await page.keyboard.press('Escape');
-    await expect(page.getByRole('button', { name: 'Sign out' })).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Sign out', exact: true })).toBeHidden();
     await expect(toggle).toBeFocused();
   }
 
