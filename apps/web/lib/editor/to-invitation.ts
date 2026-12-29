@@ -16,7 +16,7 @@ import { currentPortrait, type Draft, type DraftPhoto } from './draft';
  */
 
 /** Public URL of an uploaded photo (served by app/media/[...key]/route.ts). */
-export const mediaUrl = (key: string): string => `/media/${key}`;
+const mediaUrl = (key: string): string => `/media/${key}`;
 
 export interface Conversion {
   readonly invitation: InvitationInput & { readonly sections: SectionInput[] };

@@ -6,7 +6,6 @@ Copy this into your task list and tick each item.
 
 - [ ] Concept agreed: id, English and Arabic names, opening idea, light and dark palettes, fonts, ornament vocabulary, motion personality
 - [ ] Read `docs/TEMPLATE_DEVELOPMENT.md`, `docs/SCROLL_WORLD.md`, and Floral's `template.tsx`, `scenes.tsx`, `world.ts`, `opening.tsx`
-- [ ] Shared opening modules exist in `src/shared/opening/` (moved once; Floral unchanged and green)
 - [ ] Scaffolded with `scripts/scaffold-template.mjs`; registered in `registry.ts`; `pnpm test` green on the untouched clone
 
 ## Template (`packages/invitation-templates/src/templates/<id>/`)
@@ -17,18 +16,17 @@ Copy this into your task list and tick each item.
 - [ ] Ornaments redrawn, symbol ids `everlune-<id>-*`, `currentColor`, ornament levels respected
 - [ ] `world.ts`: own motion vocabulary, boxes for landscape and portrait, transitions; pacing no faster than Floral
 - [ ] `scenes.tsx`: same scene ids, covers, when and beats; all content per parity.md; `RsvpAction`; one `h1`; hero `priority`
-- [ ] Cinema layer redesigned (or kept), full-motion only, `aria-hidden`
+- [ ] Cinema layer redesigned (or kept), full-motion only, `aria-hidden`, lens marked `data-sw-lens`
 - [ ] Opening redesigned, keeping all 14 behaviours in opening.md
 - [ ] Raster assets in `apps/web/public/templates/<id>/` (placeholders replaced)
 - [ ] No `TODO(everlune-moods)` left; no reference to Floral left in the new folder's code or comments (`grep -rni floral src/templates/<id>`)
 
 ## Site (`apps/web`)
 
-- [ ] Showcase styles (light and dark); the switcher changes moods within a template
-- [ ] Draft `template` field with `.catch('floral')`; `to-invitation` uses it; LookStep cards; Review step; editor tests
-- [ ] Create and checkout copy no longer hard-codes Floral
-- [ ] Homepage blurbs and previews (captured; upload only with the user's approval)
-- [ ] e2e: `TEMPLATES`, showcase, opening, create; visual baselines for the new template only
+- [ ] `lib/showcase-templates.ts`: `TEMPLATE_IDS`, `TEMPLATES`, `TOUR_VERSION`
+- [ ] Copy that counts the designs ("seven") updated on the homepage, create and checkout pages
+- [ ] Homepage previews, opening frame and tour (captured; upload only with the user's approval)
+- [ ] e2e: `TEMPLATES` in `helpers.ts`, plus anything special to the new opening
 
 ## Verify
 

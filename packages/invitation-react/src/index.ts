@@ -42,17 +42,8 @@ export {
   type CountdownClassNames,
 } from './client/Countdown';
 export { countdownLabels, rsvpLabels, type RsvpLabels } from './client/labels';
-export {
-  loadRsvpSheetLabels,
-  RSVP_SHEET_KEYS,
-  type RsvpSheetKey,
-  type RsvpSheetLabels,
-} from './client/rsvp-sheet-labels';
-export {
-  GIFT_SHEET_KEYS,
-  loadGiftSheetLabels,
-  type GiftSheetLabels,
-} from './client/gift-sheet-labels';
+export { loadRsvpSheetLabels, type RsvpSheetLabels } from './client/rsvp-sheet-labels';
+export { loadGiftSheetLabels, type GiftSheetLabels } from './client/gift-sheet-labels';
 export { RsvpForm, type RsvpFormProps } from './client/RsvpForm';
 export { RSVP_FORM_LIMITS } from './client/rsvp-reply-store';
 export {

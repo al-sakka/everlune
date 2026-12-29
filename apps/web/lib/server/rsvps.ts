@@ -9,7 +9,7 @@ import type { SqlDatabase } from './platform/types';
  */
 
 /** More replies than any wedding needs: a guard against a script filling an invitation. */
-export const MAX_REPLIES_PER_INVITATION = 2000;
+const MAX_REPLIES_PER_INVITATION = 2000;
 
 export interface RsvpRecord {
   readonly id: string;

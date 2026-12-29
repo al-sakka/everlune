@@ -55,14 +55,6 @@
   stroke: var(--el-color-accent);
 }
 
-.fill {
-  fill: var(--el-color-accent);
-}
-
-.soft {
-  fill: color-mix(in oklab, var(--el-color-accent) 40%, var(--el-color-background));
-}
-
 .ornamentLayer,
 .passThrough {
   pointer-events: none;

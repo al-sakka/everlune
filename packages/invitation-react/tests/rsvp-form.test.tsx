@@ -1,13 +1,12 @@
-import { RSVP_NAME_MAX, RSVP_NOTE_MAX, RSVP_PHONE_MAX } from '@everlune/invitation-core';
+import {
+  MESSAGE_KEYS,
+  RSVP_NAME_MAX,
+  RSVP_NOTE_MAX,
+  RSVP_PHONE_MAX,
+} from '@everlune/invitation-core';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import {
-  loadRsvpSheetLabels,
-  RSVP_FORM_LIMITS,
-  RSVP_SHEET_KEYS,
-  RsvpForm,
-  rsvpLabels,
-} from '../src/index';
+import { loadRsvpSheetLabels, RSVP_FORM_LIMITS, RsvpForm, rsvpLabels } from '../src/index';
 import { invitation, prepare } from './helpers';
 
 describe('RSVP form island', () => {
@@ -31,9 +30,12 @@ describe('RSVP form island', () => {
     for (const locale of ['en', 'ar'] as const) {
       const context = prepare(invitation({ locale }));
       const text = await loadRsvpSheetLabels(locale);
-      for (const key of RSVP_SHEET_KEYS) {
-        expect(text[key], `${locale} ${key}`).toBe(context.messages[`rsvp.form.${key}`]);
-        expect(text[key], `${locale} ${key}`).not.toBe('');
+      const keys = MESSAGE_KEYS.filter((key) => key.startsWith('rsvp.form.'));
+      expect(Object.keys(text)).toHaveLength(keys.length);
+      for (const key of keys) {
+        const loaded = (text as Record<string, string>)[key.slice('rsvp.form.'.length)];
+        expect(loaded, `${locale} ${key}`).toBe(context.messages[key]);
+        expect(loaded, `${locale} ${key}`).toBeTruthy();
       }
     }
   });

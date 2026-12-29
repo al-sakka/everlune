@@ -6,17 +6,15 @@ Reference files: `floral/opening.tsx` (island), `floral/opening-island.tsx` (loa
 
 ## Shared modules
 
-`opening-script.ts` and `opening-navigation.ts` contain no Floral design. `opening-navigation.ts` holds **module state**: the showcase light/dark switch (`apps/web/components/showcase/TemplateSwitcher.tsx`, through the package export `@everlune/invitation-templates/opening-navigation`) sets a flag that the _next_ page's opening island reads. Two copies means two flags, and the switch would then re-open the new template's opening and jump to the top.
+Everything about the opening that isn't design lives once in `packages/invitation-templates/src/shared/opening/`. Import it; never copy it into a template.
 
-So, before the first non-Floral template, do this once:
-
-1. `git mv` both files to `packages/invitation-templates/src/shared/opening/`.
-2. Update Floral's imports (`opening.tsx`, `template.tsx`) to `../../shared/opening/…`.
-3. Point the `"./opening-navigation"` export in `packages/invitation-templates/package.json` to the new path.
-4. Make the doc comments template-neutral ("the opening" rather than "Floral's envelope"). Change no code.
-5. Run `pnpm --filter @everlune/invitation-templates typecheck` and `test`, and check the Floral e2e `opening.spec.ts`. Floral output must be unchanged.
-
-The scaffold script refuses to run until `src/shared/opening/` exists.
+| Module                  | What it does                                                                                                                                                                                                          |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `opening-gate.tsx`      | `OpeningGate`: renders the pre-paint script                                                                                                                                                                           |
+| `opening-script.ts`     | The script itself, the storage key and `sealsOnArrival`. It also marks weak devices with `data-sw-lite` before the first paint                                                                                        |
+| `opening-navigation.ts` | The flag that keeps the next opening closed on the showcase's light/dark switch. It is **module state**: two copies would mean two flags, and the switch would re-open the new template's opening and jump to the top |
+| `lazy-opening.tsx`      | `lazyOpening('<id>', load)`: the opening as a script of its own. The id must be the template's own, because the script is fetched early on that template's pages only                                                 |
+| `scrolled-away.ts`      | Whether the guest has scrolled, for the scroll cue, read without forcing an extra style pass                                                                                                                          |
 
 Keep the storage key `everlune:opened:${invitationId}` (`openingStorageKey`). It records that a guest opened _this invitation_, whatever its template.
 
@@ -43,8 +41,8 @@ Keep the storage key `everlune:opened:${invitationId}` (`openingStorageKey`). It
 
 - One clear gesture: a single tap opens it. Make the tap target at least 44 px. Make it obvious on a 320 px wide phone and look composed on a 1440 px desktop.
 - Make the last frame of the opening hand over to the first scene (Floral's card grows to cover the screen, so the cinematic curtain is skipped: `:root[data-opened] .lens b { display: none }`). Match your lens or curtain to that.
-- Use only `transform`, `opacity` and `clip-path` for the animation, which run on the compositor. Avoid animating `filter: blur` on large areas on phones.
+- Use only `transform`, `opacity` and `clip-path` for the animation. The first two run on the compositor; `clip-path` still needs the main thread, so use it sparingly. Avoid animating `filter: blur` on large areas on phones.
 - Respect logical properties and RTL: the opening must look right in Arabic (`dir="rtl"`). Mirror anything directional.
-- Sound is optional. If you change `opening-audio.ts`, keep everything synthesised (no audio files, no licences) and keep the no-op guards.
+- Sound is optional. The sounds are in `opening-score.ts`, loaded when they are near; `opening-audio.ts` controls them and must resume the audio context before awaiting anything, or iPhones stay silent. If you change them, keep everything synthesised (no audio files, no licences) and keep the no-op guards.
 - Labels: reuse the existing `opening.*` / `music.*` message keys. If the new opening needs different wording (e.g. "Open the doors"), add **template messages** in the manifest (`template.opening.action`…). Don't change the shared `opening.*` strings, which Floral uses. Then update the e2e helpers that look for "Open the invitation" for your template.
 - The homepage phone poster file is named `<style>-envelope.webp` and the recording script waits for `[data-opening] [role="dialog"] button`. Keep that DOM shape, and the scripts work for any opening.

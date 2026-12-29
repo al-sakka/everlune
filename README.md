@@ -5,7 +5,8 @@ template engine. Every template is a cinematic, scroll-driven world (see
 [Scroll-World](docs/SCROLL_WORLD.md)). This repository contains the whole product:
 
 - the invitation engine and its React/Next.js adapters
-- the Floral template, in light and dark moods
+- seven templates (Floral, Celestial, Deco, Andalus, Pearl, Voyage and Dunes), each in light and
+  dark moods
 - the website: homepage, live examples, the invitation editor, Google sign-in, Paymob checkout,
   the couple's account with a live RSVP guest list
 - a preview tool and the quality tooling around them
@@ -24,7 +25,7 @@ pnpm dev                      # http://localhost:3000
 
 - `http://localhost:3000/`: the homepage. The real invitation playing in a phone, style cards,
   how it works (with a WhatsApp example) and pricing
-- `http://localhost:3000/showcase/<floral|floral-dark>`: each style's full live example, with a
+- `http://localhost:3000/showcase/<template>[-dark]` (e.g. `floral`, `deco-dark`): each style's full live example, with a
   light/dark switch that keeps the visitor's place and a "Use this template" bar
 - `http://localhost:3000/create`: the invitation editor. After sign-in and payment (`/checkout`),
   it publishes the invitation at `/i/[slug]`
@@ -96,8 +97,8 @@ pnpm perf --base http://localhost:3000 --runs 3
 ```text
 apps/web                         Next.js site: routes, editor, auth, payments, RSVP, storage, preview tool, e2e
 packages/invitation-core         Domain model, validation, theming, i18n, registry, pipeline (no framework)
-packages/invitation-react        React adapter: template contract, renderer, primitives, Countdown island
-packages/invitation-templates    The Floral template + registry + conformance tests
+packages/invitation-react        React adapter: template contract, renderer, primitives, client islands
+packages/invitation-templates    The seven templates + registry + conformance tests
 packages/fixtures                Sample invitations (English, Arabic, long names, no images, …)
 scripts/                         RTL CSS guard, image generators, preview capture, site photos, Lighthouse suite
 docs/                            Architecture, engine API, template guide, performance report

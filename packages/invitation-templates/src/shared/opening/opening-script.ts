@@ -8,7 +8,7 @@ export const openingStorageKey = (context: RenderContext) =>
  * Pages whose <html> carries this attribute (the template examples) play the opening on
  * every load, reloads included, instead of once per device.
  */
-export const SHOWCASE_ATTRIBUTE = 'data-showcase';
+const SHOWCASE_ATTRIBUTE = 'data-showcase';
 
 /**
  * Inline script for the frame, run before first paint. On a first visit (per device, per

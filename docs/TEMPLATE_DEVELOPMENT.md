@@ -26,8 +26,8 @@ that can reach the module, and the invitation route can reach every template, so
 would make every invitation download your stylesheet. Instead, `pnpm dev` runs a watcher
 (`scripts/build-styles.mjs`) that compiles each `*.module.css` with Lightning CSS into the two
 generated files. Run `pnpm --filter @everlune/invitation-templates styles` to generate them
-once. Commit them; `pnpm lint` fails if they are stale. Shared modules in `src/shared/` (e.g.
-`motion`) are included in every template's stylesheet.
+once. Commit them; `pnpm lint` fails if they are stale. The opening's CSS
+(`*.island.css`) is compiled the same way, into `*.island.ts`, and injected by its island.
 
 Keep `manifest.ts` free of React and CSS imports. Manifests are imported eagerly for listings;
 the implementation must stay behind the lazy loader.
@@ -175,10 +175,9 @@ Layout rules:
 - **Logical properties only**: `margin-inline-start`, `padding-block`, `inset-inline-end`,
   `text-align: start`. `pnpm lint:css` fails on physical `left`/`right`.
 - Mobile-first; verify 360px width with the long-name samples.
-- Animate only `transform` (compositor-only). Don't fade content from `opacity: 0`: a hidden
-  hero delays LCP, and a scroll-linked fade leaves text semi-transparent when the user stops
-  scrolling. Use `motion.enter`/`motion.reveal`, which already follow this. No infinite
-  animations.
+- Animate only `transform` (and `translate`, `scale`, `rotate`), `opacity` and `clip-path`. Never
+  fade in the hero, because a hidden hero delays LCP, and make sure every fade is over by the
+  layer's rest point, or text stays semi-transparent when the user stops scrolling. Avoid infinite animations.
 - Old-style figures (Cormorant, Playfair) look odd in countdowns: use `font-variant-numeric: lining-nums`.
 - Arabic faces usually ship only 400 and 700, and each Arabic weight is ~100 KB. A
   `font-weight: 600` silently downloads the bold file. Under `:lang(ar)`, prefer size or colour for

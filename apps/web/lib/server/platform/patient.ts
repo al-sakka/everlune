@@ -6,7 +6,7 @@ import type { SqlDatabase, SqlStatement, SqlValue } from './types';
  * so the editor can say so and save again. The deployed Worker talks to D1 directly.
  */
 
-export const ANSWER_WITHIN_MS = 6000;
+const ANSWER_WITHIN_MS = 6000;
 
 const within = <T>(work: Promise<T>, ms: number): Promise<T> => {
   let timer: ReturnType<typeof setTimeout> | undefined;

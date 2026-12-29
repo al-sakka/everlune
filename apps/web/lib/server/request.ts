@@ -19,7 +19,7 @@ import type { SqlDatabase } from './platform/types';
  * invitations it owns once they are paid for.
  */
 
-export const SESSION_COOKIE = 'everlune_session';
+const SESSION_COOKIE = 'everlune_session';
 /** This browser's attempt to sign in by email (./email-codes). */
 export const CODE_COOKIE = 'everlune_code';
 

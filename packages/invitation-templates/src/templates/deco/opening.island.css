@@ -305,12 +305,6 @@
   }
 }
 
-@keyframes pulse {
-  50% {
-    opacity: 0.3;
-  }
-}
-
 @keyframes cover {
   from {
     opacity: 1;

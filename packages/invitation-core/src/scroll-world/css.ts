@@ -77,7 +77,7 @@ const pick = (short: 'i' | 'u', source: string, override?: string) =>
  * (compile.ts boxVars). Set on the layer itself, never inherited, so a value always belongs to
  * its own layer; an inline value overrides it.
  */
-export const LAYER_DEFAULTS =
+const LAYER_DEFAULTS =
   '--sw-lh:auto;--sw-ph:auto;--sw-la:auto;--sw-pa:auto;--sw-lr:0;--sw-pr:0;--sw-dr-ease:linear;' +
   ['lx', 'ly', 'lz', 'lr', 'px', 'py', 'pz', 'pr'].map((key) => `--sw-dr-${key}:0`).join(';');
 

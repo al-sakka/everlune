@@ -47,6 +47,11 @@ const measure = async (page: Page, url: string): Promise<Measurement> => {
       bytes: sizes?.responseBodySize ?? 0,
     });
   });
+  // Phones with few cores also load the code for weak devices: measure those, the heaviest case,
+  // whatever machine runs the test.
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => 4 });
+  });
   await page.goto(url, { waitUntil: 'networkidle' });
   const origin = new URL(page.url()).origin;
   const kb = (type: string) =>

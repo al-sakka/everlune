@@ -59,7 +59,7 @@ File: `world.ts` (`defineScrollWorld`). For each scene: `length`, `rest`, `perBe
 - Motion helpers at the top of `world.ts` (Floral: `fadeIn`, `rise`, `bloom`, `floatAway`, `fadeOut`, `zoomThrough`, `descend`, `petals`, `branches`). Write your own vocabulary (e.g. `unveil`, `orbit`, `shimmer`), built from engine presets (see `docs/SCROLL_WORLD.md`).
 - Scene `transition`: zoom, dissolve, pan, rise or veil. Vary them between scenes for rhythm.
 - **Pacing is user-tuned.** Keep Floral's `length`, `rest` and `perBeat` values as the starting point. Users asked for scenes that are slow enough to read and never skipped when scrolling fast. Don't shorten rests on content scenes.
-- The cinema layer (`cinema.tsx`/`cinema.module.css`: curtain, vignette, grain, light leak, out-of-focus particles) is free to redesign. Keep it `aria-hidden`, full-motion only, behind `@supports (animation-timeline: view())`, and gate heavy effects (blur focus pulls) behind `(pointer: fine)` as Floral does.
+- The cinema layer (`cinema.tsx`/`cinema.module.css`: curtain, vignette, grain, light leak, out-of-focus particles) is free to redesign. Keep it `aria-hidden`, full-motion only, behind `@supports (animation-timeline: view())`, and gate heavy effects (blur focus pulls) behind `(pointer: fine)` as Floral does. Keep `data-sw-lens` on the lens and its moving parts in `i` and `::after`, so weak devices can leave them out (`e2e/weak-devices.spec.ts` checks it).
 - Only `transform`/`opacity`/`clip-path` per frame. Never JS scroll handlers for animation.
 
 ## CSS rules (enforced)

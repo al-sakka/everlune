@@ -144,6 +144,9 @@ registry.versions('floral'); // ['2.1.0', '2.0.0'] (newest first)
 | `Paragraphs`                                       | server component  | Safe multi-line user text                                                                                                |
 | `Countdown`                                        | **client island** | `targetEpochMs`, `intlLocale`, `showSeconds`, `labels`, `classNames?`                                                    |
 | `countdownLabels(context)`                         | function          | Serialisable labels for `Countdown`                                                                                      |
+| `RsvpForm`                                         | **client island** | `action`, `labels`, `deadline?`, `buttonClassName?`; the sheet loads when the guest reaches for the button               |
+| `rsvpLabels(context)`                              | function          | Serialisable labels for the `RsvpForm` button                                                                            |
+| `GiftIdeas`                                        | server component  | `context`, `className?`, `main?`; the gift button, or nothing when the couple offers no ideas                            |
 | `remainingTime`, `countdownPhase`, `nextTickDelay` | functions         | Pure countdown math                                                                                                      |
 
 ## Scroll-World engine

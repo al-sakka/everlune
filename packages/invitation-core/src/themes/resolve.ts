@@ -28,7 +28,7 @@ interface ContrastPair {
  * large-text / UI-component threshold: templates may use it for decoration, borders and large
  * display text, but body-size text must use `text` or `textMuted`.
  */
-export const contrastPairs = (tokens: ThemeTokens): ContrastPair[] => {
+const contrastPairs = (tokens: ThemeTokens): ContrastPair[] => {
   const { colors } = tokens;
   const pairs: ContrastPair[] = [
     { path: 'colors.text', fg: colors.text, bg: colors.background, min: MIN_TEXT_CONTRAST },

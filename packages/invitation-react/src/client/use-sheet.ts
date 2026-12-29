@@ -26,7 +26,6 @@ const themedLayer = (trigger: HTMLElement): HTMLElement => {
   const source = trigger.closest<HTMLElement>('[data-template]') ?? document.documentElement;
   const computed = getComputedStyle(source);
   const layer = document.createElement('div');
-  layer.setAttribute('data-sheet-layer', '');
   for (const property of THEME_PROPERTIES) {
     const value = computed.getPropertyValue(property).trim();
     if (value) layer.style.setProperty(property, value);

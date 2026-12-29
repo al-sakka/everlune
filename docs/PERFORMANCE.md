@@ -1,7 +1,8 @@
 # Performance
 
 Every number here was measured on the production build (`EVERLUNE_ENABLE_PREVIEW=1 next build &&
-next start`). Each section says how to reproduce it. Nothing was tuned from assumptions. Four
+next start`). Each section says how to reproduce it, except
+[Weak devices](#weak-devices), which used one-off scripts that were not kept. Nothing was tuned from assumptions. Four
 first-build assumptions turned out wrong, and the fixes are listed under
 [What measurement changed](#what-measurement-changed).
 
@@ -14,14 +15,15 @@ first-build assumptions turned out wrong, and the fixes are listed under
 | Largest Contentful Paint                             | 1.13 s                     | 0.49 s  | ≤ 2.5 s          |
 | Total Blocking Time                                  | 38 ms                      | 0 ms    | ≤ 200 ms         |
 | Cumulative Layout Shift                              | 0.012                      | 0.027   | ≤ 0.1            |
-| JavaScript (compressed)                              | 141 KB, same on every page | 141 KB  |                  |
+| JavaScript (compressed; now 147–150 KB)              | 141 KB, same on every page | 141 KB  |                  |
 | Server render (prepare + render, full invitation)    | 4.3–10.2 ms mean           |         |                  |
 
-> **Note (December 2026).** These measurements were taken when the project shipped three
-> templates (Minimalist, Luxury and Floral). Minimalist and Luxury have since been removed, and
-> the tables below keep only Floral's rows. The summary row is the worst page across all three at
-> the time. Since then the site has gained the editor, payments and the RSVP sheet. Re-run
-> `pnpm perf` to refresh the numbers; the e2e budgets below still pass.
+> **Note (December 2026).** The Lighthouse and server-render numbers date from when the project
+> shipped three templates. Two of them (Minimalist and Luxury) are gone, and the tables below keep
+> only Floral's rows. The summary row is the worst page across all three at the time. There are now
+> seven templates, and the RSVP and gift sheets, openings and paced scrolling came later. Re-run
+> `pnpm perf` (with `--templates`) to refresh them. The [network budgets](#network-budgets-enforced-in-ci)
+> and [Weak devices](#weak-devices) are current.
 
 These are the Scroll-World templates (phase 2). The comparison with the phase 1 baseline is in
 [Scroll-World versus the phase 1 baseline](#scroll-world-versus-the-phase-1-baseline).
@@ -106,14 +108,15 @@ app logs a warning when any pipeline stage exceeds 50 ms.
 
 ## Where the bytes go
 
-- **JavaScript, 141 KB, identical on every page.** This is the Next.js App Router runtime plus
-  React DOM, the floor for any App Router page. Templates are server components and ship no JS.
-  The only client code is the `Countdown` island and the scroll-world keyboard-focus island
-  (about 1 KB together). Next's 39 KB polyfill chunk is
+- **JavaScript, 147–150 KB.** About 135 KB is the Next.js App Router runtime plus React DOM, the
+  floor for any App Router page. Scenes are server components. The rest is the client islands: the
+  countdown, the RSVP and gift buttons, the scroll-world helpers and the template's opening. The
+  sheets, `timed-glide.ts` and the sounds of Floral's opening (`opening-score.ts`) load only when
+  needed. The budget test measures a phone with 4 cores, which also loads `timed-glide.ts`. Next's 39 KB polyfill chunk is
   `nomodule`, so modern browsers never download it. Scripts are async, which is why TBT stays
   near zero even with 4× CPU throttling.
-- **CSS.** Two linked files are shared by every page: `@font-face` rules for the 8-font catalog
-  (4.4 KB) and the adapter/app styles (0.5 KB). Each template's own CSS (3.0 KB for Floral when
+- **CSS.** Two linked files are shared by every page: `@font-face` rules for the font catalog
+  (15 fonts; 4.4 KB when it held 8) and the adapter/app styles (0.5 KB). Each template's own CSS (3.0 KB for Floral when
   measured) is inlined into `<head>`, only on that template's pages. React also
   serialises it into the RSC payload (as with Next's `inlineCss`), adding 1.4–2.8 KB to the HTML.
   The trade saves a render-blocking round-trip, which suits invitation traffic (mostly first
@@ -187,6 +190,23 @@ rendering, one run each. These are lab numbers for comparison, not a real phone:
 | Opening the envelope, average  | 42 fps | 56 fps                 |
 | Main-thread work while loading | 5.3 s  | 2.0 s                  |
 
+**Timed glides.** On a Samsung A30s that was still a little laggy: every scrolled frame needs the
+main thread. A glide always ends at a known stop, so with the light rendering it is no longer
+scrolled. `timed-glide.ts` replaces each scroll-driven animation the glide crosses with a timed one
+of the same keyframes and pace, which the browser plays on the compositor, and scrolls once at the
+end. Clip reveals (`clip-path`) still use the main thread. It is a separate chunk that only weak
+devices download; without support for it, glides scroll as before.
+
+Time between frames while paging, same lab setup (median / 95th percentile / worst). For scrolled
+glides a frame is one main-thread update, for timed glides one drawn by the compositor:
+
+| `ar-classic` | Scrolled glide   | Timed glide     |
+| ------------ | ---------------- | --------------- |
+| Floral       | 29 / 55 / 350 ms | 17 / 23 / 35 ms |
+| Andalus      | 26 / 44 / 200 ms | 17 / 25 / 35 ms |
+
+The lab slows the processor, not the graphics chip, so a real phone remains the test.
+
 A template must mark its lens with `data-sw-lens` and keep the moving parts in `i` and `::after`,
 so the light rendering can leave them out. `apps/web/e2e/weak-devices.spec.ts` checks all of this.
 
@@ -224,7 +244,7 @@ For template authors (details in [TEMPLATE_DEVELOPMENT.md](./TEMPLATE_DEVELOPMEN
 
 - Never import `.css` from template code. Author `*.module.css` and use the generated maps.
 - Only the hero image gets `priority`. Give every image an accurate `sizes`.
-- Animate `transform` only. Never hide above-the-fold content, even briefly.
+- Animate `transform`, `opacity` and `clip-path` only. Never hide above-the-fold content, even briefly.
 - Under `:lang(ar)`, avoid weights the Arabic face doesn't ship. Each extra Arabic weight is
   ~100 KB.
 - Add no client components. If interactivity is unavoidable, make it a small island like
@@ -236,16 +256,16 @@ For template authors (details in [TEMPLATE_DEVELOPMENT.md](./TEMPLATE_DEVELOPMEN
 - **CSP allows `'unsafe-inline'` scripts and styles.** Next's statically generated pages embed
   inline bootstrap scripts, and per-request nonces would force dynamic rendering (no SSG/CDN
   caching). Styles need it for the theme's CSS-variable `style` attribute and the inlined template
-  stylesheet. There is no user-controlled HTML anywhere (React escaping, no
-  `dangerouslySetInnerHTML`), and URLs and CSS values are validated, which limits the exposure.
+  stylesheet. There is no user-controlled HTML anywhere (React escaping; the
+  one `dangerouslySetInnerHTML` is the opening's own inline script), and URLs and CSS values are validated, which limits the exposure.
 - **The 135 KB JS floor belongs to the framework.** Removing it would mean leaving the App Router
   for invitation pages (e.g. a plain RSC/HTML renderer), which the engine allows but this
   foundation doesn't do.
 - **Inlined template CSS appears twice in the HTML** (`<style>` and RSC payload), 1.4–2.8 KB
   compressed. Returning visitors re-download it with the HTML.
-- **`@font-face` rules for all 8 catalog fonts ship on every page** (4.4 KB compressed). Only the
+- **`@font-face` rules for all 15 catalog fonts ship on every page.** Only the
   used font files download.
-- **Fonts are not preloaded.** Each page uses 2–4 of 8 families, chosen at runtime by the theme.
+- **Fonts are not preloaded.** Each page uses 2–4 of 15 families, chosen at runtime by the theme.
   `swap` plus metric-adjusted fallbacks keep CLS ≤ 0.03.
 - **Remote (`https:`) images are not optimised.** Proxying arbitrary hosts through the optimiser
   would make it an open proxy. Production media should come from an allow-listed storage origin

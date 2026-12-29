@@ -30,7 +30,7 @@ export const readEmail = (value: unknown): string | undefined => {
   return parsed.success ? parsed.data : undefined;
 };
 
-export const codeEmail = (to: string, code: string): Email => ({
+const codeEmail = (to: string, code: string): Email => ({
   to,
   subject: `${code} is your Everlune code`,
   text: `Your Everlune sign-in code is ${code}

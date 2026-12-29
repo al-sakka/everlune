@@ -63,7 +63,7 @@ export class TimelineError extends Error {
 /** Longest overlap allowed, as a share of the shorter neighbour (keeps each scene's own time). */
 const MAX_OVERLAP_SHARE = 0.75;
 
-export const sceneLength = (scene: ScrollWorldScene, beats: number): number =>
+const sceneLength = (scene: ScrollWorldScene, beats: number): number =>
   scene.length + scene.perBeat * Math.max(0, beats);
 
 export const resolveTimeline = (

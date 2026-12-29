@@ -51,7 +51,6 @@ export function ScrollWorld({ world, context, className, footer }: ScrollWorldPr
         className={className ? `sw-world ${className}` : 'sw-world'}
         data-sw-world={world.definition.id}
         data-sw-motion={motion}
-        data-sw-scenes={timeline.scenes.length}
         style={worldVars(timeline)}
       >
         <div className="sw-stage">
