@@ -633,6 +633,20 @@
   }
 }
 
+/*
+ * Phones: the closing words keep their height while the stage shrinks, so the emblem reaches into
+ * the frame around the reply. The star's lines fade out just above it, wherever it lands (the
+ * closing words are centred at 76% of the stage, world.ts). Set on the plane, which stays still:
+ * the frame itself keeps turning.
+ */
+@container (aspect-ratio < 0.8) {
+  .scene:has(.closing) :global(.sw-plane):has(> [data-sw-layer='aura']) {
+    --emblem: calc(76cqh - 7.5rem);
+    -webkit-mask-image: linear-gradient(#000 calc(var(--emblem) - 3rem), transparent var(--emblem));
+    mask-image: linear-gradient(#000 calc(var(--emblem) - 3rem), transparent var(--emblem));
+  }
+}
+
 /* Without the cinematic stage, ornaments would land on the text: only the edges keep theirs. */
 @media (prefers-reduced-motion: reduce), (max-height: 29.99rem), print {
   .scene [data-sw-decor]:not([data-sw-layer^='corner'], [data-sw-layer^='ground']) {
