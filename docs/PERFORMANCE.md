@@ -187,6 +187,23 @@ rendering, one run each. These are lab numbers for comparison, not a real phone:
 | Opening the envelope, average  | 42 fps | 56 fps                 |
 | Main-thread work while loading | 5.3 s  | 2.0 s                  |
 
+**Timed glides.** On a Samsung A30s that was still a little laggy: every scrolled frame needs the
+main thread. A glide always ends at a known stop, so with the light rendering it is no longer
+scrolled. `timed-glide.ts` replaces each scroll-driven animation the glide crosses with a timed one
+of the same keyframes and pace, which the browser plays on the compositor, and scrolls once at the
+end. Clip reveals (`clip-path`) still use the main thread. It is a separate chunk that only weak
+devices download; without support for it, glides scroll as before.
+
+Time between frames while paging, same lab setup (median / 95th percentile / worst). For scrolled
+glides a frame is one main-thread update, for timed glides one drawn by the compositor:
+
+| `ar-classic` | Scrolled glide   | Timed glide     |
+| ------------ | ---------------- | --------------- |
+| Floral       | 29 / 55 / 350 ms | 17 / 23 / 35 ms |
+| Andalus      | 26 / 44 / 200 ms | 17 / 25 / 35 ms |
+
+The lab slows the processor, not the graphics chip, so a real phone remains the test.
+
 A template must mark its lens with `data-sw-lens` and keep the moving parts in `i` and `::after`,
 so the light rendering can leave them out. `apps/web/e2e/weak-devices.spec.ts` checks all of this.
 

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import type { timedGlide } from './timed-glide';
 
 /** Stops closer together than this (in screens) are merged into one. */
 const MIN_GAP = 0.35;
@@ -67,6 +68,9 @@ const free = (target: EventTarget | null) =>
  * Glides also measure the device: when most frames of one come late, the page switches to the
  * light rendering (`data-sw-lite` on <html>, InvitationView.module.css) as the next one starts, for this visit.
  *
+ * With the light rendering, glides don't scroll the page along: the browser plays the whole
+ * move at once, off the main thread, and the page scrolls once at the end (timed-glide.ts).
+ *
  * Renders an empty marker; does nothing in the static presentation or behind the envelope.
  */
 export function WorldSnap() {
@@ -122,6 +126,29 @@ export function WorldSnap() {
     let gliding = false;
     let queued: 1 | -1 | 0 = 0;
     let struggling = false;
+    /** Weak devices only: plays a glide on the compositor (timed-glide.ts). */
+    let timed: typeof timedGlide | undefined;
+    let drop: (() => void) | undefined;
+    let requested = false;
+    const loadTimed = () => {
+      if (requested) return;
+      requested = true;
+      import('./timed-glide').then(
+        (module) => {
+          if (module.timedGlideSupported()) timed = module.timedGlide;
+        },
+        () => undefined, // Not fetched: glides scroll, as everywhere else.
+      );
+    };
+    if (root.dataset['swLite'] !== undefined) loadTimed();
+
+    const arrive = () => {
+      gliding = false;
+      drop = undefined;
+      const next = queued;
+      queued = 0;
+      if (next !== 0) go(next);
+    };
 
     const glide = (to: number) => {
       const from = window.scrollY;
@@ -130,16 +157,21 @@ export function WorldSnap() {
       // With the page already moving, ambient motion stopping goes unnoticed.
       if (struggling && root.dataset['swLite'] === undefined) {
         root.dataset['swLite'] = '';
+        loadTimed();
         try {
           window.sessionStorage.setItem(LITE_KEY, '1');
         } catch {
           // Blocked storage: measured again on the next page.
         }
       }
+      const duration = glideMs(Math.abs(distance) / stage.clientHeight);
+      if (timed) {
+        drop = timed({ world, stage, from, to, duration, ease, done: arrive });
+        return;
+      }
       let frames = 0;
       let slow = 0;
       let last = 0;
-      const duration = glideMs(Math.abs(distance) / stage.clientHeight);
       const start = performance.now();
       const move = (t: number) => {
         window.scrollTo({ top: from + distance * ease(t), behavior: 'instant' });
@@ -147,11 +179,8 @@ export function WorldSnap() {
           frame = requestAnimationFrame(step);
           return;
         }
-        gliding = false;
         if (frames > 3 && slow * 2 > frames) struggling = true;
-        const next = queued;
-        queued = 0;
-        if (next !== 0) go(next);
+        arrive();
       };
       const step = (now: number) => {
         if (last > 0) {
@@ -253,7 +282,15 @@ export function WorldSnap() {
       clearTimeout(settle);
       delete world.dataset['swScrolling'];
     };
+    /** A timed glide gives way to anything else that moves the page: focus, a resize. */
+    const giveWay = () => {
+      if (!drop) return;
+      drop();
+      queued = 0;
+      arrive();
+    };
     const moving = () => {
+      giveWay();
       world.dataset['swScrolling'] ??= '';
       clearTimeout(settle);
       settle = setTimeout(still, SETTLE_MS);
@@ -265,6 +302,7 @@ export function WorldSnap() {
     window.addEventListener('keydown', key);
     window.addEventListener('scroll', moving, { passive: true });
     window.addEventListener('scrollend', still);
+    window.addEventListener('resize', giveWay);
 
     return () => {
       cancelAnimationFrame(frame);
@@ -275,6 +313,8 @@ export function WorldSnap() {
       window.removeEventListener('keydown', key);
       window.removeEventListener('scroll', moving);
       window.removeEventListener('scrollend', still);
+      window.removeEventListener('resize', giveWay);
+      drop?.();
       still();
     };
   }, []);

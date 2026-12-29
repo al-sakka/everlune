@@ -5,6 +5,8 @@ import { useEffect, useRef } from 'react';
 /** Screens either side of its window within which a scene is awake while the page is still. */
 const AHEAD = 1.25;
 const BEHIND = 0.5;
+/** Weak devices: the longest glide, so that a swipe never waits for a scene to wake. */
+const AHEAD_LITE = 2.5;
 /** While the page moves only this much is woken, for jumps that outrun the stops. */
 const AHEAD_MOVING = 0.5;
 /** How far ahead of the guest, in screens of scrolling, photos start loading. */
@@ -44,7 +46,6 @@ export function WorldSleep() {
       element,
       start: parseFloat(element.style.getPropertyValue('--sw-pre')),
       end: total - parseFloat(element.style.getPropertyValue('--sw-post')),
-      asleep: element.hasAttribute('data-sw-asleep'),
     }));
 
     let top = 0;
@@ -55,11 +56,13 @@ export function WorldSleep() {
     };
     const update = (moving: boolean) => {
       const at = (window.scrollY - top) / screen;
-      const ahead = moving ? AHEAD_MOVING : AHEAD;
+      const lite = document.documentElement.dataset['swLite'] !== undefined;
+      const ahead = moving ? AHEAD_MOVING : lite ? AHEAD_LITE : AHEAD;
       for (const scene of scenes) {
         const asleep = at < scene.start - ahead || at > scene.end + BEHIND;
-        if (asleep === scene.asleep || (asleep && moving)) continue;
-        scene.asleep = asleep;
+        // Read from the element: a timed glide wakes scenes too.
+        const was = scene.element.hasAttribute('data-sw-asleep');
+        if (asleep === was || (asleep && moving)) continue;
         scene.element.toggleAttribute('data-sw-asleep', asleep);
       }
     };

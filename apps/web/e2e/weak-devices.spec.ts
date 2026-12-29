@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { previewUrl, TEMPLATES } from './helpers';
+import { previewUrl, TEMPLATES, trackErrors } from './helpers';
 
 /**
  * The invitation on weak devices: only the scenes around the guest are alive, slow phones get the
@@ -53,6 +53,41 @@ for (const template of TEMPLATES) {
       window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
     });
     await expect(page.getByRole('button', { name: 'Reply now' })).toBeInViewport({ ratio: 1 });
+  });
+}
+
+for (const template of TEMPLATES) {
+  test(`${template}: on a weak phone each step plays off the main thread and lands on its stop`, async ({
+    page,
+  }) => {
+    const errors = trackErrors(page);
+    await pretendDevice(page, 4, 8);
+    await page.goto(previewUrl(template, 'ar-classic'), { waitUntil: 'networkidle' });
+    const at = () => page.evaluate(() => Math.round(window.scrollY));
+    /** Animations started by script: a timed glide in progress. */
+    const playing = () =>
+      page.evaluate(
+        () =>
+          document.getAnimations().filter((animation) => !(animation instanceof CSSAnimation))
+            .length,
+      );
+    const step = async (name: 'ArrowDown' | 'ArrowUp') => {
+      const before = await at();
+      await page.keyboard.press(name);
+      await expect.poll(playing).toBeGreaterThan(0);
+      // The page itself waits for the end of the glide.
+      expect(await at()).toBe(before);
+      await expect.poll(playing).toBe(0);
+      return at();
+    };
+    const first = await step('ArrowDown');
+    const second = await step('ArrowDown');
+    expect(first).toBeGreaterThan(0);
+    expect(second).toBeGreaterThan(first);
+    expect(await step('ArrowUp')).toBe(first);
+    // Nothing of the glide is left behind: the scroll drives the scenes again.
+    expect(await page.locator('.sw-world [style*="animation"]').count()).toBe(0);
+    expect(errors).toEqual([]);
   });
 }
 
