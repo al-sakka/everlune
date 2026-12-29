@@ -47,6 +47,17 @@ To add a preset (only a new mood):
 
 If the switcher has more than two moods, design it for phones (icons only on phones, so add an icon to the `icon` union).
 
+## Guest photo (personal invitations)
+
+The photo a couple sends each guest is drawn on a canvas in the invitation's own design
+(`apps/web/components/invite/card-art.ts`). A new template needs:
+
+- an entry in `ART` (paper and ornament) and in `SHAPES` (the shape of the couple's picture); typecheck
+  asks for both. Give `frame` and `photoShape` a case only if the design has its own border.
+- `apps/web/public/templates/<id>/emblem.webp`, shown when the couple has no photo. **Nothing fails
+  without it**: the card is only empty there, so check a sample without a photo.
+- a look at `/account/invite/<id>` with a long name and an Arabic one, in both moods.
+
 ## Tests and fixtures
 
 - `apps/web/e2e/helpers.ts`: add `'<id>'` to `TEMPLATES`. The accessibility, scroll-world, invitation, opening, showcase, weak-devices and performance-budget specs then cover it with every preview sample.

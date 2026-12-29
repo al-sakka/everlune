@@ -2,7 +2,8 @@
 
 Public API of `@everlune/invitation-core` (framework-independent) and
 `@everlune/invitation-react` (React adapter). Everything listed is exported from the package
-root; anything else is internal.
+root; anything else is internal. The one exception is `@everlune/invitation-react/guest-name`, a
+subpath so that openings and the site can use it without the rest of the adapter.
 
 ## Quick start
 
@@ -132,22 +133,23 @@ registry.versions('floral'); // ['2.1.0', '2.0.0'] (newest first)
 
 ## React adapter (`@everlune/invitation-react`)
 
-| Export                                             | Kind              | Notes                                                                                                                    |
-| -------------------------------------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `InvitationView({ context, template })`            | server component  | Root with `lang`, `dir`, CSS variables, `data-*`; renders Frame + sections                                               |
-| `defineReactTemplate(t)`                           | helper            | Type inference for `{ Frame, sections, stylesheet? }`                                                                    |
-| `TemplateStylesheet`                               | type              | `{ id, css }` emitted once into `<head>` as a hoisted `<style>`; `id` must be content-hashed                             |
-| `ReactTemplate`, `SectionProps<T>`, `FrameProps`   | types             | The template implementation contract                                                                                     |
-| `validateReactTemplate(manifest, impl)`            | function          | Pass to `createTemplateRegistry({ validateImplementation })`; also checks the stylesheet id and rejects `</style` in CSS |
-| `InvitationImage`                                  | server component  | `image`, `sizes` (required), `priority?`, `className?`                                                                   |
-| `Message`                                          | server component  | Localised message with `<bdi>`-isolated values                                                                           |
-| `Paragraphs`                                       | server component  | Safe multi-line user text                                                                                                |
-| `Countdown`                                        | **client island** | `targetEpochMs`, `intlLocale`, `showSeconds`, `labels`, `classNames?`                                                    |
-| `countdownLabels(context)`                         | function          | Serialisable labels for `Countdown`                                                                                      |
-| `RsvpForm`                                         | **client island** | `action`, `labels`, `deadline?`, `buttonClassName?`; the sheet loads when the guest reaches for the button               |
-| `rsvpLabels(context)`                              | function          | Serialisable labels for the `RsvpForm` button                                                                            |
-| `GiftIdeas`                                        | server component  | `context`, `className?`, `main?`; the gift button, or nothing when the couple offers no ideas                            |
-| `remainingTime`, `countdownPhase`, `nextTickDelay` | functions         | Pure countdown math                                                                                                      |
+| Export                                                             | Kind                    | Notes                                                                                                                                                                 |
+| ------------------------------------------------------------------ | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `InvitationView({ context, template, footer?, guest?, overlay? })` | server component        | Root with `lang`, `dir`, CSS variables, `data-*`; renders Frame + sections. `guest`: the name a personal invitation greets. `overlay`: host content above every scene |
+| `guestName()`, `tidyGuestName(raw)`, `GUEST_NAME_MAX`              | helpers (`/guest-name`) | Who the page is for (`guest`, else `?to=`), and how a guest's name is cleaned and bounded                                                                             |
+| `defineReactTemplate(t)`                                           | helper                  | Type inference for `{ Frame, sections, stylesheet? }`                                                                                                                 |
+| `TemplateStylesheet`                                               | type                    | `{ id, css }` emitted once into `<head>` as a hoisted `<style>`; `id` must be content-hashed                                                                          |
+| `ReactTemplate`, `SectionProps<T>`, `FrameProps`                   | types                   | The template implementation contract                                                                                                                                  |
+| `validateReactTemplate(manifest, impl)`                            | function                | Pass to `createTemplateRegistry({ validateImplementation })`; also checks the stylesheet id and rejects `</style` in CSS                                              |
+| `InvitationImage`                                                  | server component        | `image`, `sizes` (required), `priority?`, `className?`                                                                                                                |
+| `Message`                                                          | server component        | Localised message with `<bdi>`-isolated values                                                                                                                        |
+| `Paragraphs`                                                       | server component        | Safe multi-line user text                                                                                                                                             |
+| `Countdown`                                                        | **client island**       | `targetEpochMs`, `intlLocale`, `showSeconds`, `labels`, `classNames?`                                                                                                 |
+| `countdownLabels(context)`                                         | function                | Serialisable labels for `Countdown`                                                                                                                                   |
+| `RsvpForm`                                                         | **client island**       | `action`, `labels`, `deadline?`, `buttonClassName?`; the sheet loads when the guest reaches for the button                                                            |
+| `rsvpLabels(context)`                                              | function                | Serialisable labels for the `RsvpForm` button                                                                                                                         |
+| `GiftIdeas`                                                        | server component        | `context`, `className?`, `main?`; the gift button, or nothing when the couple offers no ideas                                                                         |
+| `remainingTime`, `countdownPhase`, `nextTickDelay`                 | functions               | Pure countdown math                                                                                                                                                   |
 
 ## Scroll-World engine
 

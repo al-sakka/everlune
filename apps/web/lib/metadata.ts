@@ -24,6 +24,30 @@ export const invitationMetadata = (context: RenderContext): Metadata => {
   };
 };
 
+/** A personal invitation's: the guest's name, and their photo once it is stored. */
+export const guestMetadata = (
+  context: RenderContext,
+  {
+    name,
+    image,
+  }: { name: string; image?: { url: string; width: number; height: number } | undefined },
+): Metadata => {
+  const base = invitationMetadata(context);
+  const title =
+    context.document.lang === 'ar'
+      ? `إلى ${name} · ${context.document.title}`
+      : `For ${name} · ${context.document.title}`;
+  return {
+    ...base,
+    title,
+    openGraph: {
+      ...base.openGraph,
+      title,
+      ...(image ? { images: [{ ...image, type: 'image/jpeg', alt: title }] } : {}),
+    },
+  };
+};
+
 export const unavailableMetadata: Metadata = {
   title: 'Everlune',
   robots: { index: false, follow: false },

@@ -49,29 +49,45 @@ export default async function AccountPage() {
             {invitations.map((invitation) => {
               const draft = readDraft(invitation.draft);
               const replies = totals.get(invitation.id);
+              const names = coupleNames(draft) || 'Untitled invitation';
+              const live = invitation.publishedAt !== null && invitation.slug !== null;
               return (
                 <li key={invitation.id} className={styles['invitationItem']}>
-                  <div>
-                    <p className={styles['invitationNames']}>
-                      {coupleNames(draft) || 'Untitled invitation'}
-                    </p>
-                    <p className={styles['hint']}>
-                      {formatDate(draft.event.date)} ·{' '}
-                      {invitation.publishedAt ? (
-                        <span className={styles['live']}>Live</span>
-                      ) : (
-                        'Draft'
-                      )}
-                      {replies && (
-                        <>
-                          {' · '}
-                          {replies.coming} {replies.coming === 1 ? 'guest' : 'guests'} coming
-                        </>
-                      )}
-                    </p>
+                  <div className={styles['invitationHead']}>
+                    <div>
+                      <p className={styles['invitationNames']}>{names}</p>
+                      <p className={styles['invitationMeta']}>
+                        <span className={styles['status']} data-live={live ? '' : undefined}>
+                          {live ? 'Live' : 'Draft'}
+                        </span>
+                        <span>{formatDate(draft.event.date)}</span>
+                        {replies && (
+                          <span>
+                            {replies.coming} {replies.coming === 1 ? 'guest' : 'guests'} coming
+                          </span>
+                        )}
+                      </p>
+                    </div>
+                    {/* The same on every card, whatever its state: one place to change it. */}
+                    <Link
+                      className={styles['edit']}
+                      href={`/create/${invitation.id}`}
+                      aria-label={`Edit: ${names}`}
+                    >
+                      Edit
+                    </Link>
                   </div>
-                  <div className={styles['shareRow']}>
-                    {invitation.publishedAt && invitation.slug && (
+                  {live && (
+                    <div className={styles['invitationActions']}>
+                      <Link className={styles['primary']} href={`/account/invite/${invitation.id}`}>
+                        Invite by name
+                      </Link>
+                      <Link
+                        className={styles['secondary']}
+                        href={`/account/guests/${invitation.id}`}
+                      >
+                        Guests
+                      </Link>
                       <Link
                         className={styles['secondary']}
                         href={`/i/${invitation.slug}`}
@@ -79,19 +95,8 @@ export default async function AccountPage() {
                       >
                         Open
                       </Link>
-                    )}
-                    {invitation.publishedAt && (
-                      <Link
-                        className={styles['secondary']}
-                        href={`/account/guests/${invitation.id}`}
-                      >
-                        Guests
-                      </Link>
-                    )}
-                    <Link className={styles['primary']} href={`/create/${invitation.id}`}>
-                      Edit
-                    </Link>
-                  </div>
+                    </div>
+                  )}
                 </li>
               );
             })}

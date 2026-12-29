@@ -1,0 +1,138 @@
+'use client';
+
+import { useEffect, useId, useRef, useState } from 'react';
+import { saveInkAction } from '@/app/(site)/account/invite/actions';
+import editor from '@/components/editor/Editor.module.css';
+import { InkSignature } from '@/components/InkSignature';
+import type { CardSource } from '@/lib/invite/card';
+import type { Ink } from '@/lib/invite/ink';
+import styles from './Invite.module.css';
+import { OFFLINE } from './messages';
+import { SignaturePad } from './SignaturePad';
+
+/** The couple's signature on every personal invitation: their names in script, or by hand. */
+export function SignatureSection({
+  invitationId,
+  source,
+  signing,
+  setSigning,
+  hasGuests,
+  onChange,
+}: {
+  readonly invitationId: string;
+  readonly source: CardSource;
+  /** Whether the pad is open; the form above opens it too. */
+  readonly signing: boolean;
+  readonly setSigning: (signing: boolean) => void;
+  readonly hasGuests: boolean;
+  readonly onChange: (source: CardSource) => void;
+}) {
+  const id = useId();
+  const [saving, setSaving] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+  const [changed, setChanged] = useState(false);
+  const section = useRef<HTMLElement>(null);
+  const signButton = useRef<HTMLButtonElement>(null);
+  /** The control in use is going away: the button takes the focus once it is on the page. */
+  const returning = useRef(false);
+
+  useEffect(() => {
+    if (!returning.current || !signButton.current) return;
+    returning.current = false;
+    signButton.current.focus();
+  });
+
+  useEffect(() => {
+    if (signing) section.current?.scrollIntoView({ block: 'nearest' });
+  }, [signing]);
+
+  const save = async (ink: Ink | null) => {
+    if (saving) return;
+    setSaving(true);
+    setProblem(null);
+    try {
+      const next = await saveInkAction(invitationId, ink);
+      if (!next) {
+        setProblem('We could not save your signature. Try again.');
+        return;
+      }
+      returning.current = true;
+      onChange(next);
+      setSigning(false);
+      setChanged(true);
+    } catch {
+      setProblem(OFFLINE);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <section
+      ref={section}
+      className={`${editor['card'] ?? ''} ${styles['signing'] ?? ''}`}
+      aria-labelledby={`${id}-title`}
+    >
+      <h2 id={`${id}-title`} className={styles['heading']}>
+        Your signature
+      </h2>
+      {signing ? (
+        <SignaturePad
+          saving={saving}
+          onSave={(ink) => void save(ink)}
+          onCancel={() => {
+            returning.current = true;
+            setSigning(false);
+            setProblem(null);
+          }}
+        />
+      ) : (
+        <>
+          <div className={styles['signature']}>
+            {source.ink ? (
+              <InkSignature
+                ink={source.ink}
+                label="Your handwritten signature"
+                className={styles['ink']}
+              />
+            ) : (
+              <p className={styles['script']}>{source.details.couple}</p>
+            )}
+          </div>
+          <div className={styles['actions']}>
+            <button
+              ref={signButton}
+              type="button"
+              className={editor['secondary']}
+              onClick={() => {
+                setSigning(true);
+              }}
+            >
+              {source.ink ? 'Sign again' : 'Sign by hand'}
+            </button>
+            {source.ink && (
+              <button
+                type="button"
+                className={editor['textButton']}
+                aria-disabled={saving}
+                onClick={() => void save(null)}
+              >
+                Use our names instead
+              </button>
+            )}
+          </div>
+        </>
+      )}
+      {changed && !signing && hasGuests && (
+        <p className={editor['hint']} role="status">
+          Photos you send from now on carry this signature. Ones already sent keep the old one.
+        </p>
+      )}
+      {problem && (
+        <p className={editor['error']} role="alert">
+          {problem}
+        </p>
+      )}
+    </section>
+  );
+}

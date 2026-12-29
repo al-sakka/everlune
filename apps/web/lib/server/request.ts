@@ -95,6 +95,20 @@ export const editableInvitation = cache(async (id: string): Promise<Access | nul
   return { invitation, user };
 });
 
+/** The published invitation's link name, when the signed-in account may edit it; else null. */
+export const publishedSlug = async (id: string): Promise<string | null> => {
+  const invitation = (await editableInvitation(id))?.invitation;
+  return invitation?.publishedAt ? invitation.slug : null;
+};
+
+/** Sent by one of our own pages (cookies are SameSite=Lax too; this also covers form posts). */
+export const isSameOrigin = (request: Request): boolean => {
+  const origin = request.headers.get('origin');
+  const host =
+    request.headers.get('x-forwarded-host')?.split(',')[0]?.trim() ?? request.headers.get('host');
+  return origin !== null && URL.canParse(origin) && new URL(origin).host === host;
+};
+
 /** The client's address, for rate limits (Cloudflare, then generic proxies). */
 export const clientAddress = async (): Promise<string> => {
   const list = await headers();
@@ -124,7 +138,7 @@ export const publicOrigin = async (): Promise<string> => {
 /** Where to go after signing in: only known in-app paths (no open redirects). */
 export const safeNext = (value: string | null | undefined): string => {
   if (!value) return '/checkout';
-  return /^\/(?:checkout|account|account\/guests\/[a-z0-9]{8,32}|create|create\/[a-z0-9]{8,32})$/.test(
+  return /^\/(?:checkout|account|account\/(?:guests|invite)\/[a-z0-9]{8,32}|create|create\/[a-z0-9]{8,32})$/.test(
     value,
   )
     ? value

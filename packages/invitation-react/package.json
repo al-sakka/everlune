@@ -8,7 +8,8 @@
     "**/*.css"
   ],
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./guest-name": "./src/client/guest-name.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",

@@ -9,6 +9,10 @@ export interface InvitationViewProps {
   readonly template: ReactTemplate;
   /** Host content along the bottom of the last scene, in the invitation's theme. */
   readonly footer?: ReactNode;
+  /** A personal invitation's guest: the opening greets them and the reply form knows them. */
+  readonly guest?: string | undefined;
+  /** Host content above every scene, in the invitation's theme. The opening covers it. */
+  readonly overlay?: ReactNode;
 }
 
 const renderSection = (
@@ -35,7 +39,7 @@ const renderSection = (
  * switches for low-cardinality options. The template's stylesheet, if any, is hoisted into
  * `<head>` by React and deduplicated by id.
  */
-export function InvitationView({ context, template, footer }: InvitationViewProps) {
+export function InvitationView({ context, template, footer, guest, overlay }: InvitationViewProps) {
   const { Frame, stylesheet, world } = template;
   return (
     <>
@@ -51,6 +55,7 @@ export function InvitationView({ context, template, footer }: InvitationViewProp
         style={context.theme.cssVariables}
         data-template={context.template.id}
         data-motion={context.motion}
+        data-guest={guest}
         {...context.theme.attributes}
       >
         <Frame context={context}>
@@ -62,6 +67,7 @@ export function InvitationView({ context, template, footer }: InvitationViewProp
             )
           )}
           {world ? null : footer}
+          {overlay}
         </Frame>
       </div>
     </>
