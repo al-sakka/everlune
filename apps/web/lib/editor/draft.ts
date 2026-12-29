@@ -144,6 +144,8 @@ export const draftSchema = z.strictObject({
   countdown: z.boolean().catch(true),
   /** The small "Made with Everlune" line under the RSVP. */
   credit: z.boolean().catch(true),
+  /** The couple allows Everlune to show their invitation in its own marketing. Never assumed. */
+  promotion: z.boolean().catch(false),
   /** What the couple would love, for the AI that suggests gifts. Missing from earlier drafts. */
   gifts: z
     .strictObject({
@@ -189,6 +191,7 @@ export const emptyDraft = (
   closing: { message: '', signature: '' },
   countdown: true,
   credit: true,
+  promotion: false,
   gifts: noGifts(),
 });
 

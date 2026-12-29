@@ -8,7 +8,7 @@ import { coupleNames, displayNameOf } from '@/lib/editor/to-invitation';
 import { errorsByStep, localDate } from '@/lib/editor/validate';
 import { templateInfo } from '@/lib/showcase-templates';
 import { AlertIcon, CheckIcon } from '../icons';
-import { Card } from './fields';
+import { Card, Toggle } from './fields';
 import { fieldId, useEditor } from './state';
 import { PortraitMoment, PortraitStatus } from './PortraitStatus';
 import styles from './Editor.module.css';
@@ -279,6 +279,14 @@ export function ReviewStep({ email, publishedSlug, goTo }: ReviewProps) {
             </p>
           </div>
         )}
+      </Card>
+
+      <Card title="Appear in our ads">
+        <Toggle
+          field="promotion"
+          label="Everlune may show our invitation in its ads and social media"
+          hint="Optional. It covers your names, story and photos, so make sure you both agree, and so does everyone in them. We never show your guest list or original childhood photos. Turn it off any time and we stop using it."
+        />
       </Card>
 
       <div className={styles['publishBar']}>

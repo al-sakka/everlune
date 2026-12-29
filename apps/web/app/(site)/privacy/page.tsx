@@ -29,6 +29,14 @@ export default function PrivacyPage() {
         photos stay private and never appear in your invitation. The finished portrait does.
       </p>
 
+      <h2>Our ads and social media</h2>
+      <p>
+        If you allow it in the editor, we may show your invitation, with your names, story, photos
+        and finished portrait, in Everlune’s own ads and social media. We never show your guest list
+        or your original childhood photos. You can turn it off any time, and we then stop using your
+        invitation. Copies that other people have already shared are outside our control.
+      </p>
+
       <h2>What we keep about guests</h2>
       <p>
         When a guest replies, we keep their name, whether they are coming, how many people they
