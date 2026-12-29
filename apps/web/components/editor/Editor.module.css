@@ -1574,7 +1574,7 @@
   font-size: 0.9rem;
 }
 
-/* From the published screen to the guest list. */
+/* From the published screen to personal invitations and the guest list. */
 .guestsLink {
   display: flex;
   align-items: center;
@@ -1592,7 +1592,18 @@
   transition: border-color 150ms ease;
 }
 
-.guestsLink:hover {
+/* The next thing most couples want to do. */
+.guestsLink[data-lead] {
+  border-color: var(--site-champagne);
+  background: var(--site-notice);
+}
+
+.guestsLink[data-lead] .guestsLinkText span {
+  color: var(--site-muted-strong);
+}
+
+.guestsLink:hover,
+.guestsLink[data-lead]:hover {
   border-color: var(--gold);
 }
 
@@ -1738,21 +1749,95 @@
 }
 
 .invitationItem {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
+  display: grid;
   gap: 1rem;
-  padding: 1rem 1.1rem;
+  padding: 1.1rem 1.2rem;
   border: 1px solid var(--hairline);
   border-radius: var(--radius);
   background: var(--glass);
 }
 
-/* Keeps Edit on the right edge of every card, even when the buttons wrap below the names. */
-.invitationItem .shareRow {
-  justify-content: flex-end;
-  margin-inline-start: auto;
+.invitationHead {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.invitationHead > :first-child {
+  min-inline-size: 0;
+}
+
+.invitationMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.75rem;
+  margin: 0.4rem 0 0;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 500;
+}
+
+.status::before {
+  content: '';
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+}
+
+.status[data-live] {
+  color: var(--ok);
+}
+
+.status[data-live]::before {
+  background: currentColor;
+}
+
+.edit {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-block-size: 2.75rem;
+  padding-inline: 1.1rem;
+  border: 1px solid color-mix(in srgb, var(--ok) 30%, transparent);
+  border-radius: 999px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 12%, transparent);
+  text-decoration: none;
+  transition: background-color 0.2s;
+}
+
+.edit:hover {
+  background: color-mix(in srgb, var(--ok) 20%, transparent);
+}
+
+/* What a live invitation is for: inviting, then following replies and looking at it. */
+.invitationActions {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 0.6rem;
+  padding-block-start: 1rem;
+  border-block-start: 1px solid var(--hairline);
+}
+
+@media (max-width: 30rem) {
+  .invitationActions {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .invitationActions > :first-child {
+    grid-column: 1 / -1;
+  }
 }
 
 .invitationNames {
@@ -1761,10 +1846,7 @@
   font-size: 1.1875rem;
   font-weight: 400;
   letter-spacing: -0.01em;
-}
-
-.live {
-  color: var(--ok);
+  overflow-wrap: anywhere;
 }
 
 /* ------------------------------------------------------------------- phones */

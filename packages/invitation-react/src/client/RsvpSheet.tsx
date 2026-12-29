@@ -2,6 +2,7 @@
 
 import type { RsvpFormAction, RsvpResponse } from '@everlune/invitation-core';
 import { type SyntheticEvent, useId, useRef, useState, useEffect } from 'react';
+import { guestName } from './guest-name';
 import styles from './RsvpSheet.module.css';
 import {
   fill,
@@ -17,16 +18,6 @@ import sheetStyles from './SheetDialog.module.css';
 
 type View = 'form' | 'sending' | 'done' | 'replied';
 type Problem = 'choice' | 'name' | 'phone' | 'send' | 'closed' | 'busy';
-
-/** The guest's name from a personal link (`?to=…`), as the envelope greets them. */
-const nameFromLink = (): string => {
-  try {
-    const params = new URLSearchParams(location.search);
-    return (params.get('to') ?? params.get('guest') ?? '').trim().slice(0, RSVP_FORM_LIMITS.name);
-  } catch {
-    return '';
-  }
-};
 
 /** A demo token for examples and previews, where nothing is sent. */
 const demoToken = () =>
@@ -52,7 +43,7 @@ export function RsvpSheet({ action, labels, deadline, stored, host, onClose }: R
   const heading = useRef<HTMLHeadingElement>(null);
   const [view, setView] = useState<View>(stored ? 'replied' : 'form');
   const [attending, setAttending] = useState<boolean | null>(stored?.attending ?? null);
-  const [name, setName] = useState(stored?.name ?? nameFromLink());
+  const [name, setName] = useState(stored?.name ?? guestName() ?? '');
   const [guests, setGuests] = useState(Math.max(1, stored?.guests ?? 1));
   const [phone, setPhone] = useState(stored?.phone ?? '');
   const [note, setNote] = useState(stored?.note ?? '');

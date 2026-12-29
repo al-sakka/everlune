@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { SAMPLES } from '@everlune/fixtures';
 import type { Page } from '@playwright/test';
 
@@ -80,4 +81,16 @@ export const revealRsvpButton = async (page: Page, name: string | RegExp = 'Repl
     }
   }
   throw new Error('The RSVP button never came on screen');
+};
+
+/** WCAG 2.1 AA violations on the page as it stands, one line each. */
+export const audit = async (page: Page): Promise<string[]> => {
+  await page.evaluate(() => document.fonts.ready);
+  await settleAnimations(page);
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    // Paymob's own payment form is a third-party widget.
+    .exclude('#paymob-pixel')
+    .analyze();
+  return violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
 };

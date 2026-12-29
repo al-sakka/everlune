@@ -241,7 +241,8 @@ presets that fail are rejected at registration.
 ## Rendering and hydration model (Next.js)
 
 - Invitation routes are **statically generated** at build time (`generateStaticParams`); unknown
-  slugs render on demand. Layout, metadata, viewport and page share one pipeline run per request
+  slugs render on demand. A guest's personal link (`/i/[slug]/[guest]`) is rendered on every visit,
+  so removing it takes effect at once. Layout, metadata, viewport and page share one pipeline run per request
   via React `cache()`.
 - Templates are synchronous React Server Components. Their only JavaScript is a few small client
   islands: `Countdown`, the scroll-world helpers (`WorldSnap`, `WorldSleep`, `WorldFocus`), the RSVP sheet (`RsvpForm`,
@@ -317,6 +318,19 @@ presets that fail are rejected at registration.
   has no place for a portrait, so none is painted.
 - **Guests** (`rsvps.ts`, `rsvp-endpoint.ts`): replies from the RSVP sheet, shown in the couple's
   guest list at `/account/guests/[id]` with totals, search, filters and a CSV export.
+- **Personal invitations** (`guest-invitations.ts`, `signing.ts`, `components/invite/`): at
+  `/account/invite/[id]` the couple names a guest and gets `/i/<slug>/<name>-<random>`, which shows
+  the same invitation, greets the guest and carries a seal with the couple's signature. Each one is
+  signed with Ed25519 over the invitation, link, name and time (the key pair is made on first use
+  and kept in `settings`), and the signature is checked on every visit; a link that fails, or was
+  removed, leads to the general invitation. The photo to send is drawn on a canvas in the couple's
+  browser (`draw-card.ts`, `card-art.ts`: one look per design), so the Worker renders no images.
+  Only the wide version, for link previews, is uploaded (`/api/guest-cards`). Its stamp says what it
+  was drawn from: the server refuses one drawn from an older invitation or signature and answers
+  with the current one, link previews fall back to the general picture while a stored photo is out
+  of date, and it is drawn again when the couple next sends it. A photo whose picture or fonts did
+  not load is never stored. A wrong name is put right by a new invitation in place of the old. A handwritten
+  signature is stored as pen strokes (`lib/invite/ink.ts`).
 - **Gift ideas** (`gift-endpoint.ts`, `lib/ai/gift-ideas.ts`): a couple who offers them picks what
   they love in the editor, and the invitation's last scene gets a button that opens a sheet, like the
   RSVP's. After publishing, a language model on Cloudflare Workers AI (Gemma 4) writes fifteen
@@ -344,6 +358,12 @@ presets that fail are rejected at registration.
   a rate limit. Each reply is keyed by a random token that the guest's browser keeps, and only
   its SHA-256 is stored. Replies close when the celebration ends. The couple's CSV export starts
   with a byte-order mark and escapes spreadsheet formulas.
+- Personal invitations: names lose control and bidi characters, links end in six random characters,
+  and only the owner of a published invitation can create, remove or change anything. An uploaded
+  photo must be a JPEG of the exact size, and creating and storing are limited per day (storing for
+  the whole site too, as the store's daily writes are shared). The signing key is in the same
+  database as the invitations: signatures catch altered rows and forged links, not someone who can
+  read and write the whole database.
 - Gift ideas (`GET /i/[slug]/gifts` for the written lists, `POST` for a live one): the `GET` only
   reads, and the `POST` has the same origin check and body cap (`json-post.ts`).
   Guest and couple text reaches the model as data in a JSON message, and its answer is parsed,

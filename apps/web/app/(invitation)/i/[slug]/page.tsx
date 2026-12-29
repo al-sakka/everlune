@@ -1,11 +1,8 @@
-import { isNotFoundError } from '@everlune/invitation-core';
-import { InvitationView } from '@everlune/invitation-react';
 import type { Metadata, Viewport } from 'next';
-import { notFound } from 'next/navigation';
-import { hasFooter, InvitationFooter } from '@/components/InvitationFooter';
+import { InvitationPage } from '@/components/InvitationPage';
 import { invitationMetadata, invitationViewport, unavailableMetadata } from '@/lib/metadata';
 import { staticInvitationSlugs } from '@/lib/invitation-source';
-import { loadInvitation, reportInvitationError } from '@/lib/pipeline';
+import { loadInvitation } from '@/lib/pipeline';
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -24,21 +21,6 @@ export async function generateViewport({ params }: PageProps): Promise<Viewport>
   return invitationViewport(result.ok ? result.value.context : undefined);
 }
 
-export default async function InvitationPage({ params }: PageProps) {
-  const { slug } = await params;
-  const result = await loadInvitation(slug);
-  if (!result.ok) {
-    if (isNotFoundError(result.error)) notFound();
-    reportInvitationError(result.error, { slug });
-    // Rendered by error.tsx with generic copy; details stay in server logs.
-    throw new Error('Invitation unavailable');
-  }
-  const { context, template } = result.value;
-  return (
-    <InvitationView
-      context={context}
-      template={template}
-      footer={hasFooter(context) ? <InvitationFooter context={context} /> : null}
-    />
-  );
+export default async function Page({ params }: PageProps) {
+  return <InvitationPage slug={(await params).slug} />;
 }

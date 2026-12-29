@@ -30,7 +30,8 @@ pnpm dev                      # http://localhost:3000
 - `http://localhost:3000/create`: the invitation editor. After sign-in and payment (`/checkout`),
   it publishes the invitation at `/i/[slug]`
 - `http://localhost:3000/account`: the couple's invitations and each one's guest list
-  (`/account/guests/[id]`: RSVP replies, totals, search, CSV export)
+  (`/account/guests/[id]`: RSVP replies, totals, search, CSV export) and personal invitations
+  (`/account/invite/[id]`: a signed link and a photo for each guest)
 - `http://localhost:3000/samples`: sample invitations served through the public route `/i/[slug]`
 - `http://localhost:3000/preview`: every template × every sample × every preset, with engine diagnostics
 - `http://localhost:3000/preview/studio`: scroll-world studio. Switch template, sample, language

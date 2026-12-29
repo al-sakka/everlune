@@ -1,5 +1,6 @@
 'use client';
 
+import { guestName } from '@everlune/invitation-react/guest-name';
 import {
   useEffect,
   useId,
@@ -59,15 +60,6 @@ const storage = {
   },
 };
 
-/** `?to=Sara` (or `?guest=`) personalises the opening. Plain text, trimmed and bounded. */
-const guestFromUrl = (): string | null => {
-  const params = new URLSearchParams(window.location.search);
-  const raw = params.get('to') ?? params.get('guest');
-  if (!raw) return null;
-  const name = raw.replace(/\p{C}/gu, '').replace(/\s+/g, ' ').trim().slice(0, 40);
-  return name || null;
-};
-
 /** A value only the browser knows: `onServer` during SSR and hydration, then the real one. */
 const neverChanges = () => () => undefined;
 const useClientValue = <T,>(read: () => T, onServer: T): T =>
@@ -93,7 +85,7 @@ const injectStylesheet = () => {
  */
 export function Opening({ storageKey, envelope, initials, labels }: OpeningProps) {
   const hydrated = useClientValue(() => true, false);
-  const guest = useClientValue(guestFromUrl, null);
+  const guest = useClientValue(guestName, null);
   const musicAvailable = useClientValue(
     () => audioSupported() && window.self === window.top,
     false,

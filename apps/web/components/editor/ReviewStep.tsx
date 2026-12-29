@@ -138,6 +138,7 @@ export function ReviewStep({ email, publishedSlug, goTo }: ReviewProps) {
       <Published
         url={`${origin}${live}`}
         names={coupleNames(draft)}
+        inviteHref={`/account/invite/${id}`}
         guestsHref={draft.rsvp.method === 'form' ? `/account/guests/${id}` : null}
         onKeepEditing={() => {
           setLive(null);
@@ -314,11 +315,14 @@ export function ReviewStep({ email, publishedSlug, goTo }: ReviewProps) {
 function Published({
   url,
   names,
+  inviteHref,
   guestsHref,
   onKeepEditing,
 }: {
   url: string;
   names: string;
+  /** Where the couple makes invitations for one guest each. */
+  inviteHref: string;
   /** The couple's guest list, when guests reply in the invitation. */
   guestsHref: string | null;
   onKeepEditing: () => void;
@@ -389,6 +393,15 @@ function Published({
           Open invitation
         </a>
       </div>
+      <a className={styles['guestsLink']} href={inviteHref} data-lead="">
+        <span className={styles['guestsLinkText']}>
+          <strong>Invite a guest by name</strong>
+          <span>Their own signed link, and a photo with their name to send</span>
+        </span>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="m9 6 6 6-6 6" />
+        </svg>
+      </a>
       {guestsHref && (
         <a className={styles['guestsLink']} href={guestsHref}>
           <span className={styles['guestsLinkText']}>

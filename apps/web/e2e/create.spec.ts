@@ -2,26 +2,19 @@ import { writeFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { type APIRequestContext, devices, expect, test, type Page } from '@playwright/test';
 import { confirmPayment, signIn, signInAndPay } from './checkout';
-import { hasHorizontalOverflow, revealRsvpButton, settleAnimations, trackErrors } from './helpers';
+import {
+  audit,
+  hasHorizontalOverflow,
+  revealRsvpButton,
+  settleAnimations,
+  trackErrors,
+} from './helpers';
 
 /*
  * The invitation form end to end: a couple signs in with Google, pays, fills in every step and
  * gets a live link that guests can open. Runs against the local platform (SQLite and files under
  * apps/web/.data), with Google, Paymob and Workers AI replaced by local stand-ins (e2e/mocks).
  */
-
-const audit = async (page: Page) => {
-  await page.evaluate(() => document.fonts.ready);
-  await settleAnimations(page);
-  const results = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-    // Paymob's own payment form is a third-party widget.
-    .exclude('#paymob-pixel')
-    .analyze();
-  return results.violations.map(
-    (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
-  );
-};
 
 const next = (page: Page) => page.getByRole('button', { name: 'Continue' }).click();
 

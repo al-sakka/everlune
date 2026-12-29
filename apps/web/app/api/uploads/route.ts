@@ -4,7 +4,7 @@ import { randomId } from '@/lib/server/crypto';
 import { imageInfo } from '@/lib/server/image-info';
 import { addMedia, listMedia } from '@/lib/server/invitations';
 import { getPlatform } from '@/lib/server/platform';
-import { editableInvitation } from '@/lib/server/request';
+import { editableInvitation, isSameOrigin } from '@/lib/server/request';
 
 /**
  * Photo uploads for an invitation being edited. The editor resizes and re-encodes each photo
@@ -22,10 +22,7 @@ const MAX_PER_INVITATION = 80;
 const fail = (status: number, message: string) => NextResponse.json({ error: message }, { status });
 
 export async function POST(request: Request) {
-  // Same-origin only (cookies are SameSite=Lax too; this also covers form posts).
-  const origin = request.headers.get('origin');
-  const host = request.headers.get('x-forwarded-host') ?? request.headers.get('host');
-  if (!origin || !host || new URL(origin).host !== host) return fail(403, 'Forbidden');
+  if (!isSameOrigin(request)) return fail(403, 'Forbidden');
 
   const length = Number(request.headers.get('content-length') ?? 0);
   if (length > MAX_BYTES + 64 * 1024) return fail(413, 'This photo is too large');

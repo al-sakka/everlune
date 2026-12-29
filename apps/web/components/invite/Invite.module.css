@@ -1,0 +1,354 @@
+/*
+ * Personal invitations. Studio colours and controls (Editor.module.css): one column on phones,
+ * with the guest's card under the name; on wide screens the card stays in view beside the rest.
+ */
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  max-inline-size: 66rem;
+  margin-inline: auto;
+  padding: clamp(1.75rem, 5vw, 3.5rem) clamp(1rem, 4vw, 2rem) 5rem;
+}
+
+.intro {
+  max-inline-size: 38rem;
+  margin-block-end: 0.5rem;
+  text-wrap: pretty;
+}
+
+.intro > a {
+  display: inline-block;
+  margin-block-end: 1rem;
+}
+
+/* The form (or, once signed, the ways to send it) and the guest's card. */
+.maker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+  scroll-margin-block-start: calc(var(--header) + 1rem);
+}
+
+.signing {
+  scroll-margin-block: calc(var(--header) + 1rem) 1rem;
+}
+
+.form,
+.ready {
+  display: grid;
+  gap: 1.1rem;
+}
+
+.readyHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.readyHead button {
+  flex: none;
+}
+
+.readyState {
+  display: block;
+  margin-block-start: 0.25rem;
+  font-family: var(--sans);
+  font-size: 0.9375rem;
+  letter-spacing: -0.01em;
+  color: var(--ok);
+}
+
+.proof {
+  display: block;
+  margin-block-start: 0.15rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.question,
+.heading,
+.readyTitle {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 1.375rem;
+  font-weight: 400;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  outline: none;
+}
+
+.question {
+  margin-block-end: 0.25rem;
+}
+
+.readyTitle {
+  font-size: 1.625rem;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+/* Announces what happened; takes no room until then. */
+.note:empty {
+  position: absolute;
+}
+
+/* Exactly the card's proportions, so nothing moves when it is drawn. */
+.preview {
+  justify-self: center;
+  inline-size: min(100%, 25rem);
+}
+
+.card {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 4 / 5;
+  border-radius: 10px;
+  background: var(--ink-3);
+  box-shadow:
+    0 1px 2px rgb(43 20 36 / 0.12),
+    0 24px 48px -24px rgb(43 20 36 / 0.45);
+}
+
+.link {
+  display: inline-block;
+  max-inline-size: 100%;
+  padding-block: 0.65rem;
+  font-size: 0.9375rem;
+  color: var(--gold);
+  text-underline-offset: 0.2em;
+  overflow-wrap: anywhere;
+}
+
+.shareActions {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.otherWays {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 0.5rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.actions > :last-child:not(:first-child) {
+  margin-inline-start: 0.35rem;
+}
+
+.signature {
+  display: grid;
+  place-items: center;
+  min-block-size: 7.5rem;
+  padding: 1rem;
+  border-radius: var(--radius);
+  background: var(--field-hover);
+}
+
+.ink {
+  inline-size: auto;
+  max-inline-size: 100%;
+  block-size: 5.5rem;
+}
+
+.script {
+  margin: 0;
+  font-family: var(--el-font-src-parisienne), var(--el-font-src-aref-ruqaa), cursive;
+  font-size: 2.25rem;
+  line-height: 1.3;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.pad {
+  position: relative;
+  display: grid;
+  gap: 1rem;
+  outline: none;
+}
+
+.padCanvas {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 5 / 2;
+  border: 1px solid var(--field-line);
+  border-radius: var(--radius);
+  color: var(--cream);
+  /* A line to sign on. */
+  background: linear-gradient(var(--line), var(--line)) 50% 76% / 82% 1px no-repeat var(--field);
+  cursor: crosshair;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.padHint {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  margin: 0;
+  padding-block-start: 1.1rem;
+  text-align: center;
+  font-size: 0.9375rem;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.7rem;
+}
+
+.row + .row {
+  border-block-start: 1px solid var(--hairline);
+}
+
+.who {
+  min-inline-size: 0;
+}
+
+.name {
+  margin: 0;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.rowActions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.otherWays > * {
+  padding-inline: 0.5rem;
+}
+
+.rowActions svg {
+  inline-size: 1.15rem;
+  block-size: 1.15rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.small,
+.danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 2.75rem;
+  padding-inline: 1rem;
+  text-decoration: none;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.9375rem;
+  color: var(--cream);
+  white-space: nowrap;
+  background: transparent;
+  cursor: pointer;
+}
+
+.small:hover:not(:disabled) {
+  background: var(--field-hover);
+}
+
+.small[aria-current] {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.danger {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.danger:hover:not(:disabled) {
+  color: var(--ink);
+  background: var(--danger);
+}
+
+.small:disabled,
+.danger:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.general {
+  margin: 0.5rem 0 0;
+}
+
+/* Still working: readable and focusable, only not pressable. */
+.page button[aria-disabled='true'] {
+  cursor: progress;
+}
+
+/* Phones: the question gets the row's full width, its answers go below. */
+@media (max-width: 40rem) {
+  .row[data-confirming] {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+/* Phones: once signed, the card comes first, so the seal is seen as it is pressed. */
+@media (max-width: 57.99rem) {
+  .maker[data-ready] .preview {
+    order: -1;
+  }
+}
+
+@media (min-width: 58rem) {
+  .page {
+    --aside: min(25rem, (100svh - var(--header) - 3rem) * 0.8);
+
+    grid-template-columns: minmax(0, 1fr) var(--aside);
+    column-gap: 3.5rem;
+    align-items: start;
+  }
+
+  .page > * {
+    grid-column: 1;
+  }
+
+  .maker {
+    display: contents;
+  }
+
+  /* The whole card stays on screen, however low the window. */
+  .preview {
+    position: sticky;
+    inset-block-start: calc(var(--header) + 1.5rem);
+    grid-column: 2;
+    grid-row: 1 / span 5;
+    inline-size: 100%;
+  }
+
+  .maker > :first-child {
+    grid-column: 1;
+    scroll-margin-block-start: calc(var(--header) + 1rem);
+  }
+}

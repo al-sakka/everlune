@@ -26,15 +26,16 @@ Four things must stay true together:
 
 ## Operating Context
 
-- Path: homepage or live example → sign in (Google, or a code by email) → checkout (Paymob) → editor → publish → share on WhatsApp.
+- Path: homepage or live example → sign in (Google, or a code by email) → checkout (Paymob) → editor → publish → share on WhatsApp, with everyone or one guest at a time by name.
 - Payment comes before the editor and any AI work, because AI costs money per invitation.
-- Published invitations can be edited; the link never changes.
+- Published invitations can be edited; the invitation's own link never changes.
 - Guests reach Everlune through the "Made with Everlune" line, which gives them a discount. Planners, venues and photographers share referral codes.
 
 ## Capabilities and Constraints
 
 - Seven designs (Floral, Celestial, Deco, Andalus, Pearl, Voyage, Dunes), each in light and dark.
 - Countdown, venue map, schedule, gallery, calendar file, RSVP with guest list and CSV export, AI gift ideas for guests.
+- Personal invitations: a signed link and a photo made out to one guest, as many guests as the couple likes (up to 600). The couple can sign by hand.
 - Launch price: 199 EGP per invitation (`lib/pricing.ts`).
 - The site and editor are in English. The engine also renders Arabic, right to left; that is not a launch priority.
 - Childhood photos stay private and are used only for the portrait. The portrait is not an exact likeness.

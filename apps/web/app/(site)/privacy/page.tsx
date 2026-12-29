@@ -43,6 +43,11 @@ export default function PrivacyPage() {
         reply for, and the phone number and note if they add them. The couple can see and export
         these replies. We do not use them for marketing.
       </p>
+      <p>
+        When a couple makes a personal invitation, we keep the guest’s name, the photo made with it
+        and the couple’s signature. Anyone with that link can see them. Removing the invitation
+        deletes the name and the photo.
+      </p>
 
       <h2>Gift ideas</h2>
       <p>
