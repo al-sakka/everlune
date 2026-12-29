@@ -245,6 +245,13 @@ test('a couple can create an invitation and publish its link', async ({
   await page.locator('#f-slug').fill(slug);
   await expect(page.getByText('This link is available.')).toBeVisible({ timeout: 10_000 });
 
+  // Showing the invitation in Everlune's ads is the couple's choice, never assumed.
+  const ads = page.getByRole('switch', { name: /Everlune may show our invitation/ });
+  await expect(ads).not.toBeChecked();
+  await ads.check();
+  expect(await hasHorizontalOverflow(page)).toBe(false);
+  expect(await audit(page)).toEqual([]);
+
   await page.getByRole('button', { name: 'Publish invitation' }).click();
   await expect(page.getByRole('heading', { name: 'Your invitation is live' })).toBeVisible({
     timeout: 20_000,

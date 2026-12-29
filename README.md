@@ -51,6 +51,7 @@ pnpm dev                      # http://localhost:3000
 | `pnpm photos`               | Upload, list or delete the site's own photos in Workers KV (`scripts/site-photos.mjs`)                  |
 | `pnpm referrals`            | Manage referral (discount) codes (`scripts/referrals.mjs`)                                              |
 | `pnpm stats`                | Visits, checkouts, sales and revenue by source (`scripts/stats.mjs`)                                    |
+| `pnpm ad-permissions`       | Published invitations whose couple allows showing them in ads (`scripts/ad-permissions.mjs`)            |
 | `pnpm ai:childhood`         | Try the AI childhood portrait on a photo (`scripts/generate-childhood-portrait.mjs`)                    |
 | `pnpm check`                | format check + lint + typecheck + tests                                                                 |
 

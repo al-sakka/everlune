@@ -61,7 +61,7 @@ export const STEPS = [
     title: 'Review & publish',
     short: 'Publish',
     description: 'Check everything, choose your link and share it with your guests.',
-    owns: [],
+    owns: ['promotion'],
   },
 ] as const;
 
