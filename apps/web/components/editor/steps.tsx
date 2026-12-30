@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { GIFT_NOTE_MAX, type GiftInterest, RSVP_MAX_GUESTS } from '@everlune/invitation-core';
+import { todayIn } from '@/lib/editor/dates';
 import { COMMON_TIME_ZONES, currentPortrait } from '@/lib/editor/draft';
 import { GIFT_LABELS, HOME_INTERESTS, PERSON_INTERESTS } from '@/lib/gifts';
 import {
@@ -13,7 +14,6 @@ import {
 } from '@/lib/showcase-templates';
 import { NAME_EDIT_DAYS } from '@/lib/editor/edit-rules';
 import { coupleNames, displayNameOf, familyLineOf } from '@/lib/editor/to-invitation';
-import { localDate } from '@/lib/editor/validate';
 import { PlusIcon } from '../icons';
 import { Card, SelectField, StepperField, TextArea, TextField, Toggle } from './fields';
 import { GalleryField } from './GalleryField';
@@ -183,7 +183,7 @@ function PersonCard({ who }: { who: 'bride' | 'groom' }) {
         label="Full name"
         hint={
           locked
-            ? 'Locked, as your invitation is published.'
+            ? 'Locked: the time to correct names has passed.'
             : 'First name first, then the rest of the name, as it should appear on the invitation.'
         }
         readOnly={locked}
@@ -219,7 +219,8 @@ export function CoupleStep() {
       ) : (
         nameRules?.until && (
           <p className={styles['note']}>
-            You can still correct your names until {nameRules.until}.
+            You can still correct your names until {nameRules.until}. Update your invitation before
+            then, or guests keep seeing the old ones.
           </p>
         )
       )}
@@ -245,7 +246,12 @@ export function DayStep() {
     <>
       <Card title="When">
         <div className={styles['row']}>
-          <TextField field="event.date" label="Date" type="date" min={localDate()} />
+          <TextField
+            field="event.date"
+            label="Date"
+            type="date"
+            min={todayIn(draft.event.timeZone)}
+          />
           <TextField field="event.startTime" label="Guests arrive" type="time" />
           <TextField field="event.endTime" label="Ends" type="time" optional />
         </div>
@@ -683,7 +689,7 @@ export function RsvpStep() {
               label="Reply by"
               type="date"
               optional
-              min={localDate()}
+              min={todayIn(draft.event.timeZone)}
             />
           </>
         )}

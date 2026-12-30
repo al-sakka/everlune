@@ -11,9 +11,10 @@ import {
   useState,
 } from 'react';
 import { saveDraftAction } from '@/app/(site)/create/actions';
+import { todayIn } from '@/lib/editor/dates';
 import { type Draft, portraitSource, withoutPhotos } from '@/lib/editor/draft';
 import { type NameRules, withLockedNames } from '@/lib/editor/edit-rules';
-import { localDate, validateDraft, type FieldErrors } from '@/lib/editor/validate';
+import { validateDraft, type FieldErrors } from '@/lib/editor/validate';
 import type { PortraitResult } from '@/lib/server/portrait';
 
 /**
@@ -279,8 +280,10 @@ export function EditorProvider({
     };
   }, [flush]);
 
-  const [today] = useState(() => localDate());
-  const errors = useMemo(() => validateDraft(draft, { today }).errors, [draft, today]);
+  const errors = useMemo(
+    () => validateDraft(draft, { today: todayIn(draft.event.timeZone) }).errors,
+    [draft],
+  );
 
   const touch = useCallback((field: string) => {
     setShown((previous) => (previous.has(field) ? previous : new Set([...previous, field])));

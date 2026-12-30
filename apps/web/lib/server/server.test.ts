@@ -728,13 +728,12 @@ describe('referral codes', () => {
     await second();
     expect(await usesLeft(db, 'TWICE')).toBe(0);
 
-    // A reload does not resume a payment with a code that ran out: back to the full price.
+    // A payment opened before that keeps its price through a reload.
     const { id } = await customer(db, 3);
-    expect((await openCheckout(db, { userId: id, now: 2 })).order).toMatchObject({
-      amount: ORDER_AMOUNT,
-      referralCode: null,
+    expect(await openCheckout(db, { userId: id, now: 2 })).toMatchObject({
+      kind: 'reuse',
+      order: { amount: 17910, referralCode: 'TWICE' },
     });
-    // One already being paid is honoured at the price shown.
     expect((await third()).outcome).toBe('paid');
     expect(await usesLeft(db, 'TWICE')).toBe(0);
 

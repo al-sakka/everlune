@@ -443,7 +443,7 @@
   color: var(--faint);
 }
 
-.hint a {
+:is(.hint, .note, .lead) a {
   color: var(--gold);
   text-underline-offset: 0.2em;
 }
@@ -527,8 +527,9 @@
 }
 
 .input:read-only {
+  border-color: var(--line);
   color: var(--muted);
-  background: transparent;
+  background: var(--ink-2);
 }
 
 .input:focus,
@@ -1826,6 +1827,17 @@
   background: color-mix(in srgb, var(--ok) 20%, transparent);
 }
 
+/* Only information now, not something to do. */
+.edit[data-closed] {
+  border-color: var(--line);
+  color: var(--muted);
+  background: transparent;
+}
+
+.edit[data-closed]:hover {
+  background: var(--ink-2);
+}
+
 /* What a live invitation is for: inviting, then following replies and looking at it. */
 .invitationActions {
   display: grid;
@@ -1843,6 +1855,13 @@
   .invitationActions > :first-child {
     grid-column: 1 / -1;
   }
+}
+
+/* On the page itself, in place of a closed editor. */
+.closedActions {
+  inline-size: 100%;
+  padding-block-start: 0.5rem;
+  border-block-start: 0;
 }
 
 .invitationNames {

@@ -13,9 +13,11 @@ import {
   portraitSource,
   readDraft,
 } from '@/lib/editor/draft';
+import { dateIn } from '@/lib/editor/dates';
 import { giftAiFromEnv, suggestGifts } from '@/lib/ai/gift-ideas';
 import {
   type CoupleFullNames,
+  currentDraft,
   editingClosed,
   lockedNames,
   withLockedNames,
@@ -111,10 +113,10 @@ export async function saveDraftAction(id: string, input: unknown): Promise<SaveR
 }
 
 /** Stops the use of an invitation in our ads, from the page that replaces a closed editor. */
-export async function withdrawPromotionAction(id: string): Promise<void> {
-  if (!(await editableInvitation(id))) redirect('/account');
+export async function withdrawPromotionAction(id: string): Promise<boolean> {
+  if (!(await editableInvitation(id))) return false;
   await withdrawPromotion((await getPlatform()).db, id, Date.now());
-  revalidatePath(`/create/${id}`);
+  return true;
 }
 
 /** Signs out and stays: for pages that anyone may see. */
@@ -195,11 +197,7 @@ export type PublishResult =
  * invitation's owner may. Photo dimensions are taken from the uploads, never from the draft.
  * Nothing slow happens here: gift ideas and clearing up follow once the couple has their answer.
  */
-export async function publishAction(
-  id: string,
-  requestedSlug: string,
-  today: string,
-): Promise<PublishResult> {
+export async function publishAction(id: string, requestedSlug: string): Promise<PublishResult> {
   const access = await editableInvitation(id);
   if (!access) {
     return {
@@ -228,9 +226,7 @@ export async function publishAction(
 
   // Trust only uploads recorded for this invitation; correct dimensions from the record.
   const uploads = new Map(photos.map((item) => [item.key, item]));
-  const draft: Draft = structuredClone(
-    withLockedNames(readDraft(access.invitation.draft), lockedNames(access.invitation, now)),
-  );
+  const draft: Draft = structuredClone(currentDraft(access.invitation, now));
   const fix = <T extends { key: string; width: number; height: number }>(photo: T | undefined) => {
     const upload = photo && uploads.get(photo.key);
     if (!photo || !upload || upload.private) return undefined;
@@ -247,10 +243,9 @@ export async function publishAction(
   const ready = painted && uploads.get(painted.key)?.private === false;
   if (!ready) delete draft.childhood.portrait;
 
-  const today_ = /^\d{4}-\d{2}-\d{2}$/.test(today) ? today : undefined;
   const { errors, invitation } = validateDraft(draft, {
     id: slug,
-    ...(today_ ? { today: today_ } : {}),
+    today: dateIn(draft.event.timeZone, now),
   });
   if (!invitation) return { ok: false, reason: 'invalid', errors };
   const prepared = pipeline.prepareContext(invitation);

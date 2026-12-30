@@ -16,7 +16,7 @@ import type { SqlDatabase } from './platform/types';
  *    order is marked paid and its invitation unlocked in one database transaction.
  *  - A referral code with limited uses loses one in that same transaction, so only orders that
  *    went through count. One that has run out opens no new payment, but a payment opened before
- *    that keeps its price: the customer may be paying it right now.
+ *    that keeps its price, a reload included: the customer may be paying it right now.
  */
 
 /** The invitation's price in the smallest currency unit (piastres). */
@@ -27,10 +27,6 @@ export const ORDER_ITEM = 'Everlune wedding invitation';
 /** The price after a referral discount, in whole piastres. */
 export const discountedAmount = (percent: number): number =>
   Math.round((ORDER_AMOUNT * (100 - Math.min(100, Math.max(0, percent)))) / 100);
-
-/** SQL: the code of the order in this row has not run out (removed codes count as unlimited). */
-const CODE_LEFT = `NOT EXISTS (
-  SELECT 1 FROM referral_codes WHERE code = orders.referral_code AND uses_left = 0)`;
 
 /** A Paymob client secret lasts an hour; reuse it only while it has time to spare. */
 const REUSE_MS = 45 * 60 * 1000;
@@ -134,7 +130,6 @@ export const openCheckout = async (
   const reusable = db.prepare(
     `SELECT ${COLUMNS} FROM orders
        WHERE user_id = ?1 AND status = 'pending' AND client_secret IS NOT NULL AND created_at > ?2
-         AND ${CODE_LEFT}
          ${byCode}
        ORDER BY created_at DESC LIMIT 1`,
   );
@@ -198,7 +193,8 @@ export const completeFreeOrder = async (
       .prepare(
         `UPDATE orders SET status = 'paid', provider = 'referral', paid_at = ?1,
            transaction_id = ?2, updated_at = ?1
-         WHERE id = ?3 AND status = 'pending' AND amount = 0 AND ${CODE_LEFT}`,
+         WHERE id = ?3 AND status = 'pending' AND amount = 0 AND NOT EXISTS (
+             SELECT 1 FROM referral_codes WHERE code = orders.referral_code AND uses_left = 0)`,
       )
       .bind(now, transaction, free.id),
     db

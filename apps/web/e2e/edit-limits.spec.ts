@@ -61,7 +61,7 @@ test('a published invitation stays with its couple', async ({ page, request }) =
   // The week ends while the editor is open: the server keeps the names, whatever is sent.
   change(
     'UPDATE invitations SET published_at = ? WHERE id = ?',
-    Date.now() - 8 * 24 * 60 * 60 * 1000,
+    Date.now() - 9 * 24 * 60 * 60 * 1000,
     id,
   );
   await bride.fill('Sara Nasser');
@@ -111,6 +111,9 @@ test('a published invitation stays with its couple', async ({ page, request }) =
   expect(upload.status()).toBe(403);
   // The ads permission can always be withdrawn.
   await page.getByRole('button', { name: 'Stop showing it' }).click();
+  await expect(page.getByText('Done. We no longer have your permission')).toBeFocused();
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Editing is closed' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Stop showing it' })).toHaveCount(0);
 
   await page.goto('/account');

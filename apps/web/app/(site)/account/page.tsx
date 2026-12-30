@@ -5,8 +5,7 @@ import { Brand } from '@/components/Brand';
 import styles from '@/components/editor/Editor.module.css';
 import { AccountMenu } from '@/components/AccountMenu';
 import { SignInSettings } from '@/components/SignInSettings';
-import { readDraft } from '@/lib/editor/draft';
-import { editingClosed, lockedNames, withLockedNames } from '@/lib/editor/edit-rules';
+import { currentDraft, editingClosed } from '@/lib/editor/edit-rules';
 import { coupleNames } from '@/lib/editor/to-invitation';
 import { listInvitations } from '@/lib/server/invitations';
 import { totalsByInvitation } from '@/lib/server/rsvps';
@@ -54,10 +53,7 @@ export default async function AccountPage() {
         ) : (
           <ul className={styles['invitationList']}>
             {invitations.map((invitation) => {
-              const draft = withLockedNames(
-                readDraft(invitation.draft),
-                lockedNames(invitation, now),
-              );
+              const draft = currentDraft(invitation, now);
               const closed = editingClosed(invitation, now);
               const replies = totals.get(invitation.id);
               const names = coupleNames(draft) || 'Untitled invitation';
@@ -79,9 +75,10 @@ export default async function AccountPage() {
                         )}
                       </p>
                     </div>
-                    {/* The same on every card, whatever its state: one place to change it. */}
+                    {/* One link on every card; it says so when editing is closed. */}
                     <Link
                       className={styles['edit']}
+                      data-closed={closed ? '' : undefined}
                       href={`/create/${invitation.id}`}
                       aria-label={`${closed ? 'Editing closed' : 'Edit'}: ${names}`}
                     >

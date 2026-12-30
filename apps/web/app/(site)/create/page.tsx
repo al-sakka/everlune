@@ -8,6 +8,7 @@ import { SignedOutToast } from '@/components/SignedOutToast';
 import { AccountMenu } from '@/components/AccountMenu';
 import { Track } from '@/components/Track';
 import { readDraft } from '@/lib/editor/draft';
+import { NAME_EDIT_DAYS } from '@/lib/editor/edit-rules';
 import { coupleNames } from '@/lib/editor/to-invitation';
 import { PRICE } from '@/lib/pricing';
 import { listInvitations } from '@/lib/server/invitations';
@@ -108,8 +109,8 @@ export default async function CreatePage({
           ))}
         </ul>
         <p className={styles['note']}>
-          {PRICE.label} for one invitation. Nothing is shared until you publish, and you can change
-          everything afterwards.
+          {PRICE.label} for one invitation. Nothing is shared until you publish. After that, you can
+          correct names for {NAME_EDIT_DAYS} days and change the rest until your wedding day.
         </p>
       </main>
     </div>

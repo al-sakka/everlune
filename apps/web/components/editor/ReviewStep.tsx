@@ -6,7 +6,7 @@ import { type StepId, STEPS } from '@/lib/editor/steps';
 import { NAME_EDIT_DAYS } from '@/lib/editor/edit-rules';
 import { slugFromNames } from '@/lib/editor/slug';
 import { coupleNames, displayNameOf } from '@/lib/editor/to-invitation';
-import { errorsByStep, localDate } from '@/lib/editor/validate';
+import { errorsByStep } from '@/lib/editor/validate';
 import { templateInfo } from '@/lib/showcase-templates';
 import { AlertIcon, CheckIcon } from '../icons';
 import { Card, Toggle } from './fields';
@@ -117,7 +117,7 @@ export function ReviewStep({ email, publishedSlug, goTo }: ReviewProps) {
         setProblem('We could not save your latest changes. Check your connection and try again.');
         return;
       }
-      const result = await publishAction(id, slug.replace(/^-|-$/g, ''), localDate());
+      const result = await publishAction(id, slug.replace(/^-|-$/g, ''));
       if (result.ok) {
         followPortrait(result.portrait);
         setLive(result.url);

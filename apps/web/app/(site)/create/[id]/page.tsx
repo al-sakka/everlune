@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 import { Editor } from '@/components/editor/Editor';
 import { EditingClosed } from '@/components/editor/EditingClosed';
-import { awaitsPortrait, readDraft } from '@/lib/editor/draft';
-import { editingClosed, lockedNames, nameRules, withLockedNames } from '@/lib/editor/edit-rules';
+import { awaitsPortrait } from '@/lib/editor/draft';
+import { currentDraft, editingClosed, nameRules } from '@/lib/editor/edit-rules';
 import { getInvitation } from '@/lib/server/invitations';
 import { getPlatform } from '@/lib/server/platform';
 import { currentUser, editableInvitation } from '@/lib/server/request';
@@ -34,7 +34,7 @@ export default async function EditInvitationPage({ params }: { params: Promise<{
   const { invitation } = access;
   // eslint-disable-next-line react-hooks/purity -- rendered per request, on the server
   const now = Date.now();
-  const draft = withLockedNames(readDraft(invitation.draft), lockedNames(invitation, now));
+  const draft = currentDraft(invitation, now);
   if (editingClosed(invitation, now)) {
     return <EditingClosed id={id} slug={invitation.slug} draft={draft} />;
   }

@@ -14,7 +14,7 @@ export async function ShowcasePage({ template }: { readonly template: ShowcaseTe
   }
   const { context, template: view } = result.value;
   // Overscroll and the area behind the floating switcher match the invitation's palette.
-  // The value is a validated theme colour token.
+  // The scrollbar takes its accent. Both are validated theme colour tokens.
   const { background, accent } = context.theme.tokens.colors;
 
   return (

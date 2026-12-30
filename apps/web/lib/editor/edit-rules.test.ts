@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { emptyDraft } from './draft';
 import {
+  currentDraft,
   editingClosed,
   type EditSubject,
   lockedNames,
@@ -9,7 +10,6 @@ import {
 } from './edit-rules';
 
 const at = (iso: string) => Date.parse(iso);
-const DAY = 24 * 60 * 60 * 1000;
 const PUBLISHED = at('2027-01-10T12:00:00Z');
 
 const invitation = (overrides: Partial<EditSubject> = {}): EditSubject => ({
@@ -33,11 +33,12 @@ describe('editing limits', () => {
     expect(nameRules(draft, later)).toEqual({ locked: false, until: null });
   });
 
-  it('locks the published names 7 days after publishing', () => {
-    expect(lockedNames(invitation(), PUBLISHED + 7 * DAY - 1)).toBeNull();
-    const names = lockedNames(invitation(), PUBLISHED + 7 * DAY);
-    expect(names).toEqual({ bride: 'Layla Haddad', groom: 'Omar Khalil' });
+  it('locks the published names after the seventh day, at the venue', () => {
+    // 17 January ends at 20:00 UTC in Dubai.
     expect(nameRules(invitation(), PUBLISHED)).toEqual({ locked: false, until: '17 January 2027' });
+    expect(lockedNames(invitation(), at('2027-01-17T19:59:59Z'))).toBeNull();
+    const names = lockedNames(invitation(), at('2027-01-17T20:00:00Z'));
+    expect(names).toEqual({ bride: 'Layla Haddad', groom: 'Omar Khalil' });
 
     const draft = emptyDraft();
     draft.bride.fullName = 'Sara Nasser';
@@ -52,6 +53,17 @@ describe('editing limits', () => {
     // Midnight in Dubai is 20:00 UTC.
     expect(editingClosed(invitation(), at('2027-06-12T19:59:59Z'))).toBe(false);
     expect(editingClosed(invitation(), at('2027-06-12T20:00:00Z'))).toBe(true);
+  });
+
+  it('shows what guests see once closed, whatever was left unpublished', () => {
+    const draft = emptyDraft();
+    draft.bride.fullName = 'Sara Nasser';
+    draft.event.date = '2030-01-01';
+    // Published four days before the wedding, so closing comes before the names lock.
+    const late = { ...invitation({ publishedAt: at('2027-06-08T12:00:00Z') }), draft };
+    expect(currentDraft(late, at('2027-06-12T12:00:00Z'))).toEqual(draft);
+    const closed = currentDraft(late, at('2027-06-13T12:00:00Z'));
+    expect([closed.bride.fullName, closed.event.date]).toEqual(['Layla Haddad', '2027-06-12']);
   });
 
   it('leaves invitations sold without limits alone', () => {

@@ -78,7 +78,7 @@ const fieldFor = (path: readonly PropertyKey[], origin: ReadonlyMap<string, stri
 };
 
 export interface ValidateOptions {
-  /** Today's date at the customer (`YYYY-MM-DD`); dates before it are rejected. */
+  /** Today's date at the venue (`YYYY-MM-DD`); dates before it are rejected. */
   readonly today?: string;
   /** Invitation id to validate with (the chosen link). */
   readonly id?: string;
@@ -132,10 +132,4 @@ export const errorsByStep = (errors: FieldErrors): Partial<Record<StepId, string
     if (fields.length > 0) grouped[step.id] = fields;
   }
   return grouped;
-};
-
-/** Local calendar date (`YYYY-MM-DD`) of a moment, in the runtime's time zone. */
-export const localDate = (moment: Date = new Date()): string => {
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${moment.getFullYear()}-${pad(moment.getMonth() + 1)}-${pad(moment.getDate())}`;
 };
