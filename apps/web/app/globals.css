@@ -15,3 +15,46 @@ body {
     scroll-behavior: smooth;
   }
 }
+
+/* The scrollbar, for a mouse: a slim rounded thumb on the page's own background instead of the
+   browser's grey one. `--scroll-thumb` is bordeaux on the site (brand.css) and the invitation's
+   accent on invitations. Touch screens keep their own, which hides by itself. */
+@media (hover: hover) and (pointer: fine) {
+  ::-webkit-scrollbar {
+    width: 14px;
+    height: 14px;
+  }
+
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  /* The clear border keeps the thumb slim while the whole width can be grabbed. */
+  ::-webkit-scrollbar-thumb {
+    min-height: 3rem;
+    border: 4px solid transparent;
+    border-radius: 999px;
+    background: var(--scroll-thumb, #8a7a5c) padding-box;
+  }
+
+  ::-webkit-scrollbar-thumb:hover,
+  ::-webkit-scrollbar-thumb:active {
+    border-width: 3px;
+  }
+
+  /* Firefox. Only there: in Chrome these would switch the rules above off. */
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--scroll-thumb, #8a7a5c) transparent;
+    }
+  }
+}
+
+/* High contrast: the system's colours. */
+@media (forced-colors: active) {
+  ::-webkit-scrollbar-thumb {
+    background: ButtonText padding-box;
+  }
+}
