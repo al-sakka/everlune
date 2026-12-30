@@ -1,0 +1,328 @@
+import { useEffect, useId, useRef, useState } from 'react';
+import {
+  type ClaimResult,
+  claimTransferAction,
+  withdrawTransferAction,
+} from '@/app/(site)/checkout/actions';
+import editor from '@/components/editor/Editor.module.css';
+import { money } from '@/lib/money';
+import type { InstapayOffer, Price } from '@/lib/server/checkout';
+import styles from './Checkout.module.css';
+
+const PROBLEMS: Record<Exclude<ClaimResult, 'ok'>, string> = {
+  name: 'Enter the name on the account you paid from.',
+  busy: 'Too many tries. Please wait a little and try again.',
+  gone: 'This payment is no longer open. Reload the page and try again.',
+};
+
+/** How wide InstaPay's mark sits on the QR code, in its squares: well within what it can repair. */
+const LOGO_SQUARES = 15;
+
+const OFFLINE = 'We could not reach the server. Check your connection and try again.';
+
+/**
+ * Paying by InstaPay: where to send the money, then "I have sent it". The owner checks the bank
+ * account and approves, and this page, which keeps asking the server, opens the invitation.
+ */
+export function InstaPay({
+  orderId,
+  price,
+  offer,
+  email,
+  chosen,
+  onChecking,
+}: {
+  readonly orderId: string;
+  readonly price: Price;
+  readonly offer: InstapayOffer;
+  readonly email: string;
+  /** They already picked InstaPay above, so its code shows at once. Otherwise it is offered here. */
+  readonly chosen: boolean;
+  /** While a transfer is being checked, nothing else about the order can change. */
+  readonly onChecking: (checking: boolean) => void;
+}) {
+  const [claim, setClaim] = useState(offer.claim);
+  const [open, setOpen] = useState(chosen || offer.claim !== null);
+  const [name, setName] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [paid, setPaid] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  const steps = useRef<HTMLOListElement>(null);
+  const status = useRef<HTMLParagraphElement>(null);
+  const offerButton = useRef<HTMLButtonElement>(null);
+  const id = useId();
+  const total = money(price.total, price.currency);
+  const checking = claim === 'waiting';
+
+  useEffect(() => {
+    onChecking(checking);
+  }, [checking, onChecking]);
+
+  useEffect(() => {
+    if (!checking) return;
+    let stopped = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const ask = async () => {
+      clearTimeout(timer);
+      if (!document.hidden) {
+        try {
+          const response = await fetch(`/api/checkout/status?order=${orderId}`, {
+            cache: 'no-store',
+          });
+          if (stopped) return;
+          if (response.status === 401) {
+            window.location.assign('/sign-in?next=/checkout');
+            return;
+          }
+          const body = (await response.json()) as {
+            status?: string;
+            invitationId?: string;
+            transfer?: InstapayOffer['claim'];
+          };
+          if (body.status === 'paid' && body.invitationId) {
+            setPaid(true);
+            window.location.replace(`/create/${body.invitationId}`);
+            return;
+          }
+          if (body.status === 'pending' && body.transfer && body.transfer !== 'waiting') {
+            setClaim(body.transfer);
+            return;
+          }
+        } catch {
+          // Offline for a moment: keep trying.
+        }
+      }
+      clearTimeout(timer);
+      if (!stopped) timer = setTimeout(() => void ask(), 8000);
+    };
+    const onVisible = () => {
+      if (!document.hidden) void ask();
+    };
+    timer = setTimeout(() => void ask(), 4000);
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [checking, orderId]);
+
+  // The button they pressed is gone: carry on from what replaced it.
+  const pressed = useRef(false);
+  useEffect(() => {
+    if (!pressed.current) return;
+    pressed.current = false;
+    (checking ? status : open ? steps : offerButton).current?.focus();
+  }, [open, checking]);
+
+  const run = async (task: () => Promise<string | null>) => {
+    setBusy(true);
+    setError(null);
+    try {
+      setError(await task());
+    } catch {
+      setError(OFFLINE);
+    }
+    setBusy(false);
+  };
+
+  if (checking) {
+    return (
+      <div className={styles['payCard']}>
+        <p ref={status} className={styles['status']} role="status" tabIndex={-1}>
+          {paid ? (
+            'Payment confirmed. Opening your invitation…'
+          ) : (
+            <>
+              <strong>We are checking your transfer of {total}.</strong> We do this by hand, so it
+              can take a while. You can close this page: we will email {email} when your invitation
+              is ready.
+            </>
+          )}
+        </p>
+        {error && (
+          <p className={editor['error']} role="alert">
+            {error}
+          </p>
+        )}
+        <button
+          type="button"
+          className={`${editor['textButton']} ${styles['start']}`}
+          disabled={busy || paid}
+          onClick={() =>
+            void run(async () => {
+              await withdrawTransferAction(orderId);
+              pressed.current = true;
+              setClaim('withdrawn');
+              return null;
+            })
+          }
+        >
+          I have not sent it yet
+        </button>
+      </div>
+    );
+  }
+
+  if (!open) {
+    return (
+      <div className={styles['options']} role="group" aria-labelledby={`${id}-options`}>
+        <p id={`${id}-options`} className={editor['label']}>
+          How would you like to pay?
+        </p>
+        <button
+          ref={offerButton}
+          type="button"
+          className={`${editor['primary']} ${styles['branded']}`}
+          onClick={() => {
+            pressed.current = true;
+            setOpen(true);
+          }}
+        >
+          Pay {total} with <Logo />
+        </button>
+        <button type="button" className={styles['locked']} disabled>
+          <svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16">
+            <path
+              d="M6 9V6.5a4 4 0 0 1 8 0V9M5 9h10v8H5z"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinejoin="round"
+            />
+          </svg>
+          <span>Card</span> <span>Not available right now</span>
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <form
+      className={styles['payCard']}
+      onSubmit={(event) => {
+        event.preventDefault();
+        void run(async () => {
+          const result = await claimTransferAction(orderId, name);
+          if (result === 'ok') {
+            pressed.current = true;
+            setClaim('waiting');
+            return null;
+          }
+          if (result === 'name') input.current?.focus();
+          return PROBLEMS[result];
+        });
+      }}
+    >
+      {!chosen && (
+        <button
+          type="button"
+          className={`${editor['textButton']} ${styles['back']}`}
+          disabled={busy}
+          onClick={() => {
+            pressed.current = true;
+            setError(null);
+            setOpen(false);
+          }}
+        >
+          <svg aria-hidden="true" viewBox="0 0 20 20" width="14" height="14">
+            <path
+              d="M12 4.5 6.5 10l5.5 5.5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.75"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+          Back to payment options
+        </button>
+      )}
+      {claim === 'declined' && (
+        <p className={editor['error']} role="alert">
+          We could not find your transfer. Check the name and the amount in InstaPay, then tell us
+          again. You do not need to pay twice.
+        </p>
+      )}
+      <ol ref={steps} className={styles['steps']} tabIndex={-1}>
+        <li>
+          <p className={styles['status']}>
+            <span className={styles['onPhone']}>Scan this code or open InstaPay</span>
+            <span className={styles['onComputer']}>Scan this code with your phone</span>, then send
+            exactly <strong>{total}</strong>.
+          </p>
+          <svg
+            className={styles['qr']}
+            role="img"
+            aria-label="InstaPay QR code"
+            viewBox={`0 0 ${String(offer.qr.size)} ${String(offer.qr.size)}`}
+            shapeRendering="crispEdges"
+          >
+            <path d={offer.qr.path} />
+            <image
+              href="/pay/ipn.svg"
+              x={(offer.qr.size - LOGO_SQUARES) / 2}
+              y={(offer.qr.size - LOGO_SQUARES) / 2}
+              width={LOGO_SQUARES}
+              height={LOGO_SQUARES}
+            />
+          </svg>
+          {/* InstaPay claims these links on phones, so the app opens as if the code was scanned. */}
+          <a
+            className={`${editor['primary']} ${styles['branded']} ${styles['openApp']} ${styles['onPhone']}`}
+            href={offer.link}
+            rel="noreferrer"
+          >
+            Open <Logo />
+          </a>
+        </li>
+        <li>
+          <label className={editor['label']} htmlFor={`${id}-name`}>
+            Then tell us the name on the account you paid from
+          </label>
+          <input
+            ref={input}
+            id={`${id}-name`}
+            className={editor['input']}
+            value={name}
+            onChange={(event) => {
+              setName(event.target.value);
+              setError(null);
+            }}
+            autoComplete="name"
+            maxLength={80}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? `${id}-error` : undefined}
+          />
+          {error && (
+            <p id={`${id}-error`} className={editor['error']} role="alert">
+              {error}
+            </p>
+          )}
+          <button
+            type="submit"
+            className={`${editor['primary']} ${styles['sent']}`}
+            disabled={busy}
+          >
+            {busy ? 'Telling us…' : `I have sent ${total}`}
+          </button>
+        </li>
+      </ol>
+    </form>
+  );
+}
+
+/** InstaPay's own wordmark, in white for our dark buttons. */
+function Logo() {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- a 9 KB file, already the right size
+    <img
+      className={styles['logo']}
+      src="/pay/instapay.webp"
+      alt="InstaPay"
+      width={480}
+      height={59}
+    />
+  );
+}

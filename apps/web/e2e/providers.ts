@@ -7,6 +7,8 @@ export const MOCK_PORT = Number(process.env['E2E_MOCK_PORT'] ?? 3299);
 export const MOCKS = `http://localhost:${String(MOCK_PORT)}`;
 export const PAYMOB_HMAC_SECRET = 'e2e-paymob-hmac';
 export const CARD_INTEGRATION = 4001;
+/** The account that approves InstaPay transfers. */
+export const APPROVER = 'e2e-owner@example.com';
 
 export const PROVIDERS = {
   GOOGLE_CLIENT_ID: 'e2e-google-client',
@@ -21,6 +23,10 @@ export const PROVIDERS = {
   PAYMOB_APPLE_PAY_INTEGRATION_ID: '',
   PAYMOB_GOOGLE_PAY_INTEGRATION_ID: '',
   PAYMOB_API_KEY: '',
+  CARD_PAYMENTS: '',
+  INSTAPAY_LINK: 'https://ipn.eg/S/e2e/instapay/abc123',
+  INSTAPAY_QR: '',
+  INSTAPAY_APPROVER_EMAIL: APPROVER,
   RESEND_API_KEY: 'e2e-resend-key',
   RESEND_API_BASE: `${MOCKS}/resend`,
   RESEND_DAILY_LIMIT: '5000',

@@ -29,6 +29,7 @@ import {
 } from './invitations';
 import {
   applyTransaction,
+  approveTransfer,
   attachIntention,
   completeFreeOrder,
   discountedAmount,
@@ -38,6 +39,19 @@ import {
 } from './payments';
 import { arrivalFrom, normalizeCode, readSource } from '../attribution';
 import { recordStep } from './funnel';
+import {
+  claimOf,
+  claimTransfer,
+  declineTransfer,
+  getTransfer,
+  instapayConfig,
+  listTransfers,
+  mayApprove,
+  orderBeingChecked,
+  senderName,
+  withdrawTransfer,
+} from './instapay';
+import { transferApproved, transferToCheck } from './instapay-emails';
 import { findReferral } from './referrals';
 import { receiveReply, REPLIES_PER_HOUR, type ReplySettings } from './rsvp-endpoint';
 import { deleteReply, listReplies, saveReply, totalsByInvitation, totalsOf } from './rsvps';
@@ -765,6 +779,163 @@ describe('referral codes', () => {
     const winner = orders[done[0] ? 0 : 1];
     expect(await completeFreeOrder(db, winner, 6)).toMatchObject({ status: 'paid' });
     expect(await usesLeft(db, 'FREE1')).toBe(0);
+  });
+});
+
+describe('InstaPay transfers', () => {
+  const setUp = async (referral?: { code: string; percent: number }) => {
+    const { db } = platform();
+    const user = await signInWithProvider(db, google(), 0);
+    const { order } = await openCheckout(db, { userId: user.id, referral, cards: false, now: 0 });
+    const claim = (now = 1, sender = 'Layla Haddad', userId = user.id) =>
+      claimTransfer(db, { orderId: order.id, userId, sender, now });
+    const paidAt = async () => (await getInvitation(db, order.invitationId))?.paidAt;
+    return { db, user, order, claim, paidAt };
+  };
+
+  it('is offered only with a link and someone to approve', () => {
+    const link = 'https://ipn.eg/S/x';
+    const env = { NODE_ENV: 'test', INSTAPAY_LINK: link } as const;
+    expect(instapayConfig(env)).toBeNull();
+    const approved = { ...env, INSTAPAY_APPROVER_EMAIL: 'Owner@X.co' };
+    const config = instapayConfig(approved);
+    expect(config).toEqual({ approver: 'owner@x.co', link, qr: link });
+    const signed = 'https://ipn.eg/C/Q/x?ISIGN=abc';
+    expect(instapayConfig({ ...approved, INSTAPAY_QR: signed })).toMatchObject({
+      link,
+      qr: signed,
+    });
+    expect(instapayConfig({ ...approved, INSTAPAY_LINK: '' })).toBeNull();
+    expect(instapayConfig({ ...approved, INSTAPAY_LINK: 'javascript:alert(1)' })).toBeNull();
+    expect(mayApprove({ email: 'owner@x.co' }, config)).toBe(true);
+    expect(mayApprove({ email: 'layla@x.co' }, config)).toBe(false);
+    expect(mayApprove({ email: '' }, null)).toBe(false);
+  });
+
+  it('unlocks the invitation only when the owner approves, and only once', async () => {
+    const { db, user, order, claim, paidAt } = await setUp();
+    // Nothing to approve before the customer says they paid.
+    expect(await approveTransfer(db, order.id, 1)).toBeNull();
+    expect(await claim()).toBe(true);
+    expect(await orderBeingChecked(db, user.id)).toBe(order.id);
+    expect(await paidAt()).toBeNull();
+    const both = await Promise.all([
+      approveTransfer(db, order.id, 5),
+      approveTransfer(db, order.id, 5),
+    ]);
+    expect(both.filter(Boolean)).toHaveLength(1);
+    expect(both.find(Boolean)).toMatchObject({
+      status: 'paid',
+      invitationId: order.invitationId,
+    });
+    expect(await paidAt()).toBe(5);
+    expect(await claimOf(db, order.id, user.id)).toBe('approved');
+    expect(await orderBeingChecked(db, user.id)).toBeNull();
+    // Too late to change anything.
+    expect(await claim(6)).toBe(false);
+    expect(await declineTransfer(db, order.id, 6)).toBe(false);
+    expect(await listInvitations(db, user.id)).toHaveLength(1);
+  });
+
+  it('takes one use of a limited code, when approved', async () => {
+    const { db, order, claim } = await setUp({ code: 'ONCE', percent: 10 });
+    await db
+      .prepare(
+        "INSERT INTO referral_codes (code, discount_percent, name, uses_left, created_at) VALUES ('ONCE', 10, 'x', 2, 0)",
+      )
+      .run();
+    await claim();
+    expect((await getTransfer(db, order.id))?.amount).toBe(17910);
+    expect((await findReferral(db, 'ONCE'))?.usesLeft).toBe(2);
+    await approveTransfer(db, order.id, 2);
+    await approveTransfer(db, order.id, 3);
+    expect((await findReferral(db, 'ONCE'))?.usesLeft).toBe(1);
+  });
+
+  it('can be said again after "not received", and approved if it arrives late', async () => {
+    const { db, user, order, claim, paidAt } = await setUp();
+    await claim();
+    expect(await declineTransfer(db, order.id, 2)).toBe(true);
+    expect(await claimOf(db, order.id, user.id)).toBe('declined');
+    expect(await claim(3, 'Omar Haddad')).toBe(true);
+    await withdrawTransfer(db, { orderId: order.id, userId: 'someone-else', now: 4 });
+    expect(await claimOf(db, order.id, user.id)).toBe('waiting');
+    await withdrawTransfer(db, { orderId: order.id, userId: user.id, now: 4 });
+    const { waiting, done } = await listTransfers(db);
+    expect(waiting).toEqual([]);
+    expect(done).toMatchObject([{ sender: 'Omar Haddad', status: 'withdrawn' }]);
+    expect(await approveTransfer(db, order.id, 5)).not.toBeNull();
+    expect(await paidAt()).toBe(5);
+  });
+
+  it('is only for the customer’s own order', async () => {
+    const { db, order, claim } = await setUp();
+    expect(await claim(1, 'Thief', 'someone-else')).toBe(false);
+    expect(await getTransfer(db, order.id)).toBeNull();
+    await claim();
+    expect(await claimOf(db, order.id, 'someone-else')).toBeNull();
+  });
+
+  it('never approves an order already paid by card, and says so', async () => {
+    const { db, user } = await setUp();
+    const order = await checkout(db, user.id, 10);
+    await claimTransfer(db, { orderId: order.id, userId: user.id, sender: 'Layla', now: 11 });
+    await applyTransaction(db, paid('9001'), { integrations, now: 12 });
+    expect(await approveTransfer(db, order.id, 13)).toBeNull();
+    expect((await listTransfers(db)).waiting).toMatchObject([{ paidOtherwise: true }]);
+  });
+
+  it('keeps the price while a transfer may be on its way', async () => {
+    const { db, user, order } = await setUp({ code: 'NOUR10', percent: 10 });
+    const hour = 60 * 60_000;
+    expect(await openCheckout(db, { userId: user.id, cards: false, now: 5 * hour })).toMatchObject({
+      kind: 'reuse',
+      order: { id: order.id },
+    });
+    // With cards, the form is new, at the same price for the same invitation.
+    expect(await openCheckout(db, { userId: user.id, now: 5 * hour })).toMatchObject({
+      kind: 'new',
+      order: { amount: 17910, referralCode: 'NOUR10', invitationId: order.invitationId },
+    });
+    const later = await openCheckout(db, { userId: user.id, cards: false, now: 40 * hour });
+    expect(later).toMatchObject({ kind: 'new', order: { amount: ORDER_AMOUNT } });
+  });
+
+  it('tells the owner the discounted amount and the referral code', async () => {
+    const { db, order, claim } = await setUp({ code: 'NOUR10', percent: 10 });
+    await claim(1, 'Layla Haddad');
+    const transfer = await getTransfer(db, order.id);
+    if (!transfer) throw new Error('No transfer');
+    const { text } = transferToCheck(transfer, 'https://e.me');
+    expect(text).toContain('Amount: 179.10 EGP');
+    expect(text).toContain('Name: Layla Haddad');
+    expect(text).toContain('Referral code: NOUR10 (10% off)');
+  });
+
+  it('reads names of any script, and writes them safely in emails', async () => {
+    expect(senderName('  ليلى   حداد ')).toBe('ليلى حداد');
+    expect(senderName('Layla\nBcc: x')).toBe('Layla Bcc: x');
+    expect(senderName('1234')).toBeUndefined();
+    expect(senderName('x'.repeat(81))).toBeUndefined();
+    expect(senderName({})).toBeUndefined();
+    const { db, order, claim } = await setUp();
+    await claim(1, '<b>Layla</b>');
+    const transfer = await getTransfer(db, order.id);
+    if (!transfer) throw new Error('No transfer');
+    const email = transferToCheck(transfer, 'https://e.me');
+    expect(email).toMatchObject({
+      to: 'info@everlune.me',
+      subject: 'InstaPay: check 199 EGP from <b>Layla</b>',
+    });
+    expect(email.html).toContain('&lt;b&gt;Layla');
+    expect(email.html).not.toContain('<b>');
+    expect(email.text).toContain('Amount: 199 EGP');
+    expect(email.text).toContain('Name: <b>Layla</b>');
+    expect(email.text).toContain('Referral code: none');
+    expect(transferApproved(transfer, 'abc', 'https://e.me')).toMatchObject({
+      to: 'layla@example.com',
+      text: expect.stringContaining('https://e.me/create/abc') as string,
+    });
   });
 });
 

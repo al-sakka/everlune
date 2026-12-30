@@ -21,7 +21,9 @@ import {
   type PaymobConfig,
   type Transaction,
 } from './paymob';
+import { claimOf, type ClaimStatus, instapayConfig, orderBeingChecked } from './instapay';
 import { getPlatform } from './platform';
+import { type QrCode, qrCode } from './qr';
 import { findReferral } from './referrals';
 import { publicOrigin } from './request';
 
@@ -36,15 +38,34 @@ export interface Price {
   readonly referral: { readonly code: string; readonly percent: number } | null;
 }
 
+export interface CardForm {
+  readonly publicKey: string;
+  readonly clientSecret: string;
+  readonly methods: readonly PaymentMethod[];
+}
+
+export interface InstapayOffer {
+  /** Opens the InstaPay app on a phone. */
+  readonly link: string;
+  /** To scan with another phone. */
+  readonly qr: QrCode;
+  /** Whether they already said they sent it, and what we found. */
+  readonly claim: ClaimStatus | null;
+}
+
+/** CARD_PAYMENTS=off sells by InstaPay alone, e.g. until Paymob has approved the account. */
+export const cardPayments = (env = process.env): PaymobConfig | null =>
+  env['CARD_PAYMENTS']?.trim().toLowerCase() === 'off' ? null : paymobConfig(env);
+
 export type CheckoutSession =
   | {
       readonly ok: true;
       readonly kind: 'pay';
       readonly price: Price;
       readonly orderId: string;
-      readonly publicKey: string;
-      readonly clientSecret: string;
-      readonly methods: readonly PaymentMethod[];
+      /** Null while cards are not offered, or Paymob cannot be reached. */
+      readonly card: CardForm | null;
+      readonly instapay: InstapayOffer | null;
     }
   | {
       readonly ok: true;
@@ -69,6 +90,9 @@ const priceOf = (order: Order): Price => ({
     : null,
 });
 
+/** `next dev` opens each page twice, and whoever is testing reloads it all day. */
+const OPENS_PER_HOUR = process.env.NODE_ENV === 'development' ? 1000 : 30;
+
 /**
  * Opens (or resumes) this account's payment session. `referral`: undefined keeps whatever the
  * open payment has, '' removes the code, anything else applies that code. `suggested` is a code
@@ -92,8 +116,29 @@ export const startCheckout = async (
 ): Promise<CheckoutSession> => {
   const { db } = await getPlatform();
   const now = Date.now();
-  if (!(await allow(db, `checkout:${user.id}`, 30, HOUR, now))) {
+  if (!(await allow(db, `checkout:${user.id}`, OPENS_PER_HOUR, HOUR, now))) {
     return { ok: false, reason: 'busy' };
+  }
+
+  const instapay = instapayConfig();
+  const offer = async (order: Order): Promise<InstapayOffer | null> =>
+    instapay && {
+      link: instapay.link,
+      qr: qrCode(instapay.qr),
+      claim: await claimOf(db, order.id, user.id),
+    };
+  // While a transfer is being checked, that order is the only one: nothing else to pay or change.
+  const checking = instapay && (await orderBeingChecked(db, user.id));
+  const checked = checking ? await getOrder(db, checking) : null;
+  if (checked) {
+    return {
+      ok: true,
+      kind: 'pay',
+      price: priceOf(checked),
+      orderId: checked.id,
+      card: null,
+      instapay: await offer(checked),
+    };
   }
 
   let choice: ReferralChoice;
@@ -116,9 +161,9 @@ export const startCheckout = async (
     }
   }
 
-  const config = paymobConfig();
-  // A full discount needs no payment provider; anything else does.
-  if (!config && (choice === undefined || choice === null || choice.percent < 100)) {
+  const config = cardPayments();
+  // A full discount needs no way to pay; anything else does.
+  if (!config && !instapay && (choice === undefined || choice === null || choice.percent < 100)) {
     return { ok: false, reason: 'unconfigured' };
   }
 
@@ -128,6 +173,7 @@ export const startCheckout = async (
     ...(look ? { look } : {}),
     referral: choice,
     source,
+    cards: config !== null,
     now,
   });
   if (checkout.order.amount === 0) {
@@ -135,19 +181,25 @@ export const startCheckout = async (
     if (!paid) return { ok: false, reason: 'used-code' };
     return { ok: true, kind: 'free', price: priceOf(paid), invitationId: paid.invitationId };
   }
-  if (!config) return { ok: false, reason: 'unconfigured' };
-  const session = (order: Order, clientSecret: string): CheckoutSession => ({
+  const session = async (order: Order): Promise<CheckoutSession> => ({
     ok: true,
     kind: 'pay',
     price: priceOf(order),
     orderId: order.id,
-    publicKey: config.publicKey,
-    clientSecret,
-    methods: METHOD_ORDER.filter((method) => config.integrations.has(method)),
+    card:
+      config && order.clientSecret
+        ? {
+            publicKey: config.publicKey,
+            clientSecret: order.clientSecret,
+            methods: METHOD_ORDER.filter((method) => config.integrations.has(method)),
+          }
+        : null,
+    instapay: await offer(order),
   });
-  if (checkout.kind === 'reuse' && checkout.order.clientSecret) {
-    return session(checkout.order, checkout.order.clientSecret);
+  if (!config) {
+    return instapay ? session(checkout.order) : { ok: false, reason: 'unconfigured' };
   }
+  if (checkout.kind === 'reuse') return session(checkout.order);
   try {
     const origin = await publicOrigin();
     const intention = await createIntention(config, {
@@ -159,11 +211,11 @@ export const startCheckout = async (
       notificationUrl: `${origin}/api/payments/paymob`,
       redirectionUrl: `${origin}/checkout/return`,
     });
-    const order = await attachIntention(db, checkout.order.id, intention, Date.now());
-    return order.clientSecret ? session(order, order.clientSecret) : { ok: false, reason: 'error' };
+    return await session(await attachIntention(db, checkout.order.id, intention, Date.now()));
   } catch (error) {
     console.error('[everlune] checkout failed', error instanceof Error ? error.message : error);
-    return { ok: false, reason: 'error' };
+    // Paymob is down: InstaPay still works.
+    return instapay ? session(checkout.order) : { ok: false, reason: 'error' };
   }
 };
 
@@ -179,7 +231,9 @@ export const recordTransaction = async (
 
 export type CheckoutStatus =
   | { readonly status: 'paid'; readonly invitationId: string }
-  | { readonly status: 'pending' | 'refunded' }
+  | { readonly status: 'refunded' }
+  /** `transfer`: what became of the InstaPay transfer they told us about. */
+  | { readonly status: 'pending'; readonly transfer?: ClaimStatus }
   | { readonly status: 'not-found' };
 
 /**
@@ -215,5 +269,7 @@ export const checkoutStatus = async (user: User, orderId: string): Promise<Check
     }
   }
   if (order.status === 'paid') return { status: 'paid', invitationId: order.invitationId };
-  return { status: order.status };
+  if (order.status === 'refunded') return { status: 'refunded' };
+  const transfer = await claimOf(db, order.id, user.id);
+  return { status: 'pending', ...(transfer ? { transfer } : {}) };
 };

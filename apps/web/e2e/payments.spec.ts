@@ -270,7 +270,10 @@ test('a failed checkout request shows an error and can be retried', async ({ pag
 });
 
 test('a visit keeps a customer signed in for another 30 days', async ({ page, context }) => {
+  // Pages renew the session by themselves. One doing so late would undo the changes below.
+  await page.route('**/api/session', (route) => route.abort());
   const email = await signIn(page);
+  await page.unroute('**/api/session');
   const day = 24 * 60 * 60 * 1000;
   const file = path.resolve(process.env['EVERLUNE_DATA_DIR'] ?? '.data', 'everlune.sqlite');
   const db = new DatabaseSync(file);

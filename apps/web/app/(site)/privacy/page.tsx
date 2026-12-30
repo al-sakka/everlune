@@ -18,8 +18,9 @@ export default function PrivacyPage() {
         <li>Your email address, and your name if you sign in with Google.</li>
         <li>What you write in your invitation, and the photos you upload.</li>
         <li>
-          Your orders: the amount, the date, any discount code and where you heard about us. Paymob
-          handles your card details. They never reach us.
+          Your orders: the amount, the date, any discount code and where you heard about us. If you
+          pay by InstaPay, also the name you tell us you paid from. Paymob handles your card
+          details. They never reach us.
         </li>
       </ul>
 
@@ -69,10 +70,10 @@ export default function PrivacyPage() {
         <li>Cloudflare hosts the website, the data and the photos, and runs the AI models.</li>
         <li>Google signs you in, if you choose to.</li>
         <li>
-          Resend delivers the sign-in codes and the one welcome email we send, and receives your
-          email address for it.
+          Resend delivers the sign-in codes, the one welcome email and messages about an InstaPay
+          payment, and receives your email address for it.
         </li>
-        <li>Paymob takes the payment, and receives your name and email address for it.</li>
+        <li>Paymob takes card payments, and receives your name and email address for them.</li>
       </ul>
       <p>These companies may process data outside Egypt.</p>
 
