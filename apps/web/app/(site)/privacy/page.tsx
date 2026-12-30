@@ -67,7 +67,10 @@ export default function PrivacyPage() {
       <ul>
         <li>Cloudflare hosts the website, the data and the photos, and runs the AI models.</li>
         <li>Google signs you in, if you choose to.</li>
-        <li>Resend delivers the sign-in codes we email, and receives your email address for it.</li>
+        <li>
+          Resend delivers the sign-in codes and the one welcome email we send, and receives your
+          email address for it.
+        </li>
         <li>Paymob takes the payment, and receives your name and email address for it.</li>
       </ul>
       <p>These companies may process data outside Egypt.</p>
@@ -87,10 +90,11 @@ export default function PrivacyPage() {
 
       <h2>How long we keep it, and your choices</h2>
       <p>
-        We keep your account and invitation until you ask us to delete them. You can ask for a copy
-        of your data, a correction or deletion by <ContactLinks />. Please write from the email
-        address of your account, so we know it is you. We will finish within 30 days. We may keep
-        the payment record if the law requires it.
+        We keep your account and invitation until you ask us to delete them. After that we keep only
+        a scrambled form of your email address, so that we never send the welcome email twice. You
+        can ask for a copy of your data, a correction or deletion by <ContactLinks />. Please write
+        from the email address of your account, so we know it is you. We will finish within 30 days.
+        We may keep the payment record if the law requires it.
       </p>
       <p>Guests can ask the couple to delete a reply, or ask us in the same way.</p>
     </PolicyPage>

@@ -1,7 +1,9 @@
 import 'server-only';
 import { BROKEN_INVITATION, SAMPLES } from '@everlune/fixtures';
 import { cookies, headers } from 'next/headers';
+import { after } from 'next/server';
 import { cache } from 'react';
+import { LOOK_COOKIE, parseLook } from '../showcase-templates';
 import {
   createSession,
   deleteSession,
@@ -10,9 +12,11 @@ import {
   type User,
   userForSession,
 } from './auth';
+import { emailFromEnv, sendEmail } from './email';
 import { getInvitation, type InvitationRecord } from './invitations';
 import { getPlatform } from './platform';
 import type { SqlDatabase } from './platform/types';
+import { sendWelcome } from './welcome';
 import { forgetDevice, REMEMBER_MS, rememberDevice, rememberedUntil } from './remembered-devices';
 
 /**
@@ -62,11 +66,27 @@ const setSessionCookie = async (token: string): Promise<void> => {
 export const sessionToken = async (): Promise<string | undefined> =>
   (await cookies()).get(SESSION_COOKIE)?.value;
 
+/** Once their page is on its way: a first sign-in is welcomed by email. */
+const welcomeAfter = async (db: SqlDatabase, user: User, now: number) => {
+  const config = emailFromEnv();
+  if (!config) return;
+  const [template, mood] = ((await cookies()).get(LOOK_COOKIE)?.value ?? '').split('.');
+  const look = parseLook(template, mood);
+  after(() =>
+    sendWelcome(db, { user, look, now, send: (email) => sendEmail(config, email) }).catch(
+      (error: unknown) => {
+        console.error('[everlune] welcome failed', error instanceof Error ? error.message : '');
+      },
+    ),
+  );
+};
+
 /** Signs this browser in. Always a fresh session (no fixation); the previous one, if any, ends. */
-export const startSession = async (db: SqlDatabase, userId: string, now: number) => {
+export const startSession = async (db: SqlDatabase, user: User, now: number) => {
   const previous = await sessionToken();
   if (previous) await deleteSession(db, previous);
-  await setSessionCookie(await createSession(db, userId, now));
+  await setSessionCookie(await createSession(db, user.id, now));
+  await welcomeAfter(db, user, now);
 };
 
 /** This visit keeps them signed in for another 30 days. Only where cookies can be set. */

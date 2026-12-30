@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { type APIRequestContext, expect, type Page, test } from '@playwright/test';
-import { blockPaymentProviders, emailedCode } from './checkout';
+import { blockPaymentProviders, emailedCode, inbox, signIn } from './checkout';
 import { hasHorizontalOverflow } from './helpers';
 
 /** Signing in with a code sent by email. Resend is a local stand-in (e2e/mocks). */
@@ -28,6 +28,7 @@ test('a visitor signs in with a code from their inbox', async ({ page, request }
   await expect(code).toBeFocused();
   await expect(page.getByText(email)).toBeVisible();
   await expect(page.getByRole('button', { name: /^Send a new code in \d+ s$/ })).toBeDisabled();
+  await expect(page).toHaveTitle(/./); // Next.js swaps it while the page refreshes
   const audit = await new AxeBuilder({ page }).analyze();
   expect(audit.violations.map((v) => v.id)).toEqual([]);
   expect(await hasHorizontalOverflow(page)).toBe(false);
@@ -172,4 +173,32 @@ test('signing out everywhere ends the other devices too', async ({ page, request
   await submitAddress(phone, email);
   await expect(phone.getByRole('heading', { name: 'Check your email' })).toBeVisible();
   await other.close();
+});
+
+test('a first sign-in is welcomed by email, once', async ({ page, request }) => {
+  test.setTimeout(90_000);
+  const welcomes = async (email: string) =>
+    (await inbox(request, email)).filter(({ subject }) => /you are invited$/i.test(subject));
+
+  const email = address('mariam');
+  await page.goto('/create?template=pearl&mode=dark');
+  await expect.poll(() => page.evaluate(() => document.cookie)).toContain('everlune-look=pearl');
+  await signInByCode(page, request, { email, remember: false });
+  await expect.poll(async () => (await welcomes(email)).length).toBe(1);
+  const [welcome] = await welcomes(email);
+  expect(welcome?.html).toContain('hero-pearl.jpg');
+  for (const [, path] of welcome?.html.matchAll(/src="https:\/\/everlune\.me([^"]+)"/g) ?? []) {
+    expect((await request.get(path!)).status(), path).toBe(200);
+  }
+  for (const [, path] of welcome?.html.matchAll(/href="https:\/\/everlune\.me(\/[^"]+)"/g) ?? []) {
+    expect((await request.get(path!.replaceAll('&amp;', '&'))).status(), path).toBe(200);
+  }
+
+  await signOut(page, 'Sign out');
+  await signInByCode(page, request, { email, remember: false });
+  await signOut(page, 'Sign out');
+  // Google's welcome comes after the second code sign-in, which by then would have sent its own.
+  const google = await signIn(page);
+  await expect.poll(async () => (await welcomes(google)).length).toBe(1);
+  expect(await welcomes(email)).toHaveLength(1);
 });

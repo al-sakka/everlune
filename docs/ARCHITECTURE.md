@@ -301,6 +301,11 @@ presets that fail are rejected at registration.
   the right code leaves a second random token in that browser, tied to the account and stored the same
   way. Typing the address anywhere else always asks for a code. Signing out keeps the device
   remembered; "My invitations" can forget it, or end every sign-in and forget every device.
+- **Welcome email** (`welcome.ts`, `welcome-email.ts`): sent after signing in, by Google or a code,
+  once in a lifetime for an address. The table keeps only a SHA-256 of it. It opens on the design
+  they last chose to create with. Codes and welcomes share Resend's 100 emails a day
+  (`RESEND_DAILY_LIMIT` with a bigger plan), so welcomes stop at 60% of them and wait for that
+  person's next sign-in. Its pictures are drawn by `scripts/make-welcome-images.mjs`.
 - **Checkout** (`payments.ts`, `paymob.ts`, `referrals.ts`, `checkout.ts`): one order per attempt,
   priced on the server. A payment counts only when Paymob reports a settled transaction for that
   exact amount. Applying it is idempotent, and it unlocks the invitation in the same transaction.

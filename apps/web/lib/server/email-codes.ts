@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { CODE_LENGTH } from '../code-digits';
 import { allow, normalizeEmail } from './auth';
 import { randomDigits, randomToken, safeEqual, sha256 } from './crypto';
-import type { Email } from './email';
+import { type Email, emailsPerDay } from './email';
 import type { SqlDatabase } from './platform/types';
 
 /**
@@ -19,8 +19,10 @@ export const CODES_PER_ADDRESS = 10;
 /** Also what an inbox can be made to receive by someone else. */
 export const CODES_PER_EMAIL = 5;
 const CODES_PER_EMAIL_A_DAY = 12;
-/** Resend's free plan sends 100 emails a day; the rest is left for answering customers. */
-const CODES_PER_DAY = 90;
+/** Of the day's emails; the rest is left for answering customers. */
+const codesPerDay = () => Math.floor(emailsPerDay() * 0.9);
+/** Counts everything sent in a day, welcomes too (./welcome). */
+export const DAILY_EMAILS = 'code';
 
 const emailSchema = z.email().max(254);
 
@@ -96,7 +98,7 @@ export const sendCode = async (
   }
   const allowed =
     (await allow(db, `${inbox}:day`, CODES_PER_EMAIL_A_DAY, DAY, now)) &&
-    (await allow(db, 'code', CODES_PER_DAY, DAY, now));
+    (await allow(db, DAILY_EMAILS, codesPerDay(), DAY, now));
   if (!allowed) return { status: 'busy' };
 
   const token = randomToken();

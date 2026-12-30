@@ -23,6 +23,7 @@ export const PROVIDERS = {
   PAYMOB_API_KEY: '',
   RESEND_API_KEY: 'e2e-resend-key',
   RESEND_API_BASE: `${MOCKS}/resend`,
+  RESEND_DAILY_LIMIT: '5000',
   EVERLUNE_PUBLIC_URL: '',
   EVERLUNE_AI_API_BASE: `${MOCKS}/workers-ai`,
 };

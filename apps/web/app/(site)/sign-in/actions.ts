@@ -110,7 +110,7 @@ async function answer(
     const known = device ? await userForDevice(db, { token: device, email, now }) : null;
     if (known) {
       jar.delete(CODE_COOKIE);
-      await startSession(db, known.id, now);
+      await startSession(db, known, now);
       return { step: 'code', email, goTo: safeNext(next) };
     }
     const config = emailFromEnv();
@@ -155,7 +155,7 @@ async function answer(
   jar.delete(CODE_COOKIE);
   const user = await signInWithEmail(db, check.email, now);
   if (check.remember) await rememberThisDevice(db, user.id, now);
-  await startSession(db, user.id, now);
+  await startSession(db, user, now);
   // The page says so and moves on by itself (EmailSignIn.tsx).
   return { step: 'code', email, goTo: safeNext(next) };
 }
