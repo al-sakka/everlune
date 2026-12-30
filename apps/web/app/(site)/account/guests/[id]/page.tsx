@@ -4,7 +4,8 @@ import { GuestBoard } from '@/components/guests/GuestBoard';
 import { AccountMenu } from '@/components/AccountMenu';
 import { Brand } from '@/components/Brand';
 import styles from '@/components/editor/Editor.module.css';
-import { dialCodeFor, readDraft } from '@/lib/editor/draft';
+import { dialCodeFor } from '@/lib/editor/draft';
+import { currentDraft } from '@/lib/editor/edit-rules';
 import { coupleNames } from '@/lib/editor/to-invitation';
 import { getPlatform } from '@/lib/server/platform';
 import { currentUser, editableInvitation } from '@/lib/server/request';
@@ -29,7 +30,8 @@ export default async function GuestsPage({ params }: { params: Promise<{ id: str
   const access = await editableInvitation(id);
   if (!access) notFound();
   const { invitation } = access;
-  const draft = readDraft(invitation.draft);
+  // eslint-disable-next-line react-hooks/purity -- rendered per request, on the server
+  const draft = currentDraft(invitation, Date.now());
   const replies = await listReplies((await getPlatform()).db, id);
 
   return (

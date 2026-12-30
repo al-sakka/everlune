@@ -13,7 +13,15 @@ import {
   portraitSource,
   readDraft,
 } from '@/lib/editor/draft';
+import { dateIn } from '@/lib/editor/dates';
 import { giftAiFromEnv, suggestGifts } from '@/lib/ai/gift-ideas';
+import {
+  type CoupleFullNames,
+  currentDraft,
+  editingClosed,
+  lockedNames,
+  withLockedNames,
+} from '@/lib/editor/edit-rules';
 import { displayNameOf } from '@/lib/editor/to-invitation';
 import { validateDraft, type FieldErrors } from '@/lib/editor/validate';
 import { deleteSession } from '@/lib/server/auth';
@@ -26,6 +34,7 @@ import {
   removeUnusedMedia,
   saveDraft,
   suggestSlug,
+  withdrawPromotion,
 } from '@/lib/server/invitations';
 import { getPlatform } from '@/lib/server/platform';
 import { signOutEverywhere } from '@/lib/server/remembered-devices';
@@ -80,22 +89,34 @@ export type SaveResult =
       readonly savedAt: number;
       /** Photos that no longer exist: the saved draft has lost them. */
       readonly gone: readonly string[];
+      /** The names it was saved with, once they are locked. */
+      readonly names: CoupleFullNames | null;
     }
-  | { readonly ok: false; readonly reason: 'forbidden' | 'invalid' };
+  | { readonly ok: false; readonly reason: 'forbidden' | 'invalid' | 'closed' };
 
 /** Autosave. Photos may only reference this invitation's own uploads. */
 export async function saveDraftAction(id: string, input: unknown): Promise<SaveResult> {
   const access = await editableInvitation(id);
   if (!access) return { ok: false, reason: 'forbidden' };
+  const now = Date.now();
+  if (editingClosed(access.invitation, now)) return { ok: false, reason: 'closed' };
   const parsed = draftSchema.safeParse(input);
   if (!parsed.success) return { ok: false, reason: 'invalid' };
   const keys = draftMediaKeys(parsed.data);
   if ([...keys.public, ...keys.private].some((key) => !key.startsWith(`inv/${id}/`))) {
     return { ok: false, reason: 'invalid' };
   }
-  const now = Date.now();
-  const gone = await saveDraft((await getPlatform()).db, id, parsed.data, now);
-  return { ok: true, savedAt: now, gone };
+  const names = lockedNames(access.invitation, now);
+  const draft = withLockedNames(parsed.data, names);
+  const gone = await saveDraft((await getPlatform()).db, id, draft, now);
+  return { ok: true, savedAt: now, gone, names };
+}
+
+/** Stops the use of an invitation in our ads, from the page that replaces a closed editor. */
+export async function withdrawPromotionAction(id: string): Promise<boolean> {
+  if (!(await editableInvitation(id))) return false;
+  await withdrawPromotion((await getPlatform()).db, id, Date.now());
+  return true;
 }
 
 /** Signs out and stays: for pages that anyone may see. */
@@ -176,17 +197,21 @@ export type PublishResult =
  * invitation's owner may. Photo dimensions are taken from the uploads, never from the draft.
  * Nothing slow happens here: gift ideas and clearing up follow once the couple has their answer.
  */
-export async function publishAction(
-  id: string,
-  requestedSlug: string,
-  today: string,
-): Promise<PublishResult> {
+export async function publishAction(id: string, requestedSlug: string): Promise<PublishResult> {
   const access = await editableInvitation(id);
   if (!access) {
     return {
       ok: false,
       reason: 'forbidden',
       message: 'You are signed out. Sign in again to publish your invitation.',
+    };
+  }
+  const now = Date.now();
+  if (editingClosed(access.invitation, now)) {
+    return {
+      ok: false,
+      reason: 'forbidden',
+      message: 'Your wedding day has passed, so this invitation can no longer be changed.',
     };
   }
   const { db, media } = await getPlatform();
@@ -201,7 +226,7 @@ export async function publishAction(
 
   // Trust only uploads recorded for this invitation; correct dimensions from the record.
   const uploads = new Map(photos.map((item) => [item.key, item]));
-  const draft: Draft = structuredClone(readDraft(access.invitation.draft));
+  const draft: Draft = structuredClone(currentDraft(access.invitation, now));
   const fix = <T extends { key: string; width: number; height: number }>(photo: T | undefined) => {
     const upload = photo && uploads.get(photo.key);
     if (!photo || !upload || upload.private) return undefined;
@@ -218,10 +243,9 @@ export async function publishAction(
   const ready = painted && uploads.get(painted.key)?.private === false;
   if (!ready) delete draft.childhood.portrait;
 
-  const today_ = /^\d{4}-\d{2}-\d{2}$/.test(today) ? today : undefined;
   const { errors, invitation } = validateDraft(draft, {
     id: slug,
-    ...(today_ ? { today: today_ } : {}),
+    today: dateIn(draft.event.timeZone, now),
   });
   if (!invitation) return { ok: false, reason: 'invalid', errors };
   const prepared = pipeline.prepareContext(invitation);
@@ -243,7 +267,7 @@ export async function publishAction(
   // Remembered until it is painted, so the editor can carry on if this visit ends first.
   const awaited = portrait.status === 'pending' ? portraitSource(draft) : undefined;
   try {
-    await publishInvitation(db, { id, slug, document: invitation, awaited, now: Date.now() });
+    await publishInvitation(db, { id, slug, document: invitation, awaited, now });
   } catch {
     return { ok: false, reason: 'slug', message: SLUG_MESSAGES.taken };
   }

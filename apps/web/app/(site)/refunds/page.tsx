@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
-import { ContactLinks, PolicyPage } from '@/components/PolicyPage';
+import Link from 'next/link';
+import { ContactLinks } from '@/components/ContactLinks';
+import { PolicyPage } from '@/components/PolicyPage';
 
 export const metadata: Metadata = {
   title: 'Refunds',
@@ -25,7 +27,7 @@ export default function RefundsPage() {
       <h2>When we cannot refund</h2>
       <p>
         Once your invitation is published, it has been delivered, so we do not refund a change of
-        mind. You can still edit it as often as you like.
+        mind. You can still edit it, as our <Link href="/terms">terms</Link> describe.
       </p>
       <p>
         The AI portrait resembles your childhood photos but is not an exact likeness. If you do not

@@ -8,6 +8,7 @@ import { Progress } from '@/components/checkout/Progress';
 import { StudioHeader } from '@/components/checkout/StudioHeader';
 import { AccountMenu } from '@/components/AccountMenu';
 import { Track } from '@/components/Track';
+import { NAME_EDIT_DAYS } from '@/lib/editor/edit-rules';
 import { ORDER_AMOUNT, ORDER_CURRENCY } from '@/lib/server/payments';
 import { currentUser } from '@/lib/server/request';
 
@@ -20,7 +21,7 @@ const INCLUDED = [
   'A cinematic, scroll-told invitation: seven designs, each in light and dark',
   'An AI portrait of the two of you as children',
   'Your own link to share on WhatsApp, with RSVP',
-  'Edit everything, any time, even after you share it',
+  `Edit after you share it: names for ${String(NAME_EDIT_DAYS)} days, the rest until your wedding day`,
 ];
 
 export default async function CheckoutPage({

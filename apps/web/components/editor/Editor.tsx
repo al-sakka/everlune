@@ -2,6 +2,7 @@
 
 import { type JSX, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { Draft } from '@/lib/editor/draft';
+import type { NameRules } from '@/lib/editor/edit-rules';
 import { STEPS, type StepId, stepOfField } from '@/lib/editor/steps';
 import { coupleNames } from '@/lib/editor/to-invitation';
 import { AccountMenu } from '../AccountMenu';
@@ -28,11 +29,18 @@ interface EditorProps {
   readonly publishedSlug: string | null;
   /** Published while its childhood portrait was still to be painted. */
   readonly awaitsPortrait: boolean;
+  /** Null when the invitation has no editing limits. */
+  readonly nameRules: NameRules | null;
 }
 
 export function Editor(props: EditorProps) {
   return (
-    <EditorProvider id={props.id} initial={props.initial} awaitsPortrait={props.awaitsPortrait}>
+    <EditorProvider
+      id={props.id}
+      initial={props.initial}
+      awaitsPortrait={props.awaitsPortrait}
+      nameRules={props.nameRules}
+    >
       <EditorShell {...props} />
     </EditorProvider>
   );

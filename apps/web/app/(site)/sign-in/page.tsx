@@ -87,7 +87,7 @@ export default async function SignInPage({
         <h1 className={styles['welcomeTitle']}>{creating ? 'Sign in to begin' : 'Sign in'}</h1>
         <p className={styles['lead']}>
           {creating
-            ? 'Your account keeps your invitation safe, so you can come back and edit it any time.'
+            ? 'Your account keeps your invitation safe, so you can come back to it any time.'
             : 'Sign in to see and edit your invitations.'}
         </p>
         <div className={`${styles['card']} ${checkout['signInCard']}`}>

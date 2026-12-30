@@ -5,7 +5,7 @@ import { Brand } from '@/components/Brand';
 import styles from '@/components/editor/Editor.module.css';
 import { AccountMenu } from '@/components/AccountMenu';
 import { SignInSettings } from '@/components/SignInSettings';
-import { readDraft } from '@/lib/editor/draft';
+import { currentDraft, editingClosed } from '@/lib/editor/edit-rules';
 import { coupleNames } from '@/lib/editor/to-invitation';
 import { listInvitations } from '@/lib/server/invitations';
 import { totalsByInvitation } from '@/lib/server/rsvps';
@@ -35,6 +35,9 @@ export default async function AccountPage() {
     thisDeviceUntil(db, user.id),
   ]);
 
+  // eslint-disable-next-line react-hooks/purity -- rendered per request, on the server
+  const now = Date.now();
+
   return (
     <div className={styles['studio']}>
       <header className={styles['header']}>
@@ -50,7 +53,8 @@ export default async function AccountPage() {
         ) : (
           <ul className={styles['invitationList']}>
             {invitations.map((invitation) => {
-              const draft = readDraft(invitation.draft);
+              const draft = currentDraft(invitation, now);
+              const closed = editingClosed(invitation, now);
               const replies = totals.get(invitation.id);
               const names = coupleNames(draft) || 'Untitled invitation';
               const live = invitation.publishedAt !== null && invitation.slug !== null;
@@ -71,13 +75,14 @@ export default async function AccountPage() {
                         )}
                       </p>
                     </div>
-                    {/* The same on every card, whatever its state: one place to change it. */}
+                    {/* One link on every card; it says so when editing is closed. */}
                     <Link
                       className={styles['edit']}
+                      data-closed={closed ? '' : undefined}
                       href={`/create/${invitation.id}`}
-                      aria-label={`Edit: ${names}`}
+                      aria-label={`${closed ? 'Editing closed' : 'Edit'}: ${names}`}
                     >
-                      Edit
+                      {closed ? 'Editing closed' : 'Edit'}
                     </Link>
                   </div>
                   {live && (

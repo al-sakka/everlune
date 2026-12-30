@@ -84,6 +84,7 @@ interface TextProps {
   readonly autoComplete?: string | undefined;
   readonly inputMode?: 'text' | 'email' | 'url' | 'tel' | 'numeric' | undefined;
   readonly min?: string | undefined;
+  readonly readOnly?: boolean | undefined;
 }
 
 export function TextField({
@@ -97,6 +98,7 @@ export function TextField({
   autoComplete = 'off',
   inputMode,
   min,
+  readOnly,
 }: TextProps) {
   const { draft, update, touch } = useEditor();
   const raw = getIn(draft, field);
@@ -119,6 +121,7 @@ export function TextField({
           autoComplete={autoComplete}
           inputMode={inputMode}
           min={min}
+          readOnly={readOnly}
           aria-invalid={invalid || undefined}
           aria-describedby={describedBy}
           aria-required={optional ? undefined : true}
@@ -142,7 +145,9 @@ export function TextArea({
   placeholder,
   max,
   rows = 3,
-}: Omit<TextProps, 'type' | 'autoComplete' | 'inputMode' | 'min'> & { readonly rows?: number }) {
+}: Omit<TextProps, 'type' | 'autoComplete' | 'inputMode' | 'min' | 'readOnly'> & {
+  readonly rows?: number;
+}) {
   const { draft, update, touch } = useEditor();
   const raw = getIn(draft, field);
   const value = typeof raw === 'string' ? raw : '';

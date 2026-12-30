@@ -310,6 +310,8 @@ presets that fail are rejected at registration.
   priced on the server. A payment counts only when Paymob reports a settled transaction for that
   exact amount. Applying it is idempotent, and it unlocks the invitation in the same transaction.
   A referral code can discount the price, and a 100% code skips the payment provider.
+  `referral_codes.uses_left` limits how many orders may use a code (NULL: no limit); each order takes
+  one when it is paid, not when the code is typed.
 - **Where customers come from** (`lib/attribution.ts`, `funnel.ts`): a link's `utm_source`,
   `utm_campaign` or `ref` (a referral code, applied at checkout), or the referring site, is kept in
   a first-party cookie and stored on the order. The steps before a payment are counted per day and
@@ -325,6 +327,12 @@ presets that fail are rejected at registration.
   draft remembers which photos it is awaited of (`childhood.awaited`), so a visit that ends early
   is finished by the next one, even if the draft's photos changed. An invitation without a story
   has no place for a portrait, so none is painted.
+- **Editing limits** (`lib/editor/edit-rules.ts`): one payment covers one wedding. Names lock 7 days
+  after the first publish, and editing closes when the published wedding day ends at the venue.
+  Saving, publishing and uploads check this on the server, against the published document; read a
+  draft through `currentDraft`, which applies it. Only the ads permission can still be withdrawn. Invitations
+  paid for before migration 0011 have `unlimited_edits = 1`; set it by hand to lift the limits for a
+  couple who asks for a correction, then set it back to 0.
 - **Guests** (`rsvps.ts`, `rsvp-endpoint.ts`): replies from the RSVP sheet, shown in the couple's
   guest list at `/account/guests/[id]` with totals, search, filters and a CSV export.
 - **Personal invitations** (`guest-invitations.ts`, `signing.ts`, `components/invite/`): at

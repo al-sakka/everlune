@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 import { Editor } from '@/components/editor/Editor';
-import { awaitsPortrait, readDraft } from '@/lib/editor/draft';
+import { EditingClosed } from '@/components/editor/EditingClosed';
+import { awaitsPortrait } from '@/lib/editor/draft';
+import { currentDraft, editingClosed, nameRules } from '@/lib/editor/edit-rules';
 import { getInvitation } from '@/lib/server/invitations';
 import { getPlatform } from '@/lib/server/platform';
 import { currentUser, editableInvitation } from '@/lib/server/request';
@@ -11,7 +13,10 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-/** The editor for one invitation: only its owner, and only once it is paid for. */
+/**
+ * The editor for one invitation: only its owner, only once it is paid for, and only until the
+ * wedding day is over.
+ */
 export default async function EditInvitationPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const access = await editableInvitation(id);
@@ -26,14 +31,21 @@ export default async function EditInvitationPage({ params }: { params: Promise<{
     if (invitation?.ownerId === user.id) redirect('/checkout');
     notFound();
   }
-  const draft = readDraft(access.invitation.draft);
+  const { invitation } = access;
+  // eslint-disable-next-line react-hooks/purity -- rendered per request, on the server
+  const now = Date.now();
+  const draft = currentDraft(invitation, now);
+  if (editingClosed(invitation, now)) {
+    return <EditingClosed id={id} slug={invitation.slug} draft={draft} />;
+  }
   return (
     <Editor
       id={id}
       initial={draft}
       email={access.user.email}
-      awaitsPortrait={access.invitation.publishedAt !== null && awaitsPortrait(draft)}
-      publishedSlug={access.invitation.publishedAt ? access.invitation.slug : null}
+      awaitsPortrait={invitation.publishedAt !== null && awaitsPortrait(draft)}
+      publishedSlug={invitation.publishedAt ? invitation.slug : null}
+      nameRules={nameRules(invitation, now)}
     />
   );
 }

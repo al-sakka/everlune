@@ -4,13 +4,15 @@
  *
  * Usage (from the repository root):
  *   pnpm referrals list
- *   pnpm referrals add <CODE> <PERCENT> "<Name>" [--email <email>] [--phone <phone>]
+ *   pnpm referrals add <CODE> <PERCENT> "<Name>" [--uses <number>] [--email <email>] [--phone <phone>]
  *   pnpm referrals remove <CODE>
  *
  *   e.g. pnpm referrals add NOUR10 10 "Nour Events" --email nour@example.com --phone "+20 100 000 0000"
  *
  * Codes are 3–32 letters, digits and dashes, stored in capitals (customers can type any case).
  * PERCENT is 1–100; 100 makes the invitation free (no payment at all).
+ * --uses is how many orders may use the code; each paid (or free) order takes one, and at 0 the code
+ * stops working. Without it there is no limit.
  * `list` also shows how many paid orders each code has brought in.
  *
  * Add --local to work on the local database (apps/web/.data, used by `next start` and tests)
@@ -21,7 +23,7 @@ import { openDatabase } from './lib/database.mjs';
 
 const USAGE = `Usage:
   pnpm referrals list
-  pnpm referrals add <CODE> <PERCENT> "<Name>" [--email <email>] [--phone <phone>]
+  pnpm referrals add <CODE> <PERCENT> "<Name>" [--uses <number>] [--email <email>] [--phone <phone>]
   pnpm referrals remove <CODE>
 Add --local to use the local database instead of the cloud.`;
 
@@ -37,7 +39,7 @@ const positional = [];
 for (let i = 0; i < args.length; i += 1) {
   const arg = args[i];
   if (arg === '--local') flags.local = true;
-  else if (arg === '--email' || arg === '--phone') {
+  else if (arg === '--email' || arg === '--phone' || arg === '--uses') {
     const value = args[i + 1];
     if (value === undefined) fail(`${arg} needs a value.\n\n${USAGE}`);
     flags[arg.slice(2)] = value.trim();
@@ -67,7 +69,7 @@ const existing = async (code) =>
 try {
   if (command === 'list') {
     const rows = await query(
-      `SELECT r.code, r.discount_percent, r.name, r.email, r.phone, r.created_at,
+      `SELECT r.code, r.discount_percent, r.name, r.email, r.phone, r.uses_left, r.created_at,
          (SELECT COUNT(*) FROM orders o WHERE o.referral_code = r.code AND o.status = 'paid') AS paid
        FROM referral_codes r ORDER BY r.created_at DESC`,
     );
@@ -82,6 +84,7 @@ try {
           email: row.email ?? '',
           phone: row.phone ?? '',
           'paid orders': row.paid,
+          'uses left': row.uses_left ?? 'no limit',
           added: new Date(row.created_at).toISOString().slice(0, 10),
         })),
       );
@@ -103,15 +106,28 @@ try {
     if (flags.phone && !/^\+?[0-9 ()-]{6,24}$/.test(flags.phone)) {
       fail('That phone number does not look right (digits, spaces, dashes and an optional +).');
     }
+    const uses = flags.uses === undefined ? null : Number(flags.uses);
+    if (uses !== null && (!Number.isSafeInteger(uses) || uses < 1)) {
+      fail('--uses must be a whole number, 1 or more. Leave it out for no limit.');
+    }
     if (await existing(code)) {
       fail(`${code} already exists. Remove it first to change it: pnpm referrals remove ${code}`);
     }
     await query(
-      `INSERT INTO referral_codes (code, discount_percent, name, email, phone, created_at)
-       VALUES (?, ?, ?, ?, ?, ?)`,
-      [code, percent, name.slice(0, 120), flags.email || null, flags.phone || null, Date.now()],
+      `INSERT INTO referral_codes (code, discount_percent, name, email, phone, uses_left, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      [
+        code,
+        percent,
+        name.slice(0, 120),
+        flags.email || null,
+        flags.phone || null,
+        uses,
+        Date.now(),
+      ],
     );
-    console.log(`Added ${code} to ${where}: ${String(percent)}% off, for ${name}.`);
+    const limit = uses === null ? 'no limit' : `${String(uses)} use(s)`;
+    console.log(`Added ${code} to ${where}: ${String(percent)}% off, ${limit}, for ${name}.`);
   } else if (command === 'remove') {
     const code = normalizeCode(rest[0]);
     if (!code) fail(`Which code?\n\n${USAGE}`);

@@ -121,7 +121,7 @@ test('an unpaid invitation sends its owner back to the payment', async ({ page, 
 });
 
 /** Adds a referral code to the local server's database (as `pnpm referrals add --local` would). */
-const addReferral = (percent: number) => {
+const addReferral = (percent: number, uses: number | null = null) => {
   const code = `E2E-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
   const file = path.resolve(process.env['EVERLUNE_DATA_DIR'] ?? '.data', 'everlune.sqlite');
   const db = new DatabaseSync(file);
@@ -129,8 +129,8 @@ const addReferral = (percent: number) => {
     // The server may be writing at the same moment: wait for it.
     db.exec('PRAGMA busy_timeout = 5000');
     db.prepare(
-      'INSERT INTO referral_codes (code, discount_percent, name, created_at) VALUES (?, ?, ?, ?)',
-    ).run(code, percent, 'E2E planner', Date.now());
+      'INSERT INTO referral_codes (code, discount_percent, name, uses_left, created_at) VALUES (?, ?, ?, ?, ?)',
+    ).run(code, percent, 'E2E planner', uses, Date.now());
   } finally {
     db.close();
   }
@@ -216,6 +216,26 @@ test('a 100% referral code skips the payment entirely', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'The couple' })).toBeVisible();
 });
 
+test('a code with one use works once', async ({ page, browser }) => {
+  await signIn(page);
+  const code = addReferral(100, 1);
+  await page.getByRole('button', { name: 'Have a referral code?' }).click();
+  await page.getByLabel('Referral code').fill(code);
+  await page.getByRole('button', { name: 'Apply' }).click();
+  await expect(page.getByText(/Your code covers the full price/)).toBeVisible();
+
+  const other = await browser.newContext();
+  const second = await other.newPage();
+  await signIn(second);
+  await second.getByRole('button', { name: 'Have a referral code?' }).click();
+  await second.getByLabel('Referral code').fill(code);
+  await second.getByRole('button', { name: 'Apply' }).click();
+  await expect(second.locator('form').getByRole('alert')).toHaveText(
+    'That code has already been used as many times as it allows.',
+  );
+  await other.close();
+});
+
 test('a failed checkout request shows an error and can be retried', async ({ page }) => {
   // The checkout's server action is a POST to the page itself; make it fail while `failing`.
   let failing = true;
@@ -255,6 +275,7 @@ test('a visit keeps a customer signed in for another 30 days', async ({ page, co
   const file = path.resolve(process.env['EVERLUNE_DATA_DIR'] ?? '.data', 'everlune.sqlite');
   const db = new DatabaseSync(file);
   try {
+    db.exec('PRAGMA busy_timeout = 5000');
     // As if they had signed in three weeks ago.
     db.prepare(
       'UPDATE sessions SET expires_at = ? WHERE user_id = (SELECT id FROM users WHERE email = ?)',

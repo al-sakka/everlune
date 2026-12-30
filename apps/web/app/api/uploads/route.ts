@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { editingClosed } from '@/lib/editor/edit-rules';
 import { allow } from '@/lib/server/auth';
 import { randomId } from '@/lib/server/crypto';
 import { imageInfo } from '@/lib/server/image-info';
@@ -41,6 +42,9 @@ export async function POST(request: Request) {
 
   const access = await editableInvitation(id);
   if (!access) return fail(403, 'Forbidden');
+  if (editingClosed(access.invitation, Date.now())) {
+    return fail(403, 'This invitation can no longer be changed');
+  }
 
   const { db, media } = await getPlatform();
   if (!(await allow(db, `upload:${id}`, 300, 24 * 60 * 60 * 1000, Date.now()))) {

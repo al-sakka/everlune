@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { GIFT_NOTE_MAX, type GiftInterest, RSVP_MAX_GUESTS } from '@everlune/invitation-core';
+import { todayIn } from '@/lib/editor/dates';
 import { COMMON_TIME_ZONES, currentPortrait } from '@/lib/editor/draft';
 import { GIFT_LABELS, HOME_INTERESTS, PERSON_INTERESTS } from '@/lib/gifts';
 import {
@@ -11,8 +12,8 @@ import {
   templateInfo,
   TEMPLATES,
 } from '@/lib/showcase-templates';
+import { NAME_EDIT_DAYS } from '@/lib/editor/edit-rules';
 import { coupleNames, displayNameOf, familyLineOf } from '@/lib/editor/to-invitation';
-import { localDate } from '@/lib/editor/validate';
 import { PlusIcon } from '../icons';
 import { Card, SelectField, StepperField, TextArea, TextField, Toggle } from './fields';
 import { GalleryField } from './GalleryField';
@@ -20,6 +21,7 @@ import { PhotoField } from './PhotoField';
 import { photoUrl } from './photos';
 import { fieldId, getIn, useEditor } from './state';
 import { PortraitStatus } from './PortraitStatus';
+import { ContactLinks } from '../ContactLinks';
 import styles from './Editor.module.css';
 
 const newId = () => Math.random().toString(36).slice(2, 10);
@@ -167,7 +169,8 @@ function Choices({
 // ----------------------------------------------------------------------------- couple
 
 function PersonCard({ who }: { who: 'bride' | 'groom' }) {
-  const { draft } = useEditor();
+  const { draft, nameRules } = useEditor();
+  const locked = nameRules?.locked ?? false;
   const person = draft[who];
   const title = who === 'bride' ? 'The bride' : 'The groom';
   const example = who === 'bride' ? 'Layla Ahmed Haddad' : 'Omar Khalil';
@@ -178,7 +181,12 @@ function PersonCard({ who }: { who: 'bride' | 'groom' }) {
       <TextField
         field={`${who}.fullName`}
         label="Full name"
-        hint="First name first, then the rest of the name, as it should appear on the invitation."
+        hint={
+          locked
+            ? 'Locked: the time to correct names has passed.'
+            : 'First name first, then the rest of the name, as it should appear on the invitation.'
+        }
+        readOnly={locked}
         placeholder={`e.g. ${example}`}
         max={120}
         autoComplete="off"
@@ -200,11 +208,27 @@ function PersonCard({ who }: { who: 'bride' | 'groom' }) {
 }
 
 export function CoupleStep() {
+  const { nameRules } = useEditor();
   return (
-    <div className={styles['pair']}>
-      <PersonCard who="bride" />
-      <PersonCard who="groom" />
-    </div>
+    <>
+      {nameRules?.locked ? (
+        <p className={styles['note']}>
+          Names lock {NAME_EDIT_DAYS} days after publishing. Is one of them wrong? Write to us by{' '}
+          <ContactLinks />.
+        </p>
+      ) : (
+        nameRules?.until && (
+          <p className={styles['note']}>
+            You can still correct your names until {nameRules.until}. Update your invitation before
+            then, or guests keep seeing the old ones.
+          </p>
+        )
+      )}
+      <div className={styles['pair']}>
+        <PersonCard who="bride" />
+        <PersonCard who="groom" />
+      </div>
+    </>
   );
 }
 
@@ -222,7 +246,12 @@ export function DayStep() {
     <>
       <Card title="When">
         <div className={styles['row']}>
-          <TextField field="event.date" label="Date" type="date" min={localDate()} />
+          <TextField
+            field="event.date"
+            label="Date"
+            type="date"
+            min={todayIn(draft.event.timeZone)}
+          />
           <TextField field="event.startTime" label="Guests arrive" type="time" />
           <TextField field="event.endTime" label="Ends" type="time" optional />
         </div>
@@ -660,7 +689,7 @@ export function RsvpStep() {
               label="Reply by"
               type="date"
               optional
-              min={localDate()}
+              min={todayIn(draft.event.timeZone)}
             />
           </>
         )}
@@ -839,9 +868,7 @@ export function LookStep() {
             },
           ]}
         />
-        <p className={styles['note']}>
-          You can change both at any time, even after you share your invitation.
-        </p>
+        <p className={styles['note']}>You can still change both after you share your invitation.</p>
       </Card>
     </>
   );

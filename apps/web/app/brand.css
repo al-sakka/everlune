@@ -31,6 +31,7 @@
   --site-line: rgb(43 20 36 / 0.18);
   --site-field-line: rgb(43 20 36 / 0.5); /* edges of fields: at least 3:1 on white */
   --site-focus: rgb(122 31 71 / 0.65); /* ring around a focused field: at least 3:1 */
+  --scroll-thumb: var(--site-accent); /* app/globals.css */
   --site-moon: radial-gradient(circle at 36% 32%, #fff, #f5e8ee 45%, #dfc3d0);
   --site-sans:
     -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', 'Segoe UI', Roboto, Arial,

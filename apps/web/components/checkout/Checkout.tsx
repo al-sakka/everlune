@@ -26,6 +26,7 @@ const MESSAGES: Record<Failure, string> = {
   busy: 'Too many payment attempts. Please wait a little and try again.',
   error: 'We could not open the payment just now. Please try again.',
   'invalid-code': 'That code is not valid. Check it and try again.',
+  'used-code': 'That code has already been used as many times as it allows.',
   'too-many-codes': 'Too many codes tried. Please wait a while before trying another.',
 };
 

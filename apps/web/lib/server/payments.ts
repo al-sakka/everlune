@@ -14,6 +14,9 @@ import type { SqlDatabase } from './platform/types';
  *    exactly that amount and currency through a configured integration.
  *  - Applying a transaction is idempotent (providers retry notifications) and atomic: the
  *    order is marked paid and its invitation unlocked in one database transaction.
+ *  - A referral code with limited uses loses one in that same transaction, so only orders that
+ *    went through count. One that has run out opens no new payment, but a payment opened before
+ *    that keeps its price, a reload included: the customer may be paying it right now.
  */
 
 /** The invitation's price in the smallest currency unit (piastres). */
@@ -175,19 +178,32 @@ export const openCheckout = async (
 
 /**
  * A fully discounted order needs no payment: it is marked paid and its invitation unlocked, in
- * one database transaction (the same as a confirmed payment).
+ * one database transaction (the same as a confirmed payment). Null when its code ran out meanwhile.
  */
-export const completeFreeOrder = async (db: SqlDatabase, free: Order, now: number) => {
+export const completeFreeOrder = async (
+  db: SqlDatabase,
+  free: Order,
+  now: number,
+): Promise<Order | null> => {
   if (free.amount !== 0) throw new Error('Only a free order can skip the payment');
-  const transaction = `free:${free.referralCode ?? 'none'}`;
+  // Unique to this call: it tells whether this call is the one that completed the order.
+  const transaction = `free:${free.referralCode ?? 'none'}:${randomId(12)}`;
   await db.batch([
     db
       .prepare(
         `UPDATE orders SET status = 'paid', provider = 'referral', paid_at = ?1,
            transaction_id = ?2, updated_at = ?1
-         WHERE id = ?3 AND status = 'pending' AND amount = 0`,
+         WHERE id = ?3 AND status = 'pending' AND amount = 0 AND NOT EXISTS (
+             SELECT 1 FROM referral_codes WHERE code = orders.referral_code AND uses_left = 0)`,
       )
       .bind(now, transaction, free.id),
+    db
+      .prepare(
+        `UPDATE referral_codes SET uses_left = uses_left - 1
+         WHERE uses_left > 0 AND code = (
+           SELECT referral_code FROM orders WHERE id = ?1 AND status = 'paid' AND transaction_id = ?2)`,
+      )
+      .bind(free.id, transaction),
     db
       .prepare(
         `UPDATE invitations SET paid_at = ?1 WHERE id = ?2 AND paid_at IS NULL AND EXISTS (
@@ -196,7 +212,8 @@ export const completeFreeOrder = async (db: SqlDatabase, free: Order, now: numbe
       .bind(now, free.invitationId, free.id),
   ]);
   const paid = await getOrder(db, free.id);
-  if (paid?.status !== 'paid') throw new Error('Free order was not completed');
+  if (!paid) throw new Error('Free order was not found');
+  if (paid.status !== 'paid') return null;
   return separateDuplicate(db, paid, now);
 };
 
@@ -285,6 +302,14 @@ export const applyTransaction = async (
     // One database transaction: the order becomes paid and, if this call made it so, its
     // invitation unlocks. A repeated notification changes nothing.
     await db.batch([
+      // First, while the order is still pending: a repeated notification takes no second use.
+      db
+        .prepare(
+          `UPDATE referral_codes SET uses_left = uses_left - 1
+           WHERE uses_left > 0 AND code = (
+             SELECT referral_code FROM orders WHERE id = ? AND status = 'pending')`,
+        )
+        .bind(found.id),
       db
         .prepare(
           `UPDATE orders SET status = 'paid', paid_at = ?1, transaction_id = ?2,

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import { ContactLinks, PolicyPage } from '@/components/PolicyPage';
+import { ContactLinks } from '@/components/ContactLinks';
+import { PolicyPage } from '@/components/PolicyPage';
 
 export const metadata: Metadata = {
   title: 'Privacy',

@@ -90,7 +90,10 @@ const INCLUDED = [
   ],
   ['Your guest list', 'Who is coming, how many and their notes. Search it or download it.'],
   ['Gift ideas', 'Tell us what you love, and guests who ask get ideas to suit you.'],
-  ['Change it any time', 'New time, new venue? Edit it. The link you sent stays the same.'],
+  [
+    'Plans can change',
+    'New time, new venue? Edit it until the wedding day. The link you sent stays the same.',
+  ],
   ['Every phone welcome', 'New or old, your guests see the whole story.'],
   ['Yours to sign', 'Draw your signature, and it goes on every personal invitation.'],
 ] as const;
