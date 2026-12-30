@@ -4,32 +4,35 @@ import { redirect } from 'next/navigation';
 import { Brand } from '@/components/Brand';
 import styles from '@/components/editor/Editor.module.css';
 import { AccountMenu } from '@/components/AccountMenu';
+import { SignInSettings } from '@/components/SignInSettings';
 import { readDraft } from '@/lib/editor/draft';
 import { coupleNames } from '@/lib/editor/to-invitation';
 import { listInvitations } from '@/lib/server/invitations';
 import { totalsByInvitation } from '@/lib/server/rsvps';
 import { getPlatform } from '@/lib/server/platform';
-import { currentUser } from '@/lib/server/request';
+import { currentUser, thisDeviceUntil } from '@/lib/server/request';
 
 export const metadata: Metadata = {
   title: 'My invitations',
   robots: { index: false, follow: false },
 };
 
+const formatDay = (day: Date) =>
+  new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' }).format(day);
+
 const formatDate = (date: string) => {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return 'Date to be set';
-  return new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' }).format(
-    new Date(`${date}T00:00:00Z`),
-  );
+  return formatDay(new Date(`${date}T00:00:00Z`));
 };
 
 export default async function AccountPage() {
   const user = await currentUser();
   if (!user) redirect('/sign-in?next=/account');
   const { db } = await getPlatform();
-  const [invitations, totals] = await Promise.all([
+  const [invitations, totals, remembered] = await Promise.all([
     listInvitations(db, user.id),
     totalsByInvitation(db, user.id),
+    thisDeviceUntil(db, user.id),
   ]);
 
   return (
@@ -105,6 +108,7 @@ export default async function AccountPage() {
         <Link className={styles['secondary']} href="/checkout" prefetch={false}>
           Create a new invitation
         </Link>
+        <SignInSettings {...(remembered ? { until: formatDay(new Date(remembered)) } : {})} />
       </main>
     </div>
   );

@@ -67,18 +67,21 @@ export default function PrivacyPage() {
       <ul>
         <li>Cloudflare hosts the website, the data and the photos, and runs the AI models.</li>
         <li>Google signs you in, if you choose to.</li>
-        <li>Resend delivers the sign-in codes we email, and receives your email address for it.</li>
+        <li>
+          Resend delivers the sign-in codes and the one welcome email we send, and receives your
+          email address for it.
+        </li>
         <li>Paymob takes the payment, and receives your name and email address for it.</li>
       </ul>
       <p>These companies may process data outside Egypt.</p>
 
       <h2>Cookies and visit counts</h2>
       <p>
-        We use cookies to keep you signed in, and to remember the design you chose, the discount
-        code in your link and which link or website brought you here. We count how many people visit
-        our main pages, without recording who they are. We have no advertising cookies. An
-        invitation also remembers on the guest’s own device that it was opened, their music choice
-        and their reply.
+        We use cookies to keep you signed in, to recognise a device you asked us to remember for
+        signing in (for 90 days), and to remember the design you chose, the discount code in your
+        link and which link or website brought you here. We count how many people visit our main
+        pages, without recording who they are. We have no advertising cookies. An invitation also
+        remembers on the guest’s own device that it was opened, their music choice and their reply.
       </p>
       <p>
         To stop abuse, we briefly keep technical information such as an internet address, and clear
@@ -87,10 +90,11 @@ export default function PrivacyPage() {
 
       <h2>How long we keep it, and your choices</h2>
       <p>
-        We keep your account and invitation until you ask us to delete them. You can ask for a copy
-        of your data, a correction or deletion by <ContactLinks />. Please write from the email
-        address of your account, so we know it is you. We will finish within 30 days. We may keep
-        the payment record if the law requires it.
+        We keep your account and invitation until you ask us to delete them. After that we keep only
+        a scrambled form of your email address, so that we never send the welcome email twice. You
+        can ask for a copy of your data, a correction or deletion by <ContactLinks />. Please write
+        from the email address of your account, so we know it is you. We will finish within 30 days.
+        We may keep the payment record if the law requires it.
       </p>
       <p>Guests can ask the couple to delete a reply, or ask us in the same way.</p>
     </PolicyPage>

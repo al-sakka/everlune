@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { type ReactNode, useActionState, useEffect, useRef, useState } from 'react';
 import { useFormStatus } from 'react-dom';
 import { type EmailSignInState, emailSignInAction } from '@/app/(site)/sign-in/actions';
+import { REMEMBER_DAYS } from '@/lib/remember-days';
 import editor from '../editor/Editor.module.css';
 import { MailIcon } from '../icons';
 import { CodeField } from './CodeField';
@@ -174,7 +175,21 @@ export function EmailSignIn({
             />
             {error}
           </div>
-          <Submit intent="send" className={editor['primary']} busy="Sending your code…">
+          <label className={styles['remember']}>
+            <input
+              type="checkbox"
+              name="remember"
+              defaultChecked={state.remember ?? false}
+              aria-describedby="sign-in-remember"
+            />
+            <span>
+              Remember this device
+              <span id="sign-in-remember" className={editor['hint']}>
+                No code needed here for {REMEMBER_DAYS} days. Leave it off on a shared device.
+              </span>
+            </span>
+          </label>
+          <Submit intent="send" className={editor['primary']} busy="One moment…">
             <MailIcon />
             Email me a code
           </Submit>

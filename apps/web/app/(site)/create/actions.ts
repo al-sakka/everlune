@@ -28,12 +28,14 @@ import {
   suggestSlug,
 } from '@/lib/server/invitations';
 import { getPlatform } from '@/lib/server/platform';
+import { signOutEverywhere } from '@/lib/server/remembered-devices';
 import { joinFinishedPortrait, type PortraitResult, wantsPortrait } from '@/lib/server/portrait';
 import {
   clearSessionCookie,
   currentUser,
   editableInvitation,
   FIXTURE_IDS,
+  forgetThisDevice,
   sessionToken,
 } from '@/lib/server/request';
 import { pipeline } from '@/lib/pipeline';
@@ -107,6 +109,21 @@ export async function signOutAction(): Promise<void> {
   await signOutHereAction();
   // The page says so (components/SignedOutToast.tsx).
   redirect('/create?signed-out=1');
+}
+
+/** Signs out, and this browser needs a code again. */
+export async function forgetDeviceAction(): Promise<void> {
+  await forgetThisDevice((await getPlatform()).db);
+  await signOutAction();
+}
+
+/** Signs out here and on every other device, all of which need a code again. */
+export async function signOutEverywhereAction(): Promise<void> {
+  const user = await currentUser();
+  const { db } = await getPlatform();
+  if (user) await signOutEverywhere(db, user.id);
+  await forgetThisDevice(db);
+  await signOutAction();
 }
 
 export type SlugResult =

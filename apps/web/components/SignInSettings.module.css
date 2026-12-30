@@ -1,0 +1,26 @@
+.root {
+  display: grid;
+  gap: 1rem;
+  inline-size: 100%;
+  margin-block-start: 1.5rem;
+  padding-block-start: 1.5rem;
+  border-block-start: 1px solid var(--hairline);
+}
+
+.title {
+  margin: 0;
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+
+.row {
+  display: grid;
+  justify-items: start;
+  gap: 0.35rem;
+}
+
+.row p {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--muted);
+}

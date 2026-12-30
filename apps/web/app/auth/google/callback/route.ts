@@ -41,6 +41,6 @@ export async function GET(request: Request) {
 
   const { db } = await getPlatform();
   const user = await signInWithProvider(db, profile, Date.now());
-  await startSession(db, user.id, Date.now());
+  await startSession(db, user, Date.now());
   return redirect(`${origin}${attempt.next}`);
 }

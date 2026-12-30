@@ -96,12 +96,12 @@ createServer(async (request, response) => {
       }
       const email = JSON.parse(await readBody(request));
       if (email.to.startsWith('refused')) return json(response, 422, { name: 'validation_error' });
-      inboxes.set(email.to, email);
+      inboxes.set(email.to, [email, ...(inboxes.get(email.to) ?? [])]);
       return json(response, 200, { id: randomUUID() });
     }
     if (request.method === 'GET' && url.pathname === '/__inbox') {
-      const email = inboxes.get(url.searchParams.get('email'));
-      return email ? json(response, 200, email) : json(response, 404, {});
+      // Newest first.
+      return json(response, 200, inboxes.get(url.searchParams.get('email')) ?? []);
     }
 
     // Paymob's Intention API.
