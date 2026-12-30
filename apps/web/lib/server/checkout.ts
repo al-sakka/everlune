@@ -54,7 +54,8 @@ export type CheckoutSession =
     }
   | {
       readonly ok: false;
-      readonly reason: 'unconfigured' | 'busy' | 'error' | 'invalid-code' | 'too-many-codes';
+      readonly reason:
+        'unconfigured' | 'busy' | 'error' | 'invalid-code' | 'used-code' | 'too-many-codes';
     };
 
 const HOUR = 60 * 60 * 1000;
@@ -103,13 +104,14 @@ export const startCheckout = async (
     }
     const found = await findReferral(db, referral);
     if (!found) return { ok: false, reason: 'invalid-code' };
+    if (found.usesLeft === 0) return { ok: false, reason: 'used-code' };
     choice = { code: found.code, percent: found.discountPercent };
   } else if (referral !== undefined) {
     choice = null;
   } else if (suggested && (await allow(db, `referral:${user.id}`, 10, HOUR, now))) {
     const found = await findReferral(db, suggested);
     // A free invitation is only ever created on purpose, by typing the code.
-    if (found && found.discountPercent < 100) {
+    if (found && found.usesLeft !== 0 && found.discountPercent < 100) {
       choice = { code: found.code, percent: found.discountPercent };
     }
   }
@@ -130,6 +132,7 @@ export const startCheckout = async (
   });
   if (checkout.order.amount === 0) {
     const paid = await completeFreeOrder(db, checkout.order, Date.now());
+    if (!paid) return { ok: false, reason: 'used-code' };
     return { ok: true, kind: 'free', price: priceOf(paid), invitationId: paid.invitationId };
   }
   if (!config) return { ok: false, reason: 'unconfigured' };

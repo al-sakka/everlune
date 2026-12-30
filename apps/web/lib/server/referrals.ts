@@ -12,6 +12,8 @@ export interface ReferralCode {
   readonly name: string;
   readonly email: string | null;
   readonly phone: string | null;
+  /** How many more orders may use it; null is no limit. Counted down in ./payments. */
+  readonly usesLeft: number | null;
 }
 
 export const findReferral = async (
@@ -21,7 +23,9 @@ export const findReferral = async (
   const code = normalizeCode(value);
   if (!code) return null;
   const row = await db
-    .prepare('SELECT code, discount_percent, name, email, phone FROM referral_codes WHERE code = ?')
+    .prepare(
+      'SELECT code, discount_percent, name, email, phone, uses_left FROM referral_codes WHERE code = ?',
+    )
     .bind(code)
     .first<{
       code: string;
@@ -29,6 +33,7 @@ export const findReferral = async (
       name: string;
       email: string | null;
       phone: string | null;
+      uses_left: number | null;
     }>();
   return row
     ? {
@@ -37,6 +42,7 @@ export const findReferral = async (
         name: row.name,
         email: row.email,
         phone: row.phone,
+        usesLeft: row.uses_left,
       }
     : null;
 };

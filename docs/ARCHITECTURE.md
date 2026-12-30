@@ -310,6 +310,8 @@ presets that fail are rejected at registration.
   priced on the server. A payment counts only when Paymob reports a settled transaction for that
   exact amount. Applying it is idempotent, and it unlocks the invitation in the same transaction.
   A referral code can discount the price, and a 100% code skips the payment provider.
+  `referral_codes.uses_left` limits how many orders may use a code (NULL: no limit); each order takes
+  one when it is paid, not when the code is typed.
 - **Where customers come from** (`lib/attribution.ts`, `funnel.ts`): a link's `utm_source`,
   `utm_campaign` or `ref` (a referral code, applied at checkout), or the referring site, is kept in
   a first-party cookie and stored on the order. The steps before a payment are counted per day and

@@ -596,12 +596,17 @@ describe('payments', () => {
 });
 
 describe('referral codes', () => {
-  const addCode = async (db: SqlDatabase, code: string, percent: number) => {
+  const addCode = async (
+    db: SqlDatabase,
+    code: string,
+    percent: number,
+    uses: number | null = null,
+  ) => {
     await db
       .prepare(
-        'INSERT INTO referral_codes (code, discount_percent, name, created_at) VALUES (?, ?, ?, 0)',
+        'INSERT INTO referral_codes (code, discount_percent, name, uses_left, created_at) VALUES (?, ?, ?, ?, 0)',
       )
-      .bind(code, percent, 'Nour Events')
+      .bind(code, percent, 'Nour Events', uses)
       .run();
   };
 
@@ -682,10 +687,85 @@ describe('referral codes', () => {
     expect(opened.order.amount).toBe(0);
     const done = await completeFreeOrder(db, opened.order, 5);
     expect(done).toMatchObject({ status: 'paid' });
-    expect((await getInvitation(db, done.invitationId))?.paidAt).toBe(5);
+    expect((await getInvitation(db, opened.order.invitationId))?.paidAt).toBe(5);
     // Only free orders can skip the payment.
     const normal = await openCheckout(db, { userId: user.id, referral: null, now: 10 });
     await expect(completeFreeOrder(db, normal.order, 11)).rejects.toThrow();
+  });
+
+  const usesLeft = async (db: SqlDatabase, code: string) =>
+    (await findReferral(db, code))?.usesLeft;
+  const customer = (db: SqlDatabase, n: number) =>
+    signInWithProvider(
+      db,
+      google({ subject: `sub-${String(n)}`, email: `c${String(n)}@x.com` }),
+      0,
+    );
+
+  it('takes one use per paid order, never for a typed code or a repeated notification', async () => {
+    const { db } = platform();
+    await addCode(db, 'TWICE', 10, 2);
+    await addCode(db, 'ALWAYS', 10);
+    const pay = async (n: number, code: string) => {
+      const user = await customer(db, n);
+      const { order } = await openCheckout(db, {
+        userId: user.id,
+        referral: { code, percent: 10 },
+        now: 0,
+      });
+      const provider = String(n);
+      await attachIntention(db, order.id, { id: 'pi', clientSecret: 'cs', orderId: provider }, 0);
+      return () =>
+        applyTransaction(db, paid(provider, { amount: 17910 }), { integrations, now: 1 });
+    };
+    const first = await pay(1, 'TWICE');
+    const second = await pay(2, 'TWICE');
+    const third = await pay(3, 'TWICE');
+    expect(await usesLeft(db, 'TWICE')).toBe(2);
+    await first();
+    await first();
+    expect(await usesLeft(db, 'TWICE')).toBe(1);
+    await second();
+    expect(await usesLeft(db, 'TWICE')).toBe(0);
+
+    // A reload does not resume a payment with a code that ran out: back to the full price.
+    const { id } = await customer(db, 3);
+    expect((await openCheckout(db, { userId: id, now: 2 })).order).toMatchObject({
+      amount: ORDER_AMOUNT,
+      referralCode: null,
+    });
+    // One already being paid is honoured at the price shown.
+    expect((await third()).outcome).toBe('paid');
+    expect(await usesLeft(db, 'TWICE')).toBe(0);
+
+    await (
+      await pay(4, 'ALWAYS')
+    )();
+    expect(await usesLeft(db, 'ALWAYS')).toBeNull();
+    await expect(addCode(db, 'MINUS', 10, -1)).rejects.toThrow();
+  });
+
+  it('gives a free code with one use to one customer only, even at the same moment', async () => {
+    const { db } = platform();
+    await addCode(db, 'FREE1', 100, 1);
+    const open = async (n: number) =>
+      (
+        await openCheckout(db, {
+          userId: (await customer(db, n)).id,
+          referral: { code: 'FREE1', percent: 100 },
+          now: 0,
+        })
+      ).order;
+    const orders = [await open(1), await open(2)] as const;
+    const done = await Promise.all(orders.map((order) => completeFreeOrder(db, order, 5)));
+    expect(done.filter(Boolean)).toHaveLength(1);
+    expect(await usesLeft(db, 'FREE1')).toBe(0);
+    const loser = orders[done.indexOf(null)];
+    expect((await getInvitation(db, loser?.invitationId ?? ''))?.paidAt).toBeNull();
+    // Completing the winner's again changes nothing.
+    const winner = orders[done[0] ? 0 : 1];
+    expect(await completeFreeOrder(db, winner, 6)).toMatchObject({ status: 'paid' });
+    expect(await usesLeft(db, 'FREE1')).toBe(0);
   });
 });
 
