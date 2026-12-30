@@ -37,7 +37,8 @@ export default function RefundsPage() {
       <h2>How to ask</h2>
       <p>
         Write to us by <ContactLinks />, with the email address of your account. We return the money
-        to the card you paid with. Your bank decides how long it takes to appear.
+        the way you paid: to your card, or by InstaPay. Your bank decides how long it takes to
+        appear.
       </p>
       <p>After a refund, we may close the invitation and its link.</p>
 

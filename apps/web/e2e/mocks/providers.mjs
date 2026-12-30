@@ -48,7 +48,8 @@ createServer(async (request, response) => {
         redirectUri: q.get('redirect_uri'),
         challenge: q.get('code_challenge'),
         nonce: q.get('nonce'),
-        email: `e2e-${randomUUID().slice(0, 8)}@example.com`,
+        // A test can ask to be a particular account.
+        email: q.get('as') ?? `e2e-${randomUUID().slice(0, 8)}@example.com`,
       });
       const back = new URL(q.get('redirect_uri') ?? '');
       back.searchParams.set('code', code);
@@ -110,6 +111,10 @@ createServer(async (request, response) => {
         return json(response, 401, { detail: 'Invalid token' });
       }
       const body = JSON.parse(await readBody(request));
+      // An account for which Paymob is down.
+      if (body.billing_data?.email?.startsWith('e2e-no-cards-')) {
+        return json(response, 503, { detail: 'Unavailable' });
+      }
       const orderId = (nextOrderId += 1);
       const intention = {
         id: `pi_test_${randomUUID()}`,

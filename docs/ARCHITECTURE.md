@@ -309,6 +309,10 @@ presets that fail are rejected at registration.
 - **Checkout** (`payments.ts`, `paymob.ts`, `referrals.ts`, `checkout.ts`): one order per attempt,
   priced on the server. A payment counts only when Paymob reports a settled transaction for that
   exact amount. Applying it is idempotent, and it unlocks the invitation in the same transaction.
+  InstaPay (`instapay.ts`) cannot confirm a transfer, so the customer only claims one
+  (`instapay_claims`); the account in `INSTAPAY_APPROVER_EMAIL` checks the bank and approves it at
+  `/account/payments`, which completes the order exactly like a card payment. While a transfer is
+  being checked its order is the account's only one, at its price.
   A referral code can discount the price, and a 100% code skips the payment provider.
   `referral_codes.uses_left` limits how many orders may use a code (NULL: no limit); each order takes
   one when it is paid, not when the code is typed.

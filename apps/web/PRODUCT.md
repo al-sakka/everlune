@@ -26,7 +26,7 @@ Four things must stay true together:
 
 ## Operating Context
 
-- Path: homepage or live example → sign in (Google, or a code by email) → checkout (Paymob) → editor → publish → share on WhatsApp, with everyone or one guest at a time by name.
+- Path: homepage or live example → sign in (Google, or a code by email) → checkout (Paymob, or InstaPay approved by hand) → editor → publish → share on WhatsApp, with everyone or one guest at a time by name.
 - Payment comes before the editor and any AI work, because AI costs money per invitation.
 - One payment covers one couple's wedding. After publishing, names can be corrected for 7 days and everything else changed until the wedding day ends (`lib/editor/edit-rules.ts`); the invitation's own link never changes. Invitations paid for before these limits have none.
 - Guests reach Everlune through the "Made with Everlune" line, which gives them a discount. Planners, venues and photographers share referral codes.

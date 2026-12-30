@@ -7,7 +7,7 @@ template engine. Every template is a cinematic, scroll-driven world (see
 - the invitation engine and its React/Next.js adapters
 - seven templates (Floral, Celestial, Deco, Andalus, Pearl, Voyage and Dunes), each in light and
   dark moods
-- the website: homepage, live examples, the invitation editor, Google sign-in, Paymob checkout,
+- the website: homepage, live examples, the invitation editor, Google sign-in, Paymob and InstaPay checkout,
   the couple's account with a live RSVP guest list
 - a preview tool and the quality tooling around them
 
@@ -123,6 +123,6 @@ docs/                            Architecture, engine API, template guide, perfo
 | `EVERLUNE_SITE_URL`       | `http://localhost:3000` | Absolute URLs for Open Graph images (read at build time) |
 | `EVERLUNE_ENABLE_PREVIEW` | unset                   | `1` includes the preview tool in production builds       |
 
-Cloudflare, Google sign-in and Paymob keys, plus the optional storage and public-origin settings,
+Cloudflare, Google sign-in, Paymob and InstaPay settings, plus the optional storage and public-origin settings,
 are documented in [`apps/web/.env.example`](apps/web/.env.example). Copy it to
 `apps/web/.env.local`, which is never committed.

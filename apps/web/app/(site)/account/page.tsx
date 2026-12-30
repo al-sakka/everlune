@@ -7,6 +7,7 @@ import { AccountMenu } from '@/components/AccountMenu';
 import { SignInSettings } from '@/components/SignInSettings';
 import { currentDraft, editingClosed } from '@/lib/editor/edit-rules';
 import { coupleNames } from '@/lib/editor/to-invitation';
+import { listTransfers, mayApprove } from '@/lib/server/instapay';
 import { listInvitations } from '@/lib/server/invitations';
 import { totalsByInvitation } from '@/lib/server/rsvps';
 import { getPlatform } from '@/lib/server/platform';
@@ -29,10 +30,11 @@ export default async function AccountPage() {
   const user = await currentUser();
   if (!user) redirect('/sign-in?next=/account');
   const { db } = await getPlatform();
-  const [invitations, totals, remembered] = await Promise.all([
+  const [invitations, totals, remembered, transfers] = await Promise.all([
     listInvitations(db, user.id),
     totalsByInvitation(db, user.id),
     thisDeviceUntil(db, user.id),
+    mayApprove(user) ? listTransfers(db) : null,
   ]);
 
   // eslint-disable-next-line react-hooks/purity -- rendered per request, on the server
@@ -113,6 +115,11 @@ export default async function AccountPage() {
         <Link className={styles['secondary']} href="/checkout" prefetch={false}>
           Create a new invitation
         </Link>
+        {transfers && (
+          <Link className={styles['secondary']} href="/account/payments" prefetch={false}>
+            InstaPay payments ({transfers.waiting.length} to check)
+          </Link>
+        )}
         <SignInSettings {...(remembered ? { until: formatDay(new Date(remembered)) } : {})} />
       </main>
     </div>

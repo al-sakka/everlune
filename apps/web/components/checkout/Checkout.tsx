@@ -3,9 +3,11 @@
 import Link from 'next/link';
 import { useEffect, useId, useRef, useState } from 'react';
 import { startCheckoutAction } from '@/app/(site)/create/actions';
-import type { CheckoutSession, Price } from '@/lib/server/checkout';
+import { money } from '@/lib/money';
+import type { CardForm, CheckoutSession, Price } from '@/lib/server/checkout';
 import editor from '@/components/editor/Editor.module.css';
 import styles from './Checkout.module.css';
+import { InstaPay } from './InstaPay';
 
 const ELEMENT_ID = 'paymob-pixel';
 
@@ -34,13 +36,6 @@ const OFFLINE = 'We could not reach the server. Check your connection and try ag
 
 const timeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
 
-/** 19900 → "199 EGP", 17910 → "179.10 EGP". */
-const money = (amount: number, currency: string) =>
-  `${new Intl.NumberFormat('en', {
-    minimumFractionDigits: amount % 100 === 0 ? 0 : 2,
-    maximumFractionDigits: 2,
-  }).format(amount / 100)} ${currency}`;
-
 /** Pixel reports a failed attempt itself; only a success moves on to confirming. */
 const failed = (response: unknown): boolean => {
   if (typeof response !== 'object' || response === null) return false;
@@ -50,19 +45,24 @@ const failed = (response: unknown): boolean => {
 
 /**
  * The payment page's interactive part: the order summary (with an optional referral code) and
- * Paymob's Pixel (card fields, Apple Pay and Google Pay). Prices always come from the server.
+ * the ways to pay: Paymob's Pixel (card fields, Apple Pay and Google Pay) and InstaPay. Prices
+ * always come from the server.
  */
 export function Checkout({
   item,
   included,
   listPrice,
+  email,
 }: {
   readonly item: string;
   readonly included: readonly string[];
   readonly listPrice: Price;
+  readonly email: string;
 }) {
   const [state, setState] = useState<State>({ kind: 'loading' });
   const started = useRef(false);
+  /** An InstaPay transfer is being checked: its price stays as it is. */
+  const [checking, setChecking] = useState(false);
 
   // Open (or resume) the payment session once.
   useEffect(() => {
@@ -110,7 +110,7 @@ export function Checkout({
             <li key={line}>{line}</li>
           ))}
         </ul>
-        <Referral price={price} disabled={!session} onApply={applyCode} />
+        <Referral price={price} disabled={!session || checking} onApply={applyCode} />
         <div className={`${styles['line']} ${styles['total']}`}>
           <span>Total</span>
           <span aria-live="polite">{money(price.total, price.currency)}</span>
@@ -144,7 +144,13 @@ export function Checkout({
           </div>
         ) : session?.kind === 'pay' ? (
           // A new order (another code) is a new payment: start the form afresh.
-          <PaymentForm key={session.orderId} session={session} />
+          <Ways
+            key={session.orderId}
+            session={session}
+            email={email}
+            checking={checking}
+            onChecking={setChecking}
+          />
         ) : (
           <div className={styles['payCard']} aria-busy="true">
             <p className={styles['status']} role="status">
@@ -154,6 +160,63 @@ export function Checkout({
           </div>
         )}
       </section>
+    </>
+  );
+}
+
+/** Card or InstaPay, when both are offered. */
+function Ways({
+  session: { orderId, price, card, instapay },
+  email,
+  checking,
+  onChecking,
+}: {
+  readonly session: Paying;
+  readonly email: string;
+  readonly checking: boolean;
+  readonly onChecking: (checking: boolean) => void;
+}) {
+  const [way, setWay] = useState<'card' | 'instapay'>(
+    card && !instapay?.claim ? 'card' : 'instapay',
+  );
+  const name = useId();
+  if (!instapay) return card && <PaymentForm orderId={orderId} card={card} />;
+  return (
+    <>
+      {card && !checking && (
+        <fieldset className={styles['ways']}>
+          <legend className={editor['label']}>How would you like to pay?</legend>
+          {(['card', 'instapay'] as const).map((value) => (
+            <label key={value} className={styles['way']}>
+              <input
+                type="radio"
+                name={name}
+                checked={way === value}
+                onChange={() => {
+                  setWay(value);
+                }}
+              />
+              {value === 'instapay'
+                ? 'InstaPay'
+                : card.methods.includes('apple-pay')
+                  ? 'Card or Apple Pay'
+                  : 'Card'}
+            </label>
+          ))}
+        </fieldset>
+      )}
+      {card && way === 'card' ? (
+        <PaymentForm orderId={orderId} card={card} />
+      ) : (
+        <InstaPay
+          orderId={orderId}
+          price={price}
+          offer={instapay}
+          email={email}
+          chosen={card !== null}
+          onChecking={onChecking}
+        />
+      )}
     </>
   );
 }
@@ -291,7 +354,7 @@ function Referral({
  * waits for the server to confirm the payment (Paymob's signed notification) and opens the new
  * invitation in the editor.
  */
-function PaymentForm({ session }: { readonly session: Paying }) {
+function PaymentForm({ orderId, card }: { readonly orderId: string; readonly card: CardForm }) {
   const [phase, setPhase] = useState<Phase>('paying');
   const [formReady, setFormReady] = useState(false);
   const [loadError, setLoadError] = useState(false);
@@ -313,9 +376,9 @@ function PaymentForm({ session }: { readonly session: Paying }) {
         if (run.cancelled || !container || !window.Pixel) return;
         container.replaceChildren();
         new window.Pixel({
-          publicKey: session.publicKey,
-          clientSecret: session.clientSecret,
-          paymentMethods: [...session.methods],
+          publicKey: card.publicKey,
+          clientSecret: card.clientSecret,
+          paymentMethods: [...card.methods],
           elementId: ELEMENT_ID,
           showSaveCard: false,
           forceSaveCard: false,
@@ -341,7 +404,7 @@ function PaymentForm({ session }: { readonly session: Paying }) {
       run.cancelled = true;
       container?.replaceChildren();
     };
-  }, [session]);
+  }, [card]);
 
   // Wait for the server to confirm the payment: gently while the form is open, quickly once
   // Paymob says it went through.
@@ -353,7 +416,7 @@ function PaymentForm({ session }: { readonly session: Paying }) {
       if (!document.hidden) {
         try {
           const response = await fetch(
-            `/api/checkout/status?order=${encodeURIComponent(session.orderId)}`,
+            `/api/checkout/status?order=${encodeURIComponent(orderId)}`,
             { cache: 'no-store' },
           );
           if (response.status === 401) {
@@ -385,7 +448,7 @@ function PaymentForm({ session }: { readonly session: Paying }) {
       stopped = true;
       clearTimeout(timer);
     };
-  }, [session]);
+  }, [orderId]);
 
   if (loadError) {
     return (

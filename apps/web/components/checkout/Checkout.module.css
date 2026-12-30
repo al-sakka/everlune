@@ -190,6 +190,162 @@
   display: none;
 }
 
+.paySection {
+  display: grid;
+  gap: 1rem;
+}
+
+/* ------------------------------------------------------- card or InstaPay */
+.ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.ways legend {
+  margin-block-end: 0.5rem;
+  padding: 0;
+}
+
+.way {
+  display: flex;
+  flex: 1 1 10rem;
+  align-items: center;
+  gap: 0.6rem;
+  min-block-size: 3rem;
+  padding: 0 1rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.way:has(:checked) {
+  border-color: var(--gold);
+  box-shadow: inset 0 0 0 1px var(--gold);
+}
+
+.way input {
+  inline-size: 1.1rem;
+  block-size: 1.1rem;
+  margin: 0;
+  accent-color: var(--gold);
+}
+
+/* The ways to pay: the ones not available yet are listed, but locked. */
+.options {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.options > p {
+  margin: 0;
+}
+
+.locked {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.5rem;
+  min-block-size: 3rem;
+  padding: 0.6rem 1.2rem;
+  border: 1px dashed var(--line);
+  border-radius: 999px;
+  font: inherit;
+  color: var(--muted);
+  background: transparent;
+  cursor: not-allowed;
+}
+
+.locked > :last-child {
+  margin-inline-start: auto;
+  font-size: 0.875rem;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  justify-self: start;
+  margin-block-end: 0.4rem;
+}
+
+.steps {
+  scroll-margin-block-start: 8rem; /* the header and the way back stay clear when it takes focus */
+  display: grid;
+  gap: 1.25rem;
+  margin: 0;
+  padding-inline-start: 1.5rem;
+}
+
+.steps li + li {
+  padding-block-start: 1.25rem;
+  border-block-start: 1px solid var(--line);
+}
+
+.steps li > * + * {
+  margin-block-start: 0.6rem;
+}
+
+.steps:focus,
+.status:focus {
+  outline: none;
+}
+
+/* Black on white, whatever the theme: phones cannot read anything else reliably. */
+.qr {
+  display: block;
+  inline-size: min(100%, 18rem);
+  block-size: auto;
+  margin-inline: auto;
+  background: #fff;
+  fill: #000;
+}
+
+/* Wraps, or a long price would widen the whole page on a 320px phone. */
+.page .branded {
+  flex-wrap: wrap;
+  padding-inline: 1rem;
+  white-space: normal;
+}
+
+.logo {
+  inline-size: auto;
+  block-size: 0.85rem;
+}
+
+/* A phone cannot scan its own screen, and a computer has no InstaPay to open. */
+.steps .openApp {
+  inline-size: 100%;
+  margin-block-start: 2.55rem;
+}
+
+.steps .sent {
+  inline-size: 100%;
+  margin-block-start: 1rem;
+}
+
+.onComputer {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .steps .onPhone {
+    display: none;
+  }
+
+  .onComputer {
+    display: inline;
+  }
+}
+
+.start {
+  justify-self: start;
+}
+
 .pixel {
   min-block-size: 1px;
 }
@@ -295,4 +451,21 @@
 
 .freeCard {
   justify-items: start;
+}
+
+/* ------------------------------------------- the owner's answer to a transfer */
+.decide {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  padding-block-start: 1rem;
+  border-block-start: 1px solid var(--hairline);
+}
+
+.decide button {
+  flex: 1 1 9rem;
+}
+
+.decide button:first-of-type:not(:last-of-type) {
+  flex-grow: 2;
 }

@@ -9,6 +9,7 @@ import { StudioHeader } from '@/components/checkout/StudioHeader';
 import { AccountMenu } from '@/components/AccountMenu';
 import { Track } from '@/components/Track';
 import { NAME_EDIT_DAYS } from '@/lib/editor/edit-rules';
+import { cardPayments } from '@/lib/server/checkout';
 import { ORDER_AMOUNT, ORDER_CURRENCY } from '@/lib/server/payments';
 import { currentUser } from '@/lib/server/request';
 
@@ -61,6 +62,7 @@ export default async function CheckoutPage({
             currency: ORDER_CURRENCY,
             referral: null,
           }}
+          email={user.email}
         />
 
         <p className={styles['hint']}>
@@ -78,7 +80,9 @@ export default async function CheckoutPage({
               strokeLinejoin="round"
             />
           </svg>
-          Payments are processed securely by Paymob. Your card details never reach Everlune.
+          {cardPayments()
+            ? 'Card payments are processed securely by Paymob. Your card details never reach Everlune.'
+            : 'You pay in your own banking app. Everlune never sees your bank details.'}
         </p>
         <p className={styles['note']}>Signed in as {user.email}</p>
       </main>

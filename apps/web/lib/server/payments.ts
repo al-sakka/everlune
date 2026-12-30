@@ -31,6 +31,9 @@ export const discountedAmount = (percent: number): number =>
 /** A Paymob client secret lasts an hour; reuse it only while it has time to spare. */
 const REUSE_MS = 45 * 60 * 1000;
 
+/** How long an open payment keeps its price: an InstaPay transfer may already be on its way. */
+const PRICE_MS = 24 * 60 * 60 * 1000;
+
 type OrderStatus = 'pending' | 'paid' | 'refunded';
 
 export interface Order {
@@ -100,7 +103,7 @@ export type ReferralChoice = { readonly code: string; readonly percent: number }
  * The order to pay now: the account's recent unpaid order while its payment session is still
  * valid (a reload or a second tab must not start a second payment) and it has the chosen
  * discount, else a new order for the account's unpaid invitation (created if needed). A new
- * order still needs its intention, unless the discount makes it free.
+ * order still needs its intention, unless the discount makes it free or `cards` are not offered.
  */
 export const openCheckout = async (
   db: SqlDatabase,
@@ -110,6 +113,7 @@ export const openCheckout = async (
     look,
     referral,
     source,
+    cards = true,
     now,
   }: {
     userId: string;
@@ -118,6 +122,8 @@ export const openCheckout = async (
     referral?: ReferralChoice;
     /** Where the customer came from (lib/attribution.ts), kept on the order for `pnpm stats`. */
     source?: string | undefined;
+    /** Whether the payment needs a card form, which lasts less long than the order. */
+    cards?: boolean;
     now: number;
   },
 ): Promise<Checkout> => {
@@ -129,17 +135,20 @@ export const openCheckout = async (
         : 'AND referral_code = ?3';
   const reusable = db.prepare(
     `SELECT ${COLUMNS} FROM orders
-       WHERE user_id = ?1 AND status = 'pending' AND client_secret IS NOT NULL AND created_at > ?2
+       WHERE user_id = ?1 AND status = 'pending' AND amount > 0 AND created_at > ?2
          ${byCode}
        ORDER BY created_at DESC LIMIT 1`,
   );
   const recent = await (
     referral
-      ? reusable.bind(userId, now - REUSE_MS, referral.code)
-      : reusable.bind(userId, now - REUSE_MS)
+      ? reusable.bind(userId, now - PRICE_MS, referral.code)
+      : reusable.bind(userId, now - PRICE_MS)
   ).first<OrderRow>();
-  if (recent) return { kind: 'reuse', order: order(recent) };
-  const percent = referral?.percent ?? 0;
+  if (recent && (!cards || (recent.client_secret && recent.created_at > now - REUSE_MS))) {
+    return { kind: 'reuse', order: order(recent) };
+  }
+  const code = recent ? recent.referral_code : (referral?.code ?? null);
+  const percent = recent ? recent.discount_percent : (referral?.percent ?? 0);
 
   const unpaid = await db
     .prepare(
@@ -164,7 +173,7 @@ export const openCheckout = async (
       invitationId,
       discountedAmount(percent),
       ORDER_CURRENCY,
-      referral?.code ?? null,
+      code,
       percent,
       source ?? null,
       now,
@@ -215,6 +224,53 @@ export const completeFreeOrder = async (
   if (!paid) throw new Error('Free order was not found');
   if (paid.status !== 'paid') return null;
   return separateDuplicate(db, paid, now);
+};
+
+/**
+ * The owner saw an InstaPay transfer arrive (./instapay): the order becomes paid and its invitation
+ * unlocks, in one database transaction, as for a confirmed card payment. Also for a transfer they
+ * had marked as not received. Null when there is nothing to approve, or it was paid already.
+ */
+export const approveTransfer = async (
+  db: SqlDatabase,
+  orderId: string,
+  now: number,
+): Promise<Order | null> => {
+  // Unique to this call: it tells whether this call is the one that completed the order.
+  const transaction = `instapay:${randomId(12)}`;
+  const mine = `SELECT id FROM orders WHERE id = ?1 AND status = 'paid' AND transaction_id = ?2`;
+  await db.batch([
+    db
+      .prepare(
+        `UPDATE orders SET status = 'paid', provider = 'instapay', paid_at = ?1,
+           transaction_id = ?2, updated_at = ?1
+         WHERE id = ?3 AND status = 'pending'
+           AND EXISTS (SELECT 1 FROM instapay_claims WHERE order_id = ?3)`,
+      )
+      .bind(now, transaction, orderId),
+    db
+      .prepare(
+        `UPDATE instapay_claims SET status = 'approved', decided_at = ?3 WHERE order_id IN (${mine})`,
+      )
+      .bind(orderId, transaction, now),
+    db
+      .prepare(
+        `UPDATE referral_codes SET uses_left = uses_left - 1
+         WHERE uses_left > 0 AND code IN (SELECT referral_code FROM orders WHERE id IN (${mine}))`,
+      )
+      .bind(orderId, transaction),
+    db
+      .prepare(
+        `UPDATE invitations SET paid_at = ?3
+         WHERE paid_at IS NULL AND id IN (SELECT invitation_id FROM orders WHERE id IN (${mine}))`,
+      )
+      .bind(orderId, transaction, now),
+  ]);
+  const row = await db
+    .prepare(`SELECT ${COLUMNS} FROM orders WHERE id IN (${mine})`)
+    .bind(orderId, transaction)
+    .first<OrderRow>();
+  return row ? separateDuplicate(db, order(row), now) : null;
 };
 
 /** Records the provider's payment intention for an order. */
