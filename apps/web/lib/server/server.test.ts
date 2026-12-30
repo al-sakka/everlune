@@ -25,6 +25,7 @@ import {
   listInvitations,
   publishInvitation,
   suggestSlug,
+  withdrawPromotion,
 } from './invitations';
 import {
   applyTransaction,
@@ -238,6 +239,33 @@ describe('invitations', () => {
     expect(await checkSlug(db, 'layla-and-omar', { fixtureIds })).toBe('taken');
     expect(await checkSlug(db, 'layla-and-omar', { fixtureIds, exceptId: id })).toBeNull();
     expect(await suggestSlug(db, ['Layla', 'Omar'], { fixtureIds })).toBe('layla-and-omar-2');
+  });
+
+  it('knows what is published, for the editing limits', async () => {
+    const { db } = platform();
+    const user = await signInWithProvider(db, google(), 0);
+    const draft = { ...emptyDraft(), promotion: true };
+    const id = await createInvitation(db, { draft, ownerId: user.id, now: 0 });
+    expect(await getInvitation(db, id)).toMatchObject({ unlimitedEdits: false, published: null });
+    const document = {
+      couple: { partner1: { fullName: 'Layla Haddad' }, partner2: { fullName: 'Omar Khalil' } },
+      event: { date: '2027-06-12', timeZone: 'Asia/Dubai' },
+    };
+    await publishInvitation(db, { id, slug: 'layla-and-omar', document, now: 5 });
+    await db.prepare('UPDATE invitations SET unlimited_edits = 1 WHERE id = ?').bind(id).run();
+    expect(await getInvitation(db, id)).toMatchObject({
+      publishedAt: 5,
+      unlimitedEdits: true,
+      published: {
+        bride: 'Layla Haddad',
+        groom: 'Omar Khalil',
+        date: '2027-06-12',
+        timeZone: 'Asia/Dubai',
+      },
+    });
+    await withdrawPromotion(db, id, 6);
+    expect((await getInvitation(db, id))?.draft).toMatchObject({ promotion: false });
+    expect(await findPublished(db, 'layla-and-omar')).toEqual(document);
   });
 
   it('refuses malformed, reserved and sample links', async () => {

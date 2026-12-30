@@ -47,7 +47,7 @@ const INCLUDED = [
   'Countdown, venue map, schedule and photo gallery',
   'RSVP in the invitation, with a guest list for you',
   'One link for all your guests, on any phone',
-  'Update details any time; the link stays the same',
+  'Update details until the wedding day; the link stays the same',
 ] as const;
 
 /** Every design's opening and recorded tour (scripts/record-showcase-tour.mjs), for the phone. */

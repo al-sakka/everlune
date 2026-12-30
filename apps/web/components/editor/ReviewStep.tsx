@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { checkSlugAction, publishAction, suggestSlugAction } from '@/app/(site)/create/actions';
 import { type StepId, STEPS } from '@/lib/editor/steps';
+import { NAME_EDIT_DAYS } from '@/lib/editor/edit-rules';
 import { slugFromNames } from '@/lib/editor/slug';
 import { coupleNames, displayNameOf } from '@/lib/editor/to-invitation';
 import { errorsByStep, localDate } from '@/lib/editor/validate';
@@ -28,7 +29,7 @@ type SlugState =
   | { readonly kind: 'error'; readonly message: string };
 
 export function ReviewStep({ email, publishedSlug, goTo }: ReviewProps) {
-  const { id, draft, errors, revealAll, flush, followPortrait } = useEditor();
+  const { id, draft, errors, revealAll, flush, followPortrait, nameRules } = useEditor();
   // A link from the names straight away, so the field is never blank while the server finds a
   // free one (slow networks, a sleeping phone): the server's suggestion replaces it unless the
   // couple has started typing their own.
@@ -291,6 +292,12 @@ export function ReviewStep({ email, publishedSlug, goTo }: ReviewProps) {
       </Card>
 
       <div className={styles['publishBar']}>
+        {nameRules && !publishedSlug && (
+          <p className={styles['hint']}>
+            Check your names before you publish: you can correct them for {NAME_EDIT_DAYS} days
+            after. Everything else but the link can change until your wedding day ends.
+          </p>
+        )}
         <p className={styles['hint']}>Signed in as {email}</p>
         {problem && (
           <p className={styles['error']} role="alert">

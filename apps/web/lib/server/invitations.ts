@@ -6,6 +6,7 @@ import {
   readDraft,
   withoutPhotos,
 } from '../editor/draft';
+import type { EditSubject, PublishedFacts } from '../editor/edit-rules';
 import { slugFromNames } from '../editor/slug';
 import { randomId } from './crypto';
 import type { Platform, SqlDatabase } from './platform/types';
@@ -15,15 +16,15 @@ import type { Platform, SqlDatabase } from './platform/types';
  * see at `/i/<slug>`. Plus the photos uploaded for each.
  *
  * An invitation is created at checkout and can only be edited once it is paid for
- * (`paidAt`, set by ./payments when the payment is confirmed).
+ * (`paidAt`, set by ./payments when the payment is confirmed), within the limits of
+ * ../editor/edit-rules.
  */
 
-export interface InvitationRecord {
+export interface InvitationRecord extends EditSubject {
   readonly id: string;
   readonly ownerId: string | null;
   readonly draft: unknown;
   readonly slug: string | null;
-  readonly publishedAt: number | null;
   readonly paidAt: number | null;
   readonly updatedAt: number;
 }
@@ -36,6 +37,11 @@ interface Row {
   published_at: number | null;
   paid_at: number | null;
   updated_at: number;
+  unlimited_edits: number;
+  published_bride: string | null;
+  published_groom: string | null;
+  published_date: string | null;
+  published_zone: string | null;
 }
 
 const parse = (text: string): unknown => {
@@ -46,6 +52,16 @@ const parse = (text: string): unknown => {
   }
 };
 
+const publishedFacts = (row: Row): PublishedFacts | null =>
+  row.published_bride && row.published_groom && row.published_date && row.published_zone
+    ? {
+        bride: row.published_bride,
+        groom: row.published_groom,
+        date: row.published_date,
+        timeZone: row.published_zone,
+      }
+    : null;
+
 const record = (row: Row): InvitationRecord => ({
   id: row.id,
   ownerId: row.owner_id,
@@ -54,9 +70,15 @@ const record = (row: Row): InvitationRecord => ({
   publishedAt: row.published_at,
   paidAt: row.paid_at,
   updatedAt: row.updated_at,
+  unlimitedEdits: row.unlimited_edits === 1,
+  published: publishedFacts(row),
 });
 
-const COLUMNS = 'id, owner_id, draft, slug, published_at, paid_at, updated_at';
+const COLUMNS = `id, owner_id, draft, slug, published_at, paid_at, updated_at, unlimited_edits,
+  json_extract(published, '$.couple.partner1.fullName') AS published_bride,
+  json_extract(published, '$.couple.partner2.fullName') AS published_groom,
+  json_extract(published, '$.event.date') AS published_date,
+  json_extract(published, '$.event.timeZone') AS published_zone`;
 
 /** A new, not yet paid invitation for an account. */
 export const createInvitation = async (
@@ -183,6 +205,15 @@ export const saveDraft = async (
   }
   return gone;
 };
+
+/** Withdraws the permission to show the invitation in ads: possible even once editing is closed. */
+export const withdrawPromotion = (db: SqlDatabase, id: string, now: number) =>
+  changeInvitation(
+    db,
+    id,
+    ({ draft }) => (draft.promotion ? { draft: { ...draft, promotion: false } } : null),
+    now,
+  );
 
 /** A published invitation's id and document at a link, or undefined. */
 export const findPublishedRecord = async (

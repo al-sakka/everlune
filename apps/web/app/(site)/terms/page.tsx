@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ContactLinks, PolicyPage } from '@/components/PolicyPage';
+import { ContactLinks } from '@/components/ContactLinks';
+import { PolicyPage } from '@/components/PolicyPage';
+import { NAME_EDIT_DAYS } from '@/lib/editor/edit-rules';
 import { PRICE } from '@/lib/pricing';
 
 export const metadata: Metadata = {
@@ -17,10 +19,27 @@ export default function TermsPage() {
       <h2>What you get</h2>
       <p>
         {PRICE.label} buys one wedding invitation: any of our designs, one link to share, and a
-        guest list that collects replies. You can edit your invitation after you publish it. The
-        link itself cannot change once published. If you use a discount code, you pay the price
-        shown at checkout.
+        guest list that collects replies. If you use a discount code, you pay the price shown at
+        checkout.
       </p>
+
+      <h2>Changing your invitation</h2>
+      <p>
+        One invitation is for one couple and one wedding. Until you publish, you can change
+        everything. After that:
+      </p>
+      <ul>
+        <li>The link cannot change.</li>
+        <li>
+          You can correct the couple’s names for {NAME_EDIT_DAYS} days after you first publish. If
+          you find a mistake later, write to us by <ContactLinks />.
+        </li>
+        <li>
+          You can change everything else, the date included, until the end of the wedding day shown
+          on your invitation. Then editing closes, and your invitation and guest list stay online.
+        </li>
+      </ul>
+      <p>Invitations paid for before these limits began can still be edited without them.</p>
 
       <h2>How long it stays online</h2>
       <p>
@@ -40,8 +59,8 @@ export default function TermsPage() {
         </li>
         <li>
           We show your invitation in our own ads and social media only if you allow it in the
-          editor. It is off unless you turn it on. Turn it off any time and we stop using your
-          invitation.
+          editor. It is off unless you turn it on. Turn it off any time, even after the wedding, and
+          we stop using your invitation.
         </li>
       </ul>
 
@@ -54,7 +73,7 @@ export default function TermsPage() {
       <h2>The Everlune line</h2>
       <p>
         A small “Made with Everlune” line appears at the end of your invitation. You can turn it off
-        in the editor, under Farewell, then publish again.
+        in the editor, under Farewell, then publish again, until editing closes.
       </p>
 
       <h2>Your account</h2>

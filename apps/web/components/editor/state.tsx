@@ -12,6 +12,7 @@ import {
 } from 'react';
 import { saveDraftAction } from '@/app/(site)/create/actions';
 import { type Draft, portraitSource, withoutPhotos } from '@/lib/editor/draft';
+import { type NameRules, withLockedNames } from '@/lib/editor/edit-rules';
 import { localDate, validateDraft, type FieldErrors } from '@/lib/editor/validate';
 import type { PortraitResult } from '@/lib/server/portrait';
 
@@ -43,6 +44,8 @@ interface EditorContextValue {
   readonly portrait: PortraitResult | null;
   /** What publishing said about the portrait: a pending one is painted from here on. */
   readonly followPortrait: (result: PortraitResult) => void;
+  /** Until when the names can change; null without limits. */
+  readonly nameRules: NameRules | null;
 }
 
 const EditorContext = createContext<EditorContextValue | null>(null);
@@ -112,17 +115,21 @@ export function EditorProvider({
   id,
   initial,
   awaitsPortrait,
+  nameRules: loadedRules,
   children,
 }: {
   id: string;
   initial: Draft;
   awaitsPortrait: boolean;
+  nameRules: NameRules | null;
   children: ReactNode;
 }) {
   const [draft, setDraft] = useState(initial);
   const [shown, setShown] = useState<ReadonlySet<string>>(new Set());
   const [showAll, setShowAll] = useState(false);
   const [status, setStatus] = useState<SaveStatus>('saved');
+  // The names can lock while the page is open: a save then says so.
+  const [lockedSince, setLockedSince] = useState(false);
 
   const latest = useRef(draft);
   const savedVersion = useRef(draft);
@@ -147,7 +154,24 @@ export function EditorProvider({
                 latest.current = withoutPhotos(latest.current, result.gone);
                 setDraft(latest.current);
               }
+              if (result.names) {
+                setLockedSince(true);
+                const { bride, groom } = latest.current;
+                if (
+                  bride.fullName !== result.names.bride ||
+                  groom.fullName !== result.names.groom
+                ) {
+                  latest.current = withLockedNames(latest.current, result.names);
+                  setDraft(latest.current);
+                }
+              }
               return true;
+            }
+            if (result.reason === 'closed') {
+              // The wedding day ended while the page was open: nothing left to save. The page says so.
+              savedVersion.current = latest.current;
+              window.location.reload();
+              return false;
             }
             if (result.reason === 'forbidden') return false;
           } catch {
@@ -272,6 +296,11 @@ export function EditorProvider({
     [errors, shown, showAll],
   );
 
+  const nameRules = useMemo(
+    () => (loadedRules && lockedSince ? { ...loadedRules, locked: true } : loadedRules),
+    [loadedRules, lockedSince],
+  );
+
   const value = useMemo<EditorContextValue>(
     () => ({
       id,
@@ -287,6 +316,7 @@ export function EditorProvider({
       flush,
       portrait,
       followPortrait,
+      nameRules,
     }),
     [
       id,
@@ -302,6 +332,7 @@ export function EditorProvider({
       flush,
       portrait,
       followPortrait,
+      nameRules,
     ],
   );
   return <EditorContext.Provider value={value}>{children}</EditorContext.Provider>;

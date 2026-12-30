@@ -11,6 +11,7 @@ import {
   templateInfo,
   TEMPLATES,
 } from '@/lib/showcase-templates';
+import { NAME_EDIT_DAYS } from '@/lib/editor/edit-rules';
 import { coupleNames, displayNameOf, familyLineOf } from '@/lib/editor/to-invitation';
 import { localDate } from '@/lib/editor/validate';
 import { PlusIcon } from '../icons';
@@ -20,6 +21,7 @@ import { PhotoField } from './PhotoField';
 import { photoUrl } from './photos';
 import { fieldId, getIn, useEditor } from './state';
 import { PortraitStatus } from './PortraitStatus';
+import { ContactLinks } from '../ContactLinks';
 import styles from './Editor.module.css';
 
 const newId = () => Math.random().toString(36).slice(2, 10);
@@ -167,7 +169,8 @@ function Choices({
 // ----------------------------------------------------------------------------- couple
 
 function PersonCard({ who }: { who: 'bride' | 'groom' }) {
-  const { draft } = useEditor();
+  const { draft, nameRules } = useEditor();
+  const locked = nameRules?.locked ?? false;
   const person = draft[who];
   const title = who === 'bride' ? 'The bride' : 'The groom';
   const example = who === 'bride' ? 'Layla Ahmed Haddad' : 'Omar Khalil';
@@ -178,7 +181,12 @@ function PersonCard({ who }: { who: 'bride' | 'groom' }) {
       <TextField
         field={`${who}.fullName`}
         label="Full name"
-        hint="First name first, then the rest of the name, as it should appear on the invitation."
+        hint={
+          locked
+            ? 'Locked, as your invitation is published.'
+            : 'First name first, then the rest of the name, as it should appear on the invitation.'
+        }
+        readOnly={locked}
         placeholder={`e.g. ${example}`}
         max={120}
         autoComplete="off"
@@ -200,11 +208,26 @@ function PersonCard({ who }: { who: 'bride' | 'groom' }) {
 }
 
 export function CoupleStep() {
+  const { nameRules } = useEditor();
   return (
-    <div className={styles['pair']}>
-      <PersonCard who="bride" />
-      <PersonCard who="groom" />
-    </div>
+    <>
+      {nameRules?.locked ? (
+        <p className={styles['note']}>
+          Names lock {NAME_EDIT_DAYS} days after publishing. Is one of them wrong? Write to us by{' '}
+          <ContactLinks />.
+        </p>
+      ) : (
+        nameRules?.until && (
+          <p className={styles['note']}>
+            You can still correct your names until {nameRules.until}.
+          </p>
+        )
+      )}
+      <div className={styles['pair']}>
+        <PersonCard who="bride" />
+        <PersonCard who="groom" />
+      </div>
+    </>
   );
 }
 
@@ -839,9 +862,7 @@ export function LookStep() {
             },
           ]}
         />
-        <p className={styles['note']}>
-          You can change both at any time, even after you share your invitation.
-        </p>
+        <p className={styles['note']}>You can still change both after you share your invitation.</p>
       </Card>
     </>
   );

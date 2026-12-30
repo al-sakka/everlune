@@ -325,6 +325,11 @@ presets that fail are rejected at registration.
   draft remembers which photos it is awaited of (`childhood.awaited`), so a visit that ends early
   is finished by the next one, even if the draft's photos changed. An invitation without a story
   has no place for a portrait, so none is painted.
+- **Editing limits** (`lib/editor/edit-rules.ts`): one payment covers one wedding. Names lock 7 days
+  after the first publish, and editing closes when the published wedding day ends at the venue.
+  Saving, publishing and uploads check this on the server, against the published document. Invitations
+  paid for before migration 0011 have `unlimited_edits = 1`; set it by hand to lift the limits for a
+  couple who asks for a correction, then set it back to 0.
 - **Guests** (`rsvps.ts`, `rsvp-endpoint.ts`): replies from the RSVP sheet, shown in the couple's
   guest list at `/account/guests/[id]` with totals, search, filters and a CSV export.
 - **Personal invitations** (`guest-invitations.ts`, `signing.ts`, `components/invite/`): at

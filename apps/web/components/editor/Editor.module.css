@@ -526,6 +526,11 @@
   background: var(--field-hover);
 }
 
+.input:read-only {
+  color: var(--muted);
+  background: transparent;
+}
+
 .input:focus,
 .textarea:focus,
 .select:focus {

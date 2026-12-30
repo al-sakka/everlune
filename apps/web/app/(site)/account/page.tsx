@@ -6,6 +6,7 @@ import styles from '@/components/editor/Editor.module.css';
 import { AccountMenu } from '@/components/AccountMenu';
 import { SignInSettings } from '@/components/SignInSettings';
 import { readDraft } from '@/lib/editor/draft';
+import { editingClosed, lockedNames, withLockedNames } from '@/lib/editor/edit-rules';
 import { coupleNames } from '@/lib/editor/to-invitation';
 import { listInvitations } from '@/lib/server/invitations';
 import { totalsByInvitation } from '@/lib/server/rsvps';
@@ -35,6 +36,9 @@ export default async function AccountPage() {
     thisDeviceUntil(db, user.id),
   ]);
 
+  // eslint-disable-next-line react-hooks/purity -- rendered per request, on the server
+  const now = Date.now();
+
   return (
     <div className={styles['studio']}>
       <header className={styles['header']}>
@@ -50,7 +54,11 @@ export default async function AccountPage() {
         ) : (
           <ul className={styles['invitationList']}>
             {invitations.map((invitation) => {
-              const draft = readDraft(invitation.draft);
+              const draft = withLockedNames(
+                readDraft(invitation.draft),
+                lockedNames(invitation, now),
+              );
+              const closed = editingClosed(invitation, now);
               const replies = totals.get(invitation.id);
               const names = coupleNames(draft) || 'Untitled invitation';
               const live = invitation.publishedAt !== null && invitation.slug !== null;
@@ -75,9 +83,9 @@ export default async function AccountPage() {
                     <Link
                       className={styles['edit']}
                       href={`/create/${invitation.id}`}
-                      aria-label={`Edit: ${names}`}
+                      aria-label={`${closed ? 'Editing closed' : 'Edit'}: ${names}`}
                     >
-                      Edit
+                      {closed ? 'Editing closed' : 'Edit'}
                     </Link>
                   </div>
                   {live && (
