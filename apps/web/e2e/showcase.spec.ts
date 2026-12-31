@@ -577,8 +577,10 @@ test.describe('site pages', () => {
       'href',
       'https://discord.gg/rScdE77Qyw',
     );
-    // The number is in the link, not in the text.
-    await expect(footer).not.toContainText('2010');
+    await expect(footer.getByRole('link', { name: '+201010406009' })).toHaveAttribute(
+      'href',
+      'tel:+201010406009',
+    );
     // This browser has no email app, so on a computer the message opens in Gmail instead.
     if (test.info().project.name === 'desktop') {
       await context.route('https://mail.google.com/**', (route) =>

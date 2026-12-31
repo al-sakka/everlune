@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { CONTACT } from '@/lib/contact';
 import { Brand } from './Brand';
 import { EmailLink } from './EmailLink';
-import { DiscordIcon, FacebookIcon, MailIcon, PinIcon, WhatsAppIcon } from './icons';
+import { DiscordIcon, FacebookIcon, MailIcon, PhoneIcon, PinIcon, WhatsAppIcon } from './icons';
 import styles from './SiteFooter.module.css';
 
 const COLUMNS = [
@@ -56,6 +56,12 @@ export function SiteFooter({ className }: { readonly className?: string | undefi
               <a href={CONTACT.whatsapp} target="_blank" rel="noopener noreferrer">
                 <WhatsAppIcon />
                 Chat on WhatsApp
+              </a>
+            </li>
+            <li>
+              <a href={`tel:${CONTACT.phone}`}>
+                <PhoneIcon />
+                {CONTACT.phone}
               </a>
             </li>
             <li className={styles['place']}>

@@ -1,6 +1,6 @@
 /**
- * How customers reach Everlune: the homepage, the footer and the policies. The WhatsApp number is
- * only in its link; the email address is also written in the footer.
+ * How customers reach Everlune: the homepage, the footer and the policies. The footer also
+ * writes out the email address and the phone number, which Paymob requires.
  *
  * Discord invites expire after 7 days unless they are made with "Expire after: Never".
  */
@@ -8,6 +8,7 @@ const EMAIL = 'info@everlune.me';
 
 export const CONTACT = {
   whatsapp: 'https://wa.me/201010406009',
+  phone: '+201010406009',
   address: EMAIL,
   email: `mailto:${EMAIL}`,
   discord: 'https://discord.gg/rScdE77Qyw',
