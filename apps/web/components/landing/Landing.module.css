@@ -391,61 +391,46 @@
   opacity: 1;
 }
 
-/* Under the film on phones, where they would cover too much of it. */
-.filmActions {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.75rem;
-  margin-block-start: 1.25rem;
-}
-
-@media (min-width: 52rem) {
-  .filmActions {
-    position: absolute;
-    inset-inline: 1.25rem;
-    inset-block-end: 1.25rem;
-    justify-content: space-between;
-    margin: 0;
-  }
-}
-
-.filmSound,
-.filmPause {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  min-block-size: 2.75rem;
+/* The whole film is the button; the glass circle in its middle shows it. */
+.filmPlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 0;
   border: 0;
-  border-radius: 999px;
-  font: inherit;
-  font-size: 0.9375rem;
-  font-weight: 500;
+  border-radius: inherit;
   color: var(--site-white);
-  background: color-mix(in srgb, var(--site-night) 88%, transparent);
+  background: none;
   cursor: pointer;
   touch-action: manipulation;
+}
+
+/* Inside the frame, which would cut off a ring around it. */
+.page .filmPlay:focus-visible {
+  outline-color: var(--site-white);
+  outline-offset: -4px;
+}
+
+.filmPlay span {
+  display: grid;
+  place-items: center;
+  inline-size: clamp(3.5rem, 9vw, 5.5rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--site-night) 38%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--site-white) 45%, transparent);
+  backdrop-filter: blur(10px);
   transition: background-color 150ms ease;
 }
 
-.filmSound {
-  padding-inline: 1rem 1.25rem;
+.filmPlay:hover span {
+  background: color-mix(in srgb, var(--site-night) 60%, transparent);
 }
 
-.filmPause {
-  inline-size: 2.75rem;
-}
-
-.filmSound:hover,
-.filmPause:hover {
-  background: var(--accent);
-}
-
-.filmSound svg,
-.filmPause svg {
-  inline-size: 1.25rem;
-  block-size: 1.25rem;
+.filmPlay svg {
+  inline-size: 46%;
+  block-size: 46%;
   fill: currentcolor;
 }
 

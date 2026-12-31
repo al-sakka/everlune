@@ -1,6 +1,12 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { hasHorizontalOverflow, settleAnimations, trackErrors, TEMPLATES } from './helpers';
+import {
+  hasHorizontalOverflow,
+  pretendDevice,
+  settleAnimations,
+  trackErrors,
+  TEMPLATES,
+} from './helpers';
 
 /** Position as a fraction of the scroll world, the unit the switcher preserves. */
 const worldProgress = (page: Page) =>
@@ -153,19 +159,19 @@ test.describe('homepage', () => {
     await context.close();
   });
 
-  test('the film waits for the visitor, plays silently, and starts over with sound', async ({
+  test('the film loads with the page, plays silently by itself, and starts over with sound when pressed', async ({
     page,
     request,
   }, testInfo) => {
     const errors = trackErrors(page);
+    await pretendDevice(page, 8, 8);
     const asked: string[] = [];
     page.on('request', (r) => {
       if (/\/film\/.*\.mp4/.test(r.url())) asked.push(new URL(r.url()).pathname);
     });
     await page.goto('/');
-    await expect(page.locator('video[data-ready]')).toHaveCount(1, { timeout: 15_000 });
-    // Nothing of it is downloaded before the visitor gets there.
-    expect(asked).toEqual([]);
+    // Nobody has to scroll to it first.
+    await expect.poll(() => asked.length, { timeout: 15_000 }).toBeGreaterThan(0);
 
     const film = page.locator('[data-film]');
     const video = film.locator('video');
@@ -182,18 +188,18 @@ test.describe('homepage', () => {
       }));
     expect(await state()).toEqual({ muted: true, loop: true, paused: false, controls: false });
 
-    await film.getByRole('button', { name: 'Pause the film' }).click();
-    await expect.poll(async () => (await state()).paused).toBe(true);
-    await film.getByRole('button', { name: 'Play the film' }).click();
-    await expect.poll(async () => (await state()).paused).toBe(false);
+    await expect(film.getByRole('button')).toHaveCount(1);
 
     await video.evaluate((el: HTMLVideoElement) => {
       el.currentTime = 20;
     });
-    await film.getByRole('button', { name: 'Play with sound' }).click();
+    // Anywhere on the film, not only on the circle.
+    await film
+      .getByRole('button', { name: 'Play the film with sound' })
+      .click({ position: { x: 30, y: 30 } });
     await expect.poll(state).toEqual({ muted: false, loop: false, paused: false, controls: true });
     expect(await video.evaluate((el: HTMLVideoElement) => el.currentTime)).toBeLessThan(5);
-    await expect(film.getByRole('button', { name: 'Play with sound' })).toHaveCount(0);
+    await expect(film.getByRole('button')).toHaveCount(0);
 
     // It never talks from off the screen.
     await page.locator('#pricing').scrollIntoViewIfNeeded();
@@ -204,22 +210,26 @@ test.describe('homepage', () => {
     expect(errors).toEqual([]);
   });
 
-  test('with reduced motion the film is a still until it is asked for', async ({ browser }) => {
-    const context = await browser.newContext({ reducedMotion: 'reduce' });
-    const page = await context.newPage();
-    await page.goto('/');
-    const film = page.locator('[data-film]');
-    await film.scrollIntoViewIfNeeded();
-    await page.waitForTimeout(1000);
-    await expect(film.locator('video')).toHaveCount(0);
-    await film.getByRole('button', { name: 'Play with sound' }).click();
-    await expect
-      .poll(() => film.locator('video').evaluate((el: HTMLVideoElement) => el.currentTime), {
-        timeout: 15_000,
-      })
-      .toBeGreaterThan(0.3);
-    await context.close();
-  });
+  for (const [who, reducedMotion, memory] of [
+    ['with reduced motion', 'reduce', 8],
+    ['on a weak device', 'no-preference', 4],
+  ] as const) {
+    test(`${who} the film is a still until it is pressed`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion });
+      await pretendDevice(page, memory, 8);
+      await page.goto('/');
+      const film = page.locator('[data-film]');
+      await film.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(1000);
+      await expect(film.locator('video')).toHaveCount(0);
+      await film.getByRole('button', { name: 'Play the film with sound' }).click();
+      await expect
+        .poll(() => film.locator('video').evaluate((el: HTMLVideoElement) => el.currentTime), {
+          timeout: 15_000,
+        })
+        .toBeGreaterThan(0.3);
+    });
+  }
 
   test('light and dark cards open each full example', async ({ page }) => {
     await page.goto('/');

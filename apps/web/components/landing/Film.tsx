@@ -9,18 +9,38 @@ const FILM = '/showcase-photos/film/everlune-v1';
 const STILL = '/showcase-photos/film/everlune-still-v2.jpg';
 const CAPTIONS = '/film/everlune-v1.en.vtt';
 
-/** Silent films start by themselves, except for visitors who asked for less motion or less data. */
+/**
+ * A weak device, by the same rule as the invitations' light rendering (`needsLite` in
+ * invitation-react's WorldSnap): little memory, a phone with few cores, or one that dropped frames.
+ */
+const isWeak = () => {
+  try {
+    if (window.sessionStorage.getItem('everlune:lite')) return true;
+  } catch {
+    // Blocked storage: decide from the device alone.
+  }
+  const { deviceMemory, hardwareConcurrency } = navigator as Navigator & { deviceMemory?: number };
+  return (
+    deviceMemory !== undefined &&
+    (deviceMemory <= 4 ||
+      (hardwareConcurrency <= 4 && window.matchMedia('(pointer: coarse)').matches))
+  );
+};
+
+/** The film starts by itself, except on weak devices and for visitors who want less motion or data. */
 const startsAlone = () => {
   const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
   return (
-    !window.matchMedia('(prefers-reduced-motion: reduce)').matches && connection?.saveData !== true
+    !isWeak() &&
+    !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
+    connection?.saveData !== true
   );
 };
 
 /**
- * The Everlune film (brand/ad). It is downloaded only once a visitor reaches it, plays silently
- * on a loop while it is on screen, and starts again from the beginning, with the browser's own
- * controls, when they ask for the sound. Until it plays, and whenever it cannot, the still stays.
+ * The Everlune film (brand/ad). It loads as soon as the page itself has, and plays silently on a
+ * loop whenever it is on screen. Pressing it anywhere starts it again from the beginning, with
+ * sound and the browser's own controls. Until it plays, and whenever it cannot, the still stays.
  */
 export function Film() {
   const frame = useRef<HTMLDivElement>(null);
@@ -28,42 +48,51 @@ export function Film() {
   const [mounted, setMounted] = useState(false);
   const [ready, setReady] = useState(false);
   const [sound, setSound] = useState(false);
-  const [paused, setPaused] = useState(false);
 
-  // Reaching the film mounts it (unless it waits to be asked), and leaving it always pauses it.
+  // The page comes first: the film never competes with it for the connection.
   useEffect(() => {
-    const element = frame.current;
-    if (!element) return;
-    const alone = startsAlone();
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry?.isIntersecting) video.current?.pause();
-        else if (alone && !sound && !paused) {
-          setMounted(true);
-          // Autoplay can still be refused (Low Power Mode on iPhone): then the still stays.
-          video.current?.play().catch(() => undefined);
-        }
-      },
-      { threshold: 0.25 },
-    );
-    observer.observe(element);
-    return () => {
-      observer.disconnect();
+    if (!startsAlone()) return;
+    const mount = () => {
+      setMounted(true);
     };
-  }, [sound, paused]);
+    if (document.readyState === 'complete') {
+      const timer = window.setTimeout(mount);
+      return () => {
+        window.clearTimeout(timer);
+      };
+    }
+    window.addEventListener('load', mount, { once: true });
+    return () => {
+      window.removeEventListener('load', mount);
+    };
+  }, []);
 
   // Phones get the lighter file. Emptying the video when it leaves the page stops its download.
   useEffect(() => {
     const element = video.current;
     if (!mounted || !element) return;
-    const wide = window.matchMedia('(min-width: 52rem)').matches;
-    element.src = `${FILM}-${wide ? '1080' : '720'}.mp4`;
-    element.play().catch(() => undefined);
+    const large = window.matchMedia('(min-width: 52rem)').matches && !isWeak();
+    element.src = `${FILM}-${large ? '1080' : '720'}.mp4`;
     return () => {
       element.removeAttribute('src');
       element.load();
     };
   }, [mounted]);
+
+  // It plays only while it can be seen, and never talks from off the screen.
+  useEffect(() => {
+    const element = frame.current;
+    if (!mounted || !element) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry?.isIntersecting) video.current?.pause();
+      // Autoplay can still be refused (Low Power Mode on iPhone): then the still stays.
+      else if (!sound) video.current?.play().catch(() => undefined);
+    });
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+    };
+  }, [mounted, sound]);
 
   // The sound was asked for by a tap, so browsers let it play.
   useEffect(() => {
@@ -103,40 +132,24 @@ export function Film() {
             <track kind="captions" src={CAPTIONS} srcLang="en" label="English" />
           </video>
         )}
-      </div>
-      {!sound && (
-        <div className={styles['filmActions']}>
+        {!sound && (
           <button
             type="button"
-            className={styles['filmSound']}
+            className={styles['filmPlay']}
+            aria-label="Play the film with sound"
             onClick={() => {
               setMounted(true);
               setSound(true);
             }}
           >
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              <path d="M8 5.5v13l10.5-6.5Z" />
-            </svg>
-            Play with sound
-          </button>
-          {ready && (
-            <button
-              type="button"
-              className={styles['filmPause']}
-              aria-label={paused ? 'Play the film' : 'Pause the film'}
-              onClick={() => {
-                if (paused) video.current?.play().catch(() => undefined);
-                else video.current?.pause();
-                setPaused(!paused);
-              }}
-            >
+            <span>
               <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <path d={paused ? 'M8 5.5v13l10.5-6.5Z' : 'M7 5.5h3.5v13H7Zm6.5 0H17v13h-3.5Z'} />
+                <path d="M8 5.5v13l10.5-6.5Z" />
               </svg>
-            </button>
-          )}
-        </div>
-      )}
+            </span>
+          </button>
+        )}
+      </div>
     </div>
   );
 }
