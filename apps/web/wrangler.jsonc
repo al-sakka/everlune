@@ -2,7 +2,8 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   // Everlune on Cloudflare Workers (built with @opennextjs/cloudflare).
   "name": "everlune",
-  "main": ".open-next/worker.js",
+  // OpenNext's Worker (.open-next/worker.js), wrapped.
+  "main": "worker.ts",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   // The site's own address; Cloudflare makes the DNS records and certificates. The others lead to it
