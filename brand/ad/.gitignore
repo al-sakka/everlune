@@ -1,0 +1,23 @@
+node_modules/
+out/
+public/sfx/
+public/music/
+public/img/
+public/video/
+# scratch films (src/films/_debug and any src/films/_<name>): local experiments, never committed
+src/films/_*/
+# render leftovers outside out/: a stopped joins run, a sheet --safe overlay
+.join.txt
+*.safe.png
+# captured from the running app (capture/*.cjs); holds the site's photos, which are not kept in the repository
+public/cap/
+
+# spoken by scripts/voice.mjs
+public/voice/
+voice/takes/
+
+# the finished films: the site serves its copies from Cloudflare (scripts/site-photos.mjs)
+/*.mp4
+
+# where the kit came from on this computer
+cinetic-kit.json

@@ -1,0 +1,147 @@
+[
+  {
+    "at": 0.25,
+    "say": "Want your invitation to be special?",
+    "act": "[warm, calm] Want your invitation to be special?"
+  },
+  {
+    "at": 2.2,
+    "say": "Unforgettable?",
+    "act": "Unforgettable?"
+  },
+  {
+    "at": 3.3,
+    "say": "Next level?",
+    "act": "Next level?"
+  },
+  {
+    "at": 4.75,
+    "say": "Then don't send an invitation.",
+    "act": "[assured] Then don't send an invitation."
+  },
+  {
+    "at": 6.5,
+    "say": "Tell a story.",
+    "act": "Tell a story."
+  },
+  {
+    "at": 7.75,
+    "say": "Ready? Open it.",
+    "act": "[softly] Ready? Open it."
+  },
+  {
+    "at": 10.45,
+    "say": "It opens like a letter,",
+    "act": "It opens like a letter,"
+  },
+  {
+    "at": 12.0,
+    "say": "and plays like a film.",
+    "act": "and plays like a film."
+  },
+  {
+    "at": 14.6,
+    "say": "Your names, your faces, your whole love story, coming alive.",
+    "act": "[warm] Your names, your faces, your whole love story, coming alive."
+  },
+  {
+    "at": 20.2,
+    "say": "This photo was never taken.",
+    "act": "[gently] This photo was never taken."
+  },
+  {
+    "at": 22.4,
+    "say": "They hadn't even met yet.",
+    "act": "They hadn't even met yet."
+  },
+  {
+    "at": 24.6,
+    "say": "So we introduced them early.",
+    "act": "[with a slight smile] So we introduced them early."
+  },
+  {
+    "at": 27.7,
+    "say": "Now, watch it change.",
+    "act": "Now, watch it change."
+  },
+  {
+    "at": 30.5,
+    "say": "A mood for every love story.",
+    "act": "A mood for every love story."
+  },
+  {
+    "at": 32.9,
+    "say": "And another, for after dark.",
+    "act": "And another, for after dark."
+  },
+  {
+    "at": 35.1,
+    "say": "Start with two names,",
+    "act": "[calm, assured] Start with two names,"
+  },
+  {
+    "at": 37.8,
+    "say": "pick how it feels,",
+    "act": "pick how it feels,"
+  },
+  {
+    "at": 40.05,
+    "say": "and share one link.",
+    "act": "and share one link."
+  },
+  {
+    "at": 42.8,
+    "say": "Or make one for Sara.",
+    "act": "[warm] Or make one for Sara."
+  },
+  {
+    "at": 45.5,
+    "say": "Signed by hand.",
+    "act": "Signed by hand."
+  },
+  {
+    "at": 48.0,
+    "say": "Sealed with love.",
+    "act": "Sealed with love."
+  },
+  {
+    "at": 50.1,
+    "say": "Straight to WhatsApp.",
+    "act": "Straight to WhatsApp."
+  },
+  {
+    "at": 51.95,
+    "say": "It calls them by name.",
+    "act": "It calls them by name."
+  },
+  {
+    "at": 53.7,
+    "say": "They say yes, in seconds.",
+    "act": "They say yes, in seconds."
+  },
+  {
+    "at": 55.85,
+    "say": "And count every yes.",
+    "act": "And count every yes."
+  },
+  {
+    "at": 57.9,
+    "say": "One price, for the whole story.",
+    "act": "[assured] One price, for the whole story."
+  },
+  {
+    "at": 62.15,
+    "say": "Everlune.",
+    "act": "Everlune."
+  },
+  {
+    "at": 63.25,
+    "say": "Your story is the invitation.",
+    "act": "[warm] Your story is the invitation."
+  },
+  {
+    "at": 65.45,
+    "say": "Make yours today.",
+    "act": "Make yours today."
+  }
+]
