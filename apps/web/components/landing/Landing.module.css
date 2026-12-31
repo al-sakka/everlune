@@ -340,6 +340,115 @@
   border: 1px solid var(--gold-line);
 }
 
+/* ---------------------------------------------------------------- film */
+.filmSection {
+  text-align: center;
+}
+
+.filmSection .text {
+  margin-inline: auto;
+}
+
+/* Each half of the title stays on one line. */
+.filmPhrase {
+  display: inline-block;
+}
+
+/* Never taller than the screen, so the whole film is in view at once. */
+.film {
+  position: relative;
+  max-inline-size: calc((100svh - 6rem) * 16 / 9);
+  margin-block-start: clamp(2rem, 5vw, 3rem);
+  margin-inline: auto;
+}
+
+.filmFrame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: clamp(0.875rem, 2.4vw, 1.75rem);
+  background: var(--bg-alt);
+  box-shadow:
+    0 0 0 1px var(--gold-line),
+    0 40px 80px -40px color-mix(in srgb, var(--site-accent) 45%, transparent);
+}
+
+.filmStill {
+  object-fit: cover;
+}
+
+.filmVideo {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 600ms ease;
+}
+
+.filmVideo[data-ready] {
+  opacity: 1;
+}
+
+/* Under the film on phones, where they would cover too much of it. */
+.filmActions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-block-start: 1.25rem;
+}
+
+@media (min-width: 52rem) {
+  .filmActions {
+    position: absolute;
+    inset-inline: 1.25rem;
+    inset-block-end: 1.25rem;
+    justify-content: space-between;
+    margin: 0;
+  }
+}
+
+.filmSound,
+.filmPause {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-block-size: 2.75rem;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--site-white);
+  background: color-mix(in srgb, var(--site-night) 88%, transparent);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 150ms ease;
+}
+
+.filmSound {
+  padding-inline: 1rem 1.25rem;
+}
+
+.filmPause {
+  inline-size: 2.75rem;
+}
+
+.filmSound:hover,
+.filmPause:hover {
+  background: var(--accent);
+}
+
+.filmSound svg,
+.filmPause svg {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  fill: currentcolor;
+}
+
 /*
  * The phone: a modern iPhone in natural titanium. A polished titanium band (::before) around
  * a thin black bezel, side buttons, and on the screen a status bar with the Dynamic Island.
@@ -1305,7 +1414,8 @@
   .card,
   .sticky,
   .sticky[data-shown],
-  .phoneVideo {
+  .phoneVideo,
+  .filmVideo {
     transition: none;
   }
 

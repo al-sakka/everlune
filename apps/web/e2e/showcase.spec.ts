@@ -153,6 +153,74 @@ test.describe('homepage', () => {
     await context.close();
   });
 
+  test('the film waits for the visitor, plays silently, and starts over with sound', async ({
+    page,
+    request,
+  }, testInfo) => {
+    const errors = trackErrors(page);
+    const asked: string[] = [];
+    page.on('request', (r) => {
+      if (/\/film\/.*\.mp4/.test(r.url())) asked.push(new URL(r.url()).pathname);
+    });
+    await page.goto('/');
+    await expect(page.locator('video[data-ready]')).toHaveCount(1, { timeout: 15_000 });
+    // Nothing of it is downloaded before the visitor gets there.
+    expect(asked).toEqual([]);
+
+    const film = page.locator('[data-film]');
+    const video = film.locator('video');
+    await film.scrollIntoViewIfNeeded();
+    await expect(video).toHaveAttribute('data-ready', 'true', { timeout: 15_000 });
+    const file = `/showcase-photos/film/everlune-v1-${testInfo.project.name === 'mobile' ? '720' : '1080'}.mp4`;
+    expect([...new Set(asked)]).toEqual([file]);
+    const state = () =>
+      video.evaluate((el: HTMLVideoElement) => ({
+        muted: el.muted,
+        loop: el.loop,
+        paused: el.paused,
+        controls: el.controls,
+      }));
+    expect(await state()).toEqual({ muted: true, loop: true, paused: false, controls: false });
+
+    await film.getByRole('button', { name: 'Pause the film' }).click();
+    await expect.poll(async () => (await state()).paused).toBe(true);
+    await film.getByRole('button', { name: 'Play the film' }).click();
+    await expect.poll(async () => (await state()).paused).toBe(false);
+
+    await video.evaluate((el: HTMLVideoElement) => {
+      el.currentTime = 20;
+    });
+    await film.getByRole('button', { name: 'Play with sound' }).click();
+    await expect.poll(state).toEqual({ muted: false, loop: false, paused: false, controls: true });
+    expect(await video.evaluate((el: HTMLVideoElement) => el.currentTime)).toBeLessThan(5);
+    await expect(film.getByRole('button', { name: 'Play with sound' })).toHaveCount(0);
+
+    // It never talks from off the screen.
+    await page.locator('#pricing').scrollIntoViewIfNeeded();
+    await expect.poll(async () => (await state()).paused).toBe(true);
+
+    const captions = await request.get('/film/everlune-v1.en.vtt');
+    expect(await captions.text()).toMatch(/^WEBVTT/);
+    expect(errors).toEqual([]);
+  });
+
+  test('with reduced motion the film is a still until it is asked for', async ({ browser }) => {
+    const context = await browser.newContext({ reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    await page.goto('/');
+    const film = page.locator('[data-film]');
+    await film.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(1000);
+    await expect(film.locator('video')).toHaveCount(0);
+    await film.getByRole('button', { name: 'Play with sound' }).click();
+    await expect
+      .poll(() => film.locator('video').evaluate((el: HTMLVideoElement) => el.currentTime), {
+        timeout: 15_000,
+      })
+      .toBeGreaterThan(0.3);
+    await context.close();
+  });
+
   test('light and dark cards open each full example', async ({ page }) => {
     await page.goto('/');
     const cards = page.locator('#templates a');

@@ -17,6 +17,7 @@ import {
   tourOf,
 } from '@/lib/showcase-templates';
 import { Brand } from '@/components/Brand';
+import { Film } from './Film';
 import styles from './Landing.module.css';
 import { PhonePreview } from './PhonePreview';
 import { StickyCta } from './StickyCta';
@@ -101,6 +102,19 @@ export function LandingPage() {
           <div className={styles['heroVisual']}>
             <PhonePreview moods={PHONE_MOODS} />
           </div>
+        </section>
+
+        <section
+          id="film"
+          className={`${styles['section']} ${styles['filmSection']}`}
+          aria-labelledby="film-title"
+        >
+          <h2 id="film-title" className={styles['title']}>
+            <span className={styles['filmPhrase']}>Don&rsquo;t send an invitation.</span>{' '}
+            <span className={styles['filmPhrase']}>Tell a story.</span>
+          </h2>
+          <p className={styles['text']}>One minute, from the broken seal to the last yes.</p>
+          <Film />
         </section>
 
         <section
