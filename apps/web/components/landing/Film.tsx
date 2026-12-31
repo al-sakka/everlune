@@ -1,0 +1,161 @@
+'use client';
+
+import Image from 'next/image';
+import { useEffect, useRef, useState } from 'react';
+import styles from './Landing.module.css';
+
+/** A new cut gets a new version: the files are cached for a year (scripts/site-photos.mjs uploads them). */
+const FILM = '/showcase-photos/film/everlune-v1';
+const STILL = '/showcase-photos/film/everlune-still-v2.jpg';
+const CAPTIONS = '/film/everlune-v1.en.vtt';
+
+/**
+ * A weak device, by the same rule as the invitations' light rendering (`needsLite` in
+ * invitation-react's WorldSnap): little memory, a phone with few cores, or one that dropped frames.
+ */
+const isWeak = () => {
+  try {
+    if (window.sessionStorage.getItem('everlune:lite')) return true;
+  } catch {
+    // Blocked storage: decide from the device alone.
+  }
+  const { deviceMemory, hardwareConcurrency } = navigator as Navigator & { deviceMemory?: number };
+  return (
+    deviceMemory !== undefined &&
+    (deviceMemory <= 4 ||
+      (hardwareConcurrency <= 4 && window.matchMedia('(pointer: coarse)').matches))
+  );
+};
+
+/** The film starts by itself, except on weak devices and for visitors who want less motion or data. */
+const startsAlone = () => {
+  const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
+  return (
+    !isWeak() &&
+    !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
+    connection?.saveData !== true
+  );
+};
+
+/**
+ * The Everlune film (brand/ad). It loads as soon as the page itself has, and plays silently on a
+ * loop whenever it is on screen. Pressing it anywhere starts it again from the beginning, with
+ * sound and the browser's own controls. Until it plays, and whenever it cannot, the still stays.
+ */
+export function Film() {
+  const frame = useRef<HTMLDivElement>(null);
+  const video = useRef<HTMLVideoElement>(null);
+  const [mounted, setMounted] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [sound, setSound] = useState(false);
+
+  // The page comes first: the film never competes with it for the connection.
+  useEffect(() => {
+    if (!startsAlone()) return;
+    const mount = () => {
+      setMounted(true);
+    };
+    if (document.readyState === 'complete') {
+      const timer = window.setTimeout(mount);
+      return () => {
+        window.clearTimeout(timer);
+      };
+    }
+    window.addEventListener('load', mount, { once: true });
+    return () => {
+      window.removeEventListener('load', mount);
+    };
+  }, []);
+
+  // Phones get the lighter file. Emptying the video when it leaves the page stops its download.
+  useEffect(() => {
+    const element = video.current;
+    if (!mounted || !element) return;
+    const large = window.matchMedia('(min-width: 52rem)').matches && !isWeak();
+    element.src = `${FILM}-${large ? '1080' : '720'}.mp4`;
+    return () => {
+      element.removeAttribute('src');
+      element.load();
+    };
+  }, [mounted]);
+
+  // It plays only while it can be seen, and never talks from off the screen.
+  useEffect(() => {
+    const element = frame.current;
+    if (!mounted || !element) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry?.isIntersecting) video.current?.pause();
+      // Autoplay can still be refused (Low Power Mode on iPhone): then the still stays.
+      else if (!sound) video.current?.play().catch(() => undefined);
+    });
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+    };
+  }, [mounted, sound]);
+
+  // The sound was asked for by a tap, so browsers let it play.
+  useEffect(() => {
+    const element = video.current;
+    if (!mounted || !sound || !element) return;
+    element.muted = false;
+    element.currentTime = 0;
+    element.play().catch(() => undefined);
+    element.focus({ preventScroll: true });
+  }, [mounted, sound]);
+
+  return (
+    <div className={styles['film']} data-film>
+      <div ref={frame} className={styles['filmFrame']}>
+        <Image
+          src={STILL}
+          alt="Everlune: your story is the invitation. Three phones show invitations in different designs."
+          fill
+          sizes="(min-width: 70rem) 1040px, 95vw"
+          className={styles['filmStill']}
+        />
+        {mounted && (
+          <video
+            ref={video}
+            className={styles['filmVideo']}
+            aria-label="The Everlune film"
+            muted={!sound}
+            loop={!sound}
+            controls={sound}
+            playsInline
+            preload="auto"
+            data-ready={ready || sound || undefined}
+            onPlaying={() => {
+              setReady(true);
+            }}
+            onError={() => {
+              // Back to the still and its button, to try again.
+              setMounted(false);
+              setReady(false);
+              setSound(false);
+            }}
+          >
+            <track kind="captions" src={CAPTIONS} srcLang="en" label="English" />
+          </video>
+        )}
+        {!sound && (
+          <button
+            type="button"
+            className={styles['filmPlay']}
+            aria-label="Play the film with sound"
+            onClick={() => {
+              setMounted(true);
+              setSound(true);
+            }}
+          >
+            <span>
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M8 5.5v13l10.5-6.5Z" />
+              </svg>
+            </span>
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}

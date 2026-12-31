@@ -21,7 +21,8 @@ const LITE_KEY = 'everlune:lite';
 /**
  * Whether this device needs the light rendering: little memory, a phone with few cores, or one
  * that has already dropped frames in this visit. `openingScript` (invitation-templates) makes
- * the same decision before the first paint; keep the two in step.
+ * the same decision before the first paint, and the homepage film (apps/web Film.tsx) uses it too;
+ * keep the three in step.
  */
 const needsLite = () => {
   try {

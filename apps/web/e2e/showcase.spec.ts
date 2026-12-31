@@ -1,6 +1,12 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
-import { hasHorizontalOverflow, settleAnimations, trackErrors, TEMPLATES } from './helpers';
+import { expect, test, type Page, type Route } from '@playwright/test';
+import {
+  hasHorizontalOverflow,
+  pretendDevice,
+  settleAnimations,
+  trackErrors,
+  TEMPLATES,
+} from './helpers';
 
 /** Position as a fraction of the scroll world, the unit the switcher preserves. */
 const worldProgress = (page: Page) =>
@@ -151,6 +157,104 @@ test.describe('homepage', () => {
     await expect(poster).toHaveCount(1);
     await expect(poster).toHaveAttribute('alt', /^Celestial/);
     await context.close();
+  });
+
+  test('the film loads with the page, plays silently by itself, and starts over with sound when pressed', async ({
+    page,
+    request,
+  }, testInfo) => {
+    const errors = trackErrors(page);
+    await pretendDevice(page, 8, 8);
+    const asked: string[] = [];
+    page.on('request', (r) => {
+      if (/\/film\/.*\.mp4/.test(r.url())) asked.push(new URL(r.url()).pathname);
+    });
+    await page.goto('/');
+    // Nobody has to scroll to it first.
+    await expect.poll(() => asked.length, { timeout: 15_000 }).toBeGreaterThan(0);
+
+    const film = page.locator('[data-film]');
+    const video = film.locator('video');
+    await film.scrollIntoViewIfNeeded();
+    await expect(video).toHaveAttribute('data-ready', 'true', { timeout: 15_000 });
+    const file = `/showcase-photos/film/everlune-v1-${testInfo.project.name === 'mobile' ? '720' : '1080'}.mp4`;
+    expect([...new Set(asked)]).toEqual([file]);
+    const state = () =>
+      video.evaluate((el: HTMLVideoElement) => ({
+        muted: el.muted,
+        loop: el.loop,
+        paused: el.paused,
+        controls: el.controls,
+      }));
+    expect(await state()).toEqual({ muted: true, loop: true, paused: false, controls: false });
+
+    await expect(film.getByRole('button')).toHaveCount(1);
+
+    await video.evaluate((el: HTMLVideoElement) => {
+      el.currentTime = 20;
+    });
+    // Anywhere on the film, not only on the circle.
+    await film
+      .getByRole('button', { name: 'Play the film with sound' })
+      .click({ position: { x: 30, y: 30 } });
+    await expect.poll(state).toEqual({ muted: false, loop: false, paused: false, controls: true });
+    expect(await video.evaluate((el: HTMLVideoElement) => el.currentTime)).toBeLessThan(5);
+    await expect(film.getByRole('button')).toHaveCount(0);
+
+    // It never talks from off the screen.
+    await page.locator('#pricing').scrollIntoViewIfNeeded();
+    await expect.poll(async () => (await state()).paused).toBe(true);
+
+    const captions = await request.get('/film/everlune-v1.en.vtt');
+    expect(await captions.text()).toMatch(/^WEBVTT/);
+    expect(errors).toEqual([]);
+  });
+
+  for (const [who, reducedMotion, memory] of [
+    ['with reduced motion', 'reduce', 8],
+    ['on a weak device', 'no-preference', 4],
+  ] as const) {
+    test(`${who} the film is a still until it is pressed`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion });
+      await pretendDevice(page, memory, 8);
+      await page.goto('/');
+      const film = page.locator('[data-film]');
+      await film.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(1000);
+      await expect(film.locator('video')).toHaveCount(0);
+      await film.getByRole('button', { name: 'Play the film with sound' }).click();
+      await expect
+        .poll(() => film.locator('video').evaluate((el: HTMLVideoElement) => el.currentTime), {
+          timeout: 15_000,
+        })
+        .toBeGreaterThan(0.3);
+    });
+  }
+
+  test('a pressed film shows its controls while it loads, and can be tried again if it fails', async ({
+    page,
+  }) => {
+    await pretendDevice(page, 4, 8);
+    const held: Route[] = [];
+    await page.route(/\/film\/.*\.mp4/, (route) => {
+      held.push(route);
+    });
+    await page.goto('/');
+    const film = page.locator('[data-film]');
+    const play = film.getByRole('button', { name: 'Play the film with sound' });
+    await play.click();
+    await expect(film.locator('video')).toHaveCSS('opacity', '1');
+    await expect(play).toHaveCount(0);
+    await expect.poll(() => held.length).toBeGreaterThan(0);
+    for (const route of held) await route.abort();
+    await expect(play).toBeVisible();
+    await page.unroute(/\/film\/.*\.mp4/);
+    await play.click();
+    await expect
+      .poll(() => film.locator('video').evaluate((el: HTMLVideoElement) => el.currentTime), {
+        timeout: 15_000,
+      })
+      .toBeGreaterThan(0.3);
   });
 
   test('light and dark cards open each full example', async ({ page }) => {
@@ -461,6 +565,17 @@ test.describe('site pages', () => {
     await expect(footer.getByRole('link', { name: 'info@everlune.me' })).toHaveAttribute(
       'href',
       'mailto:info@everlune.me',
+    );
+    await expect(footer).toContainText('Cairo, Egypt');
+    for (const [name, href] of [
+      ['Discord', 'https://discord.gg/rScdE77Qyw'],
+      ['Facebook', 'https://www.facebook.com/everlune.me'],
+    ] as const) {
+      await expect(footer.getByRole('link', { name })).toHaveAttribute('href', href);
+    }
+    await expect(page.getByRole('link', { name: 'Join our Discord' })).toHaveAttribute(
+      'href',
+      'https://discord.gg/rScdE77Qyw',
     );
     // The number is in the link, not in the text.
     await expect(footer).not.toContainText('2010');

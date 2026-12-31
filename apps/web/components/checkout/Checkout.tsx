@@ -55,7 +55,7 @@ export function Checkout({
   email,
 }: {
   readonly item: string;
-  readonly included: readonly string[];
+  readonly included: readonly { readonly title: string; readonly text: string }[];
   readonly listPrice: Price;
   readonly email: string;
 }) {
@@ -106,8 +106,11 @@ export function Checkout({
           <p className={styles['price']}>{money(price.list, price.currency)}</p>
         </div>
         <ul className={styles['included']}>
-          {included.map((line) => (
-            <li key={line}>{line}</li>
+          {included.map(({ title, text }) => (
+            <li key={title}>
+              <strong>{title}</strong>
+              {text}
+            </li>
           ))}
         </ul>
         <Referral price={price} disabled={!session || checking} onApply={applyCode} />

@@ -94,3 +94,14 @@ export const audit = async (page: Page): Promise<string[]> => {
     .analyze();
   return violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
 };
+
+/** Make the browser report this much memory (GB) and this many cores. */
+export const pretendDevice = (page: Page, deviceMemory: number, hardwareConcurrency: number) =>
+  page.addInitScript(
+    (device) => {
+      for (const [key, value] of Object.entries(device)) {
+        Object.defineProperty(navigator, key, { get: () => value });
+      }
+    },
+    { deviceMemory, hardwareConcurrency },
+  );

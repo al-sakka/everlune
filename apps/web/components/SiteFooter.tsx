@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { CONTACT } from '@/lib/contact';
 import { Brand } from './Brand';
 import { EmailLink } from './EmailLink';
-import { MailIcon, WhatsAppIcon } from './icons';
+import { DiscordIcon, FacebookIcon, MailIcon, PinIcon, WhatsAppIcon } from './icons';
 import styles from './SiteFooter.module.css';
 
 const COLUMNS = [
@@ -31,6 +31,12 @@ const COLUMNS = [
   },
 ] as const;
 
+const SOCIAL = [
+  [CONTACT.whatsapp, 'WhatsApp', WhatsAppIcon],
+  [CONTACT.discord, 'Discord', DiscordIcon],
+  [CONTACT.facebook, 'Facebook', FacebookIcon],
+] as const;
+
 /** Who we are and how to reach us, then every page, at the foot of the homepage and policies. */
 export function SiteFooter({ className }: { readonly className?: string | undefined }) {
   return (
@@ -51,6 +57,10 @@ export function SiteFooter({ className }: { readonly className?: string | undefi
                 <WhatsAppIcon />
                 Chat on WhatsApp
               </a>
+            </li>
+            <li className={styles['place']}>
+              <PinIcon />
+              {CONTACT.city}
             </li>
           </ul>
         </div>
@@ -74,20 +84,17 @@ export function SiteFooter({ className }: { readonly className?: string | undefi
           <p>© {new Date().getFullYear()} Everlune. All rights reserved.</p>
           <ul className={styles['icons']}>
             <li>
-              <a
-                href={CONTACT.whatsapp}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="WhatsApp"
-              >
-                <WhatsAppIcon />
-              </a>
-            </li>
-            <li>
               <EmailLink label="Email">
                 <MailIcon />
               </EmailLink>
             </li>
+            {SOCIAL.map(([href, label, Icon]) => (
+              <li key={label}>
+                <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label}>
+                  <Icon />
+                </a>
+              </li>
+            ))}
           </ul>
         </div>
       </div>

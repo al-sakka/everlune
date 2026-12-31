@@ -23,8 +23,8 @@ pnpm install
 pnpm dev                      # http://localhost:3000
 ```
 
-- `http://localhost:3000/`: the homepage. The real invitation playing in a phone, style cards,
-  how it works (with a WhatsApp example) and pricing
+- `http://localhost:3000/`: the homepage. The real invitation playing in a phone, the film,
+  style cards, how it works (with a WhatsApp example), pricing and the way into Discord
 - `http://localhost:3000/showcase/<template>[-dark]` (e.g. `floral`, `deco-dark`): each style's full live example, with a
   light/dark switch that keeps the visitor's place and a "Use this template" bar
 - `http://localhost:3000/create`: the invitation editor. After sign-in and payment (`/checkout`),
@@ -102,6 +102,7 @@ packages/invitation-react        React adapter: template contract, renderer, pri
 packages/invitation-templates    The seven templates + registry + conformance tests
 packages/fixtures                Sample invitations (English, Arabic, long names, no images, …)
 scripts/                         RTL CSS guard, image generators, preview capture, site photos, Lighthouse suite
+brand/                           Logos, icons, and the film's source (brand/ad)
 docs/                            Architecture, engine API, template guide, performance report
 ```
 

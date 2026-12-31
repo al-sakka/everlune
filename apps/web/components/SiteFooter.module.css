@@ -59,8 +59,15 @@
   outline-offset: 2px;
 }
 
-.contact a {
+.contact a,
+.place {
   gap: 0.7rem;
+}
+
+.place {
+  display: flex;
+  align-items: center;
+  min-block-size: 2.75rem;
 }
 
 .contact svg {
@@ -115,7 +122,8 @@
 
 /* A mouse needs less room than a thumb. */
 @media (hover: hover) and (pointer: fine) {
-  .footer li a {
+  .footer li a,
+  .place {
     min-block-size: 2.1rem;
   }
 }

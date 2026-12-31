@@ -1,20 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
-import { previewUrl, TEMPLATES, trackErrors } from './helpers';
+import { pretendDevice, previewUrl, TEMPLATES, trackErrors } from './helpers';
 
 /**
  * The invitation on weak devices: only the scenes around the guest are alive, slow phones get the
  * light rendering from the first paint, and a slow connection never closes an opened page.
  */
-
-const pretendDevice = (page: Page, deviceMemory: number, hardwareConcurrency: number) =>
-  page.addInitScript(
-    (device) => {
-      for (const [key, value] of Object.entries(device)) {
-        Object.defineProperty(navigator, key, { get: () => value });
-      }
-    },
-    { deviceMemory, hardwareConcurrency },
-  );
 
 const isLite = (page: Page) =>
   page.evaluate(() => document.documentElement.hasAttribute('data-sw-lite'));
