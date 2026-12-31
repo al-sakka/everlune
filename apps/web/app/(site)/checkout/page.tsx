@@ -19,10 +19,30 @@ export const metadata: Metadata = {
 };
 
 const INCLUDED = [
-  'A cinematic, scroll-told invitation: seven designs, each in light and dark',
-  'An AI portrait of the two of you as children',
-  'Your own link to share on WhatsApp, with RSVP',
-  `Edit after you share it: names for ${String(NAME_EDIT_DAYS)} days, the rest until your wedding day`,
+  {
+    title: 'A cinematic love story',
+    text: `Your story unfolds as guests scroll. Edit it as often as you like: names for ${String(NAME_EDIT_DAYS)} days after you publish, the rest until your wedding day.`,
+  },
+  {
+    title: 'A journey back to childhood',
+    text: 'One AI portrait imagines the two of you as children, side by side.',
+  },
+  {
+    title: 'Your personal wedding website',
+    text: 'Guests reply in the invitation. You see who is coming, who cannot, how many, and every note.',
+  },
+  {
+    title: 'Thoughtful gift ideas',
+    text: 'Suggestions for your guests, inspired by what you both love.',
+  },
+  {
+    title: 'Every guest, personally invited',
+    text: 'An invitation in each guest’s name, with your signature and a photo made just for them.',
+  },
+  {
+    title: 'A link that’s uniquely yours',
+    text: 'One address with your names in it, ready to share on WhatsApp.',
+  },
 ];
 
 export default async function CheckoutPage({

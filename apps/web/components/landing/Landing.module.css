@@ -17,6 +17,7 @@
   --gold-line: color-mix(in srgb, var(--site-champagne) 45%, transparent);
   --sans: var(--site-sans);
   --display: var(--site-display);
+  --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4 10.5 8 14.5 16 6' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 
   position: relative;
   isolation: isolate;
@@ -407,8 +408,9 @@
 }
 
 /* Inside the frame, which would cut off a ring around it. */
-.page .filmPlay:focus-visible {
-  outline-color: var(--site-white);
+.page .filmPlay:focus-visible,
+.page .filmVideo:focus-visible {
+  outline: 2px solid var(--site-white);
   outline-offset: -4px;
 }
 
@@ -761,6 +763,7 @@
 }
 
 .cardText {
+  text-wrap: pretty;
   margin: 0;
   font-size: 1rem;
   color: var(--muted);
@@ -1267,8 +1270,145 @@
   block-size: 1.1rem;
   margin-block-start: 0.2rem;
   background: var(--accent);
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4 10.5 8 14.5 16 6' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
-    center / contain no-repeat;
+  mask: var(--tick) center / contain no-repeat;
+}
+
+/* ---------------------------------------------------------------- community (Discord) */
+/* Discord's blue, deepening into the brand's plum. White text on it is at least 4.5:1. */
+.community {
+  display: grid;
+  overflow: hidden;
+  border-radius: 1.75rem;
+  color: var(--site-white);
+  background: linear-gradient(105deg, #5360e8, #4a45b8 55%, #4b1b5b);
+  box-shadow: 0 30px 60px -36px rgb(43 20 36 / 0.5);
+}
+
+.communityCopy {
+  display: grid;
+  justify-items: start;
+  gap: 1.5rem;
+  padding: clamp(1.5rem, 5vw, 3.5rem);
+  container-type: inline-size;
+}
+
+/* Always on one line, so it is sized by its column. In the text font: the display one has no bold. */
+.communityCopy .title {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  margin: 0;
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: min(6.2cqi, 2.25rem);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.communityCopy .title svg {
+  flex: none;
+  inline-size: 1.25em;
+}
+
+.communityReasons {
+  display: grid;
+  gap: 0.6rem 2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.communityReasons li {
+  display: grid;
+  grid-template-columns: 1.1rem 1fr;
+  gap: 0.6rem;
+}
+
+.communityReasons li::before {
+  content: '';
+  block-size: 1.1rem;
+  margin-block-start: 0.2rem;
+  background: currentcolor;
+  mask: var(--tick) center / contain no-repeat;
+}
+
+.communityJoin {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-block-size: 2.875rem;
+  padding: 0.7rem 1.5rem;
+  border-radius: 999px;
+  font-weight: 500;
+  text-decoration: none;
+  color: #3c45a5;
+  background: var(--site-white);
+  transition: background-color 150ms ease;
+}
+
+.communityJoin:hover {
+  background: #e4e7ff;
+}
+
+.page .communityJoin:focus-visible {
+  outline-color: var(--site-white);
+}
+
+.communityJoin svg {
+  inline-size: 1.4rem;
+  color: #5865f2;
+}
+
+/* Three sealed invitations, held like cards. */
+.communityFan {
+  position: relative;
+  display: none;
+}
+
+.communityFan span {
+  position: absolute;
+  inset-block-start: 3.5rem;
+  inset-inline-start: 50%;
+  overflow: hidden;
+  inline-size: 11.5rem;
+  aspect-ratio: 390 / 844;
+  border-radius: 1.25rem;
+  box-shadow: 0 18px 40px -12px rgb(20 8 30 / 0.6);
+  transform-origin: 50% 100%;
+  translate: -50% 0;
+}
+
+.communityFan span:first-child {
+  rotate: -14deg;
+}
+
+.communityFan span:last-child {
+  rotate: 14deg;
+}
+
+.communityFan span:nth-child(2) {
+  z-index: 1;
+  inset-block-start: 2.5rem;
+}
+
+.communityFan img {
+  object-fit: cover;
+}
+
+@media (min-width: 40rem) {
+  .communityReasons {
+    grid-template-columns: auto auto;
+  }
+}
+
+@media (min-width: 52rem) {
+  .community {
+    grid-template-columns: 1.45fr 1fr;
+  }
+
+  .communityFan {
+    display: block;
+  }
 }
 
 /* ---------------------------------------------------------------- end */

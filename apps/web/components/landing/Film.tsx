@@ -124,9 +124,15 @@ export function Film() {
             controls={sound}
             playsInline
             preload="auto"
-            data-ready={ready || undefined}
+            data-ready={ready || sound || undefined}
             onPlaying={() => {
               setReady(true);
+            }}
+            onError={() => {
+              // Back to the still and its button, to try again.
+              setMounted(false);
+              setReady(false);
+              setSound(false);
             }}
           >
             <track kind="captions" src={CAPTIONS} srcLang="en" label="English" />

@@ -17,6 +17,7 @@ import {
   tourOf,
 } from '@/lib/showcase-templates';
 import { Brand } from '@/components/Brand';
+import { Community } from './Community';
 import { Film } from './Film';
 import styles from './Landing.module.css';
 import { PhonePreview } from './PhonePreview';
@@ -210,6 +211,8 @@ export function LandingPage() {
             </p>
           </div>
         </section>
+
+        <Community />
 
         <section className={styles['end']} data-landing-end aria-labelledby="end-title">
           <h2 id="end-title" className={styles['endTitle']}>
