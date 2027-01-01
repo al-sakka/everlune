@@ -130,7 +130,7 @@ export function TemplateSwitcher({
     <>
       <nav
         className={styles['switcher']}
-        aria-label={say({ en: 'Choose light or dark', ar: 'اختر الفاتح أو الداكن' })}
+        aria-label={say({ en: 'Choose light or dark', ar: 'اختر المظهر الفاتح أو الداكن' })}
         data-site
         data-example-language={written}
       >
@@ -184,12 +184,12 @@ export function TemplateSwitcher({
       {/* Visitors can act at any point of the story, not only at the end. */}
       <aside
         className={styles['useBar']}
-        aria-label={say({ en: 'Use this template', ar: 'استخدم هذا التصميم' })}
+        aria-label={say({ en: 'Choose this design', ar: 'اختر هذا التصميم' })}
         data-site
         data-hidden={tucked || undefined}
       >
         <Link href={createHref(current)} className={styles['useLink']} prefetch={false}>
-          {say({ en: 'Use this template', ar: 'استخدم هذا التصميم' })}{' '}
+          {say({ en: 'Choose this design', ar: 'اختر هذا التصميم' })}{' '}
           <span className={styles['usePrice']}>· {say(PRICE.label)}</span>
         </Link>
       </aside>

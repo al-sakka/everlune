@@ -12,8 +12,8 @@ import styles from './site.module.css';
 export const generateMetadata = async (): Promise<Metadata> => ({
   title: { default: 'Everlune', template: '%s · Everlune' },
   description: {
-    en: 'Cinematic wedding invitations to share as one link.',
-    ar: 'دعوات زفاف سينمائية تشاركها برابط واحد.',
+    en: 'Your wedding story, told in pictures and shared in a single link.',
+    ar: 'حكاية زفافكما بالصور، في رابط تشاركانه مع من تحبّان.',
   }[await requestLanguage()],
 });
 

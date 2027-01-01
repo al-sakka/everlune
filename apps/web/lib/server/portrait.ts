@@ -96,7 +96,7 @@ const paintPortrait = async (
     console.error('[everlune] portrait skipped: Workers AI is not configured');
     return {
       status: 'failed',
-      message: { en: 'Portraits are not available right now.', ar: 'الصور غير متاحة الآن.' },
+      message: { en: 'Portraits are not available right now.', ar: 'إنشاء الصور غير متاح حاليًا.' },
     };
   }
   if (uploads.get(bride)?.private !== true || uploads.get(groom)?.private !== true) {
@@ -104,7 +104,7 @@ const paintPortrait = async (
       status: 'failed',
       message: {
         en: 'Please upload both childhood photos again.',
-        ar: 'ارفع صورتي الطفولة من جديد.',
+        ar: 'أعد رفع صورتَي الطفولة.',
       },
     };
   }
@@ -114,7 +114,7 @@ const paintPortrait = async (
       status: 'failed',
       message: {
         en: 'We have tried several times today. Please try again tomorrow.',
-        ar: 'حاولنا عدة مرات اليوم. حاول مرة أخرى غدًا.',
+        ar: 'بلغنا الحد اليومي للمحاولات. يمكنك المحاولة مجددًا غدًا.',
       },
     };
   }
@@ -130,7 +130,7 @@ const paintPortrait = async (
       status: 'failed',
       message: {
         en: 'Please upload both childhood photos again.',
-        ar: 'ارفع صورتي الطفولة من جديد.',
+        ar: 'أعد رفع صورتَي الطفولة.',
       },
     };
   }
@@ -165,7 +165,7 @@ const paintPortrait = async (
       status: 'failed',
       message: {
         en: 'We could not create your portrait just now. Please try again.',
-        ar: 'تعذّر إنشاء صورتكما الآن. حاول مرة أخرى.',
+        ar: 'تعذّر إنشاء الصورة الآن. حاول مجددًا.',
       },
     };
   }

@@ -195,7 +195,7 @@ export function GuestBoard({
   const filters: { value: Filter; label: Words; count: number }[] = [
     { value: 'all', label: { en: 'All', ar: 'الكل' }, count: total },
     { value: 'coming', label: { en: 'Coming', ar: 'سيحضرون' }, count: totals.accepted },
-    { value: 'declined', label: { en: 'Not coming', ar: 'يعتذرون' }, count: totals.declined },
+    { value: 'declined', label: { en: 'Not coming', ar: 'اعتذروا' }, count: totals.declined },
   ];
 
   // A draft has no link yet, so nobody can reply.
@@ -223,7 +223,7 @@ export function GuestBoard({
           <span className={styles['statLabel']}>
             {say({
               en: totals.coming === 1 ? 'guest coming' : 'guests coming',
-              ar: 'الضيوف المتوقع حضورهم',
+              ar: 'عدد الضيوف الذين أكّدوا حضورهم',
             })}
           </span>
           {total > 0 && (
@@ -231,8 +231,8 @@ export function GuestBoard({
               className={styles['ratio']}
               role="img"
               aria-label={say({
-                en: `${String(totals.accepted)} of ${String(total)} replies are coming`,
-                ar: `سيحضر ${String(totals.accepted)} من ${String(total)}`,
+                en: `${String(totals.accepted)} of ${String(total)} replies are yeses`,
+                ar: `ردود تأكيد الحضور: ${String(totals.accepted)} من ${String(total)}`,
               })}
             >
               <span
@@ -266,7 +266,7 @@ export function GuestBoard({
         <p className={styles['notice']}>
           {say({
             en: 'Replies are turned off for this invitation. Turn on “Ask guests to reply” in the editor to collect them.',
-            ar: 'الردود متوقفة في هذه الدعوة. فعّل «اطلب من الضيوف الرد» في المحرر لاستقبالها.',
+            ar: 'استقبال الردود متوقّف لهذه الدعوة. فعّل خيار «اطلب من الضيوف الرد» في المحرّر لبدء استقبالها.',
           })}
         </p>
       )}
@@ -279,17 +279,17 @@ export function GuestBoard({
             </svg>
           </span>
           <h2 id="guests-empty" className={styles['emptyTitle']}>
-            {say({ en: 'No replies yet', ar: 'لا ردود بعد' })}
+            {say({ en: 'No replies yet', ar: 'لم تصل أي ردود بعد' })}
           </h2>
           <p className={styles['emptyText']}>
             {link
               ? say({
                   en: 'Share your invitation. Each reply appears here the moment a guest sends it.',
-                  ar: 'شارك دعوتك. يظهر كل رد هنا لحظة إرساله.',
+                  ar: 'أرسل الدعوة إلى ضيوفك. سيظهر كل رد هنا فور وصوله.',
                 })
               : say({
                   en: 'Publish your invitation and share its link. Replies appear here as guests send them.',
-                  ar: 'انشر دعوتك وشارك رابطها. تظهر الردود هنا كلما أرسلها الضيوف.',
+                  ar: 'انشر الدعوة وشارك رابطها. ستظهر ردود ضيوفك هنا فور وصولها.',
                 })}
           </p>
           {link && (
@@ -315,7 +315,7 @@ export function GuestBoard({
               <span className={styles['hidden']}>
                 {say({
                   en: 'Search names, phones or notes',
-                  ar: 'ابحث في الأسماء أو الهواتف أو الملاحظات',
+                  ar: 'ابحث بالاسم أو رقم الهاتف أو الملاحظة',
                 })}
               </span>
               <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -387,7 +387,7 @@ export function GuestBoard({
 
           {visible.length === 0 ? (
             <p className={styles['noMatch']} role="status">
-              {say({ en: 'No replies match.', ar: 'لا ردود مطابقة.' })}
+              {say({ en: 'No replies match.', ar: 'لا توجد ردود تطابق بحثك.' })}
             </p>
           ) : (
             <ul className={styles['list']}>
@@ -416,7 +416,7 @@ export function GuestBoard({
                     <span className={styles['badge']}>
                       {reply.attending
                         ? say({ en: 'Coming', ar: 'سيحضر' })
-                        : say({ en: 'Not coming', ar: 'يعتذر' })}
+                        : say({ en: 'Not coming', ar: 'اعتذر' })}
                     </span>
                     <span className={styles['party']}>
                       {reply.attending ? (
@@ -495,7 +495,7 @@ export function GuestBoard({
                               setConfirming(null);
                             }}
                           >
-                            {say({ en: 'Keep', ar: 'أبقِه' })}
+                            {say({ en: 'Keep', ar: 'الاحتفاظ بالرد' })}
                           </button>
                         </span>
                       ) : (
@@ -534,7 +534,7 @@ export function GuestBoard({
                 })
               : say({
                   en: `Showing ${String(visible.length)} of ${String(total)} replies.`,
-                  ar: `يظهر ${String(visible.length)} من ${String(total)}.`,
+                  ar: `الردود المعروضة: ${String(visible.length)} من ${String(total)}.`,
                 })}
           </p>
         </section>

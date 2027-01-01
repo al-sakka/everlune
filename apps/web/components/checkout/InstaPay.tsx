@@ -15,15 +15,15 @@ import styles from './Checkout.module.css';
 const PROBLEMS: Record<Exclude<ClaimResult, 'ok'>, Words> = {
   name: {
     en: 'Enter the name on the account you paid from.',
-    ar: 'أدخل اسم صاحب الحساب الذي دفعت منه.',
+    ar: 'أدخل اسم صاحب الحساب الذي حوّلت منه المبلغ.',
   },
   busy: {
     en: 'Too many tries. Please wait a little and try again.',
-    ar: 'محاولات كثيرة. انتظر قليلًا ثم حاول مرة أخرى.',
+    ar: 'تكررت المحاولات. انتظر قليلًا ثم حاول مجددًا.',
   },
   gone: {
     en: 'This payment is no longer open. Reload the page and try again.',
-    ar: 'لم تعد عملية الدفع هذه متاحة. أعد تحميل الصفحة ثم حاول مرة أخرى.',
+    ar: 'انتهت جلسة الدفع. حدّث الصفحة وحاول مجددًا.',
   },
 };
 
@@ -146,22 +146,22 @@ export function InstaPay({
           {paid ? (
             say({
               en: 'Payment confirmed. Opening your invitation…',
-              ar: 'تم تأكيد الدفع. نفتح دعوتك الآن…',
+              ar: 'تأكّد الدفع. نفتح دعوتك الآن…',
             })
           ) : (
             <>
               <strong>
                 {say({
                   en: `We are checking your transfer of ${total}.`,
-                  ar: `نتحقق من تحويلك بقيمة ${total}.`,
+                  ar: `نراجع تحويلك بمبلغ ${total}.`,
                 })}
               </strong>{' '}
               {say<ReactNode>({
-                en: `We do this by hand, so it can take a while. You can close this page: we will email ${email} when your invitation is ready.`,
+                en: `Our team checks each transfer. You can close this page. We’ll email ${email} when your invitation is ready.`,
                 ar: (
                   <>
-                    نقوم بذلك يدويًا، فقد يستغرق بعض الوقت. يمكنك إغلاق هذه الصفحة: سنراسلك على{' '}
-                    <bdi>{email}</bdi> عندما تصبح دعوتك جاهزة.
+                    يراجع فريقنا كل تحويل. يمكنك إغلاق الصفحة، وسنرسل رسالة إلى <bdi>{email}</bdi>{' '}
+                    فور جاهزية دعوتك.
                   </>
                 ),
               })}
@@ -186,7 +186,7 @@ export function InstaPay({
             })
           }
         >
-          {say({ en: 'I have not sent it yet', ar: 'لم أرسله بعد' })}
+          {say({ en: 'I have not sent it yet', ar: 'لم أُجرِ التحويل بعد' })}
         </button>
       </div>
     );
@@ -196,7 +196,7 @@ export function InstaPay({
     return (
       <div className={styles['options']} role="group" aria-labelledby={`${id}-options`}>
         <p id={`${id}-options`} className={editor['label']}>
-          {say({ en: 'How would you like to pay?', ar: 'كيف تود الدفع؟' })}
+          {say({ en: 'How would you like to pay?', ar: 'كيف تفضّل الدفع؟' })}
         </p>
         <button
           ref={offerButton}
@@ -277,7 +277,7 @@ export function InstaPay({
         <p className={editor['error']} role="alert">
           {say({
             en: 'We could not find your transfer. Check the name and the amount in InstaPay, then tell us again. You do not need to pay twice.',
-            ar: 'لم نعثر على تحويلك. تحقق من الاسم والمبلغ في InstaPay ثم أخبرنا من جديد. لا حاجة للدفع مرتين.',
+            ar: 'لم نعثر على التحويل. راجع الاسم والمبلغ في InstaPay وأرسل التفاصيل مجددًا. يرجى عدم تحويل المبلغ مرة أخرى.',
           })}
         </p>
       )}
@@ -287,13 +287,14 @@ export function InstaPay({
             <span className={styles['onPhone']}>
               {say({
                 en: 'Scan this code or open InstaPay',
-                ar: 'امسح هذا الكود أو افتح InstaPay',
+                ar: 'امسح الرمز أو افتح InstaPay',
               })}
             </span>
             <span className={styles['onComputer']}>
-              {say({ en: 'Scan this code with your phone', ar: 'امسح هذا الكود بهاتفك' })}
+              {say({ en: 'Scan this code with your phone', ar: 'امسح الرمز بكاميرا هاتفك' })}
             </span>
-            {say({ en: ', then send exactly', ar: '، ثم أرسل بالضبط' })} <strong>{total}</strong>.
+            {say({ en: ', then send exactly', ar: '، ثم حوّل المبلغ التالي بالضبط' })}{' '}
+            <strong>{total}</strong>.
           </p>
           <svg
             className={styles['qr']}
@@ -324,7 +325,7 @@ export function InstaPay({
           <label className={editor['label']} htmlFor={`${id}-name`}>
             {say({
               en: 'Then tell us the name on the account you paid from',
-              ar: 'ثم أخبرنا باسم صاحب الحساب الذي دفعت منه',
+              ar: 'بعد التحويل، أدخل اسم صاحب الحساب الذي حوّلت منه',
             })}
           </label>
           <input
@@ -352,8 +353,8 @@ export function InstaPay({
             disabled={busy}
           >
             {busy
-              ? say({ en: 'Telling us…', ar: 'جارٍ الإبلاغ…' })
-              : say({ en: `I have sent ${total}`, ar: `أرسلت ${total}` })}
+              ? say({ en: 'Submitting…', ar: 'نرسل التفاصيل…' })
+              : say({ en: `I have sent ${total}`, ar: `حوّلت ${total}` })}
           </button>
         </li>
       </ol>

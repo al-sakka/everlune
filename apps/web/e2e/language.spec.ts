@@ -56,9 +56,11 @@ test.describe('the switch', () => {
     await page.goto('/');
     await turnTo(page, 'العربية');
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('قصة حبكما، تُروى كفيلم.');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      'دعوة زفافكما، مشهدًا بعد مشهد.',
+    );
     expect(new URL(page.url()).pathname).toBe('/ar');
-    await expect(page).toHaveTitle('Everlune · دعوات زفاف سينمائية');
+    await expect(page).toHaveTitle('Everlune · دعوات زفاف تروي حكايتكما');
     expect(await hasHorizontalOverflow(page)).toBe(false);
     await expectArabicOnly(page);
 
@@ -267,13 +269,13 @@ test('a couple makes an Arabic invitation on the Arabic site', async ({ page, re
   await check();
   await shot('review');
   await page.getByRole('button', { name: 'انشر الدعوة' }).click();
-  await expect(page.getByRole('heading', { name: 'دعوتك منشورة الآن' })).toBeVisible({
+  await expect(page.getByRole('heading', { name: 'نُشرت دعوتك' })).toBeVisible({
     timeout: 20_000,
   });
   await check();
   await shot('live');
   const whatsapp = await page.getByRole('link', { name: 'شارك على واتساب' }).getAttribute('href');
-  expect(decodeURIComponent(whatsapp ?? '')).toContain('حفل زفاف ليلى وعمر');
+  expect(decodeURIComponent(whatsapp ?? '')).toContain('زفاف ليلى وعمر');
 
   // What a guest receives is Arabic whatever language they browse in.
   const guest = await request.get(`/i/${slug}`, { headers: { 'accept-language': 'en' } });
@@ -284,8 +286,8 @@ test('a couple makes an Arabic invitation on the Arabic site', async ({ page, re
 
   await page.goto(`/account/invite/${id}`);
   await page.getByRole('textbox').first().fill('سارة');
-  await page.getByRole('button', { name: 'وقّع وأنشئ' }).click();
-  await expect(page.getByText('موقّعة وجاهزة للإرسال')).toBeVisible({ timeout: 20_000 });
+  await page.getByRole('button', { name: 'وقّع وأنشئ الدعوة' }).click();
+  await expect(page.getByText('الدعوة موقّعة وجاهزة للإرسال')).toBeVisible({ timeout: 20_000 });
   await page.waitForTimeout(1500);
   await check();
   await shot('invite');
@@ -317,6 +319,6 @@ test('a couple makes an Arabic invitation on the Arabic site', async ({ page, re
 
   // Someone else's invitation, or none at all.
   await page.goto('/create/aaaaaaaaaaaa');
-  await expect(page.getByRole('heading', { name: 'لم نعثر على هذه الصفحة' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'تعذّر العثور على الصفحة' })).toBeVisible();
   await check();
 });

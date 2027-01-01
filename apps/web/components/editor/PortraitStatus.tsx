@@ -9,8 +9,8 @@ import { useEditor } from './state';
 import styles from './Editor.module.css';
 
 const PAINTING = {
-  en: 'We are painting the two of you as children.',
-  ar: 'نرسم الآن صورتكما في طفولتكما.',
+  en: 'We’re creating your childhood portrait.',
+  ar: 'نُعدّ صورة تجمعكما في الطفولة.',
 };
 
 /** What went wrong with the portrait, and another try. */
@@ -20,13 +20,13 @@ function Missing({ message, onRetry }: { readonly message: Words; readonly onRet
     <div className={styles['portraitFailed']}>
       <p>
         {say({
-          en: 'Your invitation is live, but the portrait of you two as children is missing.',
-          ar: 'دعوتك منشورة، لكن صورتكما في طفولتكما ناقصة.',
+          en: 'Your invitation is live. The childhood portrait hasn’t been added yet.',
+          ar: 'نُشرت دعوتكما. لم تُضف صورة الطفولة بعد.',
         })}{' '}
         {say(message)}
       </p>
       <button type="button" className={styles['secondary']} onClick={onRetry}>
-        {say({ en: 'Try again', ar: 'حاول مرة أخرى' })}
+        {say({ en: 'Try again', ar: 'حاول مجددًا' })}
       </button>
     </div>
   );
@@ -55,8 +55,8 @@ export function PortraitStatus() {
           <span className={styles['smallMoon']} aria-hidden="true" />
           {say(PAINTING)}{' '}
           {say({
-            en: 'It joins your live invitation by itself, usually within a minute.',
-            ar: 'ستنضم إلى دعوتك المنشورة وحدها، خلال دقيقة عادةً.',
+            en: 'It will appear in your published invitation automatically, usually within a minute.',
+            ar: 'ستظهر الصورة تلقائيًا في الدعوة المنشورة، عادةً خلال دقيقة.',
           })}
         </p>
       )}
@@ -84,7 +84,7 @@ function Reveal({
       alt={
         names
           ? say({ en: `${names} as children`, ar: `${names} في طفولتهما` })
-          : say({ en: 'The two of you as children', ar: 'أنتما في طفولتكما' })
+          : say({ en: 'The two of you as children', ar: 'صورتكما في الطفولة' })
       }
       data-loaded={loaded || undefined}
       onLoad={() => {
@@ -113,12 +113,12 @@ export function PortraitMoment({ names }: { readonly names: string }) {
           <p className={styles['momentText']}>
             {portrait.status === 'ready'
               ? say({
-                  en: 'The two of you as children. It opens your story.',
-                  ar: 'أنتما في طفولتكما. بها تبدأ حكايتكما.',
+                  en: 'Your story opens with this childhood portrait.',
+                  ar: 'بهذه الصورة تبدأ حكايتكما.',
                 })
               : say({
                   en: `${PAINTING.en} It joins your invitation by itself, usually within a minute. If you leave first, we finish it next time you open the editor.`,
-                  ar: `${PAINTING.ar} ستنضم إلى دعوتك وحدها، خلال دقيقة عادةً. إن غادرت قبلها، نكملها عندما تفتح المحرر مرة أخرى.`,
+                  ar: `${PAINTING.ar} ستظهر تلقائيًا في الدعوة، عادةً خلال دقيقة. إذا أغلقت المحرّر قبل اكتمالها، فسنتابع إعدادها عند فتحه مجددًا.`,
                 })}
           </p>
         </>

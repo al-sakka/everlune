@@ -35,8 +35,8 @@ export function EditingClosed({
         </p>
         <p className={styles['lead']}>
           <T
-            en="Your wedding day has passed, so this invitation can no longer be changed. It stays online at the same link, with your guest list. Need help? Write to us by"
-            ar="مضى يوم زفافكما، فلم يعد بالإمكان تعديل هذه الدعوة. تبقى متاحة على الرابط نفسه، مع قائمة ضيوفك. تحتاج إلى مساعدة؟ راسلنا عبر"
+            en="Editing closed at the end of your wedding day. Your invitation and guest list are still available, and your link stays the same. For help, contact us by"
+            ar="انتهت مهلة التعديل بنهاية يوم الزفاف. ما زالت دعوتك متاحة على الرابط نفسه، ويمكنك فتح قائمة ضيوفك. للمساعدة، تواصل معنا على"
           />{' '}
           <ContactLinks />.
         </p>

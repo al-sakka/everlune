@@ -291,7 +291,10 @@ function SaveIndicator({ status }: { status: SaveStatus }) {
     saved: { en: 'All changes saved', ar: 'كل التغييرات محفوظة' },
     saving: { en: 'Saving…', ar: 'جارٍ الحفظ…' },
     unsaved: { en: 'Saving…', ar: 'جارٍ الحفظ…' },
-    error: { en: 'Not saved. Retrying when you edit', ar: 'لم يُحفظ. سنحاول مجددًا عند التعديل' },
+    error: {
+      en: 'Not saved. Retrying when you edit',
+      ar: 'لم يُحفظ تعديلك الأخير بعد. سنحاول حفظه مع التعديل التالي.',
+    },
   }[status];
   return (
     <span className={styles['save']} data-status={status} role="status" aria-live="polite">

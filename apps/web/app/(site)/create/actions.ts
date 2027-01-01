@@ -156,12 +156,12 @@ export type SlugResult =
 const SLUG_MESSAGES = {
   format: {
     en: 'Use 3–48 lowercase letters, numbers and dashes',
-    ar: 'استخدم من 3 إلى 48 من الحروف الإنجليزية الصغيرة والأرقام والشرطات',
+    ar: 'اختر اسمًا من 3 إلى 48 خانة باستخدام أحرف إنجليزية صغيرة أو أرقام أو شرطات.',
   },
-  reserved: { en: 'That link is reserved. Try another.', ar: 'هذا الرابط محجوز. جرّب غيره.' },
+  reserved: { en: 'That link is reserved. Try another.', ar: 'هذا الرابط محجوز. جرّب اسمًا آخر.' },
   taken: {
     en: 'That link is already taken. Try another.',
-    ar: 'هذا الرابط مستخدم بالفعل. جرّب غيره.',
+    ar: 'هذا الرابط مستخدم. جرّب اسمًا آخر.',
   },
 } as const satisfies Record<string, Words>;
 
@@ -214,7 +214,7 @@ export async function publishAction(id: string, requestedSlug: string): Promise<
       reason: 'forbidden',
       message: {
         en: 'You are signed out. Sign in again to publish your invitation.',
-        ar: 'انتهى تسجيل دخولك. سجّل الدخول من جديد لنشر دعوتك.',
+        ar: 'سجّل الدخول مجددًا لنشر دعوتك.',
       },
     };
   }
@@ -225,7 +225,7 @@ export async function publishAction(id: string, requestedSlug: string): Promise<
       reason: 'forbidden',
       message: {
         en: 'Your wedding day has passed, so this invitation can no longer be changed.',
-        ar: 'مضى يوم زفافكما، فلم يعد بالإمكان تعديل هذه الدعوة.',
+        ar: 'انتهت مهلة التعديل بانتهاء يوم الزفاف.',
       },
     };
   }
@@ -273,7 +273,7 @@ export async function publishAction(id: string, requestedSlug: string): Promise<
     return {
       ok: false,
       reason: 'error',
-      message: { en: 'Something went wrong. Please try again.', ar: 'حدث خطأ ما. حاول مرة أخرى.' },
+      message: { en: 'Something went wrong. Please try again.', ar: 'حدث خطأ. حاول مجددًا.' },
     };
   }
 

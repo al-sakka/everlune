@@ -42,10 +42,10 @@ const CODE_EMAIL = {
       'If you did not ask for this code, you can ignore this email. Never share the code with anyone.',
   },
   ar: {
-    subject: (code: string) => `${code} هو كود الدخول إلى Everlune`,
-    lead: 'كود تسجيل الدخول هو',
+    subject: (code: string) => `${code} هو رمز الدخول إلى Everlune`,
+    lead: 'رمز تسجيل الدخول هو',
     use: 'أدخله في الصفحة التي طلبته منها. يعمل لمدة 10 دقائق.',
-    ignore: 'إن لم تطلب هذا الكود، فتجاهل هذه الرسالة. لا تشارك الكود مع أحد.',
+    ignore: 'إن لم تطلب هذا الرمز، فتجاهل هذه الرسالة. لا تشارك الرمز مع أحد.',
   },
 } as const;
 

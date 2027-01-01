@@ -4,7 +4,7 @@ import { GUEST_OFFER } from '@/lib/pricing';
 import styles from './InvitationCredit.module.css';
 
 const COPY = {
-  en: { made: 'Made with Everlune', create: 'Create yours' },
+  en: { made: 'Made with Everlune', create: 'Make your invitation' },
   ar: { made: 'صُنعت مع Everlune', create: 'أنشئ دعوتك' },
 } as const;
 

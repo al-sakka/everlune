@@ -189,7 +189,7 @@ export function PhonePreview({ moods }: { readonly moods: readonly PhoneMood[] }
                 mood={mood}
                 label={say({
                   en: `${mood.name.en} example invitation for Layla and Omar, playing on a phone`,
-                  ar: `دعوة ليلى وعمر بتصميم ${mood.name.ar}، تُعرض على هاتف`,
+                  ar: `دعوة ليلى وعمر بتصميم ${mood.name.ar} على شاشة هاتف`,
                 })}
                 active={active}
                 entering={active && view.previous !== undefined}
@@ -209,7 +209,7 @@ export function PhonePreview({ moods }: { readonly moods: readonly PhoneMood[] }
       </div>
       <div className={styles['moodPicker']}>
         <Arrow
-          label={say({ en: 'Previous mood', ar: 'التصميم السابق' })}
+          label={say({ en: 'Previous design', ar: 'التصميم السابق' })}
           path="M15 5l-7 7 7 7"
           onClick={() => {
             turn(-1);
@@ -219,7 +219,7 @@ export function PhonePreview({ moods }: { readonly moods: readonly PhoneMood[] }
           {shown && say(shown.name)}
         </span>
         <Arrow
-          label={say({ en: 'Next mood', ar: 'التصميم التالي' })}
+          label={say({ en: 'Next design', ar: 'التصميم التالي' })}
           path="M9 5l7 7-7 7"
           onClick={() => {
             turn(1);

@@ -6,10 +6,10 @@ import { StatusPage } from '@/components/StatusPage';
 export default function SiteError() {
   return (
     <StatusPage
-      title={{ en: 'Something went wrong', ar: 'حدث خطأ ما' }}
+      title={{ en: 'Something went wrong', ar: 'حدث خطأ' }}
       text={{
-        en: 'What you saved is safe. Please try again in a moment.',
-        ar: 'كل ما حفظته بأمان. حاول مرة أخرى بعد قليل.',
+        en: 'Your saved changes are safe. Give it a moment and try again.',
+        ar: 'تعديلاتك المحفوظة آمنة. انتظر قليلًا ثم حاول مجددًا.',
       }}
     />
   );

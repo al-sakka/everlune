@@ -26,7 +26,7 @@ export function ChildhoodPortrait({ photos }: { readonly photos: ChildhoodPhotos
       image: photos.her,
       alt: say({
         en: 'Layla as a little girl in a polka-dot dress',
-        ar: 'ليلى طفلةً بفستان منقّط',
+        ar: 'ليلى في طفولتها ترتدي فستانًا منقّطًا',
       }),
       caption: say({ en: 'Layla’s photo', ar: 'صورة ليلى' }),
     },
@@ -34,7 +34,7 @@ export function ChildhoodPortrait({ photos }: { readonly photos: ChildhoodPhotos
       image: photos.him,
       alt: say({
         en: 'Omar as a little boy playing in autumn leaves',
-        ar: 'عمر طفلًا يلعب بين أوراق الخريف',
+        ar: 'عمر في طفولته يلعب بين أوراق الخريف',
       }),
       caption: say({ en: 'Omar’s photo', ar: 'صورة عمر' }),
     },
@@ -47,14 +47,14 @@ export function ChildhoodPortrait({ photos }: { readonly photos: ChildhoodPhotos
     >
       <h2 id="portrait-title" className={styles['title']}>
         {say({
-          en: 'Two childhood photos become one.',
-          ar: 'صورتان من الطفولة تصبحان صورة واحدة.',
+          en: 'What if you’d met as children?',
+          ar: 'كيف كانت ستبدو صورتكما لو التقيتما في الطفولة؟',
         })}
       </h2>
       <p className={styles['text']}>
         {say({
-          en: 'Give us a photo of each of you as children. We bring you side by side, and your story opens there.',
-          ar: 'أعطنا صورة لكل منكما في طفولته. نجمعكما جنبًا إلى جنب، ومن هناك تبدأ حكايتكما.',
+          en: 'Choose a childhood photo of each of you. We use AI to picture you side by side, ready for the opening scene of your story.',
+          ar: 'اختارا صورة من طفولة كلّ منكما. بالذكاء الاصطناعي نتخيّل صورة تجمعكما، لتكون أول مشهد في حكايتكما.',
         })}
       </p>
       <div className={styles['portrait']}>
@@ -75,14 +75,17 @@ export function ChildhoodPortrait({ photos }: { readonly photos: ChildhoodPhotos
             src={made.src}
             alt={say({
               en: 'Layla and Omar as children, sitting side by side on a garden bench',
-              ar: 'ليلى وعمر في طفولتهما، جنبًا إلى جنب على مقعد في حديقة',
+              ar: 'ليلى وعمر طفلان يجلسان جنبًا إلى جنب على مقعد في الحديقة',
             })}
             width={made.width}
             height={made.height}
             sizes="(min-width: 52rem) 640px, 90vw"
           />
           <figcaption>
-            {say({ en: 'Their portrait, made with AI', ar: 'صورتهما معًا، بالذكاء الاصطناعي' })}
+            {say({
+              en: 'Their portrait, made with AI',
+              ar: 'صورة تجمعهما في الطفولة بالذكاء الاصطناعي',
+            })}
           </figcaption>
         </figure>
       </div>

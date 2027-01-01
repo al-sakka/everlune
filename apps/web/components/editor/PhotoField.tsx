@@ -34,7 +34,7 @@ function usePhotoUpload(maxSide: number, isPrivate = false) {
       setError(
         caught instanceof PhotoError
           ? caught.words
-          : { en: 'Something went wrong with this photo.', ar: 'حدث خطأ في هذه الصورة.' },
+          : { en: 'Something went wrong with this photo.', ar: 'تعذّرت معالجة هذه الصورة.' },
       );
       return null;
     } finally {
@@ -165,7 +165,7 @@ export function PhotoField({
               focus
                 ? say({
                     en: `${label}: set the point to keep in frame (arrow keys move it)`,
-                    ar: `${label}: حدد النقطة التي تبقى داخل الإطار (الأسهم تحركها)`,
+                    ar: `${label} — حدّد النقطة التي تريد إبقاءها داخل الإطار. استخدم مفاتيح الأسهم لتحريكها.`,
                   })
                 : say({ en: `Replace ${label}`, ar: `استبدل: ${label}` })
             }
@@ -195,7 +195,7 @@ export function PhotoField({
               <span className={styles['photoTip']}>
                 {say({
                   en: 'Tap the faces to keep them in frame',
-                  ar: 'المس الوجوه لتبقى داخل الإطار',
+                  ar: 'اضغط على الوجوه لتبقى ظاهرة داخل الإطار',
                 })}
               </span>
             )}
@@ -282,7 +282,7 @@ export function PhotoField({
                 {say({ en: 'Add a photo', ar: 'أضف صورة' })}
               </span>
               <span className={styles['dropHint']}>
-                {say({ en: 'Tap to choose, or drop it here', ar: 'المس للاختيار، أو أفلتها هنا' })}
+                {say({ en: 'Tap to choose, or drop it here', ar: 'اختر صورة أو اسحبها إلى هنا' })}
               </span>
             </>
           )}

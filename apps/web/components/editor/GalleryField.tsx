@@ -31,7 +31,7 @@ export function GalleryField() {
         ? [
             {
               en: `Only ${MAX} photos fit in the gallery.`,
-              ar: `يتسع المعرض لـ ${MAX} صورة فقط.`,
+              ar: `يمكنك إضافة ما يصل إلى ${MAX} صورة إلى الألبوم.`,
             },
           ]
         : [];
@@ -95,7 +95,7 @@ export function GalleryField() {
     setRemoved(null);
     setMoved({
       en: `Photo moved to ${to + 1} of ${photos.length}`,
-      ar: `نُقلت الصورة إلى ${to + 1} من ${photos.length}`,
+      ar: `ترتيب الصورة الآن ${to + 1} من ${photos.length}`,
     });
     setFocus({ key: photo.key, move: to < from ? 'earlier' : 'later' });
   };
@@ -109,7 +109,7 @@ export function GalleryField() {
     const { photo, index } = removed;
     replace((next) => void next.gallery.splice(index, 0, photo));
     setRemoved(null);
-    setMoved({ en: 'Photo put back', ar: 'أُعيدت الصورة' });
+    setMoved({ en: 'Photo put back', ar: 'عادت الصورة إلى موضعها' });
     setFocus({ key: photo.key, move: 'later' });
   };
 
@@ -117,7 +117,7 @@ export function GalleryField() {
     <div className={styles['field']}>
       <div className={styles['labelRow']}>
         <span className={styles['label']} id={`${fieldId('gallery')}-label`}>
-          {say({ en: 'Gallery', ar: 'معرض الصور' })}{' '}
+          {say({ en: 'Gallery', ar: 'ألبوم الصور' })}{' '}
           <span className={styles['optional']}>{say(OPTIONAL)}</span>
         </span>
         <span className={styles['count']}>
@@ -126,8 +126,8 @@ export function GalleryField() {
       </div>
       <p className={styles['hint']}>
         {say({
-          en: 'Your favourite photos together. Six to twelve look best.',
-          ar: 'أجمل صوركما معًا. من ست إلى اثنتي عشرة صورة هو الأفضل.',
+          en: 'Choose the photos you love seeing together. Six to twelve work well here.',
+          ar: 'اختارا الصور التي تحبّان العودة إليها معًا. نوصي بألبوم يضمّ 6 إلى 12 صورة.',
         })}
       </p>
       <input
@@ -146,7 +146,7 @@ export function GalleryField() {
       <ul
         ref={list}
         className={styles['gallery']}
-        aria-label={say({ en: 'Gallery photos', ar: 'صور المعرض' })}
+        aria-label={say({ en: 'Gallery photos', ar: 'صور الألبوم' })}
       >
         {photos.map((photo: DraftPhoto, index) => (
           <li
@@ -160,7 +160,7 @@ export function GalleryField() {
               src={photoUrl(photo)}
               alt={say({
                 en: `${index + 1} of ${photos.length} in the gallery`,
-                ar: `${index + 1} من ${photos.length} في المعرض`,
+                ar: `${index + 1} من ${photos.length} في الألبوم`,
               })}
               loading="lazy"
               decoding="async"

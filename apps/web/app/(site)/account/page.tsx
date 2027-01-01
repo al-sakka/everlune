@@ -28,7 +28,7 @@ const formatDay = (day: Date) =>
   inBoth((language) => dateFormat(language, { dateStyle: 'long', timeZone: 'UTC' }).format(day));
 
 const formatDate = (date: string): Words => {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { en: 'Date to be set', ar: 'التاريخ يُحدد لاحقًا' };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { en: 'Date to be set', ar: 'لم يُحدّد بعد' };
   return formatDay(new Date(`${date}T00:00:00Z`));
 };
 
@@ -38,8 +38,8 @@ const COMING = {
   one: 'ضيف واحد سيحضر',
   two: 'ضيفان سيحضران',
   few: 'ضيوف سيحضرون',
-  many: 'ضيفًا سيحضرون',
-  other: 'ضيف سيحضرون',
+  many: 'ضيفًا أكّدوا حضورهم',
+  other: 'ضيف أكّدوا حضورهم',
 };
 
 export default async function AccountPage() {
@@ -73,7 +73,10 @@ export default async function AccountPage() {
         </p>
         {invitations.length === 0 ? (
           <p className={styles['lead']}>
-            <T en="You have no invitations yet." ar="لا دعوات لديك بعد." />
+            <T
+              en="Your first invitation will appear here."
+              ar="ستظهر دعوتك الأولى هنا بعد إنشائها."
+            />
           </p>
         ) : (
           <ul className={styles['invitationList']}>
@@ -103,7 +106,7 @@ export default async function AccountPage() {
                               en={`${String(replies.coming)} ${replies.coming === 1 ? 'guest' : 'guests'} coming`}
                               ar={
                                 replies.coming === 0
-                                  ? 'لم يؤكد أحد حضوره بعد'
+                                  ? 'لم يؤكّد أحد حضوره بعد'
                                   : arabicCount(replies.coming, COMING)
                               }
                             />
@@ -131,7 +134,7 @@ export default async function AccountPage() {
                   {live && (
                     <div className={styles['invitationActions']}>
                       <Link className={styles['primary']} href={`/account/invite/${invitation.id}`}>
-                        <T en="Invite by name" ar="ادعُ بالاسم" />
+                        <T en="Invite by name" ar="ادعُ ضيفًا باسمه" />
                       </Link>
                       <Link
                         className={styles['secondary']}

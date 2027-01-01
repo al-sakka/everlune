@@ -105,7 +105,7 @@ export function SignaturePad({
       role="group"
       aria-label={say({
         en: 'Draw your signature with a finger, a pen or a mouse, or cancel to keep the current one',
-        ar: 'ارسم توقيعك بإصبعك أو بقلم أو بالماوس، أو ألغِ للإبقاء على التوقيع الحالي',
+        ar: 'ارسم توقيعك بإصبعك أو بالقلم أو بالفأرة. للاحتفاظ بالتوقيع الحالي، اختر «إلغاء».',
       })}
       tabIndex={-1}
     >
@@ -130,7 +130,7 @@ export function SignaturePad({
       </div>
       {!signed && (
         <p className={styles['padHint']} aria-hidden="true">
-          {say({ en: 'Sign here with your finger or mouse', ar: 'وقّع هنا بإصبعك أو بالماوس' })}
+          {say({ en: 'Sign here with your finger or mouse', ar: 'وقّع هنا بإصبعك أو بالفأرة' })}
         </p>
       )}
       <div className={styles['actions']}>
@@ -145,7 +145,7 @@ export function SignaturePad({
         >
           {saving
             ? say({ en: 'Saving…', ar: 'جارٍ الحفظ…' })
-            : say({ en: 'Use this signature', ar: 'اعتمد هذا التوقيع' })}
+            : say({ en: 'Use this signature', ar: 'استخدم هذا التوقيع' })}
         </button>
         <button
           type="button"

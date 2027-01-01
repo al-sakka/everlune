@@ -8,7 +8,7 @@ import { InkSignature } from './InkSignature';
 const COPY = {
   en: {
     seal: 'Signed',
-    open: 'Signed: see the signature',
+    open: 'View the couple’s signature',
     title: (guest: ReactNode) => <>Signed for {guest}</>,
     text: (couple: ReactNode, date: string) => (
       <>
@@ -22,12 +22,12 @@ const COPY = {
   },
   ar: {
     seal: 'موقّعة',
-    open: 'موقّعة: عرض التوقيع',
-    title: (guest: ReactNode) => <>موقّعة إلى {guest}</>,
+    open: 'اطّلع على توقيع العروسين',
+    title: (guest: ReactNode) => <>دعوة خاصة إلى {guest}</>,
     text: (couple: ReactNode, date: string) => (
       <>
-        وقّع {couple} هذه الدعوة لكم في {date}. تحققنا من التوقيع الرقمي: الاسم والرابط كما وُقّعا
-        تماماً.
+        وقّع {couple} هذه الدعوة باسمك يوم {date}. تحقّقنا من التوقيع الرقمي وتطابق الاسم والرابط مع
+        بيانات الدعوة وقت التوقيع.
       </>
     ),
     signature: (couple: string) => `توقيع ${couple}`,

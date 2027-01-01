@@ -51,7 +51,7 @@ export function StickyCta({ href }: { readonly href: string }) {
         prefetch={false}
         tabIndex={shown ? undefined : -1}
       >
-        {say({ en: 'Create yours', ar: 'أنشئ دعوتك' })} · {say(PRICE.label)}
+        {say({ en: 'Make your invitation', ar: 'أنشئ دعوتك' })} · {say(PRICE.label)}
       </Link>
     </div>
   );

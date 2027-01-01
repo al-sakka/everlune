@@ -79,8 +79,8 @@ export const inviteMessage = (
   language: Language,
 ): string =>
   ({
-    en: `Dear ${guest}, ${couple} would love you to be at their wedding. This invitation is just for you: ${url}`,
-    ar: `إلى ${guest}: يسعدنا حضوركم حفل زفاف ${couple}. هذه دعوة خاصة بكم: ${url}`,
+    en: `${guest}, you’re invited to the wedding of ${couple}. Open the invitation they signed just for you: ${url}`,
+    ar: `${guest}، هذه دعوتك الخاصة إلى زفاف ${couple}، بتوقيع العروسين: ${url}`,
   })[language];
 
 /** The photo to send, tall like a phone, and the wide one for link previews. */

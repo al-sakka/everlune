@@ -21,22 +21,25 @@ const copyText = async (text: string): Promise<boolean> => {
 
 /** What is not as it should be with the photo, and whether trying again can help. */
 const TROUBLE: Partial<Record<PhotoState, { readonly text: Words; readonly retry: boolean }>> = {
-  failed: { text: { en: 'We could not make the photo.', ar: 'تعذّر إنشاء الصورة.' }, retry: true },
+  failed: {
+    text: { en: 'We could not make the photo.', ar: 'تعذّر تجهيز الصورة.' },
+    retry: true,
+  },
   partial: {
-    text: { en: 'Part of the photo did not load.', ar: 'لم يُحمّل جزء من الصورة.' },
+    text: { en: 'Part of the photo did not load.', ar: 'تعذّر تحميل جزء من الصورة.' },
     retry: true,
   },
   unsaved: {
     text: {
       en: 'The link will not show their photo in chats yet.',
-      ar: 'لن يُظهر الرابط الصورة في المحادثات بعد.',
+      ar: 'معاينة صورة الضيف غير متاحة بعد عند مشاركة الرابط في المحادثة.',
     },
     retry: true,
   },
   full: {
     text: {
       en: 'Send the photo with the link: chats cannot show it beside the link until tomorrow.',
-      ar: 'أرسل الصورة مع الرابط: لن تظهر بجانبه في المحادثات قبل الغد.',
+      ar: 'أرسل الصورة مع الرابط. ستتوفّر معاينة الصورة في المحادثة غدًا.',
     },
     retry: false,
   },
@@ -104,11 +107,11 @@ export function ShareGuest({
         text: (await copied)
           ? {
               en: 'If the link did not arrive with the photo, paste it: we copied the message for you.',
-              ar: 'إن لم يصل الرابط مع الصورة فالصقه: نسخنا لك الرسالة.',
+              ar: 'إذا أُرسلت الصورة وحدها، فألصق الرسالة التي نسخناها لك.',
             }
           : {
               en: 'If the link did not arrive with the photo, copy it from here.',
-              ar: 'إن لم يصل الرابط مع الصورة فانسخه من هنا.',
+              ar: 'إذا أُرسلت الصورة وحدها، فانسخ الرابط من هنا.',
             },
       });
     } catch (error) {
@@ -117,7 +120,7 @@ export function ShareGuest({
         tone: 'problem',
         text: {
           en: 'This device could not share the photo. Save it, then send the link on WhatsApp.',
-          ar: 'تعذّر على هذا الجهاز مشاركة الصورة. احفظها، ثم أرسل الرابط على واتساب.',
+          ar: 'تعذّرت مشاركة الصورة من هذا الجهاز. احفظها وأرسل الرابط عبر واتساب.',
         },
       });
     } finally {
@@ -175,9 +178,9 @@ export function ShareGuest({
             {existed
               ? say({
                   en: 'Already signed, ready to send again',
-                  ar: 'موقّعة من قبل، وجاهزة للإرسال من جديد',
+                  ar: 'سبق توقيع هذه الدعوة، وهي جاهزة لإعادة الإرسال',
                 })
-              : say({ en: 'Signed and ready to send', ar: 'موقّعة وجاهزة للإرسال' })}
+              : say({ en: 'Signed and ready to send', ar: 'الدعوة موقّعة وجاهزة للإرسال' })}
           </span>
         </h2>
         <button type="button" className={editor['textButton']} onClick={onFix}>
@@ -198,7 +201,7 @@ export function ShareGuest({
               : say({ en: 'Share photo and link', ar: 'شارك الصورة والرابط' })}
           </button>
         ) : (
-          whatsApp(editor['primary'], say({ en: 'Send on WhatsApp', ar: 'أرسل على واتساب' }))
+          whatsApp(editor['primary'], say({ en: 'Send on WhatsApp', ar: 'أرسل عبر واتساب' }))
         )}
         <div className={styles['otherWays']}>
           {canShareFiles && whatsApp(styles['small'], say({ en: 'WhatsApp', ar: 'واتساب' }))}
@@ -221,7 +224,7 @@ export function ShareGuest({
         <p className={editor['hint']}>
           {say({
             en: 'Another guest with the same name? Add their family name, so each has their own link.',
-            ar: 'ضيف آخر بالاسم نفسه؟ أضف اسم العائلة، ليكون لكل منهما رابطه.',
+            ar: 'هل هناك ضيف آخر بالاسم نفسه؟ أضف اسم العائلة ليحصل كل ضيف على رابط خاص.',
           })}
         </p>
       )}
@@ -230,7 +233,7 @@ export function ShareGuest({
           {say(trouble.text)}{' '}
           {trouble.retry && (
             <button type="button" className={editor['textButton']} onClick={photo.retry}>
-              {say({ en: 'Try again', ar: 'حاول مرة أخرى' })}
+              {say({ en: 'Try again', ar: 'حاول مجددًا' })}
             </button>
           )}
         </p>

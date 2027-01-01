@@ -24,8 +24,8 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const CREATED_PER_DAY = 400;
 
 const SIGNED_OUT: Words = {
-  en: 'You are signed out. Sign in again to continue.',
-  ar: 'انتهت جلستك. سجّل الدخول من جديد للمتابعة.',
+  en: 'Please sign in again to continue.',
+  ar: 'سجّل الدخول مجددًا للمتابعة.',
 };
 
 type CreateGuestResult =
@@ -45,7 +45,7 @@ export async function createGuestAction(
       ok: false,
       message: {
         en: `Enter your guest’s name, up to ${String(GUEST_NAME_MAX)} characters.`,
-        ar: `اكتب اسم ضيفك، بحد أقصى ${String(GUEST_NAME_MAX)} حرفًا.`,
+        ar: `أدخل اسم الضيف بما لا يتجاوز ${String(GUEST_NAME_MAX)} حرفًا.`,
       },
     };
   }
@@ -55,8 +55,8 @@ export async function createGuestAction(
     return {
       ok: false,
       message: {
-        en: 'That is a lot of invitations for one day. Try again tomorrow.',
-        ar: 'هذا عدد كبير من الدعوات في يوم واحد. حاول مرة أخرى غدًا.',
+        en: 'You’ve reached today’s invitation limit. You can add more tomorrow.',
+        ar: 'بلغت الحد اليومي للدعوات. يمكنك إضافة دعوات أخرى غدًا.',
       },
     };
   }
@@ -72,7 +72,7 @@ export async function createGuestAction(
         ok: false,
         message: {
           en: 'You have reached the limit of personal invitations. Remove one to add another.',
-          ar: 'بلغت الحد الأقصى للدعوات الشخصية. احذف واحدة لتضيف غيرها.',
+          ar: 'بلغت الحد الأقصى للدعوات الشخصية. احذف دعوة لتتمكّن من إضافة أخرى.',
         },
       };
 }

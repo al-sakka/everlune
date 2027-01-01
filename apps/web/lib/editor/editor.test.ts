@@ -287,7 +287,7 @@ describe('validation', () => {
     const { errors } = validateDraft(draft, { today: '2027-07-01' });
     expect(inEnglish(errors)).toEqual({
       'event.date': 'This date has already passed',
-      'rsvp.deadline': 'The reply date should be before the wedding',
+      'rsvp.deadline': 'Choose a reply deadline on or before the wedding day',
       'childhood.consent': 'Please confirm you may use these photos',
     });
   });
@@ -318,7 +318,7 @@ describe('gift ideas', () => {
     expect(validateDraft(draft).errors).toHaveProperty(['gifts.enabled']);
     draft.gifts.bride.note = 'x'.repeat(201);
     expect(inEnglish(validateDraft(draft).errors)).toEqual({
-      'gifts.bride.note': 'Keep it under 200 characters',
+      'gifts.bride.note': 'Use up to 200 characters',
     });
     expect(stepOfField('gifts.bride.note')).toBe('gifts');
   });

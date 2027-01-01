@@ -14,7 +14,7 @@ export const decoManifest: TemplateManifestInput = {
   name: { en: 'Deco', ar: 'ديكو' },
   description: {
     en: 'Nineteen-twenties glamour. Gilt sunbursts, stepped frames and lacquered lift doors that part onto your story.',
-    ar: 'أناقة عشرينيات القرن الماضي. أشعة مذهبة وإطارات مدرجة وأبواب مصعد مطلية تنفتح على حكايتكما.',
+    ar: 'تفتح أبواب المصعد اللامعة على حكايتكما، بين أشعة ذهبية وإطارات متدرّجة من طراز العشرينيات.',
   },
   previewImage: {
     src: '/templates/deco/preview.jpg',

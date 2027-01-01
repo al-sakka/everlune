@@ -49,24 +49,27 @@ const MESSAGES = {
   },
   busy: {
     en: 'Too many codes have been sent today. Please try again tomorrow.',
-    ar: 'أُرسلت أكواد كثيرة اليوم. حاول مرة أخرى غدًا.',
+    ar: 'بلغت الحد اليومي لرموز الدخول. يمكنك طلب رمز جديد غدًا.',
   },
   broken: {
     en: 'Something went wrong on our side. Please try again.',
-    ar: 'حدث خطأ من جانبنا. حاول مرة أخرى.',
+    ar: 'حدث خطأ من جانبنا. حاول مجددًا.',
   },
   failed: {
     en: 'We could not send the email just now. Please try again.',
-    ar: 'تعذّر إرسال البريد الآن. حاول مرة أخرى.',
+    ar: 'تعذّر إرسال الرسالة الآن. حاول مجددًا.',
   },
-  code: { en: 'Enter the six digits from the email.', ar: 'أدخل الأرقام الستة من البريد.' },
+  code: {
+    en: 'Enter the six digits from the email.',
+    ar: 'أدخل الأرقام الستة الواردة في الرسالة.',
+  },
   wrong: {
     en: 'That code is not right. Check the newest email from us and try again.',
-    ar: 'هذا الكود غير صحيح. راجع أحدث رسالة منا ثم حاول مرة أخرى.',
+    ar: 'الرمز غير صحيح. راجع أحدث رسالة وصلتك منّا وحاول مجددًا.',
   },
   over: {
     en: 'That code no longer works. Ask for a new one.',
-    ar: 'انتهت صلاحية هذا الكود. اطلب كودًا جديدًا.',
+    ar: 'انتهت صلاحية الرمز. اطلب رمزًا جديدًا.',
   },
 } as const satisfies Record<string, Words>;
 
@@ -156,7 +159,7 @@ async function answer(
       });
       return stay({
         en: `You have asked for several codes. Use the newest one, or try again in ${wait}.`,
-        ar: `طلبت أكثر من كود. استخدم أحدث كود، أو حاول مرة أخرى بعد ${waitArabic}.`,
+        ar: `طلبت أكثر من رمز. استخدم آخر رمز وصلك، أو حاول مجددًا بعد ${waitArabic}.`,
       });
     }
     if (sent.status !== 'sent') return stay(MESSAGES[sent.status]);

@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { name } = showcaseStyle(template);
   const addresses = inBoth((language) => localHref(showcaseHref(template), language));
   return {
-    ...titlesIn({ en: `${name.en} · live example`, ar: `${name.ar} · مثال حي` }, lang),
+    ...titlesIn({ en: `${name.en} · Sample invitation`, ar: `${name.ar} · نموذج دعوة` }, lang),
     alternates: {
       canonical: addresses[lang],
       languages: { ...addresses, 'x-default': addresses.en },

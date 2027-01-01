@@ -162,12 +162,12 @@ export function AccountMenu({
           <p>
             {problem === 'unsaved'
               ? say({
-                  en: 'You’re still signed in: your last change isn’t saved yet.',
-                  ar: 'لم نسجّل خروجك بعد: آخر تعديل لم يُحفظ.',
+                  en: 'Your last change hasn’t saved yet, so you’re still signed in.',
+                  ar: 'لم يُحفظ تعديلك الأخير بعد، لذا ما زلت مسجّل الدخول.',
                 })
               : say({
                   en: 'We couldn’t sign you out. Check your connection and try again.',
-                  ar: 'تعذّر تسجيل خروجك. تحقق من اتصالك ثم حاول مرة أخرى.',
+                  ar: 'تعذّر تسجيل الخروج. تحقّق من اتصالك وحاول مجددًا.',
                 })}
           </p>
           <div className={styles['answers']}>
@@ -179,7 +179,7 @@ export function AccountMenu({
                 leave();
               }}
             >
-              {say({ en: 'Try again', ar: 'حاول مرة أخرى' })}
+              {say({ en: 'Try again', ar: 'حاول مجددًا' })}
             </button>
             {problem === 'unsaved' && (
               <button
@@ -189,7 +189,7 @@ export function AccountMenu({
                   leave(true);
                 }}
               >
-                {say({ en: 'Sign out without saving', ar: 'اخرج دون حفظ' })}
+                {say({ en: 'Sign out without saving', ar: 'الخروج دون حفظ' })}
               </button>
             )}
           </div>

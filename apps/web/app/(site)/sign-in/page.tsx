@@ -21,26 +21,26 @@ export const generateMetadata = titled(
 );
 
 const UNCONFIGURED: Words = {
-  en: 'Sign-in is not set up on this server yet.',
-  ar: 'تسجيل الدخول غير مفعّل على هذا الخادم بعد.',
+  en: 'Sign-in isn’t available yet.',
+  ar: 'تسجيل الدخول غير متاح حاليًا.',
 };
 
 const ERRORS: Readonly<Record<string, Words>> = {
   cancelled: {
     en: 'Sign-in was cancelled. Choose your Google account to continue.',
-    ar: 'أُلغي تسجيل الدخول. اختر حسابك على Google للمتابعة.',
+    ar: 'أُلغي تسجيل الدخول. اختر حساب Google للمتابعة.',
   },
   expired: {
     en: 'That sign-in took too long or was opened in another tab. Please try again.',
-    ar: 'استغرق تسجيل الدخول وقتًا طويلًا أو فُتح في تبويب آخر. حاول مرة أخرى.',
+    ar: 'انتهت مهلة تسجيل الدخول أو فُتح الرابط في علامة تبويب أخرى. حاول مجددًا.',
   },
   google: {
     en: 'Google could not sign you in just now. Please try again.',
-    ar: 'تعذّر على Google تسجيل دخولك الآن. حاول مرة أخرى.',
+    ar: 'تعذّر تسجيل الدخول بحساب Google الآن. حاول مجددًا.',
   },
   unverified: {
     en: 'That Google account’s email is not verified yet. Verify it with Google, or use another account.',
-    ar: 'لم يُوثَّق بريد حساب Google هذا بعد. وثّقه لدى Google أو استخدم حسابًا آخر.',
+    ar: 'لم تتحقّق Google من بريد هذا الحساب بعد. أكّد بريدك لدى Google أو استخدم حسابًا آخر.',
   },
   unconfigured: UNCONFIGURED,
 };
@@ -106,7 +106,7 @@ export default async function SignInPage({
         {creating && <Progress current={0} />}
         <h1 className={styles['welcomeTitle']}>
           {creating ? (
-            <T en="Sign in to begin" ar="سجّل الدخول لتبدأ" />
+            <T en="Sign in to begin" ar="سجّل الدخول للبدء" />
           ) : (
             <T en="Sign in" ar="تسجيل الدخول" />
           )}
@@ -114,13 +114,13 @@ export default async function SignInPage({
         <p className={styles['lead']}>
           {creating ? (
             <T
-              en="Your account keeps your invitation safe, so you can come back to it any time."
-              ar="حسابك يحفظ دعوتك، لتعود إليها متى شئت."
+              en="Sign in to save your invitation and pick it up again whenever you like."
+              ar="سجّل الدخول لنحفظ دعوتك وتعود إليها متى شئت."
             />
           ) : (
             <T
               en="Sign in to see and edit your invitations."
-              ar="سجّل الدخول لترى دعواتك وتعدّلها."
+              ar="سجّل الدخول للاطّلاع على دعواتك وتعديلها."
             />
           )}
         </p>
@@ -146,7 +146,7 @@ export default async function SignInPage({
             )))
           )}
           <p className={`${styles['hint']} ${checkout['privacy']}`}>
-            <T en="We only use this for your account." ar="نستخدم هذا لحسابك فقط." />{' '}
+            <T en="We only use this for your account." ar="نستخدمه لحسابك فقط." />{' '}
             <Link href="/privacy">
               <T en="Privacy" ar="الخصوصية" />
             </Link>

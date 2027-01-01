@@ -18,7 +18,7 @@ test.describe('first visit', () => {
     const errors = trackErrors(page);
     await page.goto(previewUrl('floral', 'en-classic'));
     await expect(envelope(page)).toBeVisible();
-    await expect(envelope(page)).toHaveAccessibleName('You are invited');
+    await expect(envelope(page)).toHaveAccessibleName('You’re invited');
     await expect(page.locator('.sw-world')).toBeHidden();
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).toBe(
       'hidden',
@@ -65,7 +65,7 @@ test.describe('first visit', () => {
 
   test('speaks the invitation language', async ({ page }) => {
     await page.goto(previewUrl('floral', 'ar-classic'));
-    await expect(envelope(page)).toHaveAccessibleName('أنتم مدعوون');
+    await expect(envelope(page)).toHaveAccessibleName('يسعدنا حضوركم زفافنا');
     await expect(openButton(page, 'افتح الدعوة')).toBeVisible();
   });
 
@@ -100,7 +100,7 @@ test.describe('first visit', () => {
     test(`${template}: the opening is accessible in Arabic, light and dark`, async ({ page }) => {
       for (const mood of ['', '/dark']) {
         await page.goto(`${previewUrl(template, 'ar-classic')}${mood}?envelope`);
-        await expect(envelope(page)).toHaveAccessibleName('أنتم مدعوون');
+        await expect(envelope(page)).toHaveAccessibleName('يسعدنا حضوركم زفافنا');
         await expect(openButton(page, 'افتح الدعوة')).toBeVisible();
         await page.evaluate(() => document.fonts.ready);
         await page.waitForTimeout(2000);
@@ -167,7 +167,7 @@ test.describe('template example', () => {
     const errors = trackErrors(page);
     await page.goto('/');
     // A client-side navigation: the island, not the inline script, seals the page.
-    await page.getByRole('link', { name: 'Watch a full example' }).click();
+    await page.getByRole('link', { name: 'Open a sample invitation' }).click();
     await expect(page).toHaveURL(/\/showcase\/floral$/);
     await expect(envelope(page)).toBeVisible();
     await expect(page.locator('.sw-world')).toBeHidden();

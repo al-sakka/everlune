@@ -119,8 +119,8 @@ export function Film() {
         <Image
           src={STILL}
           alt={say({
-            en: 'Everlune: your story is the invitation. Three phones show invitations in different designs.',
-            ar: 'Everlune: حكايتكما هي الدعوة. ثلاثة هواتف تعرض دعوات بتصاميم مختلفة.',
+            en: 'Three phones display different Everlune wedding invitation designs.',
+            ar: 'ثلاثة هواتف تعرض تصاميم مختلفة لدعوات زفاف Everlune.',
           })}
           fill
           sizes="(min-width: 70rem) 1040px, 95vw"

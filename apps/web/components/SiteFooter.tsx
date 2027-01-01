@@ -17,24 +17,24 @@ const COLUMNS: readonly {
   {
     title: { en: 'Explore', ar: 'استكشف' },
     links: [
-      ['/#templates', { en: 'Moods', ar: 'التصاميم' }],
-      ['/#how', { en: 'How it works', ar: 'كيف تعمل' }],
+      ['/#templates', { en: 'Designs', ar: 'التصاميم' }],
+      ['/#how', { en: 'How it works', ar: 'كيف تعمل الدعوة؟' }],
       ['/#pricing', { en: 'Pricing', ar: 'السعر' }],
     ],
   },
   {
     title: { en: 'Your invitation', ar: 'دعوتك' },
     links: [
-      ['/create', { en: 'Create one', ar: 'أنشئ دعوة' }],
+      ['/create', { en: 'Create an invitation', ar: 'أنشئ دعوة' }],
       ['/account', { en: 'My invitations', ar: 'دعواتي' }],
     ],
   },
   {
-    title: { en: 'Legal', ar: 'قانوني' },
+    title: { en: 'Policies', ar: 'سياسات الموقع' },
     links: [
       ['/privacy', { en: 'Privacy', ar: 'الخصوصية' }],
       ['/terms', { en: 'Terms', ar: 'الشروط' }],
-      ['/refunds', { en: 'Refunds', ar: 'الاسترداد' }],
+      ['/refunds', { en: 'Refunds', ar: 'استرداد المبلغ' }],
     ],
   },
 ];
@@ -56,8 +56,8 @@ export function SiteFooter({ className }: { readonly className?: string | undefi
           <Brand onNight />
           <p className={styles['tagline']}>
             {say({
-              en: 'Cinematic wedding invitations to share as one link.',
-              ar: 'دعوات زفاف سينمائية تشاركها برابط واحد.',
+              en: 'Your wedding story, told in pictures and shared in a single link.',
+              ar: 'حكاية زفافكما بالصور، في رابط تشاركانه مع من تحبّان.',
             })}
           </p>
           <ul className={styles['contact']}>
@@ -70,7 +70,7 @@ export function SiteFooter({ className }: { readonly className?: string | undefi
             <li>
               <a href={CONTACT.whatsapp} target="_blank" rel="noopener noreferrer">
                 <WhatsAppIcon />
-                {say({ en: 'Chat on WhatsApp', ar: 'تحدث معنا على واتساب' })}
+                {say({ en: 'Chat on WhatsApp', ar: 'تواصل معنا عبر واتساب' })}
               </a>
             </li>
             <li>

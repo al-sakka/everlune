@@ -20,11 +20,14 @@ export interface DraftValidation {
 }
 
 const REQUIRED: Record<string, Words> = {
-  'bride.fullName': { en: 'Enter the bride’s full name', ar: 'أدخل اسم العروس الكامل' },
-  'groom.fullName': { en: 'Enter the groom’s full name', ar: 'أدخل اسم العريس الكامل' },
+  'bride.fullName': { en: 'Enter the bride’s full name', ar: 'اكتب اسم العروس كاملًا' },
+  'groom.fullName': { en: 'Enter the groom’s full name', ar: 'اكتب اسم العريس كاملًا' },
   'event.date': { en: 'Choose the wedding date', ar: 'اختر تاريخ الزفاف' },
-  'event.startTime': { en: 'Choose the time guests should arrive', ar: 'اختر وقت وصول الضيوف' },
-  'event.timeZone': { en: 'Choose the venue’s time zone', ar: 'اختر المنطقة الزمنية للمكان' },
+  'event.startTime': {
+    en: 'Choose the time guests should arrive',
+    ar: 'حدّد وقت وصول الضيوف',
+  },
+  'event.timeZone': { en: 'Choose the venue’s time zone', ar: 'اختر المنطقة الزمنية لمكان الزفاف' },
   'event.venueName': { en: 'Enter the name of the venue', ar: 'أدخل اسم المكان' },
   'event.address': { en: 'Enter the venue’s address', ar: 'أدخل عنوان المكان' },
 };
@@ -34,49 +37,49 @@ const requiredMessage = (field: string): Words => {
   if (field.startsWith('story.paragraphs.'))
     return {
       en: 'Write a few words, or remove this paragraph',
-      ar: 'اكتب بضع كلمات أو احذف هذه الفقرة',
+      ar: 'اكتب نصًا قصيرًا أو احذف هذه الفقرة',
     };
   if (/^story\.milestones\.\d+\.label$/.test(field))
     return { en: 'Add a year or a short label', ar: 'أضف سنة أو عنوانًا قصيرًا' };
   if (/^story\.milestones\.\d+\.title$/.test(field))
-    return { en: 'Give this moment a title', ar: 'أعطِ هذه اللحظة عنوانًا' };
-  if (/^schedule\.\d+\.time$/.test(field)) return { en: 'Choose a time', ar: 'اختر وقتًا' };
+    return { en: 'Give this moment a title', ar: 'اختر عنوانًا لهذه اللحظة' };
+  if (/^schedule\.\d+\.time$/.test(field)) return { en: 'Choose a time', ar: 'اختر الوقت' };
   if (/^schedule\.\d+\.title$/.test(field))
-    return { en: 'Name this part of the day', ar: 'أعطِ هذه الفقرة اسمًا' };
-  return { en: 'This field is required', ar: 'هذا الحقل مطلوب' };
+    return { en: 'Name this part of the day', ar: 'أدخل عنوان هذه الفقرة' };
+  return { en: 'This field is required', ar: 'أكمل هذا الحقل' };
 };
 
 /** Rewrites an engine schema message for the field it belongs to. */
 const friendlyMessage = (field: string, message: string): Words => {
   if (message === 'Must not be empty') return requiredMessage(field);
   const max = /^Must be at most (\d+) characters$/.exec(message);
-  if (max) return { en: `Keep it under ${max[1]} characters`, ar: `الحد الأقصى للأحرف: ${max[1]}` };
+  if (max) return { en: `Use up to ${max[1]} characters`, ar: `الحد الأقصى ${max[1]} حرفًا` };
   if (message.startsWith('Must be a date in')) {
     return field === 'event.date'
       ? requiredMessage(field)
-      : { en: 'Choose a date', ar: 'اختر تاريخًا' };
+      : { en: 'Choose a date', ar: 'اختر التاريخ' };
   }
   if (message === 'Not a valid calendar date')
-    return { en: 'Choose a real date', ar: 'اختر تاريخًا صحيحًا' };
+    return { en: 'Enter a valid date', ar: 'اختر تاريخًا صحيحًا' };
   if (message.startsWith('Must be a 24-hour time')) {
     return field === 'event.startTime'
       ? requiredMessage(field)
-      : { en: 'Choose a time', ar: 'اختر وقتًا' };
+      : { en: 'Choose a time', ar: 'اختر الوقت' };
   }
   if (message === 'End time must differ from start time') {
     return {
       en: 'The end time must be different from the start time',
-      ar: 'يجب أن يختلف وقت النهاية عن وقت البداية',
+      ar: 'اختر وقت انتهاء يختلف عن وقت البدء',
     };
   }
   if (message.startsWith('Must be an absolute https://')) {
     return {
       en: 'Paste a full link that starts with https://',
-      ar: 'الصق رابطًا كاملًا يبدأ بـ https://',
+      ar: 'أدخل رابطًا كاملًا يبدأ بـ https://',
     };
   }
   if (message === 'Must be a valid email address')
-    return { en: 'Enter a valid email address', ar: 'أدخل بريدًا إلكترونيًا صحيحًا' };
+    return { en: 'Enter a valid email address', ar: 'أدخل عنوان بريد إلكتروني صحيحًا' };
   if (message.startsWith('Must be an international number')) {
     return {
       en: 'Enter a valid phone number, for example 50 123 4567',
@@ -84,12 +87,12 @@ const friendlyMessage = (field: string, message: string): Words => {
     };
   }
   if (message === 'Line breaks are not allowed here')
-    return { en: 'Keep this on one line', ar: 'اكتب هذا في سطر واحد' };
+    return { en: 'Keep this on one line', ar: 'اكتب النص في سطر واحد' };
   if (message === 'Unknown IANA time zone') return requiredMessage('event.timeZone');
   if (message.startsWith('Contains'))
     return {
       en: 'Remove the hidden formatting characters from this text',
-      ar: 'احذف رموز التنسيق المخفية من هذا النص',
+      ar: 'أزل علامات التنسيق المخفية من النص',
     };
   // Ours to put in words: an engine message nobody has met in the editor yet.
   return { en: message, ar: 'راجع هذا الحقل' };
@@ -130,25 +133,25 @@ export const validateDraft = (draft: Draft, options: ValidateOptions = {}): Draf
   // Rules only the editor knows.
   const { event, rsvp, story, childhood, gifts } = draft;
   if (options.today && /^\d{4}-\d{2}-\d{2}$/.test(event.date) && event.date < options.today) {
-    set('event.date', { en: 'This date has already passed', ar: 'هذا التاريخ مضى' });
+    set('event.date', { en: 'This date has already passed', ar: 'مضى هذا التاريخ' });
   }
   if (rsvp.method !== 'none' && rsvp.deadline && event.date && rsvp.deadline > event.date) {
     set('rsvp.deadline', {
-      en: 'The reply date should be before the wedding',
-      ar: 'يجب أن يكون موعد الرد قبل الزفاف',
+      en: 'Choose a reply deadline on or before the wedding day',
+      ar: 'حدّد موعدًا للرد في يوم الزفاف أو قبله',
     });
   }
   const hasMoments = story.milestones.some((m) => m.label.trim() || m.title.trim() || m.photo);
   if (hasMoments && !story.paragraphs.some((p) => p.trim())) {
     set('story.paragraphs.0', {
       en: 'Write a few words to go with your moments',
-      ar: 'اكتب بضع كلمات ترافق لحظاتكما',
+      ar: 'اكتب وصفًا قصيرًا لهذه اللحظات',
     });
   }
   if ((childhood.bride ?? childhood.groom) && !childhood.consent) {
     set('childhood.consent', {
       en: 'Please confirm you may use these photos',
-      ar: 'أكّد أن لديك الحق في استخدام هاتين الصورتين',
+      ar: 'أكّد أن لديك إذنًا باستخدام الصورتين',
     });
   }
 
@@ -156,7 +159,7 @@ export const validateDraft = (draft: Draft, options: ValidateOptions = {}): Draf
   if (gifts.enabled && !wishes.some((wish) => wish.interests.length > 0 || wish.note.trim())) {
     set('gifts.enabled', {
       en: 'Choose at least one thing you would love, or turn this off',
-      ar: 'اختر شيئًا واحدًا على الأقل تحبانه، أو أوقف هذا الخيار',
+      ar: 'اختر اهتمامًا واحدًا على الأقل أو أوقف هذا الخيار',
     });
   }
 

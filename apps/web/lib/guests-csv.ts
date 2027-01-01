@@ -12,7 +12,11 @@ const cell = (value: string | number): string => {
 
 const COPY = {
   en: { heads: 'Name,Reply,People,Phone,Note,Replied', coming: 'Coming', declined: 'Not coming' },
-  ar: { heads: 'الاسم,الرد,العدد,الهاتف,الملاحظة,وقت الرد', coming: 'سيحضر', declined: 'يعتذر' },
+  ar: {
+    heads: 'الاسم,الرد,العدد,رقم الهاتف,الملاحظة,وقت الرد',
+    coming: 'سيحضر',
+    declined: 'اعتذر',
+  },
 } as const;
 
 /**

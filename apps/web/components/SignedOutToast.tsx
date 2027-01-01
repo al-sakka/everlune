@@ -5,8 +5,8 @@ import { useSay } from './language/LanguageProvider';
 import styles from './SignedOutToast.module.css';
 
 const MESSAGE = {
-  en: 'You’re signed out. See you soon.',
-  ar: 'تم تسجيل خروجك. نراك قريبًا.',
+  en: 'You’ve signed out. See you soon.',
+  ar: 'سجّلت خروجك. إلى اللقاء!',
 };
 
 /** Says goodbye for a few seconds after signing out, then leaves by itself. */

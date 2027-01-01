@@ -23,32 +23,32 @@ export const generateMetadata = titled(
   { en: 'Create your invitation', ar: 'أنشئ دعوتك' },
   {
     description: {
-      en: 'Your names, your story and your photos, in a cinematic wedding invitation.',
-      ar: 'اسماكما وحكايتكما وصوركما، في دعوة زفاف سينمائية.',
+      en: 'Turn your story and favourite photos into a wedding invitation your guests can explore.',
+      ar: 'اجعلا حكايتكما وصوركما المفضّلة جزءًا من دعوة زفافكما.',
     },
   },
 );
 
 const NEEDS: readonly { readonly title: Words; readonly text: Words }[] = [
   {
-    title: { en: 'Your names and the day', ar: 'اسماكما واليوم' },
+    title: { en: 'Your names and wedding details', ar: 'اسماكما وتفاصيل الزفاف' },
     text: {
       en: 'Date, time and venue, with a map link if you have one.',
-      ar: 'التاريخ والوقت والمكان، ورابط الخريطة إن وُجد.',
+      ar: 'تاريخ الزفاف ووقته ومكانه، ورابط الخريطة إن توفّر.',
     },
   },
   {
-    title: { en: 'A few photos', ar: 'بضع صور' },
+    title: { en: 'A few photos', ar: 'صوركما المفضّلة' },
     text: {
-      en: 'One of you two, a portrait of each, and favourites for the gallery.',
-      ar: 'صورة لكما معًا، وصورة لكل منكما، وأجمل الصور للمعرض.',
+      en: 'A photo together, one of each of you and a few favourites for your gallery.',
+      ar: 'صورة تجمعكما، وصورة لكلّ منكما، وبعض الصور التي تحبّانها للألبوم.',
     },
   },
   {
     title: { en: 'Your story', ar: 'حكايتكما' },
     text: {
-      en: 'A few lines about how it began, plus a childhood photo of each of you.',
-      ar: 'أسطر قليلة عن البداية، وصورة من طفولة كل منكما.',
+      en: 'Tell us how you met and choose a childhood photo of each of you.',
+      ar: 'احكيا كيف التقيتما، واختارا صورة من طفولة كلّ منكما.',
     },
   },
 ];
@@ -96,12 +96,12 @@ export default async function CreatePage({
         {signedOut && !user && <SignedOutToast />}
         {look && <RememberLook look={look} />}
         <h1 className={styles['welcomeTitle']}>
-          <T en="Let’s create your invitation" ar="هيا ننشئ دعوتك" />
+          <T en="Let’s make it yours" ar="هل نبدأ دعوة زفافكما؟" />
         </h1>
         <p className={styles['lead']}>
           <T
-            en="Sign in, pay once, then about ten minutes of details. Everything saves as you go, so you can stop and come back whenever you like."
-            ar="سجّل الدخول، وادفع مرة واحدة، ثم نحو عشر دقائق من التفاصيل. يُحفظ كل شيء أثناء الكتابة، فتوقف وعُد متى شئت."
+            en="Sign in and pay once, then set aside about ten minutes for your details. We save as you go, so you can come back whenever you like."
+            ar="سجّل الدخول وادفع مرة واحدة. يستغرق إدخال التفاصيل نحو عشر دقائق، ونحفظ كل خطوة تلقائيًا لتعود إليها متى شئت."
           />
         </p>
         <p className={styles['context']}>
@@ -138,7 +138,7 @@ export default async function CreatePage({
             </p>
             <div className={styles['shareRow']}>
               <Link className={styles['primary']} href={`/create/${existing.id}`}>
-                <T en="Continue where you left off" ar="أكمل من حيث توقفت" />
+                <T en="Continue where you left off" ar="متابعة من حيث توقّفت" />
               </Link>
               <Link className={styles['secondary']} href={begin} prefetch={false}>
                 <T en="Start a new one" ar="ابدأ دعوة جديدة" />
@@ -151,7 +151,7 @@ export default async function CreatePage({
           </Link>
         )}
         <h2 className={styles['needsTitle']}>
-          <T en="What you’ll need" ar="ما ستحتاج إليه" />
+          <T en="Have these ready" ar="ما تحتاجانه للبدء" />
         </h2>
         <ul className={styles['needs']}>
           {NEEDS.map((need) => (
@@ -167,8 +167,8 @@ export default async function CreatePage({
         </ul>
         <p className={styles['note']}>
           <T
-            en={`${PRICE.label.en} for one invitation. Nothing is shared until you publish. After that, you can correct names for ${String(NAME_EDIT_DAYS)} days and change the rest until your wedding day.`}
-            ar={`${PRICE.label.ar} لدعوة واحدة. لا يُنشر شيء قبل أن تقرر أنت. بعدها يمكنك تصحيح الأسماء خلال ${String(NAME_EDIT_DAYS)} أيام، وتعديل الباقي حتى يوم الزفاف.`}
+            en={`${PRICE.label.en} covers one invitation. You choose when to publish. After that, your link stays fixed. You can correct names for ${String(NAME_EDIT_DAYS)} days and edit the other details through your wedding day.`}
+            ar={`سعر الدعوة الواحدة ${PRICE.label.ar}، وأنت تختار موعد نشرها. يبقى الرابط ثابتًا بعد النشر، ويمكنك تصحيح الاسمين خلال ${String(NAME_EDIT_DAYS)} أيام وتعديل بقية التفاصيل حتى نهاية يوم الزفاف.`}
           />
         </p>
       </main>

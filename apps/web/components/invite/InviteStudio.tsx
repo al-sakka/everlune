@@ -118,9 +118,9 @@ export function InviteStudio({
         over > 0
           ? {
               en: `That is ${String(over)} ${over === 1 ? 'character' : 'characters'} too long for the card. Shorten the name.`,
-              ar: `الاسم أطول مما تتسع له البطاقة بمقدار ${arabicCount(over, { one: 'حرف واحد', two: 'حرفين', few: 'أحرف', many: 'حرفًا', other: 'حرف' })}. اختصره قليلًا.`,
+              ar: `اختصر الاسم بمقدار ${arabicCount(over, { one: 'حرف واحد', two: 'حرفين', few: 'أحرف', many: 'حرفًا', other: 'حرف' })} ليظهر كاملًا على البطاقة.`,
             }
-          : { en: 'Enter your guest’s name first.', ar: 'اكتب اسم ضيفك أولًا.' },
+          : { en: 'Enter your guest’s name first.', ar: 'أدخل اسم ضيفك أولًا.' },
       );
       input.current?.focus();
       return;
@@ -187,8 +187,8 @@ export function InviteStudio({
         </h1>
         <p className={editor['lead']}>
           {say({
-            en: 'Give each guest an invitation made out to them: their own link, a photo with their name, and your signature.',
-            ar: 'امنح كل ضيف دعوة تخصّه: رابط له وحده، وصورة باسمه، وتوقيعكما.',
+            en: 'Welcome each guest by name, with a personal link, a photo addressed to them and your signature.',
+            ar: 'رحّب بكل ضيف باسمه. أرسل له رابطًا خاصًا وصورة تحمل اسمه وتوقيعكما.',
           })}
         </p>
       </header>
@@ -226,7 +226,7 @@ export function InviteStudio({
               <div className={editor['field']} data-invalid={problem ? '' : undefined}>
                 <label className={styles['question']} htmlFor={`${id}-name`}>
                   {fixing
-                    ? say({ en: 'What should it say?', ar: 'ما الاسم الصحيح؟' })
+                    ? say({ en: 'How should the name appear?', ar: 'كيف تودّ كتابة الاسم؟' })
                     : say({ en: 'Who is it for?', ar: 'لمن هذه الدعوة؟' })}
                 </label>
                 <input
@@ -257,7 +257,7 @@ export function InviteStudio({
                     {fixing
                       ? say({
                           en: 'We sign a new invitation with this name. The earlier link then opens the invitation without a name.',
-                          ar: 'نوقّع دعوة جديدة بهذا الاسم، ويفتح الرابط السابق الدعوة من دون اسم.',
+                          ar: 'سننشئ دعوة جديدة بهذا الاسم. سيفتح الرابط السابق الدعوة العامة دون اسم الضيف.',
                         })
                       : typed.length > GUEST_NAME_MAX - 10
                         ? say({
@@ -266,7 +266,7 @@ export function InviteStudio({
                           })
                         : say({
                             en: 'Write it as you would on an envelope.',
-                            ar: 'اكتبه كما تكتبه على ظرف الدعوة.',
+                            ar: 'اكتب الاسم كما تودّ أن يظهر على الظرف.',
                           })}
                   </p>
                 )}
@@ -274,7 +274,7 @@ export function InviteStudio({
               <button type="submit" className={editor['primary']} aria-disabled={creating}>
                 {creating
                   ? say({ en: 'Signing…', ar: 'جارٍ التوقيع…' })
-                  : say({ en: 'Sign and create', ar: 'وقّع وأنشئ' })}
+                  : say({ en: 'Sign and create', ar: 'وقّع وأنشئ الدعوة' })}
               </button>
               {fixing ? (
                 <button
@@ -287,14 +287,14 @@ export function InviteStudio({
                     show(fixing.code);
                   }}
                 >
-                  {say({ en: 'Keep it as it was', ar: 'أبقِه كما كان' })}
+                  {say({ en: 'Keep it as it was', ar: 'الاحتفاظ بالاسم الحالي' })}
                 </button>
               ) : (
                 !source.ink && (
                   <p className={editor['hint']}>
                     {say({
                       en: 'Signed with your names in script, or',
-                      ar: 'موقّعة باسميكما بخط أنيق، أو',
+                      ar: 'تحمل الدعوة اسميكما بخط أنيق، أو',
                     })}{' '}
                     <button
                       type="button"

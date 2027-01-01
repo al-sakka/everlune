@@ -35,8 +35,8 @@ const time = (at: number) =>
 const OUTCOME: Record<Transfer['status'], Words> = {
   waiting: { en: 'Waiting', ar: 'قيد الانتظار' },
   approved: { en: 'Approved', ar: 'تم التأكيد' },
-  declined: { en: 'Not received', ar: 'لم تصل' },
-  withdrawn: { en: 'Customer said not sent', ar: 'قال العميل إنه لم يرسلها' },
+  declined: { en: 'Not received', ar: 'لم يصل التحويل' },
+  withdrawn: { en: 'Customer said not sent', ar: 'أفاد العميل بأنه لم يُجرِ التحويل' },
 };
 
 /** The owner's list of InstaPay transfers. For everyone else this page does not exist. */
@@ -57,11 +57,11 @@ export default async function PaymentsPage() {
         </h1>
         <p className={styles['lead']}>
           {waiting.length === 0 ? (
-            <T en="Nothing to check right now." ar="لا شيء للمراجعة الآن." />
+            <T en="You’re all caught up on transfers." ar="لا توجد تحويلات بانتظار المراجعة." />
           ) : (
             <T
-              en="Approve a payment once you see the money in your bank account. The customer’s invitation opens at once."
-              ar="أكّد الدفعة بعد أن ترى المبلغ في حسابك البنكي. تُفتح دعوة العميل فورًا."
+              en="Check that the transfer has reached your bank account before approving it. Approval gives the customer immediate access to their invitation."
+              ar="تحقّق من وصول المبلغ إلى حسابك المصرفي قبل تأكيد التحويل. سيتمكّن العميل من فتح دعوته فور التأكيد."
             />
           )}
         </p>
@@ -114,7 +114,7 @@ function Item({ transfer }: { readonly transfer: Transfer }) {
           <p className={styles['hint']}>
             <T
               en="This order was already paid by card. If this transfer also arrived, send it back."
-              ar="دُفع هذا الطلب بالبطاقة من قبل. إن وصل هذا التحويل أيضًا فأعده."
+              ar="سُدّد هذا الطلب بالبطاقة. إذا وصل التحويل أيضًا، فأعِد المبلغ المحوّل إلى العميل."
             />
           </p>
         )}
@@ -147,7 +147,11 @@ function Item({ transfer }: { readonly transfer: Transfer }) {
                 ar: `${paidOtherwise ? 'أزل' : 'لم تصل'}: ${price.ar} من ${sender}`,
               }}
             >
-              {paidOtherwise ? <T en="Clear" ar="أزل" /> : <T en="Not received" ar="لم تصل" />}
+              {paidOtherwise ? (
+                <T en="Clear" ar="أزل" />
+              ) : (
+                <T en="Not received" ar="لم يصل التحويل" />
+              )}
             </DecideButton>
           )}
         </form>

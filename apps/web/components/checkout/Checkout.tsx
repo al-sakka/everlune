@@ -28,28 +28,28 @@ type Phase = 'paying' | 'confirming' | 'slow' | 'paid';
 
 const MESSAGES: Record<Failure, Words> = {
   unconfigured: {
-    en: 'Payments are not set up on this server yet.',
-    ar: 'الدفع غير مفعّل على هذا الخادم بعد.',
+    en: 'Payments aren’t available yet.',
+    ar: 'الدفع غير متاح حاليًا.',
   },
   busy: {
     en: 'Too many payment attempts. Please wait a little and try again.',
-    ar: 'محاولات دفع كثيرة. انتظر قليلًا ثم حاول مرة أخرى.',
+    ar: 'تكررت محاولات الدفع. انتظر قليلًا ثم حاول مجددًا.',
   },
   error: {
     en: 'We could not open the payment just now. Please try again.',
-    ar: 'تعذّر فتح صفحة الدفع الآن. حاول مرة أخرى.',
+    ar: 'تعذّر فتح صفحة الدفع. حاول مجددًا.',
   },
   'invalid-code': {
     en: 'That code is not valid. Check it and try again.',
-    ar: 'هذا الكود غير صحيح. تحقق منه ثم حاول مرة أخرى.',
+    ar: 'الرمز غير صحيح. تحقّق منه وحاول مجددًا.',
   },
   'used-code': {
-    en: 'That code has already been used as many times as it allows.',
-    ar: 'استُخدم هذا الكود بالعدد المسموح به من المرات.',
+    en: 'This code has reached its usage limit.',
+    ar: 'بلغ هذا الرمز الحد الأقصى لمرات الاستخدام.',
   },
   'too-many-codes': {
     en: 'Too many codes tried. Please wait a while before trying another.',
-    ar: 'جرّبت أكوادًا كثيرة. انتظر قليلًا قبل تجربة كود آخر.',
+    ar: 'جرّبت عدة رموز. انتظر قليلًا قبل إدخال رمز آخر.',
   },
 };
 
@@ -154,19 +154,19 @@ export function Checkout({
                 window.location.reload();
               }}
             >
-              {say({ en: 'Try again', ar: 'حاول مرة أخرى' })}
+              {say({ en: 'Try again', ar: 'حاول مجددًا' })}
             </button>
           </div>
         ) : session?.kind === 'free' ? (
           <div className={`${styles['payCard']} ${styles['freeCard']}`}>
             <p className={styles['status']}>
               {say({
-                en: 'Your code covers the full price. Your invitation is ready to create.',
-                ar: 'الكود يغطي السعر كاملًا. دعوتك جاهزة للإنشاء.',
+                en: 'Your code covers the full price. You’re ready to create your invitation.',
+                ar: 'غطّى الرمز تكلفة الدعوة بالكامل. يمكنك البدء الآن.',
               })}
             </p>
             <Link className={editor['primary']} href={`/create/${session.invitationId}`}>
-              {say({ en: 'Create my invitation', ar: 'أنشئ دعوتي' })}
+              {say({ en: 'Create my invitation', ar: 'إنشاء دعوتي' })}
             </Link>
           </div>
         ) : session?.kind === 'pay' ? (
@@ -214,7 +214,7 @@ function Ways({
       {card && !checking && (
         <fieldset className={styles['ways']}>
           <legend className={editor['label']}>
-            {say({ en: 'How would you like to pay?', ar: 'كيف تود الدفع؟' })}
+            {say({ en: 'How would you like to pay?', ar: 'كيف تفضّل الدفع؟' })}
           </legend>
           {(['card', 'instapay'] as const).map((value) => (
             <label key={value} className={styles['way']}>
@@ -301,7 +301,7 @@ function Referral({
     return (
       <div className={styles['line']}>
         <span className={styles['discount']}>
-          {say({ en: 'Referral code', ar: 'كود الإحالة' })} <strong>{price.referral.code}</strong>{' '}
+          {say({ en: 'Referral code', ar: 'رمز الخصم' })} <strong>{price.referral.code}</strong>{' '}
           {say({
             en: `(${String(price.referral.percent)}% off)`,
             ar: `(خصم ${String(price.referral.percent)}%)`,
@@ -337,7 +337,7 @@ function Referral({
           setOpen(true);
         }}
       >
-        {say({ en: 'Have a referral code?', ar: 'لديك كود إحالة؟' })}
+        {say({ en: 'Have a referral code?', ar: 'هل لديك رمز خصم من أحد شركائنا؟' })}
       </button>
     );
   }
@@ -351,7 +351,7 @@ function Referral({
       }}
     >
       <label className={editor['label']} htmlFor={`${id}-code`}>
-        {say({ en: 'Referral code', ar: 'كود الإحالة' })}
+        {say({ en: 'Referral code', ar: 'رمز الخصم' })}
       </label>
       <div className={styles['referralRow']}>
         <input
@@ -496,7 +496,7 @@ function PaymentForm({ orderId, card }: { readonly orderId: string; readonly car
         <p className={editor['error']} role="alert">
           {say({
             en: 'The payment form could not load. Check your connection and try again.',
-            ar: 'تعذّر تحميل نموذج الدفع. تحقق من اتصالك ثم حاول مرة أخرى.',
+            ar: 'تعذّر تحميل نموذج الدفع. تحقّق من اتصالك وحاول مجددًا.',
           })}
         </p>
         <button
@@ -506,7 +506,7 @@ function PaymentForm({ orderId, card }: { readonly orderId: string; readonly car
             window.location.reload();
           }}
         >
-          {say({ en: 'Try again', ar: 'حاول مرة أخرى' })}
+          {say({ en: 'Try again', ar: 'حاول مجددًا' })}
         </button>
       </div>
     );
@@ -518,17 +518,17 @@ function PaymentForm({ orderId, card }: { readonly orderId: string; readonly car
         {phase === 'confirming' &&
           say({
             en: 'Payment received. Confirming it with the bank…',
-            ar: 'وصلنا الدفع. نؤكده الآن مع البنك…',
+            ar: 'تلقّينا دفعتك وننتظر تأكيد البنك…',
           })}
         {phase === 'slow' &&
           say({
-            en: 'Confirming is taking longer than usual. You do not need to pay again: this page updates by itself, and your invitation will also appear in My invitations.',
-            ar: 'التأكيد يستغرق وقتًا أطول من المعتاد. لا حاجة للدفع مرة أخرى: تتحدّث هذه الصفحة وحدها، وستظهر دعوتك أيضًا في «دعواتي».',
+            en: 'The bank is taking a little longer to confirm. Please don’t pay again. This page updates automatically, and you’ll also find your invitation in My invitations.',
+            ar: 'يستغرق التأكيد وقتًا أطول من المعتاد. يرجى عدم الدفع مجددًا. ستتحدّث الصفحة تلقائيًا، وستجد دعوتك أيضًا في «دعواتي».',
           })}
         {phase === 'paid' &&
           say({
             en: 'Payment confirmed. Opening your invitation…',
-            ar: 'تم تأكيد الدفع. نفتح دعوتك الآن…',
+            ar: 'تأكّد الدفع. نفتح دعوتك الآن…',
           })}
         {phase === 'paying' &&
           !formReady &&
@@ -536,7 +536,9 @@ function PaymentForm({ orderId, card }: { readonly orderId: string; readonly car
       </p>
       {phase === 'paying' && !formReady && <Skeleton />}
       {phase === 'paying' && formReady && language === 'ar' && (
-        <p className={editor['hint']}>تكتب بيانات بطاقتك في نموذج Paymob الآمن، وهو بالإنجليزية.</p>
+        <p className={editor['hint']}>
+          أدخل بيانات بطاقتك في نموذج Paymob الآمن. النموذج باللغة الإنجليزية.
+        </p>
       )}
       {/* Paymob's form is in English only, whatever the page is in. */}
       <div id={ELEMENT_ID} className={styles['pixel']} lang="en" dir="ltr" />

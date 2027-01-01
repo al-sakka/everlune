@@ -72,8 +72,8 @@ export function WhatsAppChat({ link }: { readonly link: string }) {
                     </span>
                     <span className={styles['waPreviewDesc']}>
                       {say({
-                        en: 'You’re invited to our wedding. Tap to open.',
-                        ar: 'أنتم مدعوون إلى زفافنا. المسوا لفتح الدعوة.',
+                        en: 'Come celebrate our wedding with us. Tap to open your invitation.',
+                        ar: 'يسعدنا حضوركم زفافنا. افتحوا دعوتكم من هنا.',
                       })}
                     </span>
                     <span className={styles['waPreviewSite']}>{link.split('/')[0]}</span>
@@ -81,8 +81,8 @@ export function WhatsAppChat({ link }: { readonly link: string }) {
                 </span>
                 <span className={styles['waText']}>
                   {say({
-                    en: 'We’re getting married! Here’s our invitation',
-                    ar: 'سنتزوج! وهذه دعوتنا إليكم',
+                    en: 'We’ve set the date! We’d love you to be there',
+                    ar: 'حدّدنا يوم الزفاف! كم يسعدنا أن تشاركونا فرحتنا',
                   })}
                   <br />
                   <span className={styles['waLink']} dir="ltr">
@@ -103,8 +103,8 @@ export function WhatsAppChat({ link }: { readonly link: string }) {
               <div className={styles['waOut']}>
                 <span className={styles['waText']}>
                   {say({
-                    en: 'It’s beautiful! We’ll be there.',
-                    ar: 'ما أجملها! سنكون معكم بإذن الله.',
+                    en: 'Wouldn’t miss it. See you on the dance floor!',
+                    ar: 'ألف مبروك! سنحضر بكل سرور.',
                   })}
                   <span className={styles['waMeta']} aria-hidden="true">
                     18:32

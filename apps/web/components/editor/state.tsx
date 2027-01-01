@@ -112,7 +112,10 @@ const paintPortrait = async (id: string): Promise<PortraitResult> => {
   }
   return {
     status: 'failed',
-    message: { en: 'We lost the connection while painting it.', ar: 'انقطع الاتصال أثناء رسمها.' },
+    message: {
+      en: 'We lost the connection while painting it.',
+      ar: 'انقطع الاتصال أثناء تجهيز الصورة.',
+    },
   };
 };
 

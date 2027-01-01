@@ -28,8 +28,8 @@ export function WithdrawPromotion({ id }: { readonly id: string }) {
       <div className={styles['card']}>
         <p ref={done} tabIndex={-1} className={styles['hint']} role="status">
           {say({
-            en: 'Done. We no longer have your permission to show your invitation, and we stop using it.',
-            ar: 'تم. لم يعد لدينا إذنك لعرض دعوتك، وسنتوقف عن استخدامها.',
+            en: 'Permission withdrawn. We’ll stop using your invitation in our ads and social media.',
+            ar: 'سحبت موافقتك. سنتوقّف عن استخدام دعوتك في إعلاناتنا وصفحاتنا.',
           })}
         </p>
       </div>
@@ -40,7 +40,7 @@ export function WithdrawPromotion({ id }: { readonly id: string }) {
       <p className={styles['hint']}>
         {say({
           en: 'You allowed Everlune to show your invitation in its ads and social media.',
-          ar: 'سمحت لـ Everlune بعرض دعوتك في إعلاناتها وعلى وسائل التواصل.',
+          ar: 'وافقت على عرض دعوتك في إعلانات Everlune وصفحاتها على مواقع التواصل الاجتماعي.',
         })}
       </p>
       <button type="submit" className={styles['secondary']} disabled={pending}>
@@ -52,7 +52,7 @@ export function WithdrawPromotion({ id }: { readonly id: string }) {
         <p className={styles['error']} role="alert">
           {say({
             en: 'We could not save this. Check your connection and try again.',
-            ar: 'تعذّر الحفظ. تحقق من اتصالك ثم حاول مرة أخرى.',
+            ar: 'تعذّر حفظ التغيير. تحقّق من اتصالك وحاول مجددًا.',
           })}
         </p>
       )}

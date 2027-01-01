@@ -17,7 +17,7 @@ export class PhotoError extends Error {
 
 const UNPREPARED: Words = {
   en: 'Your browser could not prepare this photo.',
-  ar: 'تعذّر على متصفحك تجهيز هذه الصورة.',
+  ar: 'تعذّر على المتصفّح تجهيز هذه الصورة.',
 };
 
 const decode = async (file: File): Promise<ImageBitmap | HTMLImageElement> => {
@@ -35,7 +35,7 @@ const decode = async (file: File): Promise<ImageBitmap | HTMLImageElement> => {
     } catch {
       throw new PhotoError({
         en: 'This file is not a photo we can open. Try a JPEG or PNG.',
-        ar: 'لا يمكننا فتح هذا الملف كصورة. جرّب JPEG أو PNG.',
+        ar: 'تعذّر فتح الملف كصورة. جرّب صورة بصيغة JPEG أو PNG.',
       });
     } finally {
       URL.revokeObjectURL(url);
@@ -67,7 +67,7 @@ export const preparePhoto = async (
   if (file.size > 40 * 1024 * 1024)
     throw new PhotoError({
       en: 'This photo is larger than 40 MB.',
-      ar: 'حجم هذه الصورة أكبر من 40 ميغابايت.',
+      ar: 'يتجاوز حجم الصورة 40 ميغابايت.',
     });
   const source = await decode(file);
   const naturalWidth = 'naturalWidth' in source ? source.naturalWidth : source.width;
@@ -75,7 +75,7 @@ export const preparePhoto = async (
   if (Math.min(naturalWidth, naturalHeight) < 320) {
     throw new PhotoError({
       en: 'This photo is too small. Choose one at least 320 pixels wide.',
-      ar: 'هذه الصورة صغيرة جدًا. اختر صورة لا يقل عرضها عن 320 بكسل.',
+      ar: 'الصورة صغيرة. اختر صورة بعرض 320 بكسل على الأقل.',
     });
   }
   const scale = Math.min(1, maxSide / Math.max(naturalWidth, naturalHeight));
@@ -160,7 +160,7 @@ export const uploadPhoto = (
           new PhotoError(
             body?.error ?? {
               en: 'The upload failed. Please try again.',
-              ar: 'فشل رفع الصورة. حاول مرة أخرى.',
+              ar: 'تعذّر رفع الصورة. حاول مجددًا.',
             },
           ),
         );
@@ -170,7 +170,7 @@ export const uploadPhoto = (
       reject(
         new PhotoError({
           en: 'The upload failed. Check your connection and try again.',
-          ar: 'فشل رفع الصورة. تحقق من اتصالك ثم حاول مرة أخرى.',
+          ar: 'تعذّر رفع الصورة. تحقّق من اتصالك وحاول مجددًا.',
         }),
       );
     };

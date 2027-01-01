@@ -14,7 +14,7 @@ export const andalusManifest: TemplateManifestInput = {
   name: { en: 'Andalus', ar: 'أندلس' },
   description: {
     en: 'A palace courtyard at dusk. Zellige stars, pointed arches and brass lanterns behind carved double doors.',
-    ar: 'فناء قصر أندلسي عند الغروب. نجوم الزليج وأقواس مدببة وفوانيس نحاسية خلف باب منقوش بمصراعين.',
+    ar: 'يُفتح باب القصر المنقوش على فناء أندلسي عند الغروب، تزيّنه نجوم البلاط والأقواس والفوانيس النحاسية.',
   },
   previewImage: {
     src: '/templates/andalus/preview.jpg',

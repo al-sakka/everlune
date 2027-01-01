@@ -29,7 +29,7 @@ const progress = (guest: GuestInvitation, stamp: string, timeZone: string): Word
 };
 
 const sendLabel = ({ sharedAt }: GuestInvitation): Words =>
-  sharedAt === null ? { en: 'Send', ar: 'أرسل' } : { en: 'Send again', ar: 'أرسل مجددًا' };
+  sharedAt === null ? { en: 'Send', ar: 'أرسل' } : { en: 'Send again', ar: 'أعد الإرسال' };
 
 /** The personal invitations made so far: open one to send it again, or remove it. */
 export function GuestList({
@@ -87,14 +87,17 @@ export function GuestList({
       </p>
       {waiting > 0 && waiting < guests.length && (
         <p className={editor['hint']}>
-          {say({ en: `${String(waiting)} not sent yet`, ar: `لم تُرسل بعد: ${String(waiting)}` })}
+          {say({
+            en: `${String(waiting)} not sent yet`,
+            ar: `دعوات لم تُرسل بعد: ${String(waiting)}`,
+          })}
         </p>
       )}
       {guests.length === 0 ? (
         <p className={editor['hint']}>
           {say({
             en: 'The invitations you sign are kept here, so you can send any of them again.',
-            ar: 'تُحفظ الدعوات التي توقّعها هنا، فترسل أيًّا منها من جديد متى شئت.',
+            ar: 'ستجد هنا كل دعوة وقّعتها، ويمكنك إرسالها مجددًا في أي وقت.',
           })}
         </p>
       ) : (
@@ -115,7 +118,7 @@ export function GuestList({
             <p className={editor['hint']} role="status">
               {say({
                 en: `No guest matches “${query.trim()}”.`,
-                ar: `لا يوجد ضيف باسم «${query.trim()}».`,
+                ar: `لم نعثر على ضيف يطابق «${query.trim()}».`,
               })}
             </p>
           )}
@@ -134,7 +137,7 @@ export function GuestList({
                     {confirming === guest.code
                       ? say({
                           en: 'Remove it? Their link will open the invitation without their name.',
-                          ar: 'حذفها؟ سيفتح رابطه الدعوة من دون اسمه.',
+                          ar: 'هل تريد حذف الدعوة الشخصية؟ سيفتح الرابط الدعوة العامة دون اسم الضيف.',
                         })
                       : say(progress(guest, stamp, timeZone))}
                   </p>
@@ -160,7 +163,7 @@ export function GuestList({
                         setFailed(false);
                       }}
                     >
-                      {say({ en: 'Keep', ar: 'أبقِها' })}
+                      {say({ en: 'Keep', ar: 'الاحتفاظ بالدعوة' })}
                     </button>
                   </div>
                 ) : (
@@ -202,7 +205,7 @@ export function GuestList({
             <p className={editor['error']} role="alert">
               {say({
                 en: 'We could not remove it. Check your connection and try again.',
-                ar: 'تعذّر حذفها. تحقق من اتصالك ثم حاول مرة أخرى.',
+                ar: 'تعذّر حذف الدعوة. تحقّق من اتصالك وحاول مجددًا.',
               })}
             </p>
           )}

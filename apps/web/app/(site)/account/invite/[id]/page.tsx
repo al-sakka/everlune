@@ -58,7 +58,7 @@ export default async function InvitePage({ params }: { params: Promise<{ id: str
         guests={guests}
         invitationLink={
           <Link className={styles['textButton']} href={`/i/${slug}`} target="_blank">
-            <T en="Open the general invitation" ar="افتح الدعوة العامة" />
+            <T en="Open the invitation everyone can use" ar="افتح الدعوة المشتركة لجميع الضيوف" />
           </Link>
         }
       />

@@ -22,16 +22,16 @@ export const dynamicParams = false;
 export const generateStaticParams = () => LANGUAGES.map((lang) => ({ lang }));
 
 const TITLE = {
-  en: 'Everlune · Cinematic wedding invitations',
-  ar: 'Everlune · دعوات زفاف سينمائية',
+  en: 'Everlune · Wedding invitations that tell your story',
+  ar: 'Everlune · دعوات زفاف تروي حكايتكما',
 };
 const DESCRIPTION = {
-  en: 'Wedding invitations that unfold like a film as your guests scroll. Your names, your story, your photos.',
-  ar: 'دعوات زفاف تتكشّف كفيلم كلما مرّر ضيوفكم الشاشة. اسماكما، وحكايتكما، وصوركما.',
+  en: 'Invite your guests into your story, from your childhood photos to the place you’ll say “I do.”',
+  ar: 'من صور الطفولة إلى مكان الاحتفال، شاركا ضيوفكما الحكاية في دعوة زفافكما.',
 };
 const PICTURE_ALT = {
   en: 'Everlune wedding invitations opening on three phones',
-  ar: 'دعوات زفاف من Everlune تُفتح على ثلاثة هواتف',
+  ar: 'دعوات زفاف من Everlune على شاشات ثلاثة هواتف',
 };
 const addresses = inBoth((language) => localHref('/', language));
 

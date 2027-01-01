@@ -5,8 +5,8 @@ export const STEPS = [
     title: { en: 'The couple', ar: 'العروسان' },
     short: { en: 'Couple', ar: 'العروسان' },
     description: {
-      en: 'The invitation’s language, and your names as they will appear on it.',
-      ar: 'لغة الدعوة، واسماكما كما سيظهران فيها.',
+      en: 'Choose the language your guests will read and the names they’ll see.',
+      ar: 'اختر لغة الدعوة واكتب الاسمين كما تودّان أن يراهما الضيوف.',
     },
     owns: ['language', 'bride', 'groom'],
   },
@@ -16,7 +16,7 @@ export const STEPS = [
     short: { en: 'Day', ar: 'اليوم' },
     description: {
       en: 'When and where you celebrate. Guests get a countdown and a calendar invite.',
-      ar: 'متى وأين تحتفلان. يحصل الضيوف على عد تنازلي وموعد في تقويمهم.',
+      ar: 'حدّدا موعد الاحتفال ومكانه. سيرى الضيوف العدّ التنازلي ويمكنهم إضافة الموعد إلى تقويمهم.',
     },
     owns: ['event'],
   },
@@ -26,7 +26,7 @@ export const STEPS = [
     short: { en: 'Photos', ar: 'الصور' },
     description: {
       en: 'A photo of you two to open the invitation, and a portrait of each of you.',
-      ar: 'صورة لكما معًا تفتتح الدعوة، وصورة لكل منكما.',
+      ar: 'صورة تجمعكما في افتتاح الدعوة، وصورة لكلّ منكما.',
     },
     owns: ['hero', 'couple'],
   },
@@ -35,8 +35,8 @@ export const STEPS = [
     title: { en: 'Your story', ar: 'حكايتكما' },
     short: { en: 'Story', ar: 'الحكاية' },
     description: {
-      en: 'How it all began, told in a few lines and the moments that mattered.',
-      ar: 'كيف بدأ كل شيء، في أسطر قليلة وأجمل اللحظات.',
+      en: 'Share how you met and the moments you still remember.',
+      ar: 'احكيا كيف التقيتما، وشاركا اللحظات التي ما زالت حاضرة في ذاكرتكما.',
     },
     owns: ['story', 'childhood'],
   },
@@ -46,7 +46,7 @@ export const STEPS = [
     short: { en: 'Details', ar: 'التفاصيل' },
     description: {
       en: 'Dress code, the programme, directions and a gallery of your favourite photos.',
-      ar: 'الزي والبرنامج والاتجاهات ومعرض لأجمل صوركما.',
+      ar: 'الزي المقترح وبرنامج الحفل وإرشادات الوصول وألبوم صوركما المفضّلة.',
     },
     owns: ['details', 'schedule', 'location', 'gallery'],
   },
@@ -56,7 +56,7 @@ export const STEPS = [
     short: { en: 'RSVP', ar: 'الحضور' },
     description: {
       en: 'How guests reply, and the words they read last.',
-      ar: 'كيف يرد الضيوف، وآخر ما يقرؤونه.',
+      ar: 'اختارا طريقة الرد واكتبا كلمة تودّان أن تختما بها دعوتكما.',
     },
     owns: ['rsvp', 'closing', 'countdown', 'credit'],
   },
@@ -66,7 +66,7 @@ export const STEPS = [
     short: { en: 'Gifts', ar: 'الهدايا' },
     description: {
       en: 'Tell us what you love, and AI helps your guests choose a gift you will enjoy.',
-      ar: 'أخبرنا بما تحبان، ويساعد الذكاء الاصطناعي ضيوفكم على اختيار هدية تسعدكما.',
+      ar: 'أخبرانا بما تحبّانه لنقترح على ضيوفكما، بمساعدة الذكاء الاصطناعي، هدايا تناسب ذوقكما.',
     },
     owns: ['gifts'],
   },
@@ -76,7 +76,7 @@ export const STEPS = [
     short: { en: 'Look', ar: 'التصميم' },
     description: {
       en: 'Choose the design of your invitation, in light or dark.',
-      ar: 'اختر تصميم دعوتك، فاتحًا أو داكنًا.',
+      ar: 'اختارا التصميم الذي تحبّانه بمظهر فاتح أو داكن.',
     },
     owns: ['template', 'mood'],
   },
@@ -86,7 +86,7 @@ export const STEPS = [
     short: { en: 'Publish', ar: 'النشر' },
     description: {
       en: 'Check everything, choose your link and share it with your guests.',
-      ar: 'راجع كل شيء، واختر رابطك، وشاركه مع ضيوفك.',
+      ar: 'راجع التفاصيل واختر الرابط ثم أرسل الدعوة إلى ضيوفك.',
     },
     owns: ['promotion'],
   },

@@ -53,7 +53,7 @@ export const SHOWCASE_INVITATION: InvitationInput = {
         image: photo('hero', 'Layla and Omar back to back in “bride” and “groom” sunglasses', {
           focalPoint: { x: 50, y: 35 },
         }),
-        tagline: 'Two hearts, one story',
+        tagline: 'It started in a bookshop',
       },
       options: { showDate: true, showVenue: true },
     },
@@ -66,8 +66,8 @@ export const SHOWCASE_INVITATION: InvitationInput = {
           'Layla and Omar as children, sitting side by side on a garden bench',
         ),
         paragraphs: [
-          'Long before we met, we were two children growing up a few streets apart, chasing autumn leaves and summer afternoons.',
-          'It took twenty years, one rainy bookshop and the last copy of the same novel for our paths to finally cross.',
+          'We grew up a few streets apart. Looking at these photos now, we wonder how often we must have passed each other.',
+          'Years later, we ducked into the same bookshop to escape the rain. There was one copy of the book we both wanted. Sharing it turned out to be a very good idea.',
         ],
         milestones: [
           {
@@ -86,7 +86,7 @@ export const SHOWCASE_INVITATION: InvitationInput = {
               focalPoint: { x: 50, y: 50 },
             }),
           },
-          { label: '2019', title: 'First meeting', text: 'A shared love of the same book.' },
+          { label: '2019', title: 'First meeting', text: 'We both reached for the last copy.' },
           {
             label: '2026',
             title: 'The proposal',
@@ -95,7 +95,7 @@ export const SHOWCASE_INVITATION: InvitationInput = {
           {
             label: '2027',
             title: 'Forever',
-            text: 'And now, the next chapter, with you there.',
+            text: 'This time, you’re part of the story too.',
             photo: photo('couple-sunset', 'Layla and Omar in wedding clothes at sunset', {
               focalPoint: { x: 70, y: 55 },
             }),
@@ -106,18 +106,19 @@ export const SHOWCASE_INVITATION: InvitationInput = {
     {
       type: 'couple',
       data: {
-        intro: 'Together with their families, we joyfully invite you to celebrate our marriage.',
+        intro:
+          'Our families are joining us for a day we’ve dreamed of sharing with you. Come celebrate our wedding with us.',
         partner1: {
           photo: photo('bride', 'Layla beneath a cloud of tulle veil', {
             focalPoint: { x: 57, y: 55 },
           }),
-          bio: 'Architect, early riser and keeper of the family recipes.',
+          bio: 'Architect, first one up and the person everyone calls for the family recipes.',
         },
         partner2: {
           photo: photo('groom', 'Omar smiling in a green suit with a blush boutonnière', {
             focalPoint: { x: 50, y: 0 },
           }),
-          bio: 'Musician, terrible cook and the proud owner of too many books.',
+          bio: 'Musician. Better with a guitar than a frying pan. Always room for one more book.',
         },
       },
     },
@@ -165,7 +166,7 @@ export const SHOWCASE_INVITATION: InvitationInput = {
     {
       type: 'rsvp',
       data: {
-        message: 'We would be honoured by your presence.',
+        message: 'Will you be there? We’d love to save you a seat.',
         deadline: '2027-05-01',
         action: { kind: 'form', maxGuests: 4 },
       },
@@ -173,7 +174,7 @@ export const SHOWCASE_INVITATION: InvitationInput = {
     {
       type: 'closing',
       data: {
-        message: 'We cannot wait to celebrate with you.',
+        message: 'Save us a dance. We can’t wait to see you!',
         signature: 'With love, Layla & Omar',
       },
     },
@@ -205,10 +206,14 @@ export const SHOWCASE_INVITATION_AR: InvitationInput = {
     {
       type: 'hero',
       data: {
-        image: photo('hero', 'ليلى وعمر ظهرًا لظهر بنظارات شمسية كُتب عليها «العروس» و«العريس»', {
-          focalPoint: { x: 50, y: 35 },
-        }),
-        tagline: 'قلبان وحكاية واحدة',
+        image: photo(
+          'hero',
+          'ليلى وعمر يقفان ظهرًا لظهر ويرتديان نظّارتين شمسيتين كُتبت عليهما كلمتا «العروس» و«العريس»',
+          {
+            focalPoint: { x: 50, y: 35 },
+          },
+        ),
+        tagline: 'بدأت حكايتنا في مكتبة',
       },
       options: { showDate: true, showVenue: true },
     },
@@ -218,39 +223,43 @@ export const SHOWCASE_INVITATION_AR: InvitationInput = {
         title: 'حكايتنا',
         childhood: photo(
           'childhood-together',
-          'ليلى وعمر في طفولتهما، جنبًا إلى جنب على مقعد في حديقة',
+          'ليلى وعمر طفلان يجلسان جنبًا إلى جنب على مقعد في الحديقة',
         ),
         paragraphs: [
-          'قبل أن نلتقي بسنوات طويلة، كنا طفلين لا تفصل بيننا إلا بضعة شوارع، نركض خلف أوراق الخريف وأمسيات الصيف.',
-          'ومرّت عشرون سنة قبل أن يجمعنا يوم ممطر، ومكتبة صغيرة، والنسخة الأخيرة من الرواية نفسها.',
+          'كبرنا في الحيّ نفسه، ولم تفصل بين بيتينا سوى بضعة شوارع. كلما نظرنا إلى هذه الصور تساءلنا كم مرة مرّ أحدنا قرب الآخر دون أن ينتبه.',
+          'بعد سنوات، لجأنا إلى المكتبة نفسها هربًا من المطر. لم تبقَ سوى نسخة واحدة من رواية أردنا قراءتها معًا. اتفقنا على أن نتبادلها، وكان ذلك أول لقاءاتنا.',
         ],
         milestones: [
           {
             label: '١٩٩٦',
             title: 'ليلى الصغيرة',
-            text: 'تدور بفستانها المفضل منذ ذلك اليوم.',
-            photo: photo('childhood-her', 'ليلى طفلةً بفستان منقّط', {
+            text: 'منذ طفولتها، تحبّ أن تدور بفستانها المفضّل.',
+            photo: photo('childhood-her', 'ليلى في طفولتها ترتدي فستانًا منقّطًا', {
               focalPoint: { x: 50, y: 45 },
             }),
           },
           {
             label: '١٩٩٧',
             title: 'عمر الصغير',
-            text: 'أسعد ما يكون بين أوراق الخريف.',
-            photo: photo('childhood-him', 'عمر طفلًا يلعب بين أوراق الخريف', {
+            text: 'كان اللعب بين أوراق الشجر أكثر ما يُسعده.',
+            photo: photo('childhood-him', 'عمر في طفولته يلعب بين أوراق الخريف', {
               focalPoint: { x: 50, y: 50 },
             }),
           },
-          { label: '٢٠١٩', title: 'اللقاء الأول', text: 'جمعنا حب الكتاب نفسه.' },
+          {
+            label: '٢٠١٩',
+            title: 'لقاؤنا الأول',
+            text: 'مددنا أيدينا في اللحظة نفسها إلى النسخة الأخيرة.',
+          },
           {
             label: '٢٠٢٦',
-            title: 'عرض الزواج',
-            text: 'على الشاطئ الذي شهد أول رحلة لنا معًا.',
+            title: 'يوم الخطوبة',
+            text: 'على الشاطئ نفسه الذي قضينا عليه أول عطلة معًا.',
           },
           {
             label: '٢٠٢٧',
-            title: 'إلى الأبد',
-            text: 'والآن يبدأ الفصل التالي، وأنتم معنا.',
+            title: 'يوم زفافنا',
+            text: 'وهذه المرة، أنتم أيضًا جزء من الحكاية.',
             photo: photo('couple-sunset', 'ليلى وعمر بملابس الزفاف عند الغروب', {
               focalPoint: { x: 70, y: 55 },
             }),
@@ -261,16 +270,16 @@ export const SHOWCASE_INVITATION_AR: InvitationInput = {
     {
       type: 'couple',
       data: {
-        intro: 'بقلوب يملؤها الفرح، نتشرف مع عائلتينا بدعوتكم لمشاركتنا حفل زفافنا.',
+        intro: 'يسعدنا مع عائلتينا أن ندعوكم إلى زفافنا. بحضوركم تكتمل فرحتنا.',
         partner1: {
-          photo: photo('bride', 'ليلى تحت سحابة من طرحة التول', { focalPoint: { x: 57, y: 55 } }),
-          bio: 'مهندسة معمارية، تحب الصباح الباكر، وحافظة وصفات العائلة.',
+          photo: photo('bride', 'طرحة من التول تحيط بوجه ليلى', { focalPoint: { x: 57, y: 55 } }),
+          bio: 'مهندسة معمارية تستيقظ قبل الجميع، وإليها تلجأ العائلة بحثًا عن وصفة لذيذة.',
         },
         partner2: {
-          photo: photo('groom', 'عمر مبتسمًا ببدلة خضراء ووردة وردية', {
+          photo: photo('groom', 'عمر يضحك مرتديًا بدلة خضراء تزيّنها زهرة وردية', {
             focalPoint: { x: 50, y: 0 },
           }),
-          bio: 'موسيقي، طبّاخ سيئ جدًا، وصاحب كتب أكثر مما ينبغي.',
+          bio: 'موسيقي يُجيد العزف أكثر من الطبخ، ويجد دائمًا مكانًا لكتاب جديد.',
         },
       },
     },
@@ -279,13 +288,13 @@ export const SHOWCASE_INVITATION_AR: InvitationInput = {
       type: 'details',
       data: {
         dressCode: 'ملابس سهرة رسمية',
-        notes: 'الدعوة للكبار فقط، ولكم جزيل الشكر.\nخدمة صف السيارات متاحة عند المدخل الرئيسي.',
+        notes: 'الحفل للكبار فقط. شكرًا لتفهّمكم.\nتتوفّر خدمة صفّ السيارات عند المدخل الرئيسي.',
       },
     },
     {
       type: 'location',
       data: {
-        directions: 'الدخول من بوابة الحديقة على شارع شاطئ جميرا، ومواقف السيارات على اليسار.',
+        directions: 'ادخلوا من بوابة الحديقة في شارع شاطئ جميرا. ستجدون موقف السيارات على اليسار.',
       },
     },
     {
@@ -293,14 +302,14 @@ export const SHOWCASE_INVITATION_AR: InvitationInput = {
       data: {
         title: 'لحظات',
         images: [
-          photo('gallery-veil', 'ضوء الشمس فوق باقة الورد وهما واقفان معًا', {
+          photo('gallery-veil', 'ضوء الشمس على باقة الزهور بين ليلى وعمر', {
             focalPoint: { x: 62, y: 50 },
           }),
-          photo('gallery-hands', 'عناق، وطرحتها منسدلة خلفها'),
-          photo('gallery-window', 'ليلى بجوار النوافذ العالية قبل المراسم'),
-          photo('gallery-lake', 'عناق على ضفة البحيرة'),
-          photo('gallery-rings', 'خاتما الزواج ويدان متشابكتان'),
-          photo('gallery-island', 'ظلّان عند الغروب على شاطئ البحر'),
+          photo('gallery-hands', 'ليلى وعمر يتعانقان وطرحة ليلى تنسدل خلفها'),
+          photo('gallery-window', 'ليلى قرب النوافذ العالية قبل الحفل'),
+          photo('gallery-lake', 'ليلى وعمر يتعانقان على ضفاف البحيرة'),
+          photo('gallery-rings', 'خاتما الزفاف في يدَي العروسين المتشابكتين'),
+          photo('gallery-island', 'ظلّ ليلى وعمر على البحر عند الغروب'),
         ],
       },
     },
@@ -308,7 +317,11 @@ export const SHOWCASE_INVITATION_AR: InvitationInput = {
       type: 'schedule',
       data: {
         items: [
-          { time: '18:30', title: 'استقبال الضيوف', description: 'مشروبات ترحيبية في الحديقة' },
+          {
+            time: '18:30',
+            title: 'استقبال الضيوف',
+            description: 'مشروبات ترحيبية في الحديقة',
+          },
           { time: '19:30', title: 'المراسم' },
           { time: '20:30', title: 'العشاء', description: 'في القاعة الكبرى' },
           { time: '22:00', title: 'الرقصة الأولى والاحتفال' },
@@ -318,7 +331,7 @@ export const SHOWCASE_INVITATION_AR: InvitationInput = {
     {
       type: 'rsvp',
       data: {
-        message: 'حضوركم يزيد فرحتنا ويشرفنا.',
+        message: 'هل ستشاركوننا يومنا؟ يسعدنا أن نحجز لكم مكانًا بيننا.',
         deadline: '2027-05-01',
         action: { kind: 'form', maxGuests: 4 },
       },
@@ -326,7 +339,7 @@ export const SHOWCASE_INVITATION_AR: InvitationInput = {
     {
       type: 'closing',
       data: {
-        message: 'ننتظركم بكل شوق لنحتفل معًا.',
+        message: 'نتطلّع إلى لقائكم والرقص معكم يوم الزفاف!',
         signature: 'بكل الحب، ليلى وعمر',
       },
     },

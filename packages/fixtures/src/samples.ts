@@ -12,6 +12,8 @@ export interface Sample {
   readonly id: string;
   readonly label: string;
   readonly description: string;
+  readonly labelAr: string;
+  readonly descriptionAr: string;
   readonly invitation: InvitationInput;
 }
 
@@ -44,20 +46,21 @@ const GALLERY_AR: ImageAsset[] = [
 const allSectionsEn = (heroImage?: ImageAsset): SectionInput[] => [
   {
     type: 'hero',
-    data: { ...(heroImage ? { image: heroImage } : {}), tagline: 'Two hearts, one story' },
+    data: { ...(heroImage ? { image: heroImage } : {}), tagline: 'It started in a bookshop' },
     options: { showDate: true, showVenue: true },
   },
   {
     type: 'couple',
     data: {
-      intro: 'Together with their families, we joyfully invite you to celebrate our marriage.',
+      intro:
+        'Our families are joining us for a day we’ve dreamed of sharing with you. Come celebrate our wedding with us.',
       partner1: {
         photo: image('portrait-partner-1', 'Portrait of Layla'),
-        bio: 'Architect, early riser and keeper of the family recipes.',
+        bio: 'Architect, first one up and the person everyone calls for the family recipes.',
       },
       partner2: {
         photo: image('portrait-partner-2', 'Portrait of Omar'),
-        bio: 'Musician, terrible cook and the proud owner of too many books.',
+        bio: 'Musician. Better with a guitar than a frying pan. Always room for one more book.',
       },
     },
   },
@@ -69,7 +72,7 @@ const allSectionsEn = (heroImage?: ImageAsset): SectionInput[] => [
         'Seven years, three cities and one very patient cat later, we are ready to begin our next chapter — and we would love for you to be there.',
       ],
       milestones: [
-        { label: '2019', title: 'First meeting', text: 'A shared love of the same book.' },
+        { label: '2019', title: 'First meeting', text: 'We both reached for the last copy.' },
         { label: '2022', title: 'Moving to Dubai' },
         {
           label: '2026',
@@ -108,7 +111,7 @@ const allSectionsEn = (heroImage?: ImageAsset): SectionInput[] => [
   {
     type: 'rsvp',
     data: {
-      message: 'We would be honoured by your presence.',
+      message: 'Will you be there? We’d love to save you a seat.',
       deadline: '2027-05-01',
       action: { kind: 'form', maxGuests: 4 },
     },
@@ -116,7 +119,7 @@ const allSectionsEn = (heroImage?: ImageAsset): SectionInput[] => [
   {
     type: 'closing',
     data: {
-      message: 'We cannot wait to celebrate with you.',
+      message: 'Save us a dance. We can’t wait to see you!',
       signature: 'With love, Layla & Omar',
     },
   },
@@ -125,20 +128,20 @@ const allSectionsEn = (heroImage?: ImageAsset): SectionInput[] => [
 const allSectionsAr = (heroImage?: ImageAsset): SectionInput[] => [
   {
     type: 'hero',
-    data: { ...(heroImage ? { image: heroImage } : {}), tagline: 'قلبان وحكاية واحدة' },
+    data: { ...(heroImage ? { image: heroImage } : {}), tagline: 'بدأت حكايتنا في مكتبة' },
     options: { showDate: true, showVenue: true },
   },
   {
     type: 'couple',
     data: {
-      intro: 'بقلوب ملؤها الفرح، ندعوكم لمشاركتنا أجمل أيام العمر.',
+      intro: 'يسعدنا مع عائلتينا أن ندعوكم لمشاركتنا فرحة العمر.',
       partner1: {
         photo: image('portrait-partner-1', 'صورة ليلى'),
-        bio: 'مهندسة معمارية تعشق الصباح الباكر ووصفات العائلة.',
+        bio: 'مهندسة معمارية تحبّ الصباح الباكر ووصفات العائلة.',
       },
       partner2: {
         photo: image('portrait-partner-2', 'صورة عمر'),
-        bio: 'موسيقي وطاهٍ متواضع ومحب للكتب.',
+        bio: 'موسيقي يحبّ الكتب ويتعلّم فنون الطبخ.',
       },
     },
   },
@@ -146,13 +149,13 @@ const allSectionsAr = (heroImage?: ImageAsset): SectionInput[] => [
     type: 'story',
     data: {
       paragraphs: [
-        'التقينا في مساء ماطر داخل مكتبة صغيرة في بيروت، وكلانا يمد يده نحو النسخة الأخيرة من الرواية نفسها.',
-        'بعد سبع سنوات وثلاث مدن، نستعد لبدء فصل جديد من حكايتنا، ويسعدنا أن تكونوا معنا.',
+        'التقينا في مكتبة صغيرة في بيروت في يوم ماطر. ومددنا أيدينا في اللحظة نفسها إلى آخر نسخة من الرواية التي أحببناها.',
+        'مرّت سبع سنوات وعشنا في ثلاث مدن. واليوم نستعدّ لزفافنا، ويسعدنا أن تشاركونا هذا اليوم.',
       ],
       milestones: [
-        { label: '٢٠١٩', title: 'اللقاء الأول', text: 'حب مشترك للكتاب نفسه.' },
-        { label: '٢٠٢٢', title: 'الانتقال إلى دبي' },
-        { label: '٢٠٢٦', title: 'طلب الزواج', text: 'على الشاطئ حيث قضينا أول عطلة.' },
+        { label: '٢٠١٩', title: 'لقاؤنا الأول', text: 'رواية واحدة جمعت بيننا.' },
+        { label: '٢٠٢٢', title: 'انتقلنا إلى دبي' },
+        { label: '٢٠٢٦', title: 'طلب الزواج', text: 'على الشاطئ الذي قضينا عليه أول عطلة معًا.' },
       ],
     },
   },
@@ -161,19 +164,23 @@ const allSectionsAr = (heroImage?: ImageAsset): SectionInput[] => [
     type: 'details',
     data: {
       dressCode: 'رسمي',
-      notes: 'الحفل للكبار فقط.\nتتوفر خدمة صف السيارات عند المدخل الرئيسي.',
+      notes: 'الحفل للكبار فقط.\nتتوفّر خدمة صفّ السيارات عند المدخل الرئيسي.',
     },
   },
   {
     type: 'location',
-    data: { directions: 'الدخول من بوابة الحديقة على شارع جميرا. المواقف على اليسار.' },
+    data: { directions: 'ادخلوا من بوابة الحديقة في شارع جميرا. موقف السيارات على اليسار.' },
   },
   { type: 'gallery', data: { images: GALLERY_AR } },
   {
     type: 'schedule',
     data: {
       items: [
-        { time: '18:30', title: 'استقبال الضيوف', description: 'مشروبات ترحيبية في الحديقة' },
+        {
+          time: '18:30',
+          title: 'استقبال الضيوف',
+          description: 'مشروبات ترحيبية في الحديقة',
+        },
         { time: '19:30', title: 'عقد القران' },
         { time: '20:30', title: 'العشاء', description: 'في القاعة الكبرى' },
         { time: '22:00', title: 'الرقصة الأولى والاحتفال' },
@@ -183,12 +190,15 @@ const allSectionsAr = (heroImage?: ImageAsset): SectionInput[] => [
   {
     type: 'rsvp',
     data: {
-      message: 'يشرفنا حضوركم.',
+      message: 'هل ستشاركوننا يومنا؟ حضوركم يسعدنا.',
       deadline: '2027-05-01',
       action: { kind: 'form', maxGuests: 4 },
     },
   },
-  { type: 'closing', data: { message: 'بانتظاركم لنحتفل معاً.', signature: 'مع الحب، ليلى وعمر' } },
+  {
+    type: 'closing',
+    data: { message: 'نتطلّع إلى لقائكم والاحتفال معكم.', signature: 'مع الحب، ليلى وعمر' },
+  },
 ];
 
 const baseEvent = {
@@ -201,8 +211,11 @@ const baseEvent = {
 export const SAMPLES: readonly Sample[] = [
   {
     id: 'en-classic',
-    label: 'English — all sections',
-    description: 'Every section enabled, hero image, couple portraits and a six-image gallery.',
+    label: 'The full invitation in English',
+    description:
+      'Follow the couple’s story, meet them in photos and explore the six-photo gallery.',
+    labelAr: 'دعوة كاملة بالإنجليزية',
+    descriptionAr: 'تعرّفوا على العروسين من خلال حكايتهما وألبوم يضمّ ست صور.',
     invitation: {
       schemaVersion: 1,
       id: 'layla-and-omar',
@@ -233,8 +246,11 @@ export const SAMPLES: readonly Sample[] = [
   },
   {
     id: 'ar-classic',
-    label: 'Arabic — all sections',
-    description: 'Arabic (RTL) with every section, Arabic-Indic numerals and Arabic copy.',
+    label: 'The full invitation in Arabic',
+    description:
+      'Explore the wedding story, photos and details in Arabic, with Arabic-Indic numerals.',
+    labelAr: 'دعوة كاملة بالعربية',
+    descriptionAr: 'استعرضوا الحكاية والصور وتفاصيل الزفاف بالعربية، مع أرقام مكتوبة بصيغة ٠١٢٣.',
     invitation: {
       schemaVersion: 1,
       id: 'layla-wa-omar',
@@ -257,9 +273,10 @@ export const SAMPLES: readonly Sample[] = [
   },
   {
     id: 'en-minimal',
-    label: 'English — required content only',
-    description:
-      'Only names, date and venue. No images, no optional sections: templates must degrade gracefully.',
+    label: 'Just the essentials · English',
+    description: 'A simple invitation with the couple’s names, the date and the venue.',
+    labelAr: 'التفاصيل الأساسية · الإنجليزية',
+    descriptionAr: 'دعوة بسيطة تضمّ اسمي العروسين وتاريخ الزفاف ومكانه.',
     invitation: {
       schemaVersion: 1,
       id: 'sam-and-alex',
@@ -276,8 +293,10 @@ export const SAMPLES: readonly Sample[] = [
   },
   {
     id: 'en-long-names',
-    label: 'English — long names',
-    description: 'Very long names and venue to stress typography, wrapping and overflow.',
+    label: 'Full family names · English',
+    description: 'See how full names and a long venue name appear on an invitation.',
+    labelAr: 'الأسماء الكاملة · الإنجليزية',
+    descriptionAr: 'شاهدوا كيف تظهر الأسماء الكاملة واسم القاعة الطويل على الدعوة.',
     invitation: {
       schemaVersion: 1,
       id: 'maximiliana-and-bartholomew',
@@ -315,8 +334,10 @@ export const SAMPLES: readonly Sample[] = [
   },
   {
     id: 'ar-long-names',
-    label: 'Arabic — long names, Latin numerals',
-    description: 'Long Arabic names with family lines, Latin digits and no images.',
+    label: 'Full family names · Arabic',
+    description: 'An invitation with family names, numbers written as 0123 and no photos.',
+    labelAr: 'الأسماء الكاملة · العربية',
+    descriptionAr: 'دعوة بلا صور تعرض أسماء العائلات وتستخدم الأرقام بصيغة 0123.',
     invitation: {
       schemaVersion: 1,
       id: 'abdulrahman-wa-nour',
@@ -347,7 +368,7 @@ export const SAMPLES: readonly Sample[] = [
       sections: [
         { type: 'hero', options: { showVenue: true } },
         { type: 'countdown' },
-        { type: 'details', data: { notes: 'نرجو عدم اصطحاب الأطفال.' } },
+        { type: 'details', data: { notes: 'الحفل للكبار فقط. شكرًا لتفهّمكم.' } },
         { type: 'location' },
         {
           type: 'rsvp',
@@ -360,8 +381,10 @@ export const SAMPLES: readonly Sample[] = [
   },
   {
     id: 'en-gallery',
-    label: 'English — gallery heavy',
-    description: 'Portrait hero, couple portraits and eight mixed-aspect-ratio gallery images.',
+    label: 'A wedding in pictures · English',
+    description: 'Meet the couple in portraits, then browse eight photos from their gallery.',
+    labelAr: 'الزفاف بالصور · الإنجليزية',
+    descriptionAr: 'تعرّفوا على العروسين واكتشفوا الصور الثماني التي اختاراها للألبوم.',
     invitation: {
       schemaVersion: 1,
       id: 'mia-and-noah',
@@ -418,9 +441,10 @@ export const SAMPLES: readonly Sample[] = [
   },
   {
     id: 'en-mixed-direction',
-    label: 'English — Arabic names (mixed direction)',
-    description:
-      'English invitation with Arabic names and venue, exercising bidirectional isolation.',
+    label: 'Two languages, one invitation',
+    description: 'An English invitation with Arabic names and a bilingual venue name.',
+    labelAr: 'لغتان في دعوة واحدة',
+    descriptionAr: 'دعوة بالإنجليزية تضمّ أسماءً بالعربية واسم المكان باللغتين.',
     invitation: {
       schemaVersion: 1,
       id: 'yasmin-and-daniel',
@@ -450,8 +474,10 @@ export const SAMPLES: readonly Sample[] = [
   },
   {
     id: 'ar-no-images',
-    label: 'Arabic — no images',
-    description: 'Arabic invitation without any images: text-only layouts in RTL.',
+    label: 'In their own words · Arabic',
+    description: 'An Arabic invitation that tells the couple’s story entirely in words.',
+    labelAr: 'الحكاية بكلماتهما · العربية',
+    descriptionAr: 'دعوة بالعربية يروي فيها العروسان حكايتهما بالكلمات وحدها.',
     invitation: {
       schemaVersion: 1,
       id: 'sara-wa-karim',
@@ -467,7 +493,10 @@ export const SAMPLES: readonly Sample[] = [
       },
       sections: [
         { type: 'hero' },
-        { type: 'story', data: { paragraphs: ['من صداقة الطفولة إلى رفقة العمر.'] } },
+        {
+          type: 'story',
+          data: { paragraphs: ['بدأت حكايتنا بصداقة في الطفولة، واليوم نبدأ حياةً معًا.'] },
+        },
         { type: 'countdown' },
         { type: 'details' },
         {
@@ -486,15 +515,19 @@ export const SAMPLES: readonly Sample[] = [
   },
   {
     id: 'en-showcase',
-    label: 'English — homepage showcase',
+    label: 'Layla and Omar · English',
     description:
-      'Real photography: a story timeline that opens with childhood photos and ends in wedding clothes.',
+      'From childhood photos to the wedding day, follow the story featured on our homepage.',
+    labelAr: 'ليلى وعمر · الإنجليزية',
+    descriptionAr: 'اكتشفوا حكاية ليلى وعمر من الصفحة الرئيسية، من صور الطفولة حتى يوم الزفاف.',
     invitation: SHOWCASE_INVITATION,
   },
   {
     id: 'ar-showcase',
-    label: 'Arabic — homepage showcase',
-    description: 'The homepage couple and story, in Arabic.',
+    label: 'Layla and Omar · Arabic',
+    description: 'Open the Arabic edition of Layla and Omar’s invitation from our homepage.',
+    labelAr: 'ليلى وعمر · العربية',
+    descriptionAr: 'استعرضوا النسخة العربية من دعوة ليلى وعمر التي تظهر في الصفحة الرئيسية.',
     invitation: SHOWCASE_INVITATION_AR,
   },
 ];

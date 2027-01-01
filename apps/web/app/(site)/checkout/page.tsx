@@ -22,45 +22,45 @@ export const generateMetadata = titled(
 
 const INCLUDED: readonly { readonly title: Words; readonly text: Words }[] = [
   {
-    title: { en: 'A cinematic love story', ar: 'قصة حب سينمائية' },
+    title: { en: 'Your story, scene by scene', ar: 'حكايتكما، مشهدًا بعد مشهد' },
     text: {
-      en: `Your story unfolds as guests scroll. Edit it as often as you like: names for ${String(NAME_EDIT_DAYS)} days after you publish, the rest until your wedding day.`,
-      ar: `تتكشّف حكايتكما كلما مرّر الضيوف الشاشة. عدّلها كما تشاء: الأسماء خلال ${String(NAME_EDIT_DAYS)} أيام من النشر، والباقي حتى يوم الزفاف.`,
+      en: `Guests scroll through your story at their own pace. After publishing, you can edit your names for ${String(NAME_EDIT_DAYS)} days and the other details through your wedding day.`,
+      ar: `يتنقّل ضيوفكما بين المشاهد على مهل. بعد النشر، يمكنكما تصحيح اسميكما خلال ${String(NAME_EDIT_DAYS)} أيام وتعديل بقية التفاصيل حتى نهاية يوم الزفاف.`,
     },
   },
   {
-    title: { en: 'A journey back to childhood', ar: 'رحلة إلى الطفولة' },
+    title: { en: 'A childhood portrait together', ar: 'صورة تجمعكما في الطفولة' },
     text: {
-      en: 'One AI portrait imagines the two of you as children, side by side.',
-      ar: 'صورة بالذكاء الاصطناعي تتخيّلكما طفلين، جنبًا إلى جنب.',
+      en: 'AI brings your two childhood photos together in one imagined portrait.',
+      ar: 'نستخدم الذكاء الاصطناعي لنتخيّل، من صورتي طفولتكما، كيف كنتما ستبدوان معًا.',
     },
   },
   {
-    title: { en: 'Your personal wedding website', ar: 'موقع زفافكما الخاص' },
+    title: { en: 'Your wedding guest list', ar: 'ضيوف الزفاف وردودهم' },
     text: {
-      en: 'Guests reply in the invitation. You see who is coming, who cannot, how many, and every note.',
-      ar: 'يرد الضيوف من داخل الدعوة. ترى من سيحضر ومن يعتذر، والعدد، وكل رسالة.',
+      en: 'As guests reply, you’ll see who’s coming, how many places to plan for and any notes they leave.',
+      ar: 'مع كل رد، ستعرفان من سيحضر ومن اعتذر، وعدد الأماكن المطلوبة، وما كتبه ضيوفكما لكما.',
     },
   },
   {
-    title: { en: 'Thoughtful gift ideas', ar: 'أفكار هدايا تناسبكما' },
+    title: { en: 'Thoughtful gift ideas', ar: 'هدايا تناسب ذوقكما' },
     text: {
       en: 'Suggestions for your guests, inspired by what you both love.',
-      ar: 'اقتراحات لضيوفكم، مستوحاة مما تحبانه.',
+      ar: 'يجد ضيوفكما أفكارًا لهدايا مستوحاة مما تحبّانه.',
     },
   },
   {
-    title: { en: 'Every guest, personally invited', ar: 'دعوة خاصة لكل ضيف' },
+    title: { en: 'Every guest, personally invited', ar: 'دعوة لكل ضيف باسمه' },
     text: {
       en: 'An invitation in each guest’s name, with your signature and a photo made just for them.',
-      ar: 'دعوة باسم كل ضيف، بتوقيعكما وصورة مصنوعة له وحده.',
+      ar: 'يحصل كل ضيف على دعوة تحمل اسمه وتوقيعكما، وصورة خاصة به.',
     },
   },
   {
-    title: { en: 'A link that’s uniquely yours', ar: 'رابط يخصكما وحدكما' },
+    title: { en: 'A link with your names on it', ar: 'رابط يحمل اسميكما' },
     text: {
       en: 'One address with your names in it, ready to share on WhatsApp.',
-      ar: 'عنوان واحد يحمل اسميكما، جاهز للمشاركة على واتساب.',
+      ar: 'رابط واحد يحمل اسميكما ويسهل إرساله عبر واتساب.',
     },
   },
 ];
@@ -86,8 +86,8 @@ export default async function CheckoutPage({
         </h1>
         <p className={styles['lead']}>
           <T
-            en="One payment, then you fill in your details and get your invitation link."
-            ar="دفعة واحدة، ثم تملأ التفاصيل وتحصل على رابط دعوتك."
+            en="Pay once, add your wedding details and publish your link when you’re ready."
+            ar="ادفع مرة واحدة، وأضف تفاصيل الزفاف، ثم شارك رابط الدعوة حين تكون جاهزًا."
           />
         </p>
 
@@ -95,7 +95,7 @@ export default async function CheckoutPage({
           <p className={styles['error']} role="alert">
             <T
               en="Your payment did not go through, and you were not charged. Try again or use another card."
-              ar="لم تتم عملية الدفع، ولم يُخصم منك شيء. حاول مرة أخرى أو استخدم بطاقة أخرى."
+              ar="لم تكتمل عملية الدفع ولم يُخصم أي مبلغ. حاول مجددًا أو استخدم بطاقة أخرى."
             />
           </p>
         )}
@@ -122,7 +122,7 @@ export default async function CheckoutPage({
             }
             ar={
               <>
-                بالدفع، أنت توافق على <Link href="/terms">الشروط</Link> و
+                بإتمام الدفع، فإنك توافق على <Link href="/terms">الشروط</Link> و
                 <Link href="/refunds">سياسة الاسترداد</Link>.
               </>
             }
@@ -141,13 +141,13 @@ export default async function CheckoutPage({
           </svg>
           {cardPayments() ? (
             <T
-              en="Card payments are processed securely by Paymob. Your card details never reach Everlune."
-              ar="تتم معالجة مدفوعات البطاقات بأمان عبر Paymob. بيانات بطاقتك لا تصل إلى Everlune أبدًا."
+              en="Paymob handles your card payment securely. Everlune never receives your card details."
+              ar="تتولى Paymob معالجة الدفع بالبطاقة بأمان. لا تتلقى Everlune بيانات بطاقتك."
             />
           ) : (
             <T
               en="You pay in your own banking app. Everlune never sees your bank details."
-              ar="تدفع من تطبيق بنكك. لا ترى Everlune بياناتك البنكية أبدًا."
+              ar="تُجري التحويل من تطبيق البنك، وتبقى بيانات حسابك المصرفي خاصة بك."
             />
           )}
         </p>

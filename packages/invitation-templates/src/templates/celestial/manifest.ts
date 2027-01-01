@@ -14,7 +14,7 @@ export const celestialManifest: TemplateManifestInput = {
   name: { en: 'Celestial', ar: 'نجوم' },
   description: {
     en: 'A love written in the stars. Astrolabe rings, constellations and moonlit portraits, opened by an eclipse.',
-    ar: 'حب مكتوب بين النجوم. حلقات أسطرلاب وأبراج سماوية وصور كالقمر، يفتتحها مشهد الكسوف.',
+    ar: 'تبدأ الحكاية بكسوف، ثم تتوالى حلقات الأسطرلاب والنجوم وصور يضيئها القمر.',
   },
   previewImage: {
     src: '/templates/celestial/preview.jpg',

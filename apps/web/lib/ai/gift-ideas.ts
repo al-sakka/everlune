@@ -90,7 +90,10 @@ const BUDGET: Record<GiftBudget, string> = {
   special: 'a generous, special gift, the kind close family gives',
 };
 
-const LANGUAGE: Record<Locale, string> = { en: 'English', ar: 'Arabic' };
+const LANGUAGE: Record<Locale, string> = {
+  en: 'English',
+  ar: 'friendly, professional Modern Standard Arabic',
+};
 
 export const giftMessages = (request: GiftRequest) => [
   {

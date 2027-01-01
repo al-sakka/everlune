@@ -19,12 +19,12 @@ export function Welcome() {
     <p className={styles['welcome']} role="status">
       {code === GUEST_OFFER.code
         ? say({
-            en: `Loved the invitation? Guests get ${String(GUEST_OFFER.percent)}% off their own, applied at checkout.`,
-            ar: `أعجبتك الدعوة؟ للضيوف خصم ${String(GUEST_OFFER.percent)}% على دعوتهم، يُضاف عند الدفع.`,
+            en: `Here as a guest? Enjoy ${String(GUEST_OFFER.percent)}% off your own invitation at checkout.`,
+            ar: `هل وصلتك دعوة زفاف من Everlune؟ ستحصل على خصم ${String(GUEST_OFFER.percent)}% على دعوتك عند الدفع.`,
           })
         : say({
             en: `We’ll add your code ${code} at checkout.`,
-            ar: `سنضيف الكود ${code} عند الدفع.`,
+            ar: `سنضيف رمز الخصم ${code} تلقائيًا عند الدفع.`,
           })}
     </p>
   );

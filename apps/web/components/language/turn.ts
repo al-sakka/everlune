@@ -155,19 +155,24 @@ export const turnLanguage = async (language: Language, button: HTMLElement): Pro
   if (turning) return;
   turning = true;
   const root = document.documentElement;
-  const turn = () => {
+  const turn = async () => {
     const keepPlace = holdPlace(button);
     flushSync(() => {
       chooseLanguage(language);
     });
     markDocument(language);
     keepPlace();
+    // The new text can load another font subset and rewrap the policy above the footer.
+    if (button.closest('footer') && document.fonts.status === 'loading') {
+      await Promise.race([document.fonts.ready, wait(WARM_MS)]);
+      keepPlace();
+    }
   };
   try {
     rememberLanguage(language);
     await Promise.race([warm(language).catch(() => undefined), wait(WARM_MS)]);
     if (!('startViewTransition' in document)) {
-      turn();
+      await turn();
       return;
     }
 
@@ -192,7 +197,7 @@ export const turnLanguage = async (language: Language, button: HTMLElement): Pro
     glow.className = 'language-glow';
     glow.setAttribute('aria-hidden', 'true');
     const transition = document.startViewTransition(async () => {
-      turn();
+      await turn();
       await exampleArrives(language);
       settleEntrances();
       // The other language's example comes with a layout of its own, which clears the root element.

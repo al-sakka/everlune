@@ -1,0 +1,865 @@
+﻿Website area,Language,Before,After,Source files
+Account,English,You have no invitations yet.,Your first invitation will appear here.,apps/web/app/(site)/account/page.tsx
+Account,English,You’re still signed in: your last change isn’t saved yet.,"Your last change hasn’t saved yet, so you’re still signed in.",apps/web/components/AccountMenu.tsx
+Account,English,This device is remembered: no code needed until ${until.en}.,You can sign in on this device without a code until ${until.en}.,apps/web/components/SignInSettings.tsx
+Account,English,You’re signed out. See you soon.,You’ve signed out. See you soon.,apps/web/components/SignedOutToast.tsx
+Account,Modern Standard Arabic,التاريخ يُحدد لاحقًا,لم يُحدّد بعد,apps/web/app/(site)/account/page.tsx
+Account,Modern Standard Arabic,لا دعوات لديك بعد.,ستظهر دعوتك الأولى هنا بعد إنشائها.,apps/web/app/(site)/account/page.tsx
+Account,Modern Standard Arabic,ادعُ بالاسم,ادعُ ضيفًا باسمه,apps/web/app/(site)/account/page.tsx
+Account,Modern Standard Arabic,أنشئ دعوة جديدة,أنشئ دعوة جديدة,apps/web/app/(site)/account/page.tsx
+Account,Modern Standard Arabic,لم نسجّل خروجك بعد: آخر تعديل لم يُحفظ.,لم يُحفظ تعديلك الأخير بعد، لذا ما زلت مسجّل الدخول.,apps/web/components/AccountMenu.tsx
+Account,Modern Standard Arabic,تعذّر تسجيل خروجك. تحقق من اتصالك ثم حاول مرة أخرى.,تعذّر تسجيل الخروج. تحقّق من اتصالك وحاول مجددًا.,apps/web/components/AccountMenu.tsx | apps/web/components/SignInSettings.tsx
+Account / Checkout / Invitation editor / Personal invitations,Modern Standard Arabic,حاول مرة أخرى,حاول مجددًا,apps/web/components/AccountMenu.tsx | apps/web/components/checkout/Checkout.tsx | apps/web/components/editor/PortraitStatus.tsx | apps/web/components/invite/ShareGuest.tsx
+Account,Modern Standard Arabic,اخرج دون حفظ,الخروج دون حفظ,apps/web/components/AccountMenu.tsx
+Account,Modern Standard Arabic,نتذكّر هذا الجهاز: لا حاجة إلى كود حتى ${until.ar}.,يمكنك تسجيل الدخول من هذا الجهاز دون رمز حتى ${until.ar}.,apps/web/components/SignInSettings.tsx
+Account,Modern Standard Arabic,اخرج وانسَ هذا الجهاز,تسجيل الخروج وإلغاء تذكّر الجهاز,apps/web/components/SignInSettings.tsx
+Account,Modern Standard Arabic,فقدت جهازًا، أو استخدمت جهازًا ليس لك؟,هل فقدت جهازك أو سجّلت الدخول من جهاز آخر؟,apps/web/components/SignInSettings.tsx
+Account,Modern Standard Arabic,اخرج من كل الأجهزة,تسجيل الخروج من جميع الأجهزة,apps/web/components/SignInSettings.tsx
+Account,Modern Standard Arabic,تم تسجيل خروجك. نراك قريبًا.,سجّلت خروجك. إلى اللقاء!,apps/web/components/SignedOutToast.tsx
+Account,Modern Standard Arabic,ضيف واحد سيحضر,ضيف واحد سيحضر,apps/web/app/(site)/account/page.tsx
+Account,Modern Standard Arabic,ضيفان سيحضران,ضيفان سيحضران,apps/web/app/(site)/account/page.tsx
+Account,Modern Standard Arabic,ضيوف سيحضرون,ضيوف سيحضرون,apps/web/app/(site)/account/page.tsx
+Account,Modern Standard Arabic,ضيفًا سيحضرون,ضيفًا أكّدوا حضورهم,apps/web/app/(site)/account/page.tsx
+Account,Modern Standard Arabic,ضيف سيحضرون,ضيف أكّدوا حضورهم,apps/web/app/(site)/account/page.tsx
+Account,Modern Standard Arabic,لم يؤكد أحد حضوره بعد,لم يؤكّد أحد حضوره بعد,apps/web/app/(site)/account/page.tsx
+Checkout,English,A cinematic love story,"Your story, scene by scene",apps/web/app/(site)/checkout/page.tsx
+Checkout,English,"Your story unfolds as guests scroll. Edit it as often as you like: names for ${String(NAME_EDIT_DAYS)} days after you publish, the rest until your wedding day.","Guests scroll through your story at their own pace. After publishing, you can edit your names for ${String(NAME_EDIT_DAYS)} days and the other details through your wedding day.",apps/web/app/(site)/checkout/page.tsx
+Checkout,English,A journey back to childhood,A childhood portrait together,apps/web/app/(site)/checkout/page.tsx
+Checkout,English,"One AI portrait imagines the two of you as children, side by side.",AI brings your two childhood photos together in one imagined portrait.,apps/web/app/(site)/checkout/page.tsx
+Checkout,English,Your personal wedding website,Your wedding guest list,apps/web/app/(site)/checkout/page.tsx
+Checkout,English,"Guests reply in the invitation. You see who is coming, who cannot, how many, and every note.","As guests reply, you’ll see who’s coming, how many places to plan for and any notes they leave.",apps/web/app/(site)/checkout/page.tsx
+Checkout,English,A link that’s uniquely yours,A link with your names on it,apps/web/app/(site)/checkout/page.tsx
+Checkout,English,"One payment, then you fill in your details and get your invitation link.","Pay once, add your wedding details and publish your link when you’re ready.",apps/web/app/(site)/checkout/page.tsx
+Checkout,English,Card payments are processed securely by Paymob. Your card details never reach Everlune.,Paymob handles your card payment securely. Everlune never receives your card details.,apps/web/app/(site)/checkout/page.tsx
+Checkout,English,Payments are not set up on this server yet.,Payments aren’t available yet.,apps/web/components/checkout/Checkout.tsx
+Checkout,English,That code has already been used as many times as it allows.,This code has reached its usage limit.,apps/web/components/checkout/Checkout.tsx
+Checkout,English,Your code covers the full price. Your invitation is ready to create.,Your code covers the full price. You’re ready to create your invitation.,apps/web/components/checkout/Checkout.tsx
+Checkout,English,"Confirming is taking longer than usual. You do not need to pay again: this page updates by itself, and your invitation will also appear in My invitations.","The bank is taking a little longer to confirm. Please don’t pay again. This page updates automatically, and you’ll also find your invitation in My invitations.",apps/web/components/checkout/Checkout.tsx
+Checkout,English,"We do this by hand, so it can take a while. You can close this page: we will email ${email} when your invitation is ready.",Our team checks each transfer. You can close this page. We’ll email ${email} when your invitation is ready.,apps/web/components/checkout/InstaPay.tsx
+Checkout,English,Telling us…,Submitting…,apps/web/components/checkout/InstaPay.tsx
+Checkout,Modern Standard Arabic,قصة حب سينمائية,حكايتكما، مشهدًا بعد مشهد,apps/web/app/(site)/checkout/page.tsx
+Checkout,Modern Standard Arabic,تتكشّف حكايتكما كلما مرّر الضيوف الشاشة. عدّلها كما تشاء: الأسماء خلال ${String(NAME_EDIT_DAYS)} أيام من النشر، والباقي حتى يوم الزفاف.,يتنقّل ضيوفكما بين المشاهد على مهل. بعد النشر، يمكنكما تصحيح اسميكما خلال ${String(NAME_EDIT_DAYS)} أيام وتعديل بقية التفاصيل حتى نهاية يوم الزفاف.,apps/web/app/(site)/checkout/page.tsx
+Checkout,Modern Standard Arabic,رحلة إلى الطفولة,صورة تجمعكما في الطفولة,apps/web/app/(site)/checkout/page.tsx
+Checkout,Modern Standard Arabic,صورة بالذكاء الاصطناعي تتخيّلكما طفلين، جنبًا إلى جنب.,نستخدم الذكاء الاصطناعي لنتخيّل، من صورتي طفولتكما، كيف كنتما ستبدوان معًا.,apps/web/app/(site)/checkout/page.tsx
+Checkout,Modern Standard Arabic,موقع زفافكما الخاص,ضيوف الزفاف وردودهم,apps/web/app/(site)/checkout/page.tsx
+Checkout,Modern Standard Arabic,يرد الضيوف من داخل الدعوة. ترى من سيحضر ومن يعتذر، والعدد، وكل رسالة.,مع كل رد، ستعرفان من سيحضر ومن اعتذر، وعدد الأماكن المطلوبة، وما كتبه ضيوفكما لكما.,apps/web/app/(site)/checkout/page.tsx
+Checkout,Modern Standard Arabic,أفكار هدايا تناسبكما,هدايا تناسب ذوقكما,apps/web/app/(site)/checkout/page.tsx
+Checkout,Modern Standard Arabic,اقتراحات لضيوفكم، مستوحاة مما تحبانه.,يجد ضيوفكما أفكارًا لهدايا مستوحاة مما تحبّانه.,apps/web/app/(site)/checkout/page.tsx
+Checkout,Modern Standard Arabic,دعوة خاصة لكل ضيف,دعوة لكل ضيف باسمه,apps/web/app/(site)/checkout/page.tsx
+Checkout,Modern Standard Arabic,دعوة باسم كل ضيف، بتوقيعكما وصورة مصنوعة له وحده.,يحصل كل ضيف على دعوة تحمل اسمه وتوقيعكما، وصورة خاصة به.,apps/web/app/(site)/checkout/page.tsx
+Checkout,Modern Standard Arabic,رابط يخصكما وحدكما,رابط يحمل اسميكما,apps/web/app/(site)/checkout/page.tsx
+Checkout,Modern Standard Arabic,عنوان واحد يحمل اسميكما، جاهز للمشاركة على واتساب.,رابط واحد يحمل اسميكما ويسهل إرساله عبر واتساب.,apps/web/app/(site)/checkout/page.tsx
+Checkout,Modern Standard Arabic,دفعة واحدة، ثم تملأ التفاصيل وتحصل على رابط دعوتك.,ادفع مرة واحدة، وأضف تفاصيل الزفاف، ثم شارك رابط الدعوة حين تكون جاهزًا.,apps/web/app/(site)/checkout/page.tsx
+Checkout,Modern Standard Arabic,لم تتم عملية الدفع، ولم يُخصم منك شيء. حاول مرة أخرى أو استخدم بطاقة أخرى.,لم تكتمل عملية الدفع ولم يُخصم أي مبلغ. حاول مجددًا أو استخدم بطاقة أخرى.,apps/web/app/(site)/checkout/page.tsx
+Checkout,Modern Standard Arabic,دعوة زفاف من Everlune,دعوة زفاف من Everlune,apps/web/app/(site)/checkout/page.tsx
+Checkout,Modern Standard Arabic,تتم معالجة مدفوعات البطاقات بأمان عبر Paymob. بيانات بطاقتك لا تصل إلى Everlune أبدًا.,تتولى Paymob معالجة الدفع بالبطاقة بأمان. لا تتلقى Everlune بيانات بطاقتك.,apps/web/app/(site)/checkout/page.tsx
+Checkout,Modern Standard Arabic,تدفع من تطبيق بنكك. لا ترى Everlune بياناتك البنكية أبدًا.,تُجري التحويل من تطبيق البنك، وتبقى بيانات حسابك المصرفي خاصة بك.,apps/web/app/(site)/checkout/page.tsx
+Checkout,Modern Standard Arabic,الدفع غير مفعّل على هذا الخادم بعد.,الدفع غير متاح حاليًا.,apps/web/components/checkout/Checkout.tsx
+Checkout,Modern Standard Arabic,محاولات دفع كثيرة. انتظر قليلًا ثم حاول مرة أخرى.,تكررت محاولات الدفع. انتظر قليلًا ثم حاول مجددًا.,apps/web/components/checkout/Checkout.tsx
+Checkout,Modern Standard Arabic,تعذّر فتح صفحة الدفع الآن. حاول مرة أخرى.,تعذّر فتح صفحة الدفع. حاول مجددًا.,apps/web/components/checkout/Checkout.tsx
+Checkout,Modern Standard Arabic,هذا الكود غير صحيح. تحقق منه ثم حاول مرة أخرى.,الرمز غير صحيح. تحقّق منه وحاول مجددًا.,apps/web/components/checkout/Checkout.tsx
+Checkout,Modern Standard Arabic,استُخدم هذا الكود بالعدد المسموح به من المرات.,بلغ هذا الرمز الحد الأقصى لمرات الاستخدام.,apps/web/components/checkout/Checkout.tsx
+Checkout,Modern Standard Arabic,جرّبت أكوادًا كثيرة. انتظر قليلًا قبل تجربة كود آخر.,جرّبت عدة رموز. انتظر قليلًا قبل إدخال رمز آخر.,apps/web/components/checkout/Checkout.tsx
+Checkout,Modern Standard Arabic,الكود يغطي السعر كاملًا. دعوتك جاهزة للإنشاء.,غطّى الرمز تكلفة الدعوة بالكامل. يمكنك البدء الآن.,apps/web/components/checkout/Checkout.tsx
+Checkout,Modern Standard Arabic,أنشئ دعوتي,إنشاء دعوتي,apps/web/components/checkout/Checkout.tsx
+Checkout,Modern Standard Arabic,كيف تود الدفع؟,كيف تفضّل الدفع؟,apps/web/components/checkout/Checkout.tsx | apps/web/components/checkout/InstaPay.tsx
+Checkout,Modern Standard Arabic,لديك كود إحالة؟,هل لديك رمز خصم من أحد شركائنا؟,apps/web/components/checkout/Checkout.tsx
+Checkout,Modern Standard Arabic,تعذّر تحميل نموذج الدفع. تحقق من اتصالك ثم حاول مرة أخرى.,تعذّر تحميل نموذج الدفع. تحقّق من اتصالك وحاول مجددًا.,apps/web/components/checkout/Checkout.tsx
+Checkout,Modern Standard Arabic,وصلنا الدفع. نؤكده الآن مع البنك…,تلقّينا دفعتك وننتظر تأكيد البنك…,apps/web/components/checkout/Checkout.tsx
+Checkout,Modern Standard Arabic,التأكيد يستغرق وقتًا أطول من المعتاد. لا حاجة للدفع مرة أخرى: تتحدّث هذه الصفحة وحدها، وستظهر دعوتك أيضًا في «دعواتي».,يستغرق التأكيد وقتًا أطول من المعتاد. يرجى عدم الدفع مجددًا. ستتحدّث الصفحة تلقائيًا، وستجد دعوتك أيضًا في «دعواتي».,apps/web/components/checkout/Checkout.tsx
+Checkout,Modern Standard Arabic,تم تأكيد الدفع. نفتح دعوتك الآن…,تأكّد الدفع. نفتح دعوتك الآن…,apps/web/components/checkout/Checkout.tsx | apps/web/components/checkout/InstaPay.tsx
+Checkout,Modern Standard Arabic,أدخل اسم صاحب الحساب الذي دفعت منه.,أدخل اسم صاحب الحساب الذي حوّلت منه المبلغ.,apps/web/components/checkout/InstaPay.tsx
+Checkout,Modern Standard Arabic,محاولات كثيرة. انتظر قليلًا ثم حاول مرة أخرى.,تكررت المحاولات. انتظر قليلًا ثم حاول مجددًا.,apps/web/components/checkout/InstaPay.tsx
+Checkout,Modern Standard Arabic,لم تعد عملية الدفع هذه متاحة. أعد تحميل الصفحة ثم حاول مرة أخرى.,انتهت جلسة الدفع. حدّث الصفحة وحاول مجددًا.,apps/web/components/checkout/InstaPay.tsx
+Checkout,Modern Standard Arabic,نتحقق من تحويلك بقيمة ${total}.,نراجع تحويلك بمبلغ ${total}.,apps/web/components/checkout/InstaPay.tsx
+Checkout,Modern Standard Arabic,لم أرسله بعد,لم أُجرِ التحويل بعد,apps/web/components/checkout/InstaPay.tsx
+Checkout,Modern Standard Arabic,لم نعثر على تحويلك. تحقق من الاسم والمبلغ في InstaPay ثم أخبرنا من جديد. لا حاجة للدفع مرتين.,لم نعثر على التحويل. راجع الاسم والمبلغ في InstaPay وأرسل التفاصيل مجددًا. يرجى عدم تحويل المبلغ مرة أخرى.,apps/web/components/checkout/InstaPay.tsx
+Checkout,Modern Standard Arabic,امسح هذا الكود أو افتح InstaPay,امسح الرمز أو افتح InstaPay,apps/web/components/checkout/InstaPay.tsx
+Checkout,Modern Standard Arabic,امسح هذا الكود بهاتفك,امسح الرمز بكاميرا هاتفك,apps/web/components/checkout/InstaPay.tsx
+Checkout,Modern Standard Arabic,، ثم أرسل بالضبط,، ثم حوّل المبلغ التالي بالضبط,apps/web/components/checkout/InstaPay.tsx
+Checkout,Modern Standard Arabic,ثم أخبرنا باسم صاحب الحساب الذي دفعت منه,بعد التحويل، أدخل اسم صاحب الحساب الذي حوّلت منه,apps/web/components/checkout/InstaPay.tsx
+Checkout,Modern Standard Arabic,جارٍ الإبلاغ…,نرسل التفاصيل…,apps/web/components/checkout/InstaPay.tsx
+Checkout,Modern Standard Arabic,أرسلت ${total},حوّلت ${total},apps/web/components/checkout/InstaPay.tsx
+Checkout,Modern Standard Arabic,نقوم بذلك يدويًا، فقد يستغرق بعض الوقت. يمكنك إغلاق هذه الصفحة: سنراسلك على,يراجع فريقنا كل تحويل. يمكنك إغلاق الصفحة، وسنرسل رسالة إلى,apps/web/components/checkout/InstaPay.tsx
+Checkout,Modern Standard Arabic,عندما تصبح دعوتك جاهزة.,فور جاهزية دعوتك.,apps/web/components/checkout/InstaPay.tsx
+Checkout,Modern Standard Arabic,تكتب بيانات بطاقتك في نموذج Paymob الآمن، وهو بالإنجليزية.,أدخل بيانات بطاقتك في نموذج Paymob الآمن. النموذج باللغة الإنجليزية.,apps/web/components/checkout/Checkout.tsx
+Checkout,Modern Standard Arabic,بالدفع، أنت توافق على,بإتمام الدفع، فإنك توافق على,apps/web/app/(site)/checkout/page.tsx
+Connection status,Modern Standard Arabic,تعذّر الوصول إلى الخادم. تحقق من اتصالك ثم حاول مرة أخرى.,تعذّر الاتصال بالموقع. تحقّق من اتصالك وحاول مجددًا.,apps/web/lib/offline.ts
+Create an invitation,English,"Your names, your story and your photos, in a cinematic wedding invitation.",Turn your story and favourite photos into a wedding invitation your guests can explore.,apps/web/app/(site)/create/page.tsx
+Create an invitation,English,Your names and the day,Your names and wedding details,apps/web/app/(site)/create/page.tsx
+Create an invitation,English,"One of you two, a portrait of each, and favourites for the gallery.","A photo together, one of each of you and a few favourites for your gallery.",apps/web/app/(site)/create/page.tsx
+Create an invitation,English,"A few lines about how it began, plus a childhood photo of each of you.",Tell us how you met and choose a childhood photo of each of you.,apps/web/app/(site)/create/page.tsx
+Create an invitation,English,Let’s create your invitation,Let’s make it yours,apps/web/app/(site)/create/page.tsx
+Create an invitation,English,"Sign in, pay once, then about ten minutes of details. Everything saves as you go, so you can stop and come back whenever you like.","Sign in and pay once, then set aside about ten minutes for your details. We save as you go, so you can come back whenever you like.",apps/web/app/(site)/create/page.tsx
+Create an invitation,English,What you’ll need,Have these ready,apps/web/app/(site)/create/page.tsx
+Create an invitation,English,"${PRICE.label.en} for one invitation. Nothing is shared until you publish. After that, you can correct names for ${String(NAME_EDIT_DAYS)} days and change the rest until your wedding day.","${PRICE.label.en} covers one invitation. You choose when to publish. After that, your link stays fixed. You can correct names for ${String(NAME_EDIT_DAYS)} days and edit the other details through your wedding day.",apps/web/app/(site)/create/page.tsx
+Create an invitation,Modern Standard Arabic,اسماكما وحكايتكما وصوركما، في دعوة زفاف سينمائية.,اجعلا حكايتكما وصوركما المفضّلة جزءًا من دعوة زفافكما.,apps/web/app/(site)/create/page.tsx
+Create an invitation,Modern Standard Arabic,اسماكما واليوم,اسماكما وتفاصيل الزفاف,apps/web/app/(site)/create/page.tsx
+Create an invitation,Modern Standard Arabic,التاريخ والوقت والمكان، ورابط الخريطة إن وُجد.,تاريخ الزفاف ووقته ومكانه، ورابط الخريطة إن توفّر.,apps/web/app/(site)/create/page.tsx
+Create an invitation,Modern Standard Arabic,بضع صور,صوركما المفضّلة,apps/web/app/(site)/create/page.tsx
+Create an invitation,Modern Standard Arabic,صورة لكما معًا، وصورة لكل منكما، وأجمل الصور للمعرض.,صورة تجمعكما، وصورة لكلّ منكما، وبعض الصور التي تحبّانها للألبوم.,apps/web/app/(site)/create/page.tsx
+Create an invitation / Invitation editor,Modern Standard Arabic,حكايتكما,حكايتكما,apps/web/app/(site)/create/page.tsx | apps/web/components/editor/ReviewStep.tsx | apps/web/components/editor/steps.tsx | apps/web/lib/editor/steps.ts
+Create an invitation,Modern Standard Arabic,أسطر قليلة عن البداية، وصورة من طفولة كل منكما.,احكيا كيف التقيتما، واختارا صورة من طفولة كلّ منكما.,apps/web/app/(site)/create/page.tsx
+Create an invitation,Modern Standard Arabic,سبعة تصاميم,سبعة تصاميم,apps/web/app/(site)/create/page.tsx
+Create an invitation,Modern Standard Arabic,هيا ننشئ دعوتك,هل نبدأ دعوة زفافكما؟,apps/web/app/(site)/create/page.tsx
+Create an invitation,Modern Standard Arabic,سجّل الدخول، وادفع مرة واحدة، ثم نحو عشر دقائق من التفاصيل. يُحفظ كل شيء أثناء الكتابة، فتوقف وعُد متى شئت.,سجّل الدخول وادفع مرة واحدة. يستغرق إدخال التفاصيل نحو عشر دقائق، ونحفظ كل خطوة تلقائيًا لتعود إليها متى شئت.,apps/web/app/(site)/create/page.tsx
+Create an invitation,Modern Standard Arabic,أكمل من حيث توقفت,متابعة من حيث توقّفت,apps/web/app/(site)/create/page.tsx
+Create an invitation,Modern Standard Arabic,ما ستحتاج إليه,ما تحتاجانه للبدء,apps/web/app/(site)/create/page.tsx
+Create an invitation,Modern Standard Arabic,لديك دعوة لم تكتمل بعد,لديك دعوة لم تكتمل بعد,apps/web/app/(site)/create/page.tsx
+Create an invitation,Modern Standard Arabic,${PRICE.label.ar} لدعوة واحدة. لا يُنشر شيء قبل أن تقرر أنت. بعدها يمكنك تصحيح الأسماء خلال ${String(NAME_EDIT_DAYS)} أيام، وتعديل الباقي حتى يوم الزفاف.,سعر الدعوة الواحدة ${PRICE.label.ar}، وأنت تختار موعد نشرها. يبقى الرابط ثابتًا بعد النشر، ويمكنك تصحيح الاسمين خلال ${String(NAME_EDIT_DAYS)} أيام وتعديل بقية التفاصيل حتى نهاية يوم الزفاف.,apps/web/app/(site)/create/page.tsx
+Design gallery,English,${name.en} · live example,${name.en} · Sample invitation,apps/web/app/(showcase)/[lang]/showcase/[template]/page.tsx
+Design gallery,English,Use this template,Choose this design,apps/web/components/showcase/TemplateSwitcher.tsx
+Design gallery,English,"Soft and romantic: script names, hand-drawn blossoms and an arched photo.","Hand-drawn flowers frame your names in script, with an arch around your favourite photo.",apps/web/lib/showcase-templates.ts
+Design gallery,English,"Written in the stars: an astrolabe, constellations and a moon that turns to full.",An astrolabe opens onto a sky of constellations as the moon slowly fills.,apps/web/lib/showcase-templates.ts
+Design gallery,English,"Nineteen-twenties glamour: gilt sunbursts, stepped frames and lift doors that part.","A pair of lift doors opens onto stepped frames and gold sunbursts, straight out of the 1920s.",apps/web/lib/showcase-templates.ts
+Design gallery,English,"A palace courtyard: star tiles, pointed arches and lantern light behind carved doors.",Open the carved doors to a lantern-lit courtyard of star tiles and pointed arches.,apps/web/lib/showcase-templates.ts
+Design gallery,English,"Beneath the Gulf: strands of pearls, coral and slow tides, inside a scallop shell.","A scallop shell opens on a quiet world of coral, pearls and the slow tides of the Gulf.",apps/web/lib/showcase-templates.ts
+Design gallery,English,"A love letter by airmail: photo stamps, paper planes and a boarding pass to tear.",Tear a boarding pass to open a love letter filled with paper planes and stamps made from your photos.,apps/web/lib/showcase-templates.ts
+Design gallery,English,"Golden hour in the desert: rolling dunes, a caravan and tent drapes that open on sunrise.",Part the tent curtains at sunrise to find golden dunes and a caravan crossing the ridge.,apps/web/lib/showcase-templates.ts
+Design gallery,English,"Soft and romantic. Script names, hand-drawn botanicals, an arched photo hero and a flowing gallery.",Hand-drawn flowers surround your names in script. An arched portrait opens into a gallery of your favourite pictures.,packages/invitation-templates/src/templates/floral/manifest.ts
+Design gallery,Modern Standard Arabic,${name.ar} · مثال حي,${name.ar} · نموذج دعوة,apps/web/app/(showcase)/[lang]/showcase/[template]/page.tsx
+Design gallery,Modern Standard Arabic,اختر الفاتح أو الداكن,اختر المظهر الفاتح أو الداكن,apps/web/components/showcase/TemplateSwitcher.tsx
+Design gallery,Modern Standard Arabic,استخدم هذا التصميم,اختر هذا التصميم,apps/web/components/showcase/TemplateSwitcher.tsx
+Design gallery,Modern Standard Arabic,ناعم ورومانسي: اسماكما بخط أنيق، وزهور مرسومة باليد، وصورة في إطار مقوّس.,أزهار مرسومة يدويًا تحيط باسميكما المكتوبين بخط رقيق، وصورتكما المفضّلة داخل إطار مقوّس.,apps/web/lib/showcase-templates.ts
+Design gallery,Modern Standard Arabic,ورق وردي وزهور بلون الورد الهادئ,ورق وردي وأزهار بلون الورد الهادئ,apps/web/lib/showcase-templates.ts
+Design gallery,Modern Standard Arabic,الحديقة نفسها تحت ضوء القمر,الحديقة نفسها في ضوء القمر,apps/web/lib/showcase-templates.ts
+Design gallery,Modern Standard Arabic,قصة كتبتها النجوم: أسطرلاب، وكوكبات، وقمر يكتمل بدرًا.,ينفتح الأسطرلاب على سماء مرصّعة بالنجوم، ويكتمل القمر أمامكما.,apps/web/lib/showcase-templates.ts
+Design gallery,Modern Standard Arabic,فخامة عشرينيات القرن الماضي: أشعة مذهّبة، وإطارات متدرّجة، وبابا مصعد ينفتحان.,تفتح أبواب المصعد على إطارات متدرّجة وأشعة ذهبية تستحضر أناقة العشرينيات.,apps/web/lib/showcase-templates.ts
+Design gallery,Modern Standard Arabic,صحن قصر أندلسي: زليج بنجومه، وأقواس مدبّبة، وضوء فوانيس خلف أبواب منقوشة.,خلف الأبواب المنقوشة فناء قصر أندلسي، تزيّن أرضه نجوم من البلاط وتضيء الفوانيس أقواسه.,apps/web/lib/showcase-templates.ts
+Design gallery,Modern Standard Arabic,زليج زمردي وطين محروق,بلاط زمردي ودرجات فخّارية,apps/web/lib/showcase-templates.ts
+Design gallery,Modern Standard Arabic,صحن القصر بعد الغروب,فناء القصر بعد الغروب,apps/web/lib/showcase-templates.ts
+Design gallery,Modern Standard Arabic,في أعماق الخليج: عقود لؤلؤ ومرجان وأمواج هادئة، داخل صدفة محار.,تنفتح صدفة على لآلئ الخليج ومرجانه، وتنساب الأمواج برفق.,apps/web/lib/showcase-templates.ts
+Design gallery,Modern Standard Arabic,ماء تضيئه الشمس ومرجان,ضوء الشمس على الماء والمرجان,apps/web/lib/showcase-templates.ts
+Design gallery,Modern Standard Arabic,رسالة حب بالبريد الجوي: طوابع بصوركما، وطائرات ورقية، وبطاقة صعود تُمزَّق.,تفتح تذكرة السفر رسالة حب تزيّنها طائرات ورقية وطوابع تحمل صوركما.,apps/web/lib/showcase-templates.ts
+Design gallery,Modern Standard Arabic,الساعة الذهبية في الصحراء: كثبان ممتدة، وقافلة، وخيمة تنفتح على الشروق.,تنفرج ستائر الخيمة عند الشروق عن رمال ذهبية وقافلة تعبر الكثبان.,apps/web/lib/showcase-templates.ts
+Design gallery,Modern Standard Arabic,غسق بنفسجي وجمر,سماء بنفسجية عند الغروب ووهج الجمر,apps/web/lib/showcase-templates.ts
+Design gallery,Modern Standard Arabic,داكن,داكن,apps/web/lib/showcase-templates.ts | packages/invitation-templates/src/templates/andalus/manifest.ts | packages/invitation-templates/src/templates/celestial/manifest.ts | packages/invitation-templates/src/templates/deco/manifest.ts | packages/invitation-templates/src/templates/dunes/manifest.ts | packages/invitation-templates/src/templates/floral/manifest.ts | packages/invitation-templates/src/templates/pearl/manifest.ts | packages/invitation-templates/src/templates/voyage/manifest.ts
+Design gallery,Modern Standard Arabic,فناء قصر أندلسي عند الغروب. نجوم الزليج وأقواس مدببة وفوانيس نحاسية خلف باب منقوش بمصراعين.,يُفتح باب القصر المنقوش على فناء أندلسي عند الغروب، تزيّنه نجوم البلاط والأقواس والفوانيس النحاسية.,packages/invitation-templates/src/templates/andalus/manifest.ts
+Design gallery,Modern Standard Arabic,حب مكتوب بين النجوم. حلقات أسطرلاب وأبراج سماوية وصور كالقمر، يفتتحها مشهد الكسوف.,تبدأ الحكاية بكسوف، ثم تتوالى حلقات الأسطرلاب والنجوم وصور يضيئها القمر.,packages/invitation-templates/src/templates/celestial/manifest.ts
+Design gallery,Modern Standard Arabic,أناقة عشرينيات القرن الماضي. أشعة مذهبة وإطارات مدرجة وأبواب مصعد مطلية تنفتح على حكايتكما.,تفتح أبواب المصعد اللامعة على حكايتكما، بين أشعة ذهبية وإطارات متدرّجة من طراز العشرينيات.,packages/invitation-templates/src/templates/deco/manifest.ts
+Design gallery,Modern Standard Arabic,ساعة الغروب في الصحراء. كثبان متموجة وقافلة على الأفق وستائر خيمة تنفتح على شروق الشمس.,تنفرج ستائر الخيمة مع الشروق، فتظهر الكثبان وقافلة تسير عند الأفق.,packages/invitation-templates/src/templates/dunes/manifest.ts
+Design gallery,Modern Standard Arabic,تصميم رومانسي ناعم. أسماء بخط منساب ونباتات مرسومة يدوياً وصورة رئيسية مقوسة ومعرض صور متدفق.,تحيط أزهار مرسومة يدويًا باسميكما، وتظهر صورتكما في إطار مقوّس قبل ألبوم صوركما المفضّلة.,packages/invitation-templates/src/templates/floral/manifest.ts
+Design gallery,Modern Standard Arabic,في أعماق الخليج. عقود لؤلؤ وشعاب مرجانية وأمواج هادئة، تنكشف حين تنفتح الصدفة.,حين تنفتح الصدفة، تظهر لآلئ الخليج وشعابه المرجانية على إيقاع الموج الهادئ.,packages/invitation-templates/src/templates/pearl/manifest.ts
+Design gallery,Modern Standard Arabic,رسالة حب بالبريد الجوي. صور كالطوابع وطائرات ورقية ولوحة مغادرة، تنفتح بتمزيق بطاقة الصعود.,تنفتح رسالة الحب عند قطع تذكرة السفر، وتزيّنها طوابع بصوركما وطائرات ورقية ولوحة لمواعيد الرحلات.,packages/invitation-templates/src/templates/voyage/manifest.ts
+Error pages,English,What you saved is safe. Please try again in a moment.,Your saved changes are safe. Give it a moment and try again.,apps/web/app/(site)/error.tsx
+Error pages,Modern Standard Arabic,حدث خطأ ما,حدث خطأ,apps/web/app/(site)/error.tsx
+Error pages,Modern Standard Arabic,كل ما حفظته بأمان. حاول مرة أخرى بعد قليل.,تعديلاتك المحفوظة آمنة. انتظر قليلًا ثم حاول مجددًا.,apps/web/app/(site)/error.tsx
+Error pages,Modern Standard Arabic,لم نعثر على هذه الصفحة,تعذّر العثور على الصفحة,apps/web/app/(site)/not-found.tsx
+Error pages,Modern Standard Arabic,تحقق من الرابط، أو تأكد أنك سجّلت الدخول بالبريد الذي دفعت به.,تحقّق من الرابط وسجّل الدخول بالبريد الإلكتروني الذي استخدمته عند الدفع.,apps/web/app/(site)/not-found.tsx
+Error pages,Modern Standard Arabic,هذه الدعوة غير متاحة حالياً,الدعوة غير متاحة حاليًا,apps/web/app/(invitation)/i/[slug]/error.tsx
+Error pages,Modern Standard Arabic,حاول مرة أخرى لاحقًا، أو تواصل مع العروسين.,حاول بعد قليل أو تواصل مع العروسين.,apps/web/app/(invitation)/i/[slug]/error.tsx
+Error pages,Modern Standard Arabic,لم نتمكن من العثور على هذه الدعوة,تعذّر العثور على الدعوة,apps/web/app/(invitation)/i/[slug]/not-found.tsx
+Error pages,Modern Standard Arabic,تحقق من الرابط الذي وصلك.,تحقّق من الرابط الذي وصلك.,apps/web/app/(invitation)/i/[slug]/not-found.tsx
+Error pages,Modern Standard Arabic,الصفحة غير موجودة,تعذّر العثور على الصفحة,apps/web/app/global-not-found.tsx
+Error pages,Modern Standard Arabic,إلى Everlune,العودة إلى Everlune,apps/web/app/global-not-found.tsx
+Footer / Homepage,English,Moods,Designs,apps/web/components/SiteFooter.tsx | apps/web/components/landing/LandingPage.tsx
+Footer,English,Create one,Create an invitation,apps/web/components/SiteFooter.tsx
+Footer,English,Legal,Policies,apps/web/components/SiteFooter.tsx
+Footer / Homepage,Modern Standard Arabic,التصاميم,التصاميم,apps/web/components/SiteFooter.tsx | apps/web/components/landing/LandingPage.tsx
+Footer / Homepage,Modern Standard Arabic,كيف تعمل,كيف تعمل الدعوة؟,apps/web/components/SiteFooter.tsx | apps/web/components/landing/LandingPage.tsx
+Footer,Modern Standard Arabic,أنشئ دعوة,أنشئ دعوة,apps/web/components/SiteFooter.tsx
+Footer,Modern Standard Arabic,قانوني,سياسات الموقع,apps/web/components/SiteFooter.tsx
+Footer,Modern Standard Arabic,تحدث معنا على واتساب,تواصل معنا عبر واتساب,apps/web/components/SiteFooter.tsx
+Gift preferences,Modern Standard Arabic,مصنوعة يدويًا,أعمال يدوية,apps/web/lib/gifts.ts
+Gift preferences,Modern Standard Arabic,التقنية,التقنية,apps/web/lib/gifts.ts
+Gift preferences,Modern Standard Arabic,الأزياء,الأزياء,apps/web/lib/gifts.ts
+Gift preferences,Modern Standard Arabic,المفارش والمناشف,المفروشات والمناشف,apps/web/lib/gifts.ts
+Gift preferences,Modern Standard Arabic,استقبال الأصدقاء,استضافة الأصدقاء,apps/web/lib/gifts.ts
+Guest invitation,English,Counting the days,Until we celebrate,packages/invitation-core/src/localization/messages/en.ts
+Guest invitation,English,Open in maps,View venue map,packages/invitation-core/src/localization/messages/en.ts
+Guest invitation,English,The day has arrived,Today’s the day!,packages/invitation-core/src/localization/messages/en.ts
+Guest invitation,English,Kindly reply by {date},Please let us know by {date},packages/invitation-core/src/localization/messages/en.ts
+Guest invitation,English,Joyfully accept,I’ll be there,packages/invitation-core/src/localization/messages/en.ts
+Guest invitation,English,Regretfully decline,I can’t make it,packages/invitation-core/src/localization/messages/en.ts
+Guest invitation,English,"Including you, up to {max}","Count yourself, too. Up to {max} people in total.",packages/invitation-core/src/localization/messages/en.ts
+Guest invitation,English,We have saved your seat. We cannot wait to celebrate with you.,We’ve saved you a seat. See you at the wedding!,packages/invitation-core/src/localization/messages/en.ts
+Guest invitation,English,We have saved {count} seats. We cannot wait to celebrate with you.,We’ve saved {count} seats for you. See you at the wedding!,packages/invitation-core/src/localization/messages/en.ts
+Guest invitation,English,"You will be missed, and you will be in our thoughts on the day.",We’ll miss you on the day. Thank you for thinking of us.,packages/invitation-core/src/localization/messages/en.ts
+Guest invitation,English,Find them a gift,Choose a gift they’ll love,packages/invitation-core/src/localization/messages/en.ts
+Guest invitation,English,"Two questions, then a short list based on what they love.",Answer two questions for ideas inspired by the couple’s favourite things.,packages/invitation-core/src/localization/messages/en.ts
+Guest invitation,English,What size of gift?,What do you have in mind?,packages/invitation-core/src/localization/messages/en.ts
+Guest invitation,English,"Those are all our ideas. For more, choose another size of gift.",You’ve seen all the ideas in this range. Choose another range to explore more.,packages/invitation-core/src/localization/messages/en.ts
+Guest invitation,English,AI wrote these ideas. Check the price and details before you buy.,AI suggested these gifts. Check the price and details before buying.,packages/invitation-core/src/localization/messages/en.ts
+Guest invitation,English,This is an example invitation: your reply is not saved.,This is a sample invitation. Feel free to try it. Your reply won’t be saved.,packages/invitation-core/src/localization/messages/en.ts
+Guest invitation / Invitation editor,English,You are invited,You’re invited,packages/invitation-core/src/localization/messages/en.ts | apps/web/components/editor/steps.tsx
+Guest invitation,Modern Standard Arabic,بكل الحب والفرح,بكل الحب، ندعوكم مع عائلتينا,packages/invitation-core/src/localization/messages/ar.ts
+Guest invitation,Modern Standard Arabic,تفاصيل الحفل,تفاصيل الزفاف,packages/invitation-core/src/localization/messages/ar.ts
+Guest invitation,Modern Standard Arabic,مكان الحفل,مكان الزفاف,packages/invitation-core/src/localization/messages/ar.ts
+Guest invitation,Modern Standard Arabic,برنامج الحفل,برنامج الحفل,packages/invitation-core/src/localization/messages/ar.ts
+Guest invitation,Modern Standard Arabic,اللباس,الزي المقترح,packages/invitation-core/src/localization/messages/ar.ts
+Guest invitation,Modern Standard Arabic,أضف إلى التقويم,أضف الموعد إلى التقويم,packages/invitation-core/src/localization/messages/ar.ts
+Guest invitation,Modern Standard Arabic,افتح في الخرائط,افتح الخريطة,packages/invitation-core/src/localization/messages/ar.ts
+Guest invitation,Modern Standard Arabic,الوقت المتبقي حتى يوم الزفاف,الوقت المتبقي حتى الزفاف,packages/invitation-core/src/localization/messages/ar.ts
+Guest invitation,Modern Standard Arabic,دقائق,دقائق,packages/invitation-core/src/localization/messages/ar.ts
+Guest invitation,Modern Standard Arabic,ثوانٍ,ثوانٍ,packages/invitation-core/src/localization/messages/ar.ts
+Guest invitation,Modern Standard Arabic,لقد حان اليوم الموعود,اليوم يوم زفافنا!,packages/invitation-core/src/localization/messages/ar.ts
+Guest invitation,Modern Standard Arabic,شكراً لمشاركتكم فرحتنا,شكرًا لمشاركتنا فرحتنا,packages/invitation-core/src/localization/messages/ar.ts
+Guest invitation,Modern Standard Arabic,يرجى تأكيد الحضور قبل {date},يسعدنا تلقّي ردّكم بحلول {date},packages/invitation-core/src/localization/messages/ar.ts
+Guest invitation,Modern Standard Arabic,هل ستشاركوننا فرحتنا؟,هل تشاركنا فرحتنا؟,packages/invitation-core/src/localization/messages/ar.ts
+Guest invitation,Modern Standard Arabic,بكل سرور، سأحضر,سأحضر بكل سرور,packages/invitation-core/src/localization/messages/ar.ts
+Guest invitation,Modern Standard Arabic,أعتذر عن الحضور,أعتذر عن الحضور,packages/invitation-core/src/localization/messages/ar.ts
+Guest invitation,Modern Standard Arabic,بمن فيهم أنت، حتى {max},أدرج نفسك ضمن العدد، بحد أقصى {max},packages/invitation-core/src/localization/messages/ar.ts
+Guest invitation,Modern Standard Arabic,إنقاص شخص,إنقاص العدد بشخص واحد,packages/invitation-core/src/localization/messages/ar.ts
+Guest invitation,Modern Standard Arabic,إضافة شخص,زيادة العدد بشخص واحد,packages/invitation-core/src/localization/messages/ar.ts
+Guest invitation,Modern Standard Arabic,رقم الهاتف,رقم الهاتف,packages/invitation-core/src/localization/messages/ar.ts
+Guest invitation,Modern Standard Arabic,رسالة للعروسين,رسالة للعروسين,packages/invitation-core/src/localization/messages/ar.ts
+Guest invitation,Modern Standard Arabic,لا يرى ردّك إلا العروسان.,لن يطّلع على ردّك سوى العروسين.,packages/invitation-core/src/localization/messages/ar.ts
+Guest invitation,Modern Standard Arabic,شكرًا لك يا {name}!,أسعدنا ردّك يا {name}!,packages/invitation-core/src/localization/messages/ar.ts
+Guest invitation,Modern Standard Arabic,حجزنا مقعدك، ويسعدنا أن نحتفل معك.,حجزنا لك مكانًا. نتطلّع إلى لقائك!,packages/invitation-core/src/localization/messages/ar.ts
+Guest invitation,Modern Standard Arabic,عدد المقاعد المحجوزة لكم: {count}، ويسعدنا أن نحتفل معكم.,حجزنا لكم الأماكن المطلوبة ({count}). نتطلّع إلى لقائكم!,packages/invitation-core/src/localization/messages/ar.ts
+Guest invitation,Modern Standard Arabic,شكرًا لإعلامنا يا {name}.,شكرًا لإبلاغنا يا {name}.,packages/invitation-core/src/localization/messages/ar.ts
+Guest invitation,Modern Standard Arabic,سنفتقدك، وستكون في قلوبنا في ذلك اليوم.,سنفتقدك يوم الزفاف. شكرًا لأنك فكّرت فينا.,packages/invitation-core/src/localization/messages/ar.ts
+Guest invitation,Modern Standard Arabic,ستحضر · {count},أكّدت حضورك · {count},packages/invitation-core/src/localization/messages/ar.ts
+Guest invitation,Modern Standard Arabic,اختر لهما هدية,هدية تناسب ذوق العروسين,packages/invitation-core/src/localization/messages/ar.ts
+Guest invitation,Modern Standard Arabic,سؤالان فقط، ثم قائمة قصيرة مبنية على ما يحبانه.,أجب عن سؤالين لنقترح عليك هدايا تناسب اهتمامات العروسين.,packages/invitation-core/src/localization/messages/ar.ts
+Guest invitation,Modern Standard Arabic,لمن الهدية؟,لمن تختار الهدية؟,packages/invitation-core/src/localization/messages/ar.ts
+Guest invitation,Modern Standard Arabic,لكليهما,للعروسين معًا,packages/invitation-core/src/localization/messages/ar.ts
+Guest invitation,Modern Standard Arabic,ما حجم الهدية؟,ما فئة الهدية التي تفكّر فيها؟,packages/invitation-core/src/localization/messages/ar.ts
+Guest invitation,Modern Standard Arabic,نختار الهدايا…,نبحث عن أفكار…,packages/invitation-core/src/localization/messages/ar.ts
+Guest invitation,Modern Standard Arabic,اعرض المزيد من الأفكار,عرض أفكار أخرى,packages/invitation-core/src/localization/messages/ar.ts
+Guest invitation,Modern Standard Arabic,هذه كل أفكارنا. لأفكار أخرى، اختر حجمًا آخر للهدية.,هذه كل اقتراحاتنا لهذه الفئة. اختر فئة أخرى لاكتشاف المزيد.,packages/invitation-core/src/localization/messages/ar.ts
+Guest invitation,Modern Standard Arabic,ابحث عبر الإنترنت,ابحث عبر الإنترنت,packages/invitation-core/src/localization/messages/ar.ts
+Guest invitation,Modern Standard Arabic,هذه الأفكار من كتابة الذكاء الاصطناعي. تحقق من السعر والتفاصيل قبل الشراء.,اقترح الذكاء الاصطناعي هذه الهدايا. تحقّق من السعر والتفاصيل قبل الشراء.,packages/invitation-core/src/localization/messages/ar.ts
+Guest invitation,Modern Standard Arabic,حدث خطأ ما. أعد تحميل الصفحة وحاول مرة أخرى.,حدث خطأ. حدّث الصفحة وحاول مجددًا.,packages/invitation-core/src/localization/messages/ar.ts
+Guest invitation,Modern Standard Arabic,تعذّر الحصول على أفكار الآن. حاول مرة أخرى بعد قليل.,تعذّر عرض أفكار الهدايا الآن. حاول بعد قليل.,packages/invitation-core/src/localization/messages/ar.ts
+Guest invitation,Modern Standard Arabic,وصلتنا طلبات كثيرة. حاول مرة أخرى لاحقًا.,نتلقّى طلبات كثيرة الآن. حاول بعد قليل.,packages/invitation-core/src/localization/messages/ar.ts
+Guest invitation,Modern Standard Arabic,يرجى اختيار ما إذا كنت ستحضر.,اختر تأكيد الحضور أو الاعتذار عنه.,packages/invitation-core/src/localization/messages/ar.ts
+Guest invitation,Modern Standard Arabic,يرجى كتابة اسمك.,اكتب اسمك ليعرف العروسان صاحب الرد.,packages/invitation-core/src/localization/messages/ar.ts
+Guest invitation,Modern Standard Arabic,يرجى التحقق من رقم الهاتف.,تحقّق من رقم الهاتف.,packages/invitation-core/src/localization/messages/ar.ts
+Guest invitation,Modern Standard Arabic,تعذّر إرسال ردّك. تحقّق من الاتصال وحاول مرة أخرى.,تعذّر إرسال ردّك. تحقّق من اتصالك وحاول مجددًا.,packages/invitation-core/src/localization/messages/ar.ts
+Guest invitation,Modern Standard Arabic,انتهى موعد الرد على هذه الدعوة.,انتهت مهلة الرد على الدعوة.,packages/invitation-core/src/localization/messages/ar.ts
+Guest invitation,Modern Standard Arabic,ردود كثيرة من هذا الجهاز. يرجى المحاولة بعد قليل.,وصلتنا عدة ردود من هذا الجهاز. انتظر قليلًا ثم حاول مجددًا.,packages/invitation-core/src/localization/messages/ar.ts
+Guest invitation,Modern Standard Arabic,هذه دعوة تجريبية: لن يُحفظ ردّك.,هذه دعوة تجريبية. لن يُحفظ ردّك.,packages/invitation-core/src/localization/messages/ar.ts
+Guest invitation,Modern Standard Arabic,الرد عبر البريد الإلكتروني,أرسل ردّك بالبريد الإلكتروني,packages/invitation-core/src/localization/messages/ar.ts
+Guest invitation,Modern Standard Arabic,الرد عبر واتساب,أرسل ردّك عبر واتساب,packages/invitation-core/src/localization/messages/ar.ts
+Guest invitation / Invitation editor,Modern Standard Arabic,أنتم مدعوون,يسعدنا حضوركم زفافنا,packages/invitation-core/src/localization/messages/ar.ts | apps/web/components/editor/steps.tsx
+Guest invitation,Modern Standard Arabic,مرّر للأسفل,مرّر إلى الأسفل,packages/invitation-core/src/localization/messages/ar.ts
+Guest invitation,Modern Standard Arabic,ندعوكم لحضور حفل زفاف {names} يوم {date} في {venue}.,يسعدنا أن تشاركوا {names} فرحة الزفاف يوم {date} في {venue}.,packages/invitation-core/src/localization/messages/ar.ts
+Guest invitation,Modern Standard Arabic,حفل زفاف {names},زفاف {names},packages/invitation-core/src/localization/messages/ar.ts
+Guest list,English,${String(totals.accepted)} of ${String(total)} replies are coming,${String(totals.accepted)} of ${String(total)} replies are yeses,apps/web/components/guests/GuestBoard.tsx
+Guest list,Modern Standard Arabic,سيحضرون,سيحضرون,apps/web/components/guests/GuestBoard.tsx
+Guest list,Modern Standard Arabic,يعتذرون,اعتذروا,apps/web/components/guests/GuestBoard.tsx
+Guest list,Modern Standard Arabic,زفافكما,زفافكما,apps/web/components/guests/GuestBoard.tsx
+Guest list,Modern Standard Arabic,سيحضر ${String(totals.accepted)} من ${String(total)},ردود تأكيد الحضور: ${String(totals.accepted)} من ${String(total)},apps/web/components/guests/GuestBoard.tsx
+Guest list,Modern Standard Arabic,الردود متوقفة في هذه الدعوة. فعّل «اطلب من الضيوف الرد» في المحرر لاستقبالها.,استقبال الردود متوقّف لهذه الدعوة. فعّل خيار «اطلب من الضيوف الرد» في المحرّر لبدء استقبالها.,apps/web/components/guests/GuestBoard.tsx
+Guest list,Modern Standard Arabic,لا ردود بعد,لم تصل أي ردود بعد,apps/web/components/guests/GuestBoard.tsx
+Guest list,Modern Standard Arabic,شارك دعوتك. يظهر كل رد هنا لحظة إرساله.,أرسل الدعوة إلى ضيوفك. سيظهر كل رد هنا فور وصوله.,apps/web/components/guests/GuestBoard.tsx
+Guest list,Modern Standard Arabic,انشر دعوتك وشارك رابطها. تظهر الردود هنا كلما أرسلها الضيوف.,انشر الدعوة وشارك رابطها. ستظهر ردود ضيوفك هنا فور وصولها.,apps/web/components/guests/GuestBoard.tsx
+Guest list,Modern Standard Arabic,انسخ رابط الدعوة,انسخ رابط الدعوة,apps/web/components/guests/GuestBoard.tsx
+Guest list,Modern Standard Arabic,ابحث في الأسماء أو الهواتف أو الملاحظات,ابحث بالاسم أو رقم الهاتف أو الملاحظة,apps/web/components/guests/GuestBoard.tsx
+Guest list,Modern Standard Arabic,لا ردود مطابقة.,لا توجد ردود تطابق بحثك.,apps/web/components/guests/GuestBoard.tsx
+Guest list / Guest list export,Modern Standard Arabic,سيحضر,سيحضر,apps/web/components/guests/GuestBoard.tsx | apps/web/lib/guests-csv.ts
+Guest list / Guest list export,Modern Standard Arabic,يعتذر,اعتذر,apps/web/components/guests/GuestBoard.tsx | apps/web/lib/guests-csv.ts
+Guest list,Modern Standard Arabic,أبقِه,الاحتفاظ بالرد,apps/web/components/guests/GuestBoard.tsx
+Guest list,Modern Standard Arabic,يظهر ${String(visible.length)} من ${String(total)}.,الردود المعروضة: ${String(visible.length)} من ${String(total)}.,apps/web/components/guests/GuestBoard.tsx
+Guest list,Modern Standard Arabic,شخصان,شخصان,apps/web/components/guests/GuestBoard.tsx
+Guest list,Modern Standard Arabic,ردّان,ردّان,apps/web/components/guests/GuestBoard.tsx
+Guest list,Modern Standard Arabic,الضيوف المتوقع حضورهم,عدد الضيوف الذين أكّدوا حضورهم,apps/web/components/guests/GuestBoard.tsx
+Guest list export,Modern Standard Arabic,"الاسم,الرد,العدد,الهاتف,الملاحظة,وقت الرد","الاسم,الرد,العدد,رقم الهاتف,الملاحظة,وقت الرد",apps/web/lib/guests-csv.ts
+Homepage,English,Everlune · Cinematic wedding invitations,Everlune · Wedding invitations that tell your story,apps/web/app/(showcase)/[lang]/layout.tsx
+Homepage,English,"Wedding invitations that unfold like a film as your guests scroll. Your names, your story, your photos.","Invite your guests into your story, from your childhood photos to the place you’ll say “I do.”",apps/web/app/(showcase)/[lang]/layout.tsx
+Homepage,English,Two childhood photos become one.,What if you’d met as children?,apps/web/components/landing/ChildhoodPortrait.tsx
+Homepage,English,"Give us a photo of each of you as children. We bring you side by side, and your story opens there.","Choose a childhood photo of each of you. We use AI to picture you side by side, ready for the opening scene of your story.",apps/web/components/landing/ChildhoodPortrait.tsx
+Homepage,English,Help from our team,Get help from the Everlune team,apps/web/components/landing/Community.tsx
+Homepage,English,New designs before anyone else,See new designs first,apps/web/components/landing/Community.tsx
+Homepage,English,Tips for your invitation,Pick up ideas for your invitation,apps/web/components/landing/Community.tsx
+Homepage,English,Plan it with us on Discord.,Meet us on Discord,apps/web/components/landing/Community.tsx
+Homepage,English,Join our Discord,Join the community,apps/web/components/landing/Community.tsx
+Homepage,English,Everlune: your story is the invitation. Three phones show invitations in different designs.,Three phones display different Everlune wedding invitation designs.,apps/web/components/landing/Film.tsx
+Homepage,English,Tell your story,Start with the two of you,apps/web/components/landing/LandingPage.tsx
+Homepage,English,"Your names, how you met, the date and the venue. Choose your mood and see your invitation come alive instantly.","Add your names, how you met and where you’ll celebrate. Choose a design and see how your story looks on screen.",apps/web/components/landing/LandingPage.tsx
+Homepage,English,Add your photos,Choose the photos you love,apps/web/components/landing/LandingPage.tsx
+Homepage,English,"Add your favourites, and a childhood photo of each of you. We turn those two into one portrait of you as children, side by side.",Pick your favourite photos together. Add one childhood photo each and we’ll create a portrait of the two of you as children.,apps/web/components/landing/LandingPage.tsx
+Homepage,English,Share one link,Send your invitation,apps/web/components/landing/LandingPage.tsx
+Homepage,English,"Send it on WhatsApp. Guests get the date, the venue, a map, a countdown and RSVP in one tap.","Share one link on WhatsApp. Guests can find the date, follow the map, count down with you and let you know if they’re coming.",apps/web/components/landing/LandingPage.tsx
+Homepage,English,"Seven designs to choose from, each in light and dark","Seven designs, each with a light and a dark edition",apps/web/components/landing/LandingPage.tsx
+Homepage,English,"RSVP in the invitation, with a guest list for you",Guest replies collected in one list,apps/web/components/landing/LandingPage.tsx
+Homepage,English,Update details until the wedding day; the link stays the same,Edit the details through your wedding day and keep the same link,apps/web/components/landing/LandingPage.tsx
+Homepage / Guest invitation,English,Create yours,Make your invitation,apps/web/components/landing/LandingPage.tsx | apps/web/components/landing/StickyCta.tsx | apps/web/components/InvitationCredit.tsx
+Homepage,English,"Your love story,","Your wedding invitation,",apps/web/components/landing/LandingPage.tsx
+Homepage,English,told like a film.,scene by scene.,apps/web/components/landing/LandingPage.tsx
+Homepage,English,"A cinematic wedding invitation that unfolds as your guests scroll: from the two of you as children to your wedding day, then the date, the venue and RSVP. One link, sent on WhatsApp.","Let your guests meet the kids you once were and the couple you’ve become. One WhatsApp link takes them through your story, shows them where to celebrate and gives them a place to RSVP.",apps/web/components/landing/LandingPage.tsx
+Homepage,English,Watch a full example,Open a sample invitation,apps/web/components/landing/LandingPage.tsx
+Homepage,English,Don’t send an invitation.,The envelope opens.,apps/web/components/landing/LandingPage.tsx
+Homepage,English,Tell a story.,Your story begins.,apps/web/components/landing/LandingPage.tsx
+Homepage,English,"One minute, from the broken seal to the last yes.","Watch a minute of the guest experience, from opening the seal to sending a reply.",apps/web/components/landing/LandingPage.tsx
+Homepage,English,Choose your mood.,Find a design that feels like you,apps/web/components/landing/LandingPage.tsx
+Homepage,English,"Seven designs, each in light and dark. Tap one to watch the full invitation, exactly as guests see it.",Explore seven designs in light or dark. Open any one to experience the invitation just as your guests will.,apps/web/components/landing/LandingPage.tsx
+Homepage,English,Three simple steps.,From your story to their phones,apps/web/components/landing/LandingPage.tsx
+Homepage,English,One invitation. One price.,Everything in your invitation,apps/web/components/landing/LandingPage.tsx
+Homepage,English,Let your guests feel it before the day.,Who will you invite first?,apps/web/components/landing/LandingPage.tsx
+Homepage,English,Questions? Chat with us on WhatsApp,Have a question? Message us on WhatsApp,apps/web/components/landing/LandingPage.tsx
+Homepage,English,Previous mood,Previous design,apps/web/components/landing/PhonePreview.tsx
+Homepage,English,Next mood,Next design,apps/web/components/landing/PhonePreview.tsx
+Homepage,English,"Loved the invitation? Guests get ${String(GUEST_OFFER.percent)}% off their own, applied at checkout.",Here as a guest? Enjoy ${String(GUEST_OFFER.percent)}% off your own invitation at checkout.,apps/web/components/landing/Welcome.tsx
+Homepage,English,You’re invited to our wedding. Tap to open.,Come celebrate our wedding with us. Tap to open your invitation.,apps/web/components/landing/WhatsAppChat.tsx
+Homepage,English,We’re getting married! Here’s our invitation,We’ve set the date! We’d love you to be there,apps/web/components/landing/WhatsAppChat.tsx
+Homepage,English,It’s beautiful! We’ll be there.,Wouldn’t miss it. See you on the dance floor!,apps/web/components/landing/WhatsAppChat.tsx
+Homepage,Modern Standard Arabic,Everlune · دعوات زفاف سينمائية,Everlune · دعوات زفاف تروي حكايتكما,apps/web/app/(showcase)/[lang]/layout.tsx
+Homepage,Modern Standard Arabic,دعوات زفاف تتكشّف كفيلم كلما مرّر ضيوفكم الشاشة. اسماكما، وحكايتكما، وصوركما.,من صور الطفولة إلى مكان الاحتفال، شاركا ضيوفكما الحكاية في دعوة زفافكما.,apps/web/app/(showcase)/[lang]/layout.tsx
+Homepage,Modern Standard Arabic,دعوات زفاف من Everlune تُفتح على ثلاثة هواتف,دعوات زفاف من Everlune على شاشات ثلاثة هواتف,apps/web/app/(showcase)/[lang]/layout.tsx
+Homepage / Sample invitations,Modern Standard Arabic,ليلى طفلةً بفستان منقّط,ليلى في طفولتها ترتدي فستانًا منقّطًا,apps/web/components/landing/ChildhoodPortrait.tsx | packages/fixtures/src/showcase.ts
+Homepage / Sample invitations,Modern Standard Arabic,عمر طفلًا يلعب بين أوراق الخريف,عمر في طفولته يلعب بين أوراق الخريف,apps/web/components/landing/ChildhoodPortrait.tsx | packages/fixtures/src/showcase.ts
+Homepage,Modern Standard Arabic,صورتان من الطفولة تصبحان صورة واحدة.,كيف كانت ستبدو صورتكما لو التقيتما في الطفولة؟,apps/web/components/landing/ChildhoodPortrait.tsx
+Homepage,Modern Standard Arabic,أعطنا صورة لكل منكما في طفولته. نجمعكما جنبًا إلى جنب، ومن هناك تبدأ حكايتكما.,اختارا صورة من طفولة كلّ منكما. بالذكاء الاصطناعي نتخيّل صورة تجمعكما، لتكون أول مشهد في حكايتكما.,apps/web/components/landing/ChildhoodPortrait.tsx
+Homepage / Sample invitations,Modern Standard Arabic,ليلى وعمر في طفولتهما، جنبًا إلى جنب على مقعد في حديقة,ليلى وعمر طفلان يجلسان جنبًا إلى جنب على مقعد في الحديقة,apps/web/components/landing/ChildhoodPortrait.tsx | packages/fixtures/src/showcase.ts
+Homepage,Modern Standard Arabic,صورتهما معًا، بالذكاء الاصطناعي,صورة تجمعهما في الطفولة بالذكاء الاصطناعي,apps/web/components/landing/ChildhoodPortrait.tsx
+Homepage,Modern Standard Arabic,مساعدة من فريقنا,اسألوا فريق Everlune,apps/web/components/landing/Community.tsx
+Homepage,Modern Standard Arabic,التصاميم الجديدة قبل الجميع,اكتشفوا التصاميم الجديدة قبل إطلاقها,apps/web/components/landing/Community.tsx
+Homepage,Modern Standard Arabic,شاركنا أفكارك,شاركونا أفكاركم,apps/web/components/landing/Community.tsx
+Homepage,Modern Standard Arabic,نصائح لدعوتك,استلهموا أفكارًا لدعوتكم,apps/web/components/landing/Community.tsx
+Homepage,Modern Standard Arabic,خطّط لها معنا على ديسكورد.,نلتقي على ديسكورد,apps/web/components/landing/Community.tsx
+Homepage,Modern Standard Arabic,انضم إلينا على ديسكورد,انضموا إلى مجتمعنا,apps/web/components/landing/Community.tsx
+Homepage,Modern Standard Arabic,Everlune: حكايتكما هي الدعوة. ثلاثة هواتف تعرض دعوات بتصاميم مختلفة.,ثلاثة هواتف تعرض تصاميم مختلفة لدعوات زفاف Everlune.,apps/web/components/landing/Film.tsx
+Homepage,Modern Standard Arabic,احكِ حكايتكما,ابدآ بحكايتكما,apps/web/components/landing/LandingPage.tsx
+Homepage,Modern Standard Arabic,اسماكما، وكيف التقيتما، والموعد والمكان. اختر التصميم وشاهد دعوتك تنبض بالحياة في الحال.,اكتبا اسميكما وقصة لقائكما وموعد الزفاف ومكانه. ثم اختارا تصميمًا وشاهدا كيف تبدو حكايتكما على الشاشة.,apps/web/components/landing/LandingPage.tsx
+Homepage,Modern Standard Arabic,أضف صوركما,اختارا صوركما المفضّلة,apps/web/components/landing/LandingPage.tsx
+Homepage,Modern Standard Arabic,أضف أجمل صوركما، وصورة من طفولة كل منكما. نحوّل هاتين الصورتين إلى صورة واحدة تجمعكما طفلين جنبًا إلى جنب.,اختارا الصور التي تحبّانها. وإذا أضفتما صورة من طفولة كلّ منكما، نصنع منها صورة تجمعكما طفلين.,apps/web/components/landing/LandingPage.tsx
+Homepage,Modern Standard Arabic,شارك رابطًا واحدًا,أرسلا الدعوة,apps/web/components/landing/LandingPage.tsx
+Homepage,Modern Standard Arabic,أرسله على واتساب. يجد ضيوفكم الموعد والمكان والخريطة والعد التنازلي، ويؤكدون حضورهم بلمسة.,شاركا رابطًا واحدًا عبر واتساب. سيجد ضيوفكما الموعد والخريطة والعدّ التنازلي، ويمكنهم تأكيد الحضور من الدعوة نفسها.,apps/web/components/landing/LandingPage.tsx
+Homepage,Modern Standard Arabic,سبعة تصاميم، كل منها بنسخة فاتحة وأخرى داكنة,سبعة تصاميم، لكلّ منها مظهر فاتح وآخر داكن,apps/web/components/landing/LandingPage.tsx
+Homepage,Modern Standard Arabic,صورة تجمعكما طفلين، مصنوعة بالذكاء الاصطناعي,صورة تجمعكما في الطفولة بالذكاء الاصطناعي,apps/web/components/landing/LandingPage.tsx
+Homepage,Modern Standard Arabic,عد تنازلي وخريطة للمكان وبرنامج الحفل ومعرض صور,عدّ تنازلي وخريطة للمكان وبرنامج للحفل وألبوم صور,apps/web/components/landing/LandingPage.tsx
+Homepage,Modern Standard Arabic,تأكيد الحضور من داخل الدعوة، مع قائمة ضيوف لك,ردود الضيوف في قائمة واحدة,apps/web/components/landing/LandingPage.tsx
+Homepage,Modern Standard Arabic,رابط واحد لكل ضيوفكم، يعمل على أي هاتف,رابط واحد يفتحه جميع الضيوف من هواتفهم,apps/web/components/landing/LandingPage.tsx
+Homepage,Modern Standard Arabic,عدّل التفاصيل حتى يوم الزفاف، والرابط يبقى كما هو,إمكانية تعديل التفاصيل حتى نهاية يوم الزفاف مع الاحتفاظ بالرابط نفسه,apps/web/components/landing/LandingPage.tsx
+Homepage,Modern Standard Arabic,قصة حبكما،,دعوة زفافكما،,apps/web/components/landing/LandingPage.tsx
+Homepage,Modern Standard Arabic,تُروى كفيلم.,مشهدًا بعد مشهد.,apps/web/components/landing/LandingPage.tsx
+Homepage,Modern Standard Arabic,دعوة زفاف سينمائية تتكشّف كلما مرّر ضيوفكم الشاشة: من طفولتكما إلى يوم زفافكما، ثم الموعد والمكان وتأكيد الحضور. رابط واحد ترسله على واتساب.,من صور الطفولة إلى يوم الزفاف، شاركا ضيوفكما اللحظات التي أوصلتكما إلى هنا. برابط واحد عبر واتساب، يقرأ ضيوفكما حكايتكما ويجدون موعد الحفل ومكانه ويؤكّدون حضورهم.,apps/web/components/landing/LandingPage.tsx
+Homepage,Modern Standard Arabic,شاهد مثالًا كاملًا,استعرض دعوة كاملة,apps/web/components/landing/LandingPage.tsx
+Homepage,Modern Standard Arabic,لا ترسل دعوة.,ينفتح الظرف،,apps/web/components/landing/LandingPage.tsx
+Homepage,Modern Standard Arabic,احكِ حكاية.,وتبدأ حكايتكما.,apps/web/components/landing/LandingPage.tsx
+Homepage,Modern Standard Arabic,دقيقة واحدة، من كسر الختم إلى آخر «نعم».,في دقيقة واحدة، شاهدا الدعوة كما يراها ضيوفكما، من فتح الظرف إلى إرسال الرد.,apps/web/components/landing/LandingPage.tsx
+Homepage,Modern Standard Arabic,اختر التصميم الذي يشبهكما.,اختارا تصميمًا يشبهكما,apps/web/components/landing/LandingPage.tsx
+Homepage,Modern Standard Arabic,سبعة تصاميم، كل منها فاتح وداكن. المس أحدها لتشاهد الدعوة كاملة كما يراها ضيوفكم.,استكشفا سبعة تصاميم بألوان فاتحة وداكنة. افتحا أي تصميم لتجربة الدعوة كما ستصل إلى ضيوفكما.,apps/web/components/landing/LandingPage.tsx
+Homepage,Modern Standard Arabic,شاهد ${style.name.ar},شاهد دعوة بتصميم ${style.name.ar},apps/web/components/landing/LandingPage.tsx
+Homepage,Modern Standard Arabic,ثلاث خطوات بسيطة.,من حكايتكما إلى هواتف ضيوفكما,apps/web/components/landing/LandingPage.tsx
+Homepage,Modern Standard Arabic,دعوة واحدة. سعر واحد.,ماذا تتضمّن دعوتكما؟,apps/web/components/landing/LandingPage.tsx
+Homepage,Modern Standard Arabic,لديك كود من منظّم الحفل أو القاعة أو المصوّر؟ أدخله عند الدفع.,إذا حصلتما على رمز خصم من منظّم الزفاف أو القاعة أو المصوّر، فأدخلاه عند الدفع.,apps/web/components/landing/LandingPage.tsx
+Homepage,Modern Standard Arabic,دع ضيوفكم يعيشون الفرحة قبل يومها.,من أول من ستدعوانه؟,apps/web/components/landing/LandingPage.tsx
+Homepage,Modern Standard Arabic,عندك سؤال؟ تحدث معنا على واتساب,هل لديكما سؤال؟ يسعدنا التواصل عبر واتساب,apps/web/components/landing/LandingPage.tsx
+Homepage,Modern Standard Arabic,دعوة ليلى وعمر بتصميم ${mood.name.ar}، تُعرض على هاتف,دعوة ليلى وعمر بتصميم ${mood.name.ar} على شاشة هاتف,apps/web/components/landing/PhonePreview.tsx
+Homepage,Modern Standard Arabic,أعجبتك الدعوة؟ للضيوف خصم ${String(GUEST_OFFER.percent)}% على دعوتهم، يُضاف عند الدفع.,هل وصلتك دعوة زفاف من Everlune؟ ستحصل على خصم ${String(GUEST_OFFER.percent)}% على دعوتك عند الدفع.,apps/web/components/landing/Welcome.tsx
+Homepage,Modern Standard Arabic,سنضيف الكود ${code} عند الدفع.,سنضيف رمز الخصم ${code} تلقائيًا عند الدفع.,apps/web/components/landing/Welcome.tsx
+Homepage,Modern Standard Arabic,أنتم مدعوون إلى زفافنا. المسوا لفتح الدعوة.,يسعدنا حضوركم زفافنا. افتحوا دعوتكم من هنا.,apps/web/components/landing/WhatsAppChat.tsx
+Homepage,Modern Standard Arabic,سنتزوج! وهذه دعوتنا إليكم,حدّدنا يوم الزفاف! كم يسعدنا أن تشاركونا فرحتنا,apps/web/components/landing/WhatsAppChat.tsx
+Homepage,Modern Standard Arabic,ما أجملها! سنكون معكم بإذن الله.,ألف مبروك! سنحضر بكل سرور.,apps/web/components/landing/WhatsAppChat.tsx
+Homepage film captions,Modern Standard Arabic,هل تريد دعوتك مميزة؟,هل تريد دعوة مميّزة؟,apps/web/public/film/everlune-v2.ar.vtt
+Homepage film captions,Modern Standard Arabic,لا تُنسى؟,تبقى في الذاكرة،,apps/web/public/film/everlune-v2.ar.vtt
+Homepage film captions,Modern Standard Arabic,بمستوى آخر؟,وتُسعد ضيوفك؟,apps/web/public/film/everlune-v2.ar.vtt
+Homepage film captions,Modern Standard Arabic,إذًا لا ترسل دعوة.,أرسل إليهم أكثر من دعوة.,apps/web/public/film/everlune-v2.ar.vtt
+Homepage film captions,Modern Standard Arabic,احكِ حكاية.,اروِ حكايتكما.,apps/web/public/film/everlune-v2.ar.vtt
+Homepage film captions,Modern Standard Arabic,مستعد؟ افتحها.,هل أنت مستعد؟ افتح الظرف.,apps/web/public/film/everlune-v2.ar.vtt
+Homepage film captions,Modern Standard Arabic,تُفتح كرسالة،,تنفتح الدعوة كرسالة،,apps/web/public/film/everlune-v2.ar.vtt
+Homepage film captions,Modern Standard Arabic,وتُعرض كفيلم.,وتُروى كفيلم.,apps/web/public/film/everlune-v2.ar.vtt
+Homepage film captions,Modern Standard Arabic,اسماكما، ووجهاكما، وقصة حبكما كلها، تنبض بالحياة.,اسماكما وصوركما وحكايتكما أمام أعين ضيوفكما.,apps/web/public/film/everlune-v2.ar.vtt
+Homepage film captions,Modern Standard Arabic,هذه الصورة لم تُلتقط قط.,لم تلتقط كاميرا هذه الصورة.,apps/web/public/film/everlune-v2.ar.vtt
+Homepage film captions,Modern Standard Arabic,لم يكونا قد التقيا بعد.,يومها، لم يكونا قد التقيا بعد.,apps/web/public/film/everlune-v2.ar.vtt
+Homepage film captions,Modern Standard Arabic,فعرّفناهما ببعضهما مبكرًا.,فتخيّلنا لقاءهما في الطفولة.,apps/web/public/film/everlune-v2.ar.vtt
+Homepage film captions,Modern Standard Arabic,والآن، شاهدها تتغيّر.,والآن، شاهد كيف يتغيّر المشهد.,apps/web/public/film/everlune-v2.ar.vtt
+Homepage film captions,Modern Standard Arabic,تصميم لكل قصة حب.,لكلّ حكاية حب تصميم.,apps/web/public/film/everlune-v2.ar.vtt
+Homepage film captions,Modern Standard Arabic,وآخر لما بعد الغروب.,ونسخة أخرى لما بعد الغروب.,apps/web/public/film/everlune-v2.ar.vtt
+Homepage film captions,Modern Standard Arabic,ابدأ باسمين،,ابدأ باسمين،,apps/web/public/film/everlune-v2.ar.vtt
+Homepage film captions,Modern Standard Arabic,واختر إحساسها،,واختر الطابع الذي يشبهكما،,apps/web/public/film/everlune-v2.ar.vtt
+Homepage film captions,Modern Standard Arabic,وشارك رابطًا واحدًا.,وأرسل رابطًا واحدًا.,apps/web/public/film/everlune-v2.ar.vtt
+Homepage film captions,Modern Standard Arabic,أو اصنع واحدة لسارة.,أو خصّص دعوة لسارة.,apps/web/public/film/everlune-v2.ar.vtt
+Homepage film captions,Modern Standard Arabic,موقّعة بخط اليد.,بتوقيع بخط اليد،,apps/web/public/film/everlune-v2.ar.vtt
+Homepage film captions,Modern Standard Arabic,مختومة بالحب.,وختم يحمل كل الحب.,apps/web/public/film/everlune-v2.ar.vtt
+Homepage film captions,Modern Standard Arabic,إلى واتساب مباشرة.,أرسلها مباشرة عبر واتساب.,apps/web/public/film/everlune-v2.ar.vtt
+Homepage film captions,Modern Standard Arabic,تناديهم بأسمائهم.,يجد كل ضيف دعوة باسمه،,apps/web/public/film/everlune-v2.ar.vtt
+Homepage film captions,Modern Standard Arabic,ويقولون نعم في ثوانٍ.,ويؤكّد حضوره في ثوانٍ.,apps/web/public/film/everlune-v2.ar.vtt
+Homepage film captions,Modern Standard Arabic,وعُدّ كل «نعم».,وتعرف عدد من سيحضرون.,apps/web/public/film/everlune-v2.ar.vtt
+Homepage film captions,Modern Standard Arabic,سعر واحد للحكاية كلها.,سعر واحد يشمل الحكاية كاملة.,apps/web/public/film/everlune-v2.ar.vtt
+Homepage film captions,Modern Standard Arabic,حكايتكما هي الدعوة.,حكايتكما هي الدعوة.,apps/web/public/film/everlune-v2.ar.vtt
+Homepage film captions,Modern Standard Arabic,اصنع دعوتك اليوم.,أنشئ دعوتك اليوم.,apps/web/public/film/everlune-v2.ar.vtt
+Invitation editor,English,"Your wedding day has passed, so this invitation can no longer be changed. It stays online at the same link, with your guest list. Need help? Write to us by","Editing closed at the end of your wedding day. Your invitation and guest list are still available, and your link stays the same. For help, contact us by",apps/web/components/editor/EditingClosed.tsx
+Invitation editor,English,Your favourite photos together. Six to twelve look best.,Choose the photos you love seeing together. Six to twelve work well here.,apps/web/components/editor/GalleryField.tsx
+Invitation editor,English,We are painting the two of you as children.,We’re creating your childhood portrait.,apps/web/components/editor/PortraitStatus.tsx
+Invitation editor,English,"Your invitation is live, but the portrait of you two as children is missing.",Your invitation is live. The childhood portrait hasn’t been added yet.,apps/web/components/editor/PortraitStatus.tsx
+Invitation editor,English,"It joins your live invitation by itself, usually within a minute.","It will appear in your published invitation automatically, usually within a minute.",apps/web/components/editor/PortraitStatus.tsx
+Invitation editor,English,The two of you as children. It opens your story.,Your story opens with this childhood portrait.,apps/web/components/editor/PortraitStatus.tsx
+Invitation editor,English,An opening photo of you two,A photo together for the opening,apps/web/components/editor/ReviewStep.tsx
+Invitation editor,English,"Optional, but guests love them:",Personal touches you can add,apps/web/components/editor/ReviewStep.tsx
+Invitation editor,English,Appear in our ads,Feature our invitation in Everlune’s ads,apps/web/components/editor/ReviewStep.tsx
+Invitation editor,English,"Optional. It covers your names, story and photos, so make sure you both agree, and so does everyone in them. We never show your guest list or original childhood photos. Turn it off any time and we stop using it.","Optional. Your invitation includes your names, story and photos. Please check that you both agree and that everyone pictured agrees too. We never show your guest list or original childhood photos. Withdraw permission any time and we’ll stop using the invitation.",apps/web/components/editor/ReviewStep.tsx
+Invitation editor,English,Check your names before you publish: you can correct them for ${String(NAME_EDIT_DAYS)} days after. Everything else but the link can change until your wedding day ends.,"Check your names before publishing. You’ll have ${String(NAME_EDIT_DAYS)} days to correct them. Your link is permanent, and you can edit the other details until the end of your wedding day.",apps/web/components/editor/ReviewStep.tsx
+Invitation editor,English,Share it with your guests. Every change you publish appears at the same link.,Send this link to your guests. They’ll see your latest changes each time you publish.,apps/web/components/editor/ReviewStep.tsx
+Invitation editor,English,"Their own signed link, and a photo with their name to send","A signed invitation and a photo with your guest’s name, ready to send",apps/web/components/editor/ReviewStep.tsx
+Invitation editor,English,"Done. We no longer have your permission to show your invitation, and we stop using it.",Permission withdrawn. We’ll stop using your invitation in our ads and social media.,apps/web/components/editor/WithdrawPromotion.tsx
+Invitation editor,English,"First name first, then the rest of the name, as it should appear on the invitation.","Enter the full name exactly as you’d like guests to see it, starting with the first name.",apps/web/components/editor/steps.tsx
+Invitation editor,English,What your guests read. Write your names and words in it too: we do not translate them.,Choose the language your guests will read. Enter your names and story in that language too. They’ll appear exactly as you write them.,apps/web/components/editor/steps.tsx
+Invitation editor,English,"e.g. Two hearts, one story",e.g. It started in a bookshop,apps/web/components/editor/steps.tsx
+Invitation editor / Sample invitations,English,"Together with their families, we joyfully invite you to celebrate our marriage.",Our families are joining us for a day we’ve dreamed of sharing with you. Come celebrate our wedding with us.,apps/web/components/editor/steps.tsx | packages/fixtures/src/showcase.ts | packages/fixtures/src/samples.ts
+Invitation editor,English,"We turn a childhood photo of each of you into one photo of you side by side, as if you had grown up together. It opens your story.","Your story can open with a portrait of you as children, side by side. We create it from one childhood photo of each of you.",apps/web/components/editor/steps.tsx
+Invitation editor,English,"Clear, front-facing photos work best: one child per photo, face visible. They stay private and are used only to create your portrait, which we paint when you publish. It opens your story, so write at least one paragraph below.","Choose one clear, front-facing photo of each child. The originals stay private. When you publish, we use them only to create the portrait that opens your story. Add at least one paragraph below to go with it.",apps/web/components/editor/steps.tsx
+Invitation editor,English,It took twenty years and one rainy bookshop for our paths to cross…,"Years later, we stepped into the same bookshop to escape the rain…",apps/web/components/editor/steps.tsx
+Invitation editor,English,"Milestones along the way, each with an optional photo.",Mark the days you still talk about. You can add a photo to each one.,apps/web/components/editor/steps.tsx
+Invitation editor / Sample invitations,English,A shared love of the same book.,We both reached for the last copy.,apps/web/components/editor/steps.tsx | packages/fixtures/src/showcase.ts | packages/fixtures/src/samples.ts
+Invitation editor,English,"The shape of the evening, from arrival to the last dance.","Let guests know what’s happening, from the welcome drinks to the last dance.",apps/web/components/editor/steps.tsx
+Invitation editor,English,"Guests reply in the invitation: whether they are coming, their name and how many people. Every reply lands in your guest list.","Guests can RSVP right in the invitation. Their names, replies and party sizes appear in your guest list.",apps/web/components/editor/steps.tsx
+Invitation editor / Sample invitations,English,We would be honoured by your presence.,Will you be there? We’d love to save you a seat.,apps/web/components/editor/steps.tsx | packages/fixtures/src/showcase.ts | packages/fixtures/src/samples.ts
+Invitation editor,English,The last words guests read.,A final note from the two of you.,apps/web/components/editor/steps.tsx
+Invitation editor / Sample invitations,English,We cannot wait to celebrate with you.,Save us a dance. We can’t wait to see you!,apps/web/components/editor/steps.tsx | packages/fixtures/src/showcase.ts | packages/fixtures/src/samples.ts
+Invitation editor,English,"Your invitation gets a “Gift ideas” button. A guest says who the gift is for, and AI suggests a short list from what you choose here.","Guests can open “Gift ideas” in your invitation, choose who they’re buying for and see AI suggestions based on your answers.",apps/web/components/editor/steps.tsx
+Invitation editor,English,"The invitation’s language, and your names as they will appear on it.",Choose the language your guests will read and the names they’ll see.,apps/web/lib/editor/steps.ts
+Invitation editor,English,"How it all began, told in a few lines and the moments that mattered.",Share how you met and the moments you still remember.,apps/web/lib/editor/steps.ts
+Invitation editor,English,Keep it under ${max[1]} characters,Use up to ${max[1]} characters,apps/web/lib/editor/validate.ts
+Invitation editor,English,Choose a real date,Enter a valid date,apps/web/lib/editor/validate.ts
+Invitation editor,English,The reply date should be before the wedding,Choose a reply deadline on or before the wedding day,apps/web/lib/editor/validate.ts
+Invitation editor / Create an invitation / Homepage / Guest invitation,Modern Standard Arabic,أنشئ دعوتك,أنشئ دعوتك,apps/web/app/(site)/create/[id]/page.tsx | apps/web/app/(site)/create/page.tsx | apps/web/components/landing/LandingPage.tsx | apps/web/components/landing/StickyCta.tsx | apps/web/components/InvitationCredit.tsx
+Invitation editor,Modern Standard Arabic,استخدم من 3 إلى 48 من الحروف الإنجليزية الصغيرة والأرقام والشرطات,اختر اسمًا من 3 إلى 48 خانة باستخدام أحرف إنجليزية صغيرة أو أرقام أو شرطات.,apps/web/app/(site)/create/actions.ts
+Invitation editor,Modern Standard Arabic,هذا الرابط محجوز. جرّب غيره.,هذا الرابط محجوز. جرّب اسمًا آخر.,apps/web/app/(site)/create/actions.ts
+Invitation editor,Modern Standard Arabic,هذا الرابط مستخدم بالفعل. جرّب غيره.,هذا الرابط مستخدم. جرّب اسمًا آخر.,apps/web/app/(site)/create/actions.ts
+Invitation editor,Modern Standard Arabic,انتهى تسجيل دخولك. سجّل الدخول من جديد لنشر دعوتك.,سجّل الدخول مجددًا لنشر دعوتك.,apps/web/app/(site)/create/actions.ts
+Invitation editor,Modern Standard Arabic,مضى يوم زفافكما، فلم يعد بالإمكان تعديل هذه الدعوة.,انتهت مهلة التعديل بانتهاء يوم الزفاف.,apps/web/app/(site)/create/actions.ts
+Invitation editor,Modern Standard Arabic,حدث خطأ ما. حاول مرة أخرى.,حدث خطأ. حاول مجددًا.,apps/web/app/(site)/create/actions.ts
+Invitation editor,Modern Standard Arabic,مضى يوم زفافكما، فلم يعد بالإمكان تعديل هذه الدعوة. تبقى متاحة على الرابط نفسه، مع قائمة ضيوفك. تحتاج إلى مساعدة؟ راسلنا عبر,انتهت مهلة التعديل بنهاية يوم الزفاف. ما زالت دعوتك متاحة على الرابط نفسه، ويمكنك فتح قائمة ضيوفك. للمساعدة، تواصل معنا على,apps/web/components/editor/EditingClosed.tsx
+Invitation editor,Modern Standard Arabic,(يحتاج إلى مراجعة),(يحتاج إلى مراجعة),apps/web/components/editor/Editor.tsx
+Invitation editor,Modern Standard Arabic,لم يُحفظ. سنحاول مجددًا عند التعديل,لم يُحفظ تعديلك الأخير بعد. سنحاول حفظه مع التعديل التالي.,apps/web/components/editor/Editor.tsx
+Invitation editor,Modern Standard Arabic,يتسع المعرض لـ ${MAX} صورة فقط.,يمكنك إضافة ما يصل إلى ${MAX} صورة إلى الألبوم.,apps/web/components/editor/GalleryField.tsx
+Invitation editor,Modern Standard Arabic,نُقلت الصورة إلى ${to + 1} من ${photos.length},ترتيب الصورة الآن ${to + 1} من ${photos.length},apps/web/components/editor/GalleryField.tsx
+Invitation editor,Modern Standard Arabic,أُعيدت الصورة,عادت الصورة إلى موضعها,apps/web/components/editor/GalleryField.tsx
+Invitation editor,Modern Standard Arabic,معرض الصور,ألبوم الصور,apps/web/components/editor/GalleryField.tsx | apps/web/components/editor/steps.tsx
+Invitation editor,Modern Standard Arabic,أجمل صوركما معًا. من ست إلى اثنتي عشرة صورة هو الأفضل.,اختارا الصور التي تحبّان العودة إليها معًا. نوصي بألبوم يضمّ 6 إلى 12 صورة.,apps/web/components/editor/GalleryField.tsx
+Invitation editor,Modern Standard Arabic,صور المعرض,صور الألبوم,apps/web/components/editor/GalleryField.tsx
+Invitation editor,Modern Standard Arabic,${index + 1} من ${photos.length} في المعرض,${index + 1} من ${photos.length} في الألبوم,apps/web/components/editor/GalleryField.tsx
+Invitation editor,Modern Standard Arabic,أضف صورًا,أضف صورًا,apps/web/components/editor/GalleryField.tsx
+Invitation editor,Modern Standard Arabic,حُذفت الصورة.,حُذفت الصورة.,apps/web/components/editor/GalleryField.tsx
+Invitation editor,Modern Standard Arabic,حدث خطأ في هذه الصورة.,تعذّرت معالجة هذه الصورة.,apps/web/components/editor/PhotoField.tsx
+Invitation editor,Modern Standard Arabic,${label}: حدد النقطة التي تبقى داخل الإطار (الأسهم تحركها),${label} — حدّد النقطة التي تريد إبقاءها داخل الإطار. استخدم مفاتيح الأسهم لتحريكها.,apps/web/components/editor/PhotoField.tsx
+Invitation editor,Modern Standard Arabic,المس الوجوه لتبقى داخل الإطار,اضغط على الوجوه لتبقى ظاهرة داخل الإطار,apps/web/components/editor/PhotoField.tsx
+Invitation editor,Modern Standard Arabic,أضف صورة,أضف صورة,apps/web/components/editor/PhotoField.tsx
+Invitation editor,Modern Standard Arabic,المس للاختيار، أو أفلتها هنا,اختر صورة أو اسحبها إلى هنا,apps/web/components/editor/PhotoField.tsx
+Invitation editor,Modern Standard Arabic,نرسم الآن صورتكما في طفولتكما.,نُعدّ صورة تجمعكما في الطفولة.,apps/web/components/editor/PortraitStatus.tsx
+Invitation editor,Modern Standard Arabic,دعوتك منشورة، لكن صورتكما في طفولتكما ناقصة.,نُشرت دعوتكما. لم تُضف صورة الطفولة بعد.,apps/web/components/editor/PortraitStatus.tsx
+Invitation editor,Modern Standard Arabic,ستنضم إلى دعوتك المنشورة وحدها، خلال دقيقة عادةً.,ستظهر الصورة تلقائيًا في الدعوة المنشورة، عادةً خلال دقيقة.,apps/web/components/editor/PortraitStatus.tsx
+Invitation editor,Modern Standard Arabic,${names} في طفولتهما,${names} في طفولتهما,apps/web/components/editor/PortraitStatus.tsx
+Invitation editor,Modern Standard Arabic,أنتما في طفولتكما,صورتكما في الطفولة,apps/web/components/editor/PortraitStatus.tsx | apps/web/components/editor/steps.tsx
+Invitation editor,Modern Standard Arabic,أنتما في طفولتكما. بها تبدأ حكايتكما.,بهذه الصورة تبدأ حكايتكما.,apps/web/components/editor/PortraitStatus.tsx
+Invitation editor,Modern Standard Arabic,${PAINTING.ar} ستنضم إلى دعوتك وحدها، خلال دقيقة عادةً. إن غادرت قبلها، نكملها عندما تفتح المحرر مرة أخرى.,${PAINTING.ar} ستظهر تلقائيًا في الدعوة، عادةً خلال دقيقة. إذا أغلقت المحرّر قبل اكتمالها، فسنتابع إعدادها عند فتحه مجددًا.,apps/web/components/editor/PortraitStatus.tsx
+Invitation editor,Modern Standard Arabic,تعذّر حفظ آخر تعديلاتك. تحقق من اتصالك ثم حاول مرة أخرى.,تعذّر حفظ تعديلاتك الأخيرة. تحقّق من اتصالك وحاول مجددًا.,apps/web/components/editor/ReviewStep.tsx
+Invitation editor,Modern Standard Arabic,ما زالت بعض التفاصيل تحتاج إلى مراجعة. انظر القائمة أعلاه.,بقيت بعض التفاصيل للمراجعة. ستجدها في القائمة أعلاه.,apps/web/components/editor/ReviewStep.tsx
+Invitation editor,Modern Standard Arabic,حدث خطأ ما. تحقق من اتصالك ثم حاول مرة أخرى.,حدث خطأ. تحقّق من اتصالك وحاول مجددًا.,apps/web/components/editor/ReviewStep.tsx
+Invitation editor,Modern Standard Arabic,صورة افتتاح لكما معًا,صورة تجمعكما في بداية الدعوة,apps/web/components/editor/ReviewStep.tsx
+Invitation editor,Modern Standard Arabic,صورة لكل منكما,صورة لكلّ منكما,apps/web/components/editor/ReviewStep.tsx | apps/web/components/editor/steps.tsx
+Invitation editor,Modern Standard Arabic,معرض لأجمل صوركما,ألبوم صوركما المفضّلة,apps/web/components/editor/ReviewStep.tsx
+Invitation editor,Modern Standard Arabic,أصلح,مراجعة,apps/web/components/editor/ReviewStep.tsx
+Invitation editor,Modern Standard Arabic,اختيارية، لكن الضيوف يحبونها:,تفاصيل اختيارية,apps/web/components/editor/ReviewStep.tsx
+Invitation editor,Modern Standard Arabic,رابطك,رابط دعوتك,apps/web/components/editor/ReviewStep.tsx
+Invitation editor,Modern Standard Arabic,دعوتك هنا. يبقى الرابط كما هو عند تحديثها.,هذا رابط دعوتك. سيبقى كما هو بعد كل تحديث.,apps/web/components/editor/ReviewStep.tsx
+Invitation editor,Modern Standard Arabic,يفتح الضيوف دعوتك من هنا. اختره بعناية: لا يمكن تغييره بعد النشر. يُكتب بحروف إنجليزية.,اختر اسمًا للرابط بالأحرف الإنجليزية. ستشاركه مع ضيوفك، ولا يمكن تغييره بعد النشر.,apps/web/components/editor/ReviewStep.tsx
+Invitation editor,Modern Standard Arabic,رابط الدعوة,رابط الدعوة,apps/web/components/editor/ReviewStep.tsx
+Invitation editor,Modern Standard Arabic,هذا الرابط متاح.,هذا الرابط متاح.,apps/web/components/editor/ReviewStep.tsx
+Invitation editor,Modern Standard Arabic,الظهور في إعلاناتنا,عرض دعوتنا في إعلانات Everlune,apps/web/components/editor/ReviewStep.tsx
+Invitation editor,Modern Standard Arabic,اختياري. يشمل اسميكما وحكايتكما وصوركما، فتأكد من موافقتكما وموافقة كل من يظهر فيها. لا نعرض قائمة ضيوفك ولا صور الطفولة الأصلية أبدًا. أوقفه متى شئت فنتوقف عن استخدامها.,الموافقة اختيارية وتشمل اسميكما وحكايتكما وصوركما. تأكّدا من موافقتكما وموافقة كل من يظهر في الصور. لا نعرض قائمة الضيوف أو صور الطفولة الأصلية. يمكنكما سحب الموافقة في أي وقت وسنتوقّف عندها عن استخدام الدعوة.,apps/web/components/editor/ReviewStep.tsx
+Invitation editor,Modern Standard Arabic,راجع الأسماء قبل النشر: يمكنك تصحيحها خلال ${String(NAME_EDIT_DAYS)} أيام بعده. وكل ما عداها، باستثناء الرابط، يمكن تغييره حتى نهاية يوم الزفاف.,راجع الاسمين قبل النشر. يمكنك تصحيحهما خلال ${String(NAME_EDIT_DAYS)} أيام من تاريخ النشر، وتعديل بقية التفاصيل حتى نهاية يوم الزفاف. يبقى الرابط ثابتًا.,apps/web/components/editor/ReviewStep.tsx
+Invitation editor,Modern Standard Arabic,${names ? `حفل زفاف ${names}. ` : ''}يسعدنا أن ندعوكم، وهذه دعوتنا: ${url},${names ? `زفاف ${names}! ` : ''}يسعدنا أن تشاركونا فرحتنا. افتحوا دعوتكم هنا: ${url},apps/web/components/editor/ReviewStep.tsx
+Invitation editor / Guest list,Modern Standard Arabic,انسخ رابط دعوتك,انسخ رابط دعوتك,apps/web/components/editor/ReviewStep.tsx | apps/web/components/guests/GuestBoard.tsx
+Invitation editor,Modern Standard Arabic,دعوتك منشورة الآن,نُشرت دعوتك,apps/web/components/editor/ReviewStep.tsx
+Invitation editor,Modern Standard Arabic,شاركها مع ضيوفك. كل تعديل تنشره يظهر على الرابط نفسه.,شارك الرابط مع ضيوفك. ستظهر لهم التعديلات على الرابط نفسه فور نشرها.,apps/web/components/editor/ReviewStep.tsx
+Invitation editor / Personal invitations,Modern Standard Arabic,انسخ الرابط,انسخ الرابط,apps/web/components/editor/ReviewStep.tsx | apps/web/components/invite/ShareGuest.tsx
+Invitation editor,Modern Standard Arabic,دعوة زفافنا,دعوة زفافنا,apps/web/components/editor/ReviewStep.tsx
+Invitation editor,Modern Standard Arabic,ادعُ ضيفًا باسمه,ادعُ ضيفًا باسمه,apps/web/components/editor/ReviewStep.tsx
+Invitation editor,Modern Standard Arabic,رابط خاص به بتوقيعكما، وصورة باسمه ترسلها له,دعوة بتوقيعكما وصورة باسم ضيفكما، جاهزتان للإرسال,apps/web/components/editor/ReviewStep.tsx
+Invitation editor,Modern Standard Arabic,تابع من سيحضر مع وصول الردود,تعرّف على من سيحضر فور وصول ردود الضيوف,apps/web/components/editor/ReviewStep.tsx
+Invitation editor,Modern Standard Arabic,تم. لم يعد لدينا إذنك لعرض دعوتك، وسنتوقف عن استخدامها.,سحبت موافقتك. سنتوقّف عن استخدام دعوتك في إعلاناتنا وصفحاتنا.,apps/web/components/editor/WithdrawPromotion.tsx
+Invitation editor,Modern Standard Arabic,سمحت لـ Everlune بعرض دعوتك في إعلاناتها وعلى وسائل التواصل.,وافقت على عرض دعوتك في إعلانات Everlune وصفحاتها على مواقع التواصل الاجتماعي.,apps/web/components/editor/WithdrawPromotion.tsx
+Invitation editor,Modern Standard Arabic,تعذّر الحفظ. تحقق من اتصالك ثم حاول مرة أخرى.,تعذّر حفظ التغيير. تحقّق من اتصالك وحاول مجددًا.,apps/web/components/editor/WithdrawPromotion.tsx
+Invitation editor,Modern Standard Arabic,تعذّر على متصفحك تجهيز هذه الصورة.,تعذّر على المتصفّح تجهيز هذه الصورة.,apps/web/components/editor/photos.ts
+Invitation editor,Modern Standard Arabic,لا يمكننا فتح هذا الملف كصورة. جرّب JPEG أو PNG.,تعذّر فتح الملف كصورة. جرّب صورة بصيغة JPEG أو PNG.,apps/web/components/editor/photos.ts
+Invitation editor,Modern Standard Arabic,حجم هذه الصورة أكبر من 40 ميغابايت.,يتجاوز حجم الصورة 40 ميغابايت.,apps/web/components/editor/photos.ts
+Invitation editor,Modern Standard Arabic,هذه الصورة صغيرة جدًا. اختر صورة لا يقل عرضها عن 320 بكسل.,الصورة صغيرة. اختر صورة بعرض 320 بكسل على الأقل.,apps/web/components/editor/photos.ts
+Invitation editor,Modern Standard Arabic,فشل رفع الصورة. حاول مرة أخرى.,تعذّر رفع الصورة. حاول مجددًا.,apps/web/components/editor/photos.ts
+Invitation editor,Modern Standard Arabic,فشل رفع الصورة. تحقق من اتصالك ثم حاول مرة أخرى.,تعذّر رفع الصورة. تحقّق من اتصالك وحاول مجددًا.,apps/web/components/editor/photos.ts
+Invitation editor,Modern Standard Arabic,انقطع الاتصال أثناء رسمها.,انقطع الاتصال أثناء تجهيز الصورة.,apps/web/components/editor/state.tsx
+Invitation editor,Modern Standard Arabic,العروس,العروس,apps/web/components/editor/steps.tsx
+Invitation editor,Modern Standard Arabic,مقفل: انتهت مدة تصحيح الأسماء.,انتهت مهلة تصحيح الاسمين.,apps/web/components/editor/steps.tsx
+Invitation editor,Modern Standard Arabic,الاسم الأول ثم بقية الاسم، كما ينبغي أن يظهر في الدعوة.,ابدأ بالاسم الأول، ثم اكتب بقية الاسم كما تودّ أن يظهر في الدعوة.,apps/web/components/editor/steps.tsx
+Invitation editor,Modern Standard Arabic,يظهر اسمك هنا أثناء الكتابة.,سترى الاسم هنا أثناء كتابته.,apps/web/components/editor/steps.tsx
+Invitation editor,Modern Standard Arabic,اللغة التي يقرأ بها ضيوفك. اكتب بها اسميكما وكلماتكما أيضًا: فنحن لا نترجمها.,اختر لغة الدعوة، واكتب الاسمين والحكاية باللغة نفسها. ستظهر لضيوفك كما كتبتها.,apps/web/components/editor/steps.tsx
+Invitation editor,Modern Standard Arabic,تُقفل الأسماء بعد ${String(NAME_EDIT_DAYS)} أيام من النشر. هل أحدها خطأ؟ راسلنا عبر,تنتهي مهلة تصحيح الاسمين بعد ${String(NAME_EDIT_DAYS)} أيام من النشر. إذا احتجت إلى تصحيح اسم بعد ذلك، فتواصل معنا على,apps/web/components/editor/steps.tsx
+Invitation editor,Modern Standard Arabic,ما زال بإمكانك تصحيح الأسماء حتى ${nameRules.until.ar}. حدّث دعوتك قبل ذلك، وإلا ظل الضيوف يرون الأسماء القديمة.,يمكنك تصحيح الاسمين حتى ${nameRules.until.ar}. انشر التعديل قبل هذا الموعد ليظهر لضيوفك.,apps/web/components/editor/steps.tsx
+Invitation editor,Modern Standard Arabic,يتبع العد التنازلي وموعد التقويم توقيت المكان، أينما كان الضيوف.,يعتمد العدّ التنازلي وموعد الزفاف في التقويم على التوقيت المحلي لمكان الحفل، حتى لو كان الضيوف في بلد آخر.,apps/web/components/editor/steps.tsx
+Invitation editor,Modern Standard Arabic,يمكن للضيوف فتحه في تطبيق الخرائط.,يمكن لضيوفك فتحه في تطبيق الخرائط.,apps/web/components/editor/steps.tsx
+Invitation editor,Modern Standard Arabic,رابط الخريطة,رابط الخريطة,apps/web/components/editor/steps.tsx
+Invitation editor,Modern Standard Arabic,الصق رابطًا من خرائط Google أو Apple لتحديد المكان بدقة.,أضف رابطًا من خرائط Google أو Apple لتحديد الموقع بدقّة.,apps/web/components/editor/steps.tsx
+Invitation editor,Modern Standard Arabic,أول ما يراه الضيوف، في إطار التصميم الذي تختاره.,أول صورة يراها ضيوفكما، داخل إطار من التصميم الذي اخترتماه.,apps/web/components/editor/steps.tsx
+Invitation editor,Modern Standard Arabic,صورة لكما معًا,صورة تجمعكما,apps/web/components/editor/steps.tsx
+Invitation editor,Modern Standard Arabic,الصور الطولية هي الأنسب للإطار.,تبدو الصورة العمودية أفضل داخل الإطار.,apps/web/components/editor/steps.tsx
+Invitation editor,Modern Standard Arabic,مثلًا: قلبان وحكاية واحدة,مثلًا: بدأت حكايتنا في مكتبة,apps/web/components/editor/steps.tsx
+Invitation editor,Modern Standard Arabic,صورة وبضع كلمات عن كل منكما.,صورة ونبذة قصيرة عن كلّ منكما.,apps/web/components/editor/steps.tsx
+Invitation editor / Sample invitations,Modern Standard Arabic,بقلوب يملؤها الفرح، نتشرف مع عائلتينا بدعوتكم لمشاركتنا حفل زفافنا.,يسعدنا مع عائلتينا أن ندعوكم إلى زفافنا. بحضوركم تكتمل فرحتنا.,apps/web/components/editor/steps.tsx | packages/fixtures/src/showcase.ts
+Invitation editor,Modern Standard Arabic,مهندسة معمارية، تحب الصباح الباكر…,مهندسة معمارية تحبّ الصباح الباكر…,apps/web/components/editor/steps.tsx
+Invitation editor,Modern Standard Arabic,موسيقي، طبّاخ سيئ جدًا…,موسيقي يكتشف متعة الطبخ…,apps/web/components/editor/steps.tsx
+Invitation editor,Modern Standard Arabic,نحوّل صورة من طفولة كل منكما إلى صورة واحدة تجمعكما جنبًا إلى جنب، كأنكما كبرتما معًا. وبها تبدأ حكايتكما.,يمكن أن تبدأ حكايتكما بصورة تتخيّل لقاءكما طفلين. نُعدّها من صورتين، واحدة من طفولة كلّ منكما.,apps/web/components/editor/steps.tsx
+Invitation editor,Modern Standard Arabic,الصور الواضحة من الأمام هي الأفضل: طفل واحد في كل صورة ووجهه ظاهر. تبقى الصور خاصة ولا تُستخدم إلا لإنشاء صورتكما، التي نرسمها عند النشر. وبما أنها تفتتح حكايتكما، فاكتب فقرة واحدة على الأقل أدناه.,اختارا لكلّ منكما صورة طفولة فردية يظهر فيها الوجه بوضوح من الأمام. تبقى الصورتان خاصّتين ولا نستخدمهما إلا لإنشاء الصورة المشتركة عند النشر. ستفتتح الصورة حكايتكما، فأضيفا فقرة واحدة على الأقل أدناه.,apps/web/components/editor/steps.tsx
+Invitation editor,Modern Standard Arabic,صورتكما: أنتما في طفولتكما,صورة تجمعكما طفلين,apps/web/components/editor/steps.tsx
+Invitation editor,Modern Standard Arabic,صورتكما تفتتح حكايتكما. غيّر إحدى الصورتين فنرسم صورة جديدة عند النشر.,بهذه الصورة تبدأ حكايتكما. إذا غيّرت إحدى الصورتين، فسنُعدّ صورة جديدة عند النشر.,apps/web/components/editor/steps.tsx
+Invitation editor,Modern Standard Arabic,لدي الحق في استخدام هاتين الصورتين,لديّ إذن باستخدام الصورتين,apps/web/components/editor/steps.tsx
+Invitation editor,Modern Standard Arabic,كلاكما موافق على استخدام هاتين الصورتين لإنشاء الصورة المشتركة.,أنتما موافقان على استخدام الصورتين لإنشاء صورة تجمعكما.,apps/web/components/editor/steps.tsx
+Invitation editor,Modern Standard Arabic,كيف بدأت,كيف بدأت حكايتكما؟,apps/web/components/editor/steps.tsx
+Invitation editor,Modern Standard Arabic,بضع فقرات قصيرة. لكل منها لحظتها على الشاشة.,اكتبا بضع فقرات قصيرة. ستظهر كل فقرة على حدة.,apps/web/components/editor/steps.tsx
+Invitation editor / Guest invitation,Modern Standard Arabic,قصتنا,حكايتنا,apps/web/components/editor/steps.tsx | packages/invitation-core/src/localization/messages/ar.ts
+Invitation editor,Modern Standard Arabic,قبل أن نلتقي بسنوات طويلة، كنا طفلين لا تفصل بيننا إلا بضعة شوارع…,قبل لقائنا بسنوات، كنّا نسكن على بُعد بضعة شوارع أحدنا من الآخر…,apps/web/components/editor/steps.tsx
+Invitation editor,Modern Standard Arabic,أضف فقرة,أضف فقرة,apps/web/components/editor/steps.tsx
+Invitation editor,Modern Standard Arabic,محطات في الطريق، ولكل منها صورة إن شئت.,استعيدا الأيام التي ما زلتما تذكران تفاصيلها. يمكنكما إضافة صورة لكل لحظة.,apps/web/components/editor/steps.tsx
+Invitation editor / Sample invitations,Modern Standard Arabic,اللقاء الأول,لقاؤنا الأول,apps/web/components/editor/steps.tsx | packages/fixtures/src/showcase.ts | packages/fixtures/src/samples.ts
+Invitation editor,Modern Standard Arabic,سطر عنها,ماذا حدث؟,apps/web/components/editor/steps.tsx
+Invitation editor / Sample invitations,Modern Standard Arabic,جمعنا حب الكتاب نفسه.,مددنا أيدينا في اللحظة نفسها إلى النسخة الأخيرة.,apps/web/components/editor/steps.tsx | packages/fixtures/src/showcase.ts
+Invitation editor,Modern Standard Arabic,أضف لحظة,أضف لحظة,apps/web/components/editor/steps.tsx
+Invitation editor,Modern Standard Arabic,الزي,الزي المقترح,apps/web/components/editor/steps.tsx
+Invitation editor / Sample invitations,Modern Standard Arabic,الدعوة للكبار فقط، ولكم جزيل الشكر.\nخدمة صف السيارات متاحة عند المدخل الرئيسي.,الحفل للكبار فقط. شكرًا لتفهّمكم.\nتتوفّر خدمة صفّ السيارات عند المدخل الرئيسي.,apps/web/components/editor/steps.tsx | packages/fixtures/src/showcase.ts
+Invitation editor,Modern Standard Arabic,مجريات الأمسية، من الاستقبال إلى الرقصة الأخيرة.,شاركا ضيوفكما برنامج اليوم، من لحظة الاستقبال إلى الرقصة الأخيرة.,apps/web/components/editor/steps.tsx
+Invitation editor / Sample invitations,Modern Standard Arabic,مشروبات ترحيبية في الحديقة,مشروبات ترحيبية في الحديقة,apps/web/components/editor/steps.tsx | packages/fixtures/src/showcase.ts | packages/fixtures/src/samples.ts
+Invitation editor,Modern Standard Arabic,أضف إلى البرنامج,أضف فقرة إلى البرنامج,apps/web/components/editor/steps.tsx
+Invitation editor,Modern Standard Arabic,الدخول من بوابة الحديقة، ومواقف السيارات على اليسار.,ادخلوا من بوابة الحديقة. ستجدون موقف السيارات على اليسار.,apps/web/components/editor/steps.tsx
+Invitation editor,Modern Standard Arabic,يرد الضيوف من داخل الدعوة: هل سيحضرون، وأسماؤهم، وعددهم. وكل رد يصل إلى قائمة ضيوفك.,يردّ الضيوف من الدعوة مباشرة. ستجد في قائمة الضيوف أسماءهم وردودهم وعدد الحاضرين مع كلّ منهم.,apps/web/components/editor/steps.tsx
+Invitation editor,Modern Standard Arabic,أوقفه إن لم ترد تأكيد الحضور في دعوتك.,إذا لم تكن بحاجة إلى الردود، فأوقف هذا الخيار لإخفاء قسم تأكيد الحضور من الدعوة.,apps/web/components/editor/steps.tsx
+Invitation editor,Modern Standard Arabic,أقصى عدد يمكن للضيف الرد عنه، بمن فيهم هو.,أقصى عدد يمكن للضيف تأكيد حضوره، بمن فيهم الضيف نفسه.,apps/web/components/editor/steps.tsx
+Invitation editor / Sample invitations,Modern Standard Arabic,حضوركم يزيد فرحتنا ويشرفنا.,هل ستشاركوننا يومنا؟ يسعدنا أن نحجز لكم مكانًا بيننا.,apps/web/components/editor/steps.tsx | packages/fixtures/src/showcase.ts
+Invitation editor,Modern Standard Arabic,أظهر عدًا تنازليًا ليوم الزفاف,إظهار العدّ التنازلي ليوم الزفاف,apps/web/components/editor/steps.tsx
+Invitation editor,Modern Standard Arabic,الأيام والساعات والدقائق حتى يوم الاحتفال.,الأيام والساعات والدقائق المتبقية حتى الزفاف.,apps/web/components/editor/steps.tsx
+Invitation editor,Modern Standard Arabic,آخر ما يقرؤه الضيوف.,كلمة أخيرة منكما لضيوفكما.,apps/web/components/editor/steps.tsx
+Invitation editor / Sample invitations,Modern Standard Arabic,ننتظركم بكل شوق لنحتفل معًا.,نتطلّع إلى لقائكم والرقص معكم يوم الزفاف!,apps/web/components/editor/steps.tsx | packages/fixtures/src/showcase.ts
+Invitation editor,Modern Standard Arabic,سطر صغير أسفل تأكيد الحضور، مع خصم للضيوف الراغبين في دعوة لهم.,سطر أسفل تأكيد الحضور يقدّم خصمًا لمن يرغب من الضيوف في إنشاء دعوته.,apps/web/components/editor/steps.tsx
+Invitation editor,Modern Standard Arabic,اختر الأنسب,اختر ما يناسبك,apps/web/components/editor/steps.tsx
+Invitation editor,Modern Standard Arabic,ما لديكما بالفعل، أو المقاسات أو الألوان أو العلامات التجارية.,ما تملكانه بالفعل، أو ما تفضّلانه من مقاسات وألوان وعلامات تجارية.,apps/web/components/editor/steps.tsx
+Invitation editor,Modern Standard Arabic,ساعد ضيوفك على الاختيار,ساعدا ضيوفكما في اختيار هدية,apps/web/components/editor/steps.tsx
+Invitation editor,Modern Standard Arabic,يظهر في دعوتك زر «أفكار للهدايا». يحدد الضيف لمن الهدية، ويقترح الذكاء الاصطناعي قائمة قصيرة مما تختاره هنا.,من زر «أفكار للهدايا»، يحدّد الضيف لمن يختار الهدية، ثم يرى اقتراحات يقدّمها الذكاء الاصطناعي بناءً على إجاباتكما.,apps/web/components/editor/steps.tsx
+Invitation editor,Modern Standard Arabic,يرى الضيوف الأفكار لا إجاباتك، وإن كانت الفكرة قد تلمّح إلى ما كتبته.,يرى الضيوف الاقتراحات فقط، وقد يستدلّون من بعضها على ما ذكرتماه في إجاباتكما.,apps/web/components/editor/steps.tsx
+Invitation editor,Modern Standard Arabic,من أجل ${bride || 'العروس'},هدايا تناسب ${bride || 'العروس'},apps/web/components/editor/steps.tsx
+Invitation editor,Modern Standard Arabic,تحب المجوهرات الذهبية لا الفضية.,تفضّل الذهب على الفضة.,apps/web/components/editor/steps.tsx
+Invitation editor,Modern Standard Arabic,من أجل ${groom || 'العريس'},هدايا تناسب ${groom || 'العريس'},apps/web/components/editor/steps.tsx
+Invitation editor,Modern Standard Arabic,لديه ماكينة إسبريسو بالفعل.,لديه بالفعل آلة لتحضير الإسبريسو.,apps/web/components/editor/steps.tsx
+Invitation editor,Modern Standard Arabic,لبيتكما,لمنزلكما,apps/web/components/editor/steps.tsx
+Invitation editor,Modern Standard Arabic,لكل تصميم افتتاحيته وحركته وموسيقاه.,لكل تصميم افتتاحيته وحركته وموسيقاه.,apps/web/components/editor/steps.tsx
+Invitation editor,Modern Standard Arabic,يمكنك تغييرهما حتى بعد مشاركة دعوتك.,يمكنك تغيير التصميم وألوانه حتى بعد إرسال الدعوة.,apps/web/components/editor/steps.tsx
+Invitation editor / Guest invitation,Modern Standard Arabic,العروسان,العروسان,apps/web/lib/editor/steps.ts | packages/invitation-core/src/localization/messages/ar.ts | apps/web/lib/editor/to-invitation.ts
+Invitation editor,Modern Standard Arabic,لغة الدعوة، واسماكما كما سيظهران فيها.,اختر لغة الدعوة واكتب الاسمين كما تودّان أن يراهما الضيوف.,apps/web/lib/editor/steps.ts
+Invitation editor,Modern Standard Arabic,متى وأين تحتفلان. يحصل الضيوف على عد تنازلي وموعد في تقويمهم.,حدّدا موعد الاحتفال ومكانه. سيرى الضيوف العدّ التنازلي ويمكنهم إضافة الموعد إلى تقويمهم.,apps/web/lib/editor/steps.ts
+Invitation editor,Modern Standard Arabic,صورة لكما معًا تفتتح الدعوة، وصورة لكل منكما.,صورة تجمعكما في افتتاح الدعوة، وصورة لكلّ منكما.,apps/web/lib/editor/steps.ts
+Invitation editor,Modern Standard Arabic,كيف بدأ كل شيء، في أسطر قليلة وأجمل اللحظات.,احكيا كيف التقيتما، وشاركا اللحظات التي ما زالت حاضرة في ذاكرتكما.,apps/web/lib/editor/steps.ts
+Invitation editor,Modern Standard Arabic,الزي والبرنامج والاتجاهات ومعرض لأجمل صوركما.,الزي المقترح وبرنامج الحفل وإرشادات الوصول وألبوم صوركما المفضّلة.,apps/web/lib/editor/steps.ts
+Invitation editor,Modern Standard Arabic,كيف يرد الضيوف، وآخر ما يقرؤونه.,اختارا طريقة الرد واكتبا كلمة تودّان أن تختما بها دعوتكما.,apps/web/lib/editor/steps.ts
+Invitation editor,Modern Standard Arabic,أخبرنا بما تحبان، ويساعد الذكاء الاصطناعي ضيوفكم على اختيار هدية تسعدكما.,أخبرانا بما تحبّانه لنقترح على ضيوفكما، بمساعدة الذكاء الاصطناعي، هدايا تناسب ذوقكما.,apps/web/lib/editor/steps.ts
+Invitation editor,Modern Standard Arabic,اختر تصميم دعوتك، فاتحًا أو داكنًا.,اختارا التصميم الذي تحبّانه بمظهر فاتح أو داكن.,apps/web/lib/editor/steps.ts
+Invitation editor,Modern Standard Arabic,راجع كل شيء، واختر رابطك، وشاركه مع ضيوفك.,راجع التفاصيل واختر الرابط ثم أرسل الدعوة إلى ضيوفك.,apps/web/lib/editor/steps.ts
+Invitation editor,Modern Standard Arabic,أدخل اسم العروس الكامل,اكتب اسم العروس كاملًا,apps/web/lib/editor/validate.ts
+Invitation editor,Modern Standard Arabic,أدخل اسم العريس الكامل,اكتب اسم العريس كاملًا,apps/web/lib/editor/validate.ts
+Invitation editor,Modern Standard Arabic,اختر تاريخ الزفاف,اختر تاريخ الزفاف,apps/web/lib/editor/validate.ts
+Invitation editor,Modern Standard Arabic,اختر وقت وصول الضيوف,حدّد وقت وصول الضيوف,apps/web/lib/editor/validate.ts
+Invitation editor,Modern Standard Arabic,اختر المنطقة الزمنية للمكان,اختر المنطقة الزمنية لمكان الزفاف,apps/web/lib/editor/validate.ts
+Invitation editor,Modern Standard Arabic,أدخل اسم المكان,أدخل اسم المكان,apps/web/lib/editor/validate.ts
+Invitation editor,Modern Standard Arabic,أدخل عنوان المكان,أدخل عنوان المكان,apps/web/lib/editor/validate.ts
+Invitation editor,Modern Standard Arabic,اكتب بضع كلمات أو احذف هذه الفقرة,اكتب نصًا قصيرًا أو احذف هذه الفقرة,apps/web/lib/editor/validate.ts
+Invitation editor,Modern Standard Arabic,أضف سنة أو عنوانًا قصيرًا,أضف سنة أو عنوانًا قصيرًا,apps/web/lib/editor/validate.ts
+Invitation editor,Modern Standard Arabic,أعطِ هذه اللحظة عنوانًا,اختر عنوانًا لهذه اللحظة,apps/web/lib/editor/validate.ts
+Invitation editor,Modern Standard Arabic,اختر وقتًا,اختر الوقت,apps/web/lib/editor/validate.ts
+Invitation editor,Modern Standard Arabic,أعطِ هذه الفقرة اسمًا,أدخل عنوان هذه الفقرة,apps/web/lib/editor/validate.ts
+Invitation editor,Modern Standard Arabic,هذا الحقل مطلوب,أكمل هذا الحقل,apps/web/lib/editor/validate.ts
+Invitation editor,Modern Standard Arabic,الحد الأقصى للأحرف: ${max[1]},الحد الأقصى ${max[1]} حرفًا,apps/web/lib/editor/validate.ts
+Invitation editor,Modern Standard Arabic,اختر تاريخًا,اختر التاريخ,apps/web/lib/editor/validate.ts
+Invitation editor,Modern Standard Arabic,اختر تاريخًا صحيحًا,اختر تاريخًا صحيحًا,apps/web/lib/editor/validate.ts
+Invitation editor,Modern Standard Arabic,يجب أن يختلف وقت النهاية عن وقت البداية,اختر وقت انتهاء يختلف عن وقت البدء,apps/web/lib/editor/validate.ts
+Invitation editor,Modern Standard Arabic,الصق رابطًا كاملًا يبدأ بـ https://,أدخل رابطًا كاملًا يبدأ بـ https://,apps/web/lib/editor/validate.ts
+Invitation editor,Modern Standard Arabic,أدخل بريدًا إلكترونيًا صحيحًا,أدخل عنوان بريد إلكتروني صحيحًا,apps/web/lib/editor/validate.ts
+Invitation editor,Modern Standard Arabic,أدخل رقم هاتف صحيحًا، مثل 50 123 4567,أدخل رقم هاتف صحيحًا، مثل 50 123 4567,apps/web/lib/editor/validate.ts
+Invitation editor,Modern Standard Arabic,اكتب هذا في سطر واحد,اكتب النص في سطر واحد,apps/web/lib/editor/validate.ts
+Invitation editor,Modern Standard Arabic,احذف رموز التنسيق المخفية من هذا النص,أزل علامات التنسيق المخفية من النص,apps/web/lib/editor/validate.ts
+Invitation editor,Modern Standard Arabic,راجع هذا الحقل,راجع هذا الحقل,apps/web/lib/editor/validate.ts
+Invitation editor,Modern Standard Arabic,هذا التاريخ مضى,مضى هذا التاريخ,apps/web/lib/editor/validate.ts
+Invitation editor,Modern Standard Arabic,يجب أن يكون موعد الرد قبل الزفاف,حدّد موعدًا للرد في يوم الزفاف أو قبله,apps/web/lib/editor/validate.ts
+Invitation editor,Modern Standard Arabic,اكتب بضع كلمات ترافق لحظاتكما,اكتب وصفًا قصيرًا لهذه اللحظات,apps/web/lib/editor/validate.ts
+Invitation editor,Modern Standard Arabic,أكّد أن لديك الحق في استخدام هاتين الصورتين,أكّد أن لديك إذنًا باستخدام الصورتين,apps/web/lib/editor/validate.ts
+Invitation editor,Modern Standard Arabic,اختر شيئًا واحدًا على الأقل تحبانه، أو أوقف هذا الخيار,اختر اهتمامًا واحدًا على الأقل أو أوقف هذا الخيار,apps/web/lib/editor/validate.ts
+Invitation editor,Modern Standard Arabic,الصور غير متاحة الآن.,إنشاء الصور غير متاح حاليًا.,apps/web/lib/server/portrait.ts
+Invitation editor,Modern Standard Arabic,ارفع صورتي الطفولة من جديد.,أعد رفع صورتَي الطفولة.,apps/web/lib/server/portrait.ts
+Invitation editor,Modern Standard Arabic,حاولنا عدة مرات اليوم. حاول مرة أخرى غدًا.,بلغنا الحد اليومي للمحاولات. يمكنك المحاولة مجددًا غدًا.,apps/web/lib/server/portrait.ts
+Invitation editor,Modern Standard Arabic,تعذّر إنشاء صورتكما الآن. حاول مرة أخرى.,تعذّر إنشاء الصورة الآن. حاول مجددًا.,apps/web/lib/server/portrait.ts
+Invitation editor,Modern Standard Arabic,ومرّت عشرون سنة قبل أن يجمعنا يوم ممطر ومكتبة صغيرة…,وبعد سنوات، لجأنا إلى المكتبة نفسها هربًا من المطر…,apps/web/components/editor/steps.tsx
+Invitation editor,Modern Standard Arabic,العروس,العروس,apps/web/lib/editor/to-invitation.ts
+Invitation editor,Modern Standard Arabic,في طفولتهما,في طفولتهما,apps/web/lib/editor/to-invitation.ts
+Invitation editor,Modern Standard Arabic,تُكتب من اليمين إلى اليسار,الكتابة من اليمين إلى اليسار,apps/web/components/editor/steps.tsx
+Invitation editor,Modern Standard Arabic,صورة ${bride || 'العروس'},صورة ${bride || 'العروس'},apps/web/components/editor/steps.tsx
+Invitation editor,Modern Standard Arabic,عن ${bride || 'العروس'},نبذة عن ${bride || 'العروس'},apps/web/components/editor/steps.tsx
+Invitation editor,Modern Standard Arabic,${bride || 'العروس'} في الطفولة,${bride || 'العروس'} في طفولتها,apps/web/components/editor/steps.tsx
+Invitation editor,Modern Standard Arabic,${groom || 'العريس'} في الطفولة,${groom || 'العريس'} في طفولته,apps/web/components/editor/steps.tsx
+Payment review,English,Nothing to check right now.,You’re all caught up on transfers.,apps/web/app/(site)/account/payments/page.tsx
+Payment review,English,Approve a payment once you see the money in your bank account. The customer’s invitation opens at once.,Check that the transfer has reached your bank account before approving it. Approval gives the customer immediate access to their invitation.,apps/web/app/(site)/account/payments/page.tsx
+Payment review,Modern Standard Arabic,لم تصل,لم يصل التحويل,apps/web/app/(site)/account/payments/page.tsx
+Payment review,Modern Standard Arabic,قال العميل إنه لم يرسلها,أفاد العميل بأنه لم يُجرِ التحويل,apps/web/app/(site)/account/payments/page.tsx
+Payment review,Modern Standard Arabic,لا شيء للمراجعة الآن.,لا توجد تحويلات بانتظار المراجعة.,apps/web/app/(site)/account/payments/page.tsx
+Payment review,Modern Standard Arabic,أكّد الدفعة بعد أن ترى المبلغ في حسابك البنكي. تُفتح دعوة العميل فورًا.,تحقّق من وصول المبلغ إلى حسابك المصرفي قبل تأكيد التحويل. سيتمكّن العميل من فتح دعوته فور التأكيد.,apps/web/app/(site)/account/payments/page.tsx
+Payment review,Modern Standard Arabic,دُفع هذا الطلب بالبطاقة من قبل. إن وصل هذا التحويل أيضًا فأعده.,سُدّد هذا الطلب بالبطاقة. إذا وصل التحويل أيضًا، فأعِد المبلغ المحوّل إلى العميل.,apps/web/app/(site)/account/payments/page.tsx
+Personal invitations,English,Open the general invitation,Open the invitation everyone can use,apps/web/app/(site)/account/invite/[id]/page.tsx
+Personal invitations,English,You are signed out. Sign in again to continue.,Please sign in again to continue.,apps/web/app/(site)/account/invite/actions.ts
+Personal invitations,English,That is a lot of invitations for one day. Try again tomorrow.,You’ve reached today’s invitation limit. You can add more tomorrow.,apps/web/app/(site)/account/invite/actions.ts
+Personal invitations,English,"Give each guest an invitation made out to them: their own link, a photo with their name, and your signature.","Welcome each guest by name, with a personal link, a photo addressed to them and your signature.",apps/web/components/invite/InviteStudio.tsx
+Personal invitations,English,What should it say?,How should the name appear?,apps/web/components/invite/InviteStudio.tsx
+Personal invitations,English,Photos you send from now on carry this signature. Ones already sent keep the old one.,This signature appears on photos you send from now on. Photos you’ve already sent keep their original signature.,apps/web/components/invite/SignatureSection.tsx
+Personal invitations,English,"Dear ${guest}, ${couple} would love you to be at their wedding. This invitation is just for you: ${url}","${guest}, you’re invited to the wedding of ${couple}. Open the invitation they signed just for you: ${url}",apps/web/lib/invite/card.ts
+Personal invitations,English,Signed: see the signature,View the couple’s signature,apps/web/components/GuestSeal.tsx
+Personal invitations,Modern Standard Arabic,افتح الدعوة العامة,افتح الدعوة المشتركة لجميع الضيوف,apps/web/app/(site)/account/invite/[id]/page.tsx
+Personal invitations,Modern Standard Arabic,انتهت جلستك. سجّل الدخول من جديد للمتابعة.,سجّل الدخول مجددًا للمتابعة.,apps/web/app/(site)/account/invite/actions.ts
+Personal invitations,Modern Standard Arabic,اكتب اسم ضيفك، بحد أقصى ${String(GUEST_NAME_MAX)} حرفًا.,أدخل اسم الضيف بما لا يتجاوز ${String(GUEST_NAME_MAX)} حرفًا.,apps/web/app/(site)/account/invite/actions.ts
+Personal invitations,Modern Standard Arabic,هذا عدد كبير من الدعوات في يوم واحد. حاول مرة أخرى غدًا.,بلغت الحد اليومي للدعوات. يمكنك إضافة دعوات أخرى غدًا.,apps/web/app/(site)/account/invite/actions.ts
+Personal invitations,Modern Standard Arabic,بلغت الحد الأقصى للدعوات الشخصية. احذف واحدة لتضيف غيرها.,بلغت الحد الأقصى للدعوات الشخصية. احذف دعوة لتتمكّن من إضافة أخرى.,apps/web/app/(site)/account/invite/actions.ts
+Personal invitations,Modern Standard Arabic,لم تُرسل بعد,لم تُرسل بعد,apps/web/components/invite/GuestList.tsx
+Personal invitations,Modern Standard Arabic,أُرسلت في ${when.ar},أُرسلت في ${when.ar},apps/web/components/invite/GuestList.tsx
+Personal invitations,Modern Standard Arabic,أرسل مجددًا,أعد الإرسال,apps/web/components/invite/GuestList.tsx
+Personal invitations,Modern Standard Arabic,حُذفت دعوة ${name}.,حُذفت دعوة ${name}.,apps/web/components/invite/GuestList.tsx
+Personal invitations,Modern Standard Arabic,لم تُرسل بعد: ${String(waiting)},دعوات لم تُرسل بعد: ${String(waiting)},apps/web/components/invite/GuestList.tsx
+Personal invitations,Modern Standard Arabic,تُحفظ الدعوات التي توقّعها هنا، فترسل أيًّا منها من جديد متى شئت.,ستجد هنا كل دعوة وقّعتها، ويمكنك إرسالها مجددًا في أي وقت.,apps/web/components/invite/GuestList.tsx
+Personal invitations,Modern Standard Arabic,لا يوجد ضيف باسم «${query.trim()}».,لم نعثر على ضيف يطابق «${query.trim()}».,apps/web/components/invite/GuestList.tsx
+Personal invitations,Modern Standard Arabic,حذفها؟ سيفتح رابطه الدعوة من دون اسمه.,هل تريد حذف الدعوة الشخصية؟ سيفتح الرابط الدعوة العامة دون اسم الضيف.,apps/web/components/invite/GuestList.tsx
+Personal invitations,Modern Standard Arabic,أبقِها,الاحتفاظ بالدعوة,apps/web/components/invite/GuestList.tsx
+Personal invitations,Modern Standard Arabic,تعذّر حذفها. تحقق من اتصالك ثم حاول مرة أخرى.,تعذّر حذف الدعوة. تحقّق من اتصالك وحاول مجددًا.,apps/web/components/invite/GuestList.tsx
+Personal invitations,Modern Standard Arabic,اكتب اسم ضيفك أولًا.,أدخل اسم ضيفك أولًا.,apps/web/components/invite/InviteStudio.tsx
+Personal invitations,Modern Standard Arabic,امنح كل ضيف دعوة تخصّه: رابط له وحده، وصورة باسمه، وتوقيعكما.,رحّب بكل ضيف باسمه. أرسل له رابطًا خاصًا وصورة تحمل اسمه وتوقيعكما.,apps/web/components/invite/InviteStudio.tsx
+Personal invitations,Modern Standard Arabic,ما الاسم الصحيح؟,كيف تودّ كتابة الاسم؟,apps/web/components/invite/InviteStudio.tsx
+Personal invitations,Modern Standard Arabic,لمن هذه الدعوة؟,لمن هذه الدعوة؟,apps/web/components/invite/InviteStudio.tsx
+Personal invitations,Modern Standard Arabic,نوقّع دعوة جديدة بهذا الاسم، ويفتح الرابط السابق الدعوة من دون اسم.,سننشئ دعوة جديدة بهذا الاسم. سيفتح الرابط السابق الدعوة العامة دون اسم الضيف.,apps/web/components/invite/InviteStudio.tsx
+Personal invitations,Modern Standard Arabic,اكتبه كما تكتبه على ظرف الدعوة.,اكتب الاسم كما تودّ أن يظهر على الظرف.,apps/web/components/invite/InviteStudio.tsx
+Personal invitations,Modern Standard Arabic,وقّع وأنشئ,وقّع وأنشئ الدعوة,apps/web/components/invite/InviteStudio.tsx
+Personal invitations,Modern Standard Arabic,أبقِه كما كان,الاحتفاظ بالاسم الحالي,apps/web/components/invite/InviteStudio.tsx
+Personal invitations,Modern Standard Arabic,موقّعة باسميكما بخط أنيق، أو,تحمل الدعوة اسميكما بخط أنيق، أو,apps/web/components/invite/InviteStudio.tsx
+Personal invitations,Modern Standard Arabic,تعذّر إنشاء الصورة.,تعذّر تجهيز الصورة.,apps/web/components/invite/ShareGuest.tsx
+Personal invitations,Modern Standard Arabic,لم يُحمّل جزء من الصورة.,تعذّر تحميل جزء من الصورة.,apps/web/components/invite/ShareGuest.tsx
+Personal invitations,Modern Standard Arabic,لن يُظهر الرابط الصورة في المحادثات بعد.,معاينة صورة الضيف غير متاحة بعد عند مشاركة الرابط في المحادثة.,apps/web/components/invite/ShareGuest.tsx
+Personal invitations,Modern Standard Arabic,أرسل الصورة مع الرابط: لن تظهر بجانبه في المحادثات قبل الغد.,أرسل الصورة مع الرابط. ستتوفّر معاينة الصورة في المحادثة غدًا.,apps/web/components/invite/ShareGuest.tsx
+Personal invitations,Modern Standard Arabic,إن لم يصل الرابط مع الصورة فالصقه: نسخنا لك الرسالة.,إذا أُرسلت الصورة وحدها، فألصق الرسالة التي نسخناها لك.,apps/web/components/invite/ShareGuest.tsx
+Personal invitations,Modern Standard Arabic,إن لم يصل الرابط مع الصورة فانسخه من هنا.,إذا أُرسلت الصورة وحدها، فانسخ الرابط من هنا.,apps/web/components/invite/ShareGuest.tsx
+Personal invitations,Modern Standard Arabic,تعذّر على هذا الجهاز مشاركة الصورة. احفظها، ثم أرسل الرابط على واتساب.,تعذّرت مشاركة الصورة من هذا الجهاز. احفظها وأرسل الرابط عبر واتساب.,apps/web/components/invite/ShareGuest.tsx
+Personal invitations,Modern Standard Arabic,نُسخت الرسالة والرابط.,نُسخت الرسالة والرابط.,apps/web/components/invite/ShareGuest.tsx
+Personal invitations,Modern Standard Arabic,موقّعة من قبل، وجاهزة للإرسال من جديد,سبق توقيع هذه الدعوة، وهي جاهزة لإعادة الإرسال,apps/web/components/invite/ShareGuest.tsx
+Personal invitations,Modern Standard Arabic,موقّعة وجاهزة للإرسال,الدعوة موقّعة وجاهزة للإرسال,apps/web/components/invite/ShareGuest.tsx
+Personal invitations,Modern Standard Arabic,شارك الصورة والرابط,شارك الصورة والرابط,apps/web/components/invite/ShareGuest.tsx
+Personal invitations,Modern Standard Arabic,أرسل على واتساب,أرسل عبر واتساب,apps/web/components/invite/ShareGuest.tsx
+Personal invitations,Modern Standard Arabic,ضيف آخر بالاسم نفسه؟ أضف اسم العائلة، ليكون لكل منهما رابطه.,هل هناك ضيف آخر بالاسم نفسه؟ أضف اسم العائلة ليحصل كل ضيف على رابط خاص.,apps/web/components/invite/ShareGuest.tsx
+Personal invitations,Modern Standard Arabic,ادعُ ضيفًا آخر,ادعُ ضيفًا آخر,apps/web/components/invite/ShareGuest.tsx
+Personal invitations,Modern Standard Arabic,ارسم توقيعك بإصبعك أو بقلم أو بالماوس، أو ألغِ للإبقاء على التوقيع الحالي,ارسم توقيعك بإصبعك أو بالقلم أو بالفأرة. للاحتفاظ بالتوقيع الحالي، اختر «إلغاء».,apps/web/components/invite/SignaturePad.tsx
+Personal invitations,Modern Standard Arabic,توقيعك كما رسمته,توقيعك كما رسمته,apps/web/components/invite/SignaturePad.tsx
+Personal invitations,Modern Standard Arabic,وقّع هنا بإصبعك أو بالماوس,وقّع هنا بإصبعك أو بالفأرة,apps/web/components/invite/SignaturePad.tsx
+Personal invitations,Modern Standard Arabic,اعتمد هذا التوقيع,استخدم هذا التوقيع,apps/web/components/invite/SignaturePad.tsx
+Personal invitations,Modern Standard Arabic,تعذّر حفظ توقيعك. حاول مرة أخرى.,تعذّر حفظ توقيعك. حاول مجددًا.,apps/web/components/invite/SignatureSection.tsx
+Personal invitations,Modern Standard Arabic,توقيعكما,توقيعكما,apps/web/components/invite/SignatureSection.tsx
+Personal invitations,Modern Standard Arabic,توقيعكما بخط اليد,توقيعكما بخط اليد,apps/web/components/invite/SignatureSection.tsx
+Personal invitations,Modern Standard Arabic,استخدم اسمينا بدلًا منه,استخدم اسمينا بدلًا من التوقيع,apps/web/components/invite/SignatureSection.tsx
+Personal invitations,Modern Standard Arabic,الصور التي ترسلها من الآن تحمل هذا التوقيع. وما أُرسل من قبل يبقى بالتوقيع القديم.,سيظهر هذا التوقيع على الصور التي ترسلها من الآن فصاعدًا. أما الصور التي أرسلتها من قبل فتحتفظ بالتوقيع السابق.,apps/web/components/invite/SignatureSection.tsx
+Personal invitations,Modern Standard Arabic,إلى ${guest}: يسعدنا حضوركم حفل زفاف ${couple}. هذه دعوة خاصة بكم: ${url},${guest}، هذه دعوتك الخاصة إلى زفاف ${couple}، بتوقيع العروسين: ${url},apps/web/lib/invite/card.ts
+Personal invitations,Modern Standard Arabic,موقّعة: عرض التوقيع,اطّلع على توقيع العروسين,apps/web/components/GuestSeal.tsx
+Personal invitations,Modern Standard Arabic,موقّعة إلى,دعوة خاصة إلى,apps/web/components/GuestSeal.tsx
+Personal invitations,Modern Standard Arabic,وقّع {couple} هذه الدعوة لكم في {date}. تحققنا من التوقيع الرقمي: الاسم والرابط كما وُقّعا تماماً.,وقّع {couple} هذه الدعوة باسمك يوم {date}. تحقّقنا من التوقيع الرقمي وتطابق الاسم والرابط مع بيانات الدعوة وقت التوقيع.,apps/web/components/GuestSeal.tsx
+Personal invitations,Modern Standard Arabic,"الاسم أطول مما تتسع له البطاقة بمقدار ${arabicCount(over, { one: 'حرف واحد', two: 'حرفين', few: 'أحرف', many: 'حرفًا', other: 'حرف' })}. اختصره قليلًا.","اختصر الاسم بمقدار ${arabicCount(over, { one: 'حرف واحد', two: 'حرفين', few: 'أحرف', many: 'حرفًا', other: 'حرف' })} ليظهر كاملًا على البطاقة.",apps/web/components/invite/InviteStudio.tsx
+Photo uploads,Modern Standard Arabic,حجم هذه الصورة كبير جدًا,يتجاوز حجم الصورة الحد المسموح,apps/web/app/api/uploads/route.ts
+Photo uploads,Modern Standard Arabic,فشل رفع الصورة,تعذّر رفع الصورة,apps/web/app/api/uploads/route.ts
+Photo uploads,Modern Standard Arabic,لم تصلنا أي صورة,لم تصلنا صورة,apps/web/app/api/uploads/route.ts
+Photo uploads,Modern Standard Arabic,لم يعد بالإمكان تعديل هذه الدعوة,انتهت مهلة تعديل هذه الدعوة,apps/web/app/api/uploads/route.ts
+Photo uploads,Modern Standard Arabic,رفعت صورًا كثيرة اليوم. حاول مرة أخرى غدًا.,بلغت الحد اليومي للصور. يمكنك رفع صور أخرى غدًا.,apps/web/app/api/uploads/route.ts
+Photo uploads,Modern Standard Arabic,بلغت هذه الدعوة الحد الأقصى من الصور. احذف بعض الصور أولًا.,بلغت الحد الأقصى لصور الدعوة. احذف بعض الصور قبل إضافة المزيد.,apps/web/app/api/uploads/route.ts
+Photo uploads,Modern Standard Arabic,لا يمكننا استخدام هذا الملف كصورة. جرّب JPEG أو PNG.,تعذّر استخدام هذا الملف. جرّب صورة بصيغة JPEG أو PNG.,apps/web/app/api/uploads/route.ts
+Photo uploads,Modern Standard Arabic,هذه الصورة صغيرة جدًا أو كبيرة جدًا,أبعاد الصورة خارج النطاق المسموح,apps/web/app/api/uploads/route.ts
+Privacy,English,"What Everlune keeps about couples and their guests, and how to have it deleted.","How we handle information about couples and guests, and how to request deletion.",apps/web/app/(site)/privacy/page.tsx
+Privacy,English,"We keep only what your invitation needs. We never sell it, and we delete it when you ask.",We keep the information we need to run your invitation. We never sell it. You can ask us to delete it.,apps/web/app/(site)/privacy/page.tsx
+Privacy,English,"Your orders: the amount, the date, any discount code and where you heard about us. If you pay by InstaPay, also the name you tell us you paid from. Paymob handles your card details. They never reach us.","We keep the amount and date of each order, any discount code and how you found us. For InstaPay, we also keep the sender name you give us. Paymob handles card details directly. Everlune never receives them.",apps/web/app/(site)/privacy/page.tsx
+Privacy,English,"Google signs you in, if you choose to.",Google handles sign-in if you choose that option.,apps/web/app/(site)/privacy/page.tsx
+Privacy,English,"Resend delivers the sign-in codes, the one welcome email and messages about an InstaPay payment, and receives your email address for it.","We share your email address with Resend so it can deliver sign-in codes, a single welcome email and updates about InstaPay payments.",apps/web/app/(site)/privacy/page.tsx
+Privacy,English,"How long we keep it, and your choices",How long we keep your data,apps/web/app/(site)/privacy/page.tsx
+Privacy,Modern Standard Arabic,ما تحتفظ به Everlune عن العروسين وضيوفهما، وكيف تطلب حذفه.,البيانات التي نحتفظ بها عنكما وعن ضيوفكما، وكيفية طلب حذفها.,apps/web/app/(site)/privacy/page.tsx
+Privacy,Modern Standard Arabic,نحتفظ بما تحتاجه دعوتك فقط. لا نبيعه أبدًا، ونحذفه متى طلبت.,نحتفظ بالبيانات اللازمة لتشغيل دعوتكما. لا نبيع هذه البيانات، ويمكنكما طلب حذفها.,apps/web/app/(site)/privacy/page.tsx
+Privacy,Modern Standard Arabic,ما نحتفظ به عن العروسين,بيانات العروسين التي نحتفظ بها,apps/web/app/(site)/privacy/page.tsx
+Privacy,Modern Standard Arabic,بريدك الإلكتروني، واسمك إن سجّلت الدخول عبر Google.,بريدك الإلكتروني، واسمك إذا سجّلت الدخول باستخدام حساب Google.,apps/web/app/(site)/privacy/page.tsx
+Privacy,Modern Standard Arabic,ما تكتبه في دعوتك، والصور التي ترفعها.,النصوص والصور التي تضيفها إلى الدعوة.,apps/web/app/(site)/privacy/page.tsx
+Privacy,Modern Standard Arabic,طلباتك: المبلغ والتاريخ وكود الخصم إن وُجد، وكيف عرفتنا. وإن دفعت عبر InstaPay، نحتفظ أيضًا بالاسم الذي تخبرنا أنك دفعت منه. أما بيانات بطاقتك فتتولاها Paymob ولا تصل إلينا أبدًا.,نسجّل مبلغ كل طلب وتاريخه، وأي رمز خصم استخدمته، وكيف تعرّفت إلينا. عند الدفع عبر InstaPay، نحتفظ أيضًا بالاسم الذي أدخلته لصاحب الحساب المُرسِل. تتولى Paymob معالجة بيانات بطاقتك، ولا تصلنا هذه البيانات.,apps/web/app/(site)/privacy/page.tsx
+Privacy,Modern Standard Arabic,إن أضفت صور الطفولة، فلا نستخدمها إلا لإنشاء صورتكما المشتركة، وبعد أن تؤكد موافقتكما معًا. يُنشئ الصورة نموذج ذكاء اصطناعي تشغّله Cloudflare. تبقى الصور الأصلية خاصة ولا تظهر في دعوتك أبدًا، أما الصورة النهائية فتظهر فيها.,إذا أضفتما صورتَي طفولتكما، نستخدمهما بموافقتكما معًا لإنشاء صورة تجمعكما. يتولّى نموذج ذكاء اصطناعي من Cloudflare إنشاء الصورة. تبقى الصورتان الأصليتان خاصّتين، ولا تظهر في الدعوة إلا الصورة النهائية.,apps/web/app/(site)/privacy/page.tsx
+Privacy,Modern Standard Arabic,إعلاناتنا وحساباتنا على وسائل التواصل,إعلاناتنا وصفحاتنا على مواقع التواصل الاجتماعي,apps/web/app/(site)/privacy/page.tsx
+Privacy,Modern Standard Arabic,إن سمحت بذلك في المحرر، فقد نعرض دعوتك، بما فيها اسماكما وحكايتكما وصوركما والصورة النهائية، في إعلانات Everlune وحساباتها على وسائل التواصل. لا نعرض قائمة ضيوفك ولا صور الطفولة الأصلية أبدًا. يمكنك إيقاف ذلك متى شئت، فنتوقف عن استخدام دعوتك. أما النسخ التي شاركها آخرون من قبل فليست تحت سيطرتنا.,إذا وافقتما من محرّر الدعوة، فقد نعرض دعوتكما باسميكما وحكايتكما وصوركما، بما فيها الصورة النهائية، في إعلانات Everlune وصفحاتها. لا نعرض قائمة الضيوف أو صور الطفولة الأصلية. يمكنكما سحب موافقتكما في أي وقت، وعندها نتوقّف عن استخدام الدعوة. لا نتحكّم في النسخ التي شاركها آخرون بالفعل.,apps/web/app/(site)/privacy/page.tsx
+Privacy,Modern Standard Arabic,ما نحتفظ به عن الضيوف,بيانات الضيوف التي نحتفظ بها,apps/web/app/(site)/privacy/page.tsx
+Privacy,Modern Standard Arabic,عندما يرد الضيف، نحتفظ باسمه، وهل سيحضر، وعدد من يرد عنهم، ورقم الهاتف والملاحظة إن أضافهما. يستطيع العروسان الاطلاع على هذه الردود وتصديرها. ولا نستخدمها في التسويق.,عند الرد، نسجّل اسم الضيف وتأكيد حضوره أو اعتذاره وعدد الأشخاص المشمولين بردّه. وإذا أضاف رقم هاتف أو رسالة، نحفظهما مع الرد. يمكن للعروسين الاطّلاع على الردود وتنزيل نسخة منها. لا نستخدم هذه البيانات لأغراض تسويقية.,apps/web/app/(site)/privacy/page.tsx
+Privacy,Modern Standard Arabic,عندما ينشئ العروسان دعوة باسم ضيف، نحتفظ باسمه والصورة التي أُنشئت به وتوقيع العروسين. يستطيع كل من لديه ذلك الرابط رؤيتها. وحذف الدعوة يحذف الاسم والصورة.,عند إنشاء دعوة باسم ضيف، نحفظ اسمه والصورة الخاصة به وتوقيع العروسين. ويمكن لكل من لديه الرابط الاطّلاع عليها. عند حذف الدعوة الشخصية، يُحذف اسم الضيف وصورته.,apps/web/app/(site)/privacy/page.tsx
+Privacy,Modern Standard Arabic,إن عرض العروسان أفكار هدايا، يكتبها نموذج ذكاء اصطناعي تشغّله Cloudflare مما أخبرنا به العروسان عما يحبان. نرسل إليه تلك الإجابات، ولمن الهدية، وحجمها، والمنطقة الزمنية للمكان، من دون اسمي العروسين أو أي شيء عن الضيف. ولا نحتفظ بما طلبه الضيف.,إذا فعّل العروسان أفكار الهدايا، يقترح نموذج ذكاء اصطناعي من Cloudflare هدايا تناسب تفضيلاتهما. نرسل إليه إجاباتهما وفئة الهدية ولمن ستُقدّم والمنطقة الزمنية لمكان الزفاف. لا نرسل اسمي العروسين أو أي بيانات عن الضيف، ولا نحتفظ بطلبه.,apps/web/app/(site)/privacy/page.tsx
+Privacy,Modern Standard Arabic,من يستطيع رؤية الدعوة,من يمكنه الاطّلاع على الدعوة؟,apps/web/app/(site)/privacy/page.tsx
+Privacy,Modern Standard Arabic,يستطيع كل من لديه الرابط فتح الدعوة المنشورة. نطلب من محركات البحث ألا تعرض الدعوات، لكن الرابط قد يُعاد إرساله، فلا تكتب فيها ما لا تريد أن ينتشر.,بعد النشر، يمكن لكل من لديه رابط الدعوة فتحها. نطلب من محرّكات البحث عدم فهرسة الدعوات، لكن يمكن لمن يتلقّى الرابط مشاركته مع غيره. اختارا التفاصيل التي ترتاحان إلى مشاركتها.,apps/web/app/(site)/privacy/page.tsx
+Privacy,Modern Standard Arabic,من يساعدنا في تشغيل Everlune,من يساعدنا في تشغيل Everlune؟,apps/web/app/(site)/privacy/page.tsx
+Privacy,Modern Standard Arabic,تستضيف Cloudflare الموقع والبيانات والصور، وتشغّل نماذج الذكاء الاصطناعي.,تستضيف Cloudflare الموقع والبيانات والصور، وتشغّل نماذج الذكاء الاصطناعي.,apps/web/app/(site)/privacy/page.tsx
+Privacy,Modern Standard Arabic,تتولى Google تسجيل دخولك، إن اخترت ذلك.,إذا اخترت تسجيل الدخول بحساب Google، تتولى Google التحقّق من هويتك.,apps/web/app/(site)/privacy/page.tsx
+Privacy,Modern Standard Arabic,ترسل Resend رموز الدخول ورسالة ترحيب واحدة والرسائل الخاصة بدفعات InstaPay، ويصلها بريدك الإلكتروني لهذا الغرض.,نشارك بريدك الإلكتروني مع Resend لإرسال رموز الدخول ورسالة ترحيب واحدة وأي تحديثات تخصّ دفعتك عبر InstaPay.,apps/web/app/(site)/privacy/page.tsx
+Privacy,Modern Standard Arabic,تستقبل Paymob المدفوعات بالبطاقة، ويصلها اسمك وبريدك الإلكتروني لهذا الغرض.,تتولى Paymob معالجة مدفوعات البطاقات. نزوّدها باسمك وبريدك الإلكتروني لإتمام الدفع.,apps/web/app/(site)/privacy/page.tsx
+Privacy,Modern Standard Arabic,قد تعالج هذه الشركات البيانات خارج مصر.,قد تعالج هذه الشركات البيانات خارج مصر.,apps/web/app/(site)/privacy/page.tsx
+Privacy,Modern Standard Arabic,نستخدم ملفات تعريف الارتباط لإبقائك مسجّل الدخول، وللتعرف على جهاز طلبت منا أن نتذكره عند الدخول (لمدة 90 يومًا)، ولتذكّر اللغة والتصميم اللذين اخترتهما، وكود الخصم في رابطك، والرابط أو الموقع الذي أتى بك إلينا. نعدّ زوار صفحاتنا الرئيسية من دون تسجيل هويتهم. ولا نستخدم ملفات تعريف ارتباط إعلانية. وتتذكر الدعوة على جهاز الضيف نفسه أنها فُتحت، واختياره للموسيقى، ورده.,نستخدم ملفات تعريف الارتباط لإبقائك مسجّل الدخول وتذكّر جهازك لمدة 90 يومًا إذا طلبت ذلك. ونتذكّر اللغة والتصميم اللذين اخترتهما، وأي رمز خصم في الرابط، والرابط أو الموقع الذي أحالك إلينا. نحصي زيارات الصفحات الرئيسية دون تسجيل هوية الزوّار، ولا نستخدم ملفات تعريف ارتباط إعلانية. وتُحفظ على جهاز الضيف حالة فتح الدعوة وتفضيلات الموسيقى وردّ الضيف.,apps/web/app/(site)/privacy/page.tsx
+Privacy,Modern Standard Arabic,لمنع إساءة الاستخدام، نحتفظ لفترة وجيزة بمعلومات تقنية مثل عنوان الإنترنت، ونحذفها بانتظام.,لمنع إساءة الاستخدام، نحتفظ لفترة قصيرة ببيانات تقنية مثل عنوان الإنترنت، ونحذفها بانتظام.,apps/web/app/(site)/privacy/page.tsx
+Privacy,Modern Standard Arabic,مدة الاحتفاظ وخياراتك,كم نحتفظ ببياناتك؟,apps/web/app/(site)/privacy/page.tsx
+Privacy,Modern Standard Arabic,نحتفظ بحسابك ودعوتك إلى أن تطلب منا حذفهما. بعد ذلك لا نحتفظ إلا بصيغة مشفّرة من بريدك الإلكتروني، حتى لا نرسل رسالة الترحيب مرتين. يمكنك طلب نسخة من بياناتك أو تصحيحها أو حذفها عبر,نحتفظ بحسابك ودعوتك حتى تطلب حذفهما. بعد الحذف، نحتفظ فقط ببصمة رقمية لبريدك الإلكتروني لتجنّب إرسال رسالة الترحيب مرتين. لطلب نسخة من بياناتك أو تصحيحها أو حذفها، راسلنا على,apps/web/app/(site)/privacy/page.tsx
+Privacy,Modern Standard Arabic,. اكتب إلينا من البريد الإلكتروني لحسابك حتى نتأكد أنه أنت. ننجز طلبك خلال 30 يومًا. وقد نحتفظ بسجل الدفع إن ألزمنا القانون بذلك.,. أرسل الطلب من بريد حسابك لنتمكّن من التحقّق من هويتك. سننفّذ طلبك خلال 30 يومًا، وقد نحتفظ بسجل الدفع إذا ألزمنا القانون بذلك.,apps/web/app/(site)/privacy/page.tsx
+Privacy,Modern Standard Arabic,يستطيع الضيوف أن يطلبوا من العروسين حذف ردهم، أو أن يطلبوا ذلك منا بالطريقة نفسها.,إذا كنت ضيفًا، فيمكنك أن تطلب من العروسين حذف ردّك أو أن تراسلنا بالطريقة نفسها.,apps/web/app/(site)/privacy/page.tsx
+Refunds,English,"When Everlune gives your money back, and how to ask.",When you can get a refund and how to request one.,apps/web/app/(site)/refunds/page.tsx
+Refunds,English,Changed your mind before publishing? You have 7 days to get all your money back.,Changed your mind? You can request a full refund within 7 days of payment if you haven’t published your invitation.,apps/web/app/(site)/refunds/page.tsx
+Refunds,English,You get a full refund if,When you qualify for a full refund,apps/web/app/(site)/refunds/page.tsx
+Refunds,English,When we cannot refund,After you publish,apps/web/app/(site)/refunds/page.tsx
+Refunds,English,How to ask,How to request a refund,apps/web/app/(site)/refunds/page.tsx
+Refunds,English,", with the email address of your account. We return the money the way you paid: to your card, or by InstaPay. Your bank decides how long it takes to appear.",", using your account email address. We’ll refund your card or return the transfer through InstaPay, depending on how you paid. Your bank determines when the money appears.",apps/web/app/(site)/refunds/page.tsx
+Refunds / Footer,Modern Standard Arabic,الاسترداد,استرداد المبلغ,apps/web/app/(site)/refunds/page.tsx | apps/web/components/SiteFooter.tsx
+Refunds,Modern Standard Arabic,متى تعيد Everlune أموالك، وكيف تطلب ذلك.,متى يحقّ لك استرداد المبلغ، وكيف تقدّم طلبك.,apps/web/app/(site)/refunds/page.tsx
+Refunds,Modern Standard Arabic,غيّرت رأيك قبل النشر؟ لديك 7 أيام لاسترداد المبلغ كاملًا.,غيّرت رأيك؟ إذا لم تنشر دعوتك بعد، يمكنك طلب استرداد المبلغ كاملًا خلال 7 أيام من الدفع.,apps/web/app/(site)/refunds/page.tsx
+Refunds,Modern Standard Arabic,تسترد المبلغ كاملًا إذا,متى يحقّ لك استرداد المبلغ كاملًا؟,apps/web/app/(site)/refunds/page.tsx
+Refunds,Modern Standard Arabic,طلبت ذلك خلال 7 أيام من الدفع ولم تنشر دعوتك بعد.,إذا طلبت الاسترداد خلال 7 أيام من الدفع وقبل نشر دعوتك.,apps/web/app/(site)/refunds/page.tsx
+Refunds,Modern Standard Arabic,تعطّلت دعوتك بسبب خلل من جانبنا ولم نستطع إصلاحه، سواء نشرتها أم لا.,إذا تعذّر استخدام دعوتك بسبب مشكلة من جانبنا لم نتمكّن من إصلاحها، سواء نشرت الدعوة أم لم تنشرها.,apps/web/app/(site)/refunds/page.tsx
+Refunds,Modern Standard Arabic,دفعت مرتين ثمن الدعوة نفسها.,إذا خُصمت منك تكلفة الدعوة نفسها مرتين.,apps/web/app/(site)/refunds/page.tsx
+Refunds,Modern Standard Arabic,متى لا يمكننا رد المبلغ,بعد نشر الدعوة,apps/web/app/(site)/refunds/page.tsx
+Refunds,Modern Standard Arabic,بمجرد نشر دعوتك تكون قد سُلّمت إليك، لذلك لا نرد المبلغ لتغيير الرأي. ويظل بإمكانك تعديلها كما توضح,نعدّ الدعوة مُسلّمة عند نشرها. بعد ذلك، لا يكفي تغيير الرأي لطلب استرداد المبلغ. يظل بإمكانك تعديل دعوتك وفقًا لما توضّحه,apps/web/app/(site)/refunds/page.tsx
+Refunds,Modern Standard Arabic,الصورة التي ينشئها الذكاء الاصطناعي تشبه صور طفولتكما ولا تطابقها تمامًا. إن لم تعجبك، يمكنك تجربة صور أخرى أو الاستغناء عنها.,تستند الصورة التي ينشئها الذكاء الاصطناعي إلى صورتَي طفولتكما، وقد تختلف الملامح. إذا لم تعجبكما النتيجة، يمكنكما تجربة صورتين أخريين أو نشر الدعوة من دونها.,apps/web/app/(site)/refunds/page.tsx
+Refunds,Modern Standard Arabic,كيف تطلب الاسترداد,كيف تطلب استرداد المبلغ؟,apps/web/app/(site)/refunds/page.tsx
+Refunds,Modern Standard Arabic,راسلنا عبر,راسلنا على,apps/web/app/(site)/refunds/page.tsx
+Refunds,Modern Standard Arabic,، مع ذكر البريد الإلكتروني لحسابك. نعيد المبلغ بالطريقة التي دفعت بها: إلى بطاقتك، أو عبر InstaPay. ويحدد البنك المدة التي يستغرقها ظهوره.,، واذكر البريد الإلكتروني المرتبط بحسابك. نعيد المبلغ بطريقة الدفع نفسها، إلى بطاقتك أو عبر InstaPay. ويحدّد البنك موعد ظهور المبلغ في حسابك.,apps/web/app/(site)/refunds/page.tsx
+Refunds,Modern Standard Arabic,بعد الاسترداد، قد نغلق الدعوة ورابطها.,بعد ردّ المبلغ، قد نلغي الدعوة ونعطّل رابطها.,apps/web/app/(site)/refunds/page.tsx
+Refunds,Modern Standard Arabic,لا تحد هذه السياسة من أي حق لك بموجب قانون حماية المستهلك المصري.,تظلّ جميع حقوقك بموجب قانون حماية المستهلك المصري محفوظة.,apps/web/app/(site)/refunds/page.tsx
+Sample invitations,English,"Two hearts, one story",It started in a bookshop,packages/fixtures/src/showcase.ts | packages/fixtures/src/samples.ts
+Sample invitations,English,"Architect, early riser and keeper of the family recipes.","Architect, first one up and the person everyone calls for the family recipes.",packages/fixtures/src/showcase.ts | packages/fixtures/src/samples.ts
+Sample invitations,English,"Musician, terrible cook and the proud owner of too many books.",Musician. Better with a guitar than a frying pan. Always room for one more book.,packages/fixtures/src/showcase.ts | packages/fixtures/src/samples.ts
+Sample invitations,English,"Long before we met, we were two children growing up a few streets apart, chasing autumn leaves and summer afternoons.","We grew up a few streets apart. Looking at these photos now, we wonder how often we must have passed each other.",packages/fixtures/src/showcase.ts
+Sample invitations,English,"It took twenty years, one rainy bookshop and the last copy of the same novel for our paths to finally cross.","Years later, we ducked into the same bookshop to escape the rain. There was one copy of the book we both wanted. Sharing it turned out to be a very good idea.",packages/fixtures/src/showcase.ts
+Sample invitations,English,"And now, the next chapter, with you there.","This time, you’re part of the story too.",packages/fixtures/src/showcase.ts
+Sample invitations,English,English — all sections,The full invitation in English,packages/fixtures/src/samples.ts
+Sample invitations,English,"Every section enabled, hero image, couple portraits and a six-image gallery.","Follow the couple’s story, meet them in photos and explore the six-photo gallery.",packages/fixtures/src/samples.ts
+Sample invitations,English,Arabic — all sections,The full invitation in Arabic,packages/fixtures/src/samples.ts
+Sample invitations,English,"Arabic (RTL) with every section, Arabic-Indic numerals and Arabic copy.","Explore the wedding story, photos and details in Arabic, with Arabic-Indic numerals.",packages/fixtures/src/samples.ts
+Sample invitations,English,English — required content only,Just the essentials · English,packages/fixtures/src/samples.ts
+Sample invitations,English,"Only names, date and venue. No images, no optional sections: templates must degrade gracefully.","A simple invitation with the couple’s names, the date and the venue.",packages/fixtures/src/samples.ts
+Sample invitations,English,English — long names,Full family names · English,packages/fixtures/src/samples.ts
+Sample invitations,English,"Very long names and venue to stress typography, wrapping and overflow.",See how full names and a long venue name appear on an invitation.,packages/fixtures/src/samples.ts
+Sample invitations,English,"Arabic — long names, Latin numerals",Full family names · Arabic,packages/fixtures/src/samples.ts
+Sample invitations,English,"Long Arabic names with family lines, Latin digits and no images.","An invitation with family names, numbers written as 0123 and no photos.",packages/fixtures/src/samples.ts
+Sample invitations,English,English — gallery heavy,A wedding in pictures · English,packages/fixtures/src/samples.ts
+Sample invitations,English,"Portrait hero, couple portraits and eight mixed-aspect-ratio gallery images.","Meet the couple in portraits, then browse eight photos from their gallery.",packages/fixtures/src/samples.ts
+Sample invitations,English,English — Arabic names (mixed direction),"Two languages, one invitation",packages/fixtures/src/samples.ts
+Sample invitations,English,"English invitation with Arabic names and venue, exercising bidirectional isolation.",An English invitation with Arabic names and a bilingual venue name.,packages/fixtures/src/samples.ts
+Sample invitations,English,Arabic — no images,In their own words · Arabic,packages/fixtures/src/samples.ts
+Sample invitations,English,Arabic invitation without any images: text-only layouts in RTL.,An Arabic invitation that tells the couple’s story entirely in words.,packages/fixtures/src/samples.ts
+Sample invitations,English,English — homepage showcase,Layla and Omar · English,packages/fixtures/src/samples.ts
+Sample invitations,English,Real photography: a story timeline that opens with childhood photos and ends in wedding clothes.,"From childhood photos to the wedding day, follow the story featured on our homepage.",packages/fixtures/src/samples.ts
+Sample invitations,English,Arabic — homepage showcase,Layla and Omar · Arabic,packages/fixtures/src/samples.ts
+Sample invitations,English,"The homepage couple and story, in Arabic.",Open the Arabic edition of Layla and Omar’s invitation from our homepage.,packages/fixtures/src/samples.ts
+Sample invitations,English,Invitation rendering engine — foundation milestone. These sample invitations are served through the public invitation route exactly as guests will receive them.,"Open a sample to see the invitation as a guest, from the first screen to the wedding details.",apps/web/app/(site)/samples/page.tsx
+Sample invitations,Modern Standard Arabic,قلبان وحكاية واحدة,بدأت حكايتنا في مكتبة,packages/fixtures/src/showcase.ts | packages/fixtures/src/samples.ts
+Sample invitations,Modern Standard Arabic,قبل أن نلتقي بسنوات طويلة، كنا طفلين لا تفصل بيننا إلا بضعة شوارع، نركض خلف أوراق الخريف وأمسيات الصيف.,كبرنا في الحيّ نفسه، ولم تفصل بين بيتينا سوى بضعة شوارع. كلما نظرنا إلى هذه الصور تساءلنا كم مرة مرّ أحدنا قرب الآخر دون أن ينتبه.,packages/fixtures/src/showcase.ts
+Sample invitations,Modern Standard Arabic,ومرّت عشرون سنة قبل أن يجمعنا يوم ممطر، ومكتبة صغيرة، والنسخة الأخيرة من الرواية نفسها.,بعد سنوات، لجأنا إلى المكتبة نفسها هربًا من المطر. لم تبقَ سوى نسخة واحدة من رواية أردنا قراءتها معًا. اتفقنا على أن نتبادلها، وكان ذلك أول لقاءاتنا.,packages/fixtures/src/showcase.ts
+Sample invitations,Modern Standard Arabic,تدور بفستانها المفضل منذ ذلك اليوم.,منذ طفولتها، تحبّ أن تدور بفستانها المفضّل.,packages/fixtures/src/showcase.ts
+Sample invitations,Modern Standard Arabic,أسعد ما يكون بين أوراق الخريف.,كان اللعب بين أوراق الشجر أكثر ما يُسعده.,packages/fixtures/src/showcase.ts
+Sample invitations,Modern Standard Arabic,عرض الزواج,يوم الخطوبة,packages/fixtures/src/showcase.ts
+Sample invitations,Modern Standard Arabic,على الشاطئ الذي شهد أول رحلة لنا معًا.,على الشاطئ نفسه الذي قضينا عليه أول عطلة معًا.,packages/fixtures/src/showcase.ts
+Sample invitations,Modern Standard Arabic,إلى الأبد,يوم زفافنا,packages/fixtures/src/showcase.ts
+Sample invitations,Modern Standard Arabic,والآن يبدأ الفصل التالي، وأنتم معنا.,وهذه المرة، أنتم أيضًا جزء من الحكاية.,packages/fixtures/src/showcase.ts
+Sample invitations,Modern Standard Arabic,مهندسة معمارية، تحب الصباح الباكر، وحافظة وصفات العائلة.,مهندسة معمارية تستيقظ قبل الجميع، وإليها تلجأ العائلة بحثًا عن وصفة لذيذة.,packages/fixtures/src/showcase.ts
+Sample invitations,Modern Standard Arabic,موسيقي، طبّاخ سيئ جدًا، وصاحب كتب أكثر مما ينبغي.,موسيقي يُجيد العزف أكثر من الطبخ، ويجد دائمًا مكانًا لكتاب جديد.,packages/fixtures/src/showcase.ts
+Sample invitations,Modern Standard Arabic,الدخول من بوابة الحديقة على شارع شاطئ جميرا، ومواقف السيارات على اليسار.,ادخلوا من بوابة الحديقة في شارع شاطئ جميرا. ستجدون موقف السيارات على اليسار.,packages/fixtures/src/showcase.ts
+Sample invitations,Modern Standard Arabic,ضوء الشمس فوق باقة الورد وهما واقفان معًا,ضوء الشمس على باقة الزهور بين ليلى وعمر,packages/fixtures/src/showcase.ts
+Sample invitations,Modern Standard Arabic,عناق، وطرحتها منسدلة خلفها,ليلى وعمر يتعانقان وطرحة ليلى تنسدل خلفها,packages/fixtures/src/showcase.ts
+Sample invitations,Modern Standard Arabic,ليلى بجوار النوافذ العالية قبل المراسم,ليلى قرب النوافذ العالية قبل الحفل,packages/fixtures/src/showcase.ts
+Sample invitations,Modern Standard Arabic,خاتما الزواج ويدان متشابكتان,خاتما الزفاف في يدَي العروسين المتشابكتين,packages/fixtures/src/showcase.ts
+Sample invitations,Modern Standard Arabic,بقلوب ملؤها الفرح، ندعوكم لمشاركتنا أجمل أيام العمر.,يسعدنا مع عائلتينا أن ندعوكم لمشاركتنا فرحة العمر.,packages/fixtures/src/samples.ts
+Sample invitations,Modern Standard Arabic,مهندسة معمارية تعشق الصباح الباكر ووصفات العائلة.,مهندسة معمارية تحبّ الصباح الباكر ووصفات العائلة.,packages/fixtures/src/samples.ts
+Sample invitations,Modern Standard Arabic,موسيقي وطاهٍ متواضع ومحب للكتب.,موسيقي يحبّ الكتب ويتعلّم فنون الطبخ.,packages/fixtures/src/samples.ts
+Sample invitations,Modern Standard Arabic,التقينا في مساء ماطر داخل مكتبة صغيرة في بيروت، وكلانا يمد يده نحو النسخة الأخيرة من الرواية نفسها.,التقينا في مكتبة صغيرة في بيروت في يوم ماطر. ومددنا أيدينا في اللحظة نفسها إلى آخر نسخة من الرواية التي أحببناها.,packages/fixtures/src/samples.ts
+Sample invitations,Modern Standard Arabic,بعد سبع سنوات وثلاث مدن، نستعد لبدء فصل جديد من حكايتنا، ويسعدنا أن تكونوا معنا.,مرّت سبع سنوات وعشنا في ثلاث مدن. واليوم نستعدّ لزفافنا، ويسعدنا أن تشاركونا هذا اليوم.,packages/fixtures/src/samples.ts
+Sample invitations,Modern Standard Arabic,حب مشترك للكتاب نفسه.,رواية واحدة جمعت بيننا.,packages/fixtures/src/samples.ts
+Sample invitations,Modern Standard Arabic,الانتقال إلى دبي,انتقلنا إلى دبي,packages/fixtures/src/samples.ts
+Sample invitations,Modern Standard Arabic,على الشاطئ حيث قضينا أول عطلة.,على الشاطئ الذي قضينا عليه أول عطلة معًا.,packages/fixtures/src/samples.ts
+Sample invitations,Modern Standard Arabic,الحفل للكبار فقط.\nتتوفر خدمة صف السيارات عند المدخل الرئيسي.,الحفل للكبار فقط.\nتتوفّر خدمة صفّ السيارات عند المدخل الرئيسي.,packages/fixtures/src/samples.ts
+Sample invitations,Modern Standard Arabic,الدخول من بوابة الحديقة على شارع جميرا. المواقف على اليسار.,ادخلوا من بوابة الحديقة في شارع جميرا. موقف السيارات على اليسار.,packages/fixtures/src/samples.ts
+Sample invitations,Modern Standard Arabic,يشرفنا حضوركم.,هل ستشاركوننا يومنا؟ حضوركم يسعدنا.,packages/fixtures/src/samples.ts
+Sample invitations,Modern Standard Arabic,بانتظاركم لنحتفل معاً.,نتطلّع إلى لقائكم والاحتفال معكم.,packages/fixtures/src/samples.ts
+Sample invitations,Modern Standard Arabic,نرجو عدم اصطحاب الأطفال.,الحفل للكبار فقط. شكرًا لتفهّمكم.,packages/fixtures/src/samples.ts
+Sample invitations,Modern Standard Arabic,من صداقة الطفولة إلى رفقة العمر.,بدأت حكايتنا بصداقة في الطفولة، واليوم نبدأ حياةً معًا.,packages/fixtures/src/samples.ts
+Sample invitations,Modern Standard Arabic,English — all sections,دعوة كاملة بالإنجليزية,packages/fixtures/src/samples.ts
+Sample invitations,Modern Standard Arabic,"Every section enabled, hero image, couple portraits and a six-image gallery.",تعرّفوا على العروسين من خلال حكايتهما وألبوم يضمّ ست صور.,packages/fixtures/src/samples.ts
+Sample invitations,Modern Standard Arabic,Arabic — all sections,دعوة كاملة بالعربية,packages/fixtures/src/samples.ts
+Sample invitations,Modern Standard Arabic,"Arabic (RTL) with every section, Arabic-Indic numerals and Arabic copy.",استعرضوا الحكاية والصور وتفاصيل الزفاف بالعربية، مع أرقام مكتوبة بصيغة ٠١٢٣.,packages/fixtures/src/samples.ts
+Sample invitations,Modern Standard Arabic,English — required content only,التفاصيل الأساسية · الإنجليزية,packages/fixtures/src/samples.ts
+Sample invitations,Modern Standard Arabic,"Only names, date and venue. No images, no optional sections: templates must degrade gracefully.",دعوة بسيطة تضمّ اسمي العروسين وتاريخ الزفاف ومكانه.,packages/fixtures/src/samples.ts
+Sample invitations,Modern Standard Arabic,English — long names,الأسماء الكاملة · الإنجليزية,packages/fixtures/src/samples.ts
+Sample invitations,Modern Standard Arabic,"Very long names and venue to stress typography, wrapping and overflow.",شاهدوا كيف تظهر الأسماء الكاملة واسم القاعة الطويل على الدعوة.,packages/fixtures/src/samples.ts
+Sample invitations,Modern Standard Arabic,"Arabic — long names, Latin numerals",الأسماء الكاملة · العربية,packages/fixtures/src/samples.ts
+Sample invitations,Modern Standard Arabic,"Long Arabic names with family lines, Latin digits and no images.",دعوة بلا صور تعرض أسماء العائلات وتستخدم الأرقام بصيغة 0123.,packages/fixtures/src/samples.ts
+Sample invitations,Modern Standard Arabic,English — gallery heavy,الزفاف بالصور · الإنجليزية,packages/fixtures/src/samples.ts
+Sample invitations,Modern Standard Arabic,"Portrait hero, couple portraits and eight mixed-aspect-ratio gallery images.",تعرّفوا على العروسين واكتشفوا الصور الثماني التي اختاراها للألبوم.,packages/fixtures/src/samples.ts
+Sample invitations,Modern Standard Arabic,English — Arabic names (mixed direction),لغتان في دعوة واحدة,packages/fixtures/src/samples.ts
+Sample invitations,Modern Standard Arabic,"English invitation with Arabic names and venue, exercising bidirectional isolation.",دعوة بالإنجليزية تضمّ أسماءً بالعربية واسم المكان باللغتين.,packages/fixtures/src/samples.ts
+Sample invitations,Modern Standard Arabic,Arabic — no images,الحكاية بكلماتهما · العربية,packages/fixtures/src/samples.ts
+Sample invitations,Modern Standard Arabic,Arabic invitation without any images: text-only layouts in RTL.,دعوة بالعربية يروي فيها العروسان حكايتهما بالكلمات وحدها.,packages/fixtures/src/samples.ts
+Sample invitations,Modern Standard Arabic,English — homepage showcase,ليلى وعمر · الإنجليزية,packages/fixtures/src/samples.ts
+Sample invitations,Modern Standard Arabic,Real photography: a story timeline that opens with childhood photos and ends in wedding clothes.,اكتشفوا حكاية ليلى وعمر من الصفحة الرئيسية، من صور الطفولة حتى يوم الزفاف.,packages/fixtures/src/samples.ts
+Sample invitations,Modern Standard Arabic,Arabic — homepage showcase,ليلى وعمر · العربية,packages/fixtures/src/samples.ts
+Sample invitations,Modern Standard Arabic,"The homepage couple and story, in Arabic.",استعرضوا النسخة العربية من دعوة ليلى وعمر التي تظهر في الصفحة الرئيسية.,packages/fixtures/src/samples.ts
+Sample invitations,Modern Standard Arabic,Invitation rendering engine — foundation milestone. These sample invitations are served through the public invitation route exactly as guests will receive them.,افتح أي نموذج لتجربة الدعوة كما يراها ضيوفك، من لحظة فتحها حتى تفاصيل الحفل.,apps/web/app/(site)/samples/page.tsx
+Sample invitations,Modern Standard Arabic,Open invitation,افتح الدعوة,apps/web/app/(site)/samples/page.tsx
+Sample invitations,Modern Standard Arabic,Open the template preview tool →,افتح أداة معاينة التصاميم,apps/web/app/(site)/samples/page.tsx
+Sample invitations,Modern Standard Arabic,Sample invitations,نماذج دعوات الزفاف,apps/web/app/(site)/samples/page.tsx
+Sample invitations,Modern Standard Arabic,ليلى تحت سحابة من طرحة التول,طرحة من التول تحيط بوجه ليلى,packages/fixtures/src/showcase.ts
+Sample invitations,Modern Standard Arabic,عمر مبتسمًا ببدلة خضراء ووردة وردية,عمر يضحك مرتديًا بدلة خضراء تزيّنها زهرة وردية,packages/fixtures/src/showcase.ts
+Sample invitations,Modern Standard Arabic,ليلى وعمر ظهرًا لظهر بنظارات شمسية كُتب عليها «العروس» و«العريس»,ليلى وعمر يقفان ظهرًا لظهر ويرتديان نظّارتين شمسيتين كُتبت عليهما كلمتا «العروس» و«العريس»,packages/fixtures/src/showcase.ts
+Sample invitations,Modern Standard Arabic,عناق على ضفة البحيرة,ليلى وعمر يتعانقان على ضفاف البحيرة,packages/fixtures/src/showcase.ts
+Sample invitations,Modern Standard Arabic,ظلّان عند الغروب على شاطئ البحر,ظلّ ليلى وعمر على البحر عند الغروب,packages/fixtures/src/showcase.ts
+Sign-in,English,Sign-in is not set up on this server yet.,Sign-in isn’t available yet.,apps/web/app/(site)/sign-in/page.tsx
+Sign-in,English,"Your account keeps your invitation safe, so you can come back to it any time.",Sign in to save your invitation and pick it up again whenever you like.,apps/web/app/(site)/sign-in/page.tsx
+Sign-in,English,It works for 10 minutes. Nothing yet? Look in your spam folder too.,"Your code expires in 10 minutes. If the email hasn’t arrived, check your spam folder.",apps/web/components/checkout/EmailSignIn.tsx
+Sign-in,Modern Standard Arabic,أدخل بريدك الإلكتروني، مثل name@example.com.,أدخل بريدك الإلكتروني، مثل name@example.com.,apps/web/app/(site)/sign-in/actions.ts
+Sign-in,Modern Standard Arabic,أُرسلت أكواد كثيرة اليوم. حاول مرة أخرى غدًا.,بلغت الحد اليومي لرموز الدخول. يمكنك طلب رمز جديد غدًا.,apps/web/app/(site)/sign-in/actions.ts
+Sign-in,Modern Standard Arabic,حدث خطأ من جانبنا. حاول مرة أخرى.,حدث خطأ من جانبنا. حاول مجددًا.,apps/web/app/(site)/sign-in/actions.ts
+Sign-in,Modern Standard Arabic,تعذّر إرسال البريد الآن. حاول مرة أخرى.,تعذّر إرسال الرسالة الآن. حاول مجددًا.,apps/web/app/(site)/sign-in/actions.ts
+Sign-in,Modern Standard Arabic,أدخل الأرقام الستة من البريد.,أدخل الأرقام الستة الواردة في الرسالة.,apps/web/app/(site)/sign-in/actions.ts
+Sign-in,Modern Standard Arabic,هذا الكود غير صحيح. راجع أحدث رسالة منا ثم حاول مرة أخرى.,الرمز غير صحيح. راجع أحدث رسالة وصلتك منّا وحاول مجددًا.,apps/web/app/(site)/sign-in/actions.ts
+Sign-in,Modern Standard Arabic,انتهت صلاحية هذا الكود. اطلب كودًا جديدًا.,انتهت صلاحية الرمز. اطلب رمزًا جديدًا.,apps/web/app/(site)/sign-in/actions.ts
+Sign-in,Modern Standard Arabic,طلبت أكثر من كود. استخدم أحدث كود، أو حاول مرة أخرى بعد ${waitArabic}.,طلبت أكثر من رمز. استخدم آخر رمز وصلك، أو حاول مجددًا بعد ${waitArabic}.,apps/web/app/(site)/sign-in/actions.ts
+Sign-in,Modern Standard Arabic,تسجيل الدخول غير مفعّل على هذا الخادم بعد.,تسجيل الدخول غير متاح حاليًا.,apps/web/app/(site)/sign-in/page.tsx
+Sign-in,Modern Standard Arabic,أُلغي تسجيل الدخول. اختر حسابك على Google للمتابعة.,أُلغي تسجيل الدخول. اختر حساب Google للمتابعة.,apps/web/app/(site)/sign-in/page.tsx
+Sign-in,Modern Standard Arabic,استغرق تسجيل الدخول وقتًا طويلًا أو فُتح في تبويب آخر. حاول مرة أخرى.,انتهت مهلة تسجيل الدخول أو فُتح الرابط في علامة تبويب أخرى. حاول مجددًا.,apps/web/app/(site)/sign-in/page.tsx
+Sign-in,Modern Standard Arabic,تعذّر على Google تسجيل دخولك الآن. حاول مرة أخرى.,تعذّر تسجيل الدخول بحساب Google الآن. حاول مجددًا.,apps/web/app/(site)/sign-in/page.tsx
+Sign-in,Modern Standard Arabic,لم يُوثَّق بريد حساب Google هذا بعد. وثّقه لدى Google أو استخدم حسابًا آخر.,لم تتحقّق Google من بريد هذا الحساب بعد. أكّد بريدك لدى Google أو استخدم حسابًا آخر.,apps/web/app/(site)/sign-in/page.tsx
+Sign-in,Modern Standard Arabic,سجّل الدخول لتبدأ,سجّل الدخول للبدء,apps/web/app/(site)/sign-in/page.tsx
+Sign-in,Modern Standard Arabic,حسابك يحفظ دعوتك، لتعود إليها متى شئت.,سجّل الدخول لنحفظ دعوتك وتعود إليها متى شئت.,apps/web/app/(site)/sign-in/page.tsx
+Sign-in,Modern Standard Arabic,سجّل الدخول لترى دعواتك وتعدّلها.,سجّل الدخول للاطّلاع على دعواتك وتعديلها.,apps/web/app/(site)/sign-in/page.tsx
+Sign-in,Modern Standard Arabic,نستخدم هذا لحسابك فقط.,نستخدمه لحسابك فقط.,apps/web/app/(site)/sign-in/page.tsx
+Sign-in,Modern Standard Arabic,أرسل كودًا جديدًا بعد ${String(left)} ث,يمكنك طلب رمز جديد بعد ${String(left)} ث,apps/web/components/checkout/EmailSignIn.tsx
+Sign-in,Modern Standard Arabic,أرسل كودًا جديدًا,أرسل رمزًا جديدًا,apps/web/components/checkout/EmailSignIn.tsx
+Sign-in,Modern Standard Arabic,تذكّر هذا الجهاز,تذكّر هذا الجهاز,apps/web/components/checkout/EmailSignIn.tsx
+Sign-in,Modern Standard Arabic,لن تحتاج إلى كود هنا لمدة ${String(REMEMBER_DAYS)} يومًا. لا تفعّله على جهاز مشترك.,لن تحتاج إلى رمز على هذا الجهاز لمدة ${String(REMEMBER_DAYS)} يومًا. إذا كان الجهاز مشتركًا، فاترك هذا الخيار معطّلًا.,apps/web/components/checkout/EmailSignIn.tsx
+Sign-in,Modern Standard Arabic,أرسل لي كودًا بالبريد,أرسل رمزًا إلى بريدي الإلكتروني,apps/web/components/checkout/EmailSignIn.tsx
+Sign-in,Modern Standard Arabic,تفقّد بريدك الإلكتروني,تحقّق من بريدك الإلكتروني,apps/web/components/checkout/EmailSignIn.tsx
+Sign-in,Modern Standard Arabic,أرسلنا كودًا جديدًا إلى,أرسلنا رمزًا جديدًا إلى,apps/web/components/checkout/EmailSignIn.tsx
+Sign-in,Modern Standard Arabic,أرسلنا كودًا إلى,أرسلنا رمزًا إلى,apps/web/components/checkout/EmailSignIn.tsx
+Sign-in,Modern Standard Arabic,الكود المكوّن من ستة أرقام,رمز الدخول المكوّن من 6 أرقام,apps/web/components/checkout/EmailSignIn.tsx
+Sign-in,Modern Standard Arabic,نتحقق من الكود…,نتحقّق من الرمز…,apps/web/components/checkout/EmailSignIn.tsx
+Sign-in,Modern Standard Arabic,يعمل لمدة 10 دقائق. لم يصل بعد؟ ابحث أيضًا في البريد غير المرغوب فيه.,يسري الرمز لمدة 10 دقائق. إذا لم تصلك الرسالة، فتحقّق من مجلّد الرسائل غير المرغوب فيها.,apps/web/components/checkout/EmailSignIn.tsx
+Sign-in,Modern Standard Arabic,استخدم بريدًا آخر,استخدم بريدًا إلكترونيًا آخر,apps/web/components/checkout/EmailSignIn.tsx
+Site-wide / Footer,English,Cinematic wedding invitations to share as one link.,"Your wedding story, told in pictures and shared in a single link.",apps/web/app/(site)/layout.tsx | apps/web/components/SiteFooter.tsx
+Site-wide / Footer,Modern Standard Arabic,دعوات زفاف سينمائية تشاركها برابط واحد.,حكاية زفافكما بالصور، في رابط تشاركانه مع من تحبّان.,apps/web/app/(site)/layout.tsx | apps/web/components/SiteFooter.tsx
+Terms,English,"What you get when you buy an Everlune invitation, and what we ask of you.",What your Everlune invitation includes and the terms that apply when you buy one.,apps/web/app/(site)/terms/page.tsx
+Terms,English,"What you get when you buy an invitation, and what we ask of you.",What’s included with your invitation and how you can use it.,apps/web/app/(site)/terms/page.tsx
+Terms,English,The link cannot change.,Your published link is permanent.,apps/web/app/(site)/terms/page.tsx
+Terms,English,The portrait is made by a computer from your childhood photos. It will not be an exact likeness. When demand is high it may take several tries.,"AI creates the portrait from your childhood photos, so the likeness will vary. At busy times, it may take a few tries.",apps/web/app/(site)/terms/page.tsx
+Terms,English,The Everlune line,The Everlune credit,apps/web/app/(site)/terms/page.tsx
+Terms,Modern Standard Arabic,ما تحصل عليه عند شراء دعوة من Everlune، وما نطلبه منك.,ما تتضمّنه دعوة Everlune والشروط التي توافق عليها عند الشراء.,apps/web/app/(site)/terms/page.tsx
+Terms,Modern Standard Arabic,ما تحصل عليه عند شراء دعوة، وما نطلبه منك.,ما تتضمّنه دعوتك وكيف يمكنك استخدامها.,apps/web/app/(site)/terms/page.tsx
+Terms,Modern Standard Arabic,ما تحصل عليه,ماذا تتضمّن دعوتك؟,apps/web/app/(site)/terms/page.tsx
+Terms,Modern Standard Arabic,تحصل على دعوة زفاف واحدة: أي تصميم من تصاميمنا، ورابط واحد تشاركه، وقائمة ضيوف تجمع الردود. وإن استخدمت كود خصم، تدفع السعر الظاهر عند الدفع.,تحصل على دعوة زفاف واحدة بالتصميم الذي تختاره، ورابط للمشاركة، وقائمة تجمع ردود الضيوف. إذا استخدمت رمز خصم، فستدفع السعر المعروض عند الدفع.,apps/web/app/(site)/terms/page.tsx
+Terms,Modern Standard Arabic,الدعوة الواحدة لعروسين اثنين وزفاف واحد. قبل النشر يمكنك تغيير كل شيء. وبعده:,كل دعوة مخصّصة لعروسين وحفل زفاف واحد. يمكنك تعديل جميع التفاصيل قبل النشر. وبعد النشر، تسري الشروط التالية.,apps/web/app/(site)/terms/page.tsx
+Terms,Modern Standard Arabic,لا يمكن تغيير الرابط.,يبقى رابط الدعوة ثابتًا.,apps/web/app/(site)/terms/page.tsx
+Terms,Modern Standard Arabic,يمكنك تصحيح اسمي العروسين خلال,يمكنك تصحيح اسمي العروسين خلال,apps/web/app/(site)/terms/page.tsx
+Terms,Modern Standard Arabic,أيام من أول نشر. وإن وجدت خطأ بعد ذلك، راسلنا عبر,أيام من تاريخ النشر الأول. إذا لاحظت خطأ بعد ذلك، فتواصل معنا على,apps/web/app/(site)/terms/page.tsx
+Terms,Modern Standard Arabic,يمكنك تغيير كل ما عدا ذلك، بما فيه التاريخ، حتى نهاية يوم الزفاف المكتوب في دعوتك. بعدها يُغلق التعديل، وتبقى دعوتك وقائمة ضيوفك متاحتين.,يمكنك تعديل بقية التفاصيل، بما فيها التاريخ، حتى نهاية يوم الزفاف المحدّد في الدعوة. بعد ذلك تنتهي مهلة التعديل وتبقى الدعوة وقائمة الضيوف متاحتين.,apps/web/app/(site)/terms/page.tsx
+Terms,Modern Standard Arabic,الدعوات التي دُفع ثمنها قبل بدء هذه الحدود يمكن تعديلها من دونها.,إذا دفعت ثمن دعوتك قبل سريان هذه القيود، فيمكنك مواصلة تعديلها دون هذه القيود.,apps/web/app/(site)/terms/page.tsx
+Terms,Modern Standard Arabic,كم تبقى متاحة,كم تبقى الدعوة متاحة؟,apps/web/app/(site)/terms/page.tsx
+Terms,Modern Standard Arabic,لا تاريخ انتهاء لدعوتك. وإن اضطررنا يومًا إلى إغلاق Everlune، فسنراسلك بالبريد الإلكتروني قبل 30 يومًا على الأقل.,ليس لدعوتك تاريخ انتهاء. إذا اضطررنا يومًا إلى إغلاق Everlune، فسنخطرك عبر البريد الإلكتروني قبل الإغلاق بثلاثين يومًا على الأقل.,apps/web/app/(site)/terms/page.tsx
+Terms,Modern Standard Arabic,كلماتك وصورك,نصوصك وصورك,apps/web/app/(site)/terms/page.tsx
+Terms,Modern Standard Arabic,تبقى ملكًا لك. وتسمح لنا بحفظها وعرضها لتشغيل دعوتك.,تحتفظ بملكية نصوصك وصورك، وتسمح لنا بحفظها وعرضها لتشغيل دعوتك.,apps/web/app/(site)/terms/page.tsx
+Terms,Modern Standard Arabic,لا ترفع إلا صورًا يحق لك استخدامها، وبموافقة من يظهرون فيها.,ارفع فقط الصور التي يحقّ لك استخدامها، واحصل على موافقة من يظهرون فيها.,apps/web/app/(site)/terms/page.tsx
+Terms,Modern Standard Arabic,لا تستخدم Everlune في ما يخالف القانون أو يحض على الكراهية أو يضلّل، ولا لانتحال شخصية غيرك. وقد نوقف أي دعوة تفعل ذلك.,يُحظر استخدام Everlune في أي نشاط مخالف للقانون، أو للتحريض على الكراهية أو التضليل أو انتحال شخصية الغير. وقد نحذف أي دعوة تخالف هذه الشروط.,apps/web/app/(site)/terms/page.tsx
+Terms,Modern Standard Arabic,لا نعرض دعوتك في إعلاناتنا وحساباتنا على وسائل التواصل إلا إن سمحت بذلك في المحرر. الخيار متوقف ما لم تفعّله. أوقفه متى شئت، حتى بعد الزفاف، فنتوقف عن استخدام دعوتك.,لا نعرض دعوتك في إعلاناتنا وصفحاتنا إلا بموافقتك من المحرّر. يكون هذا الخيار معطّلًا تلقائيًا. يمكنك سحب موافقتك في أي وقت، حتى بعد الزفاف، وسنتوقّف عندها عن استخدام دعوتك.,apps/web/app/(site)/terms/page.tsx
+Terms,Modern Standard Arabic,ينشئ الحاسوب هذه الصورة من صور طفولتكما، فلن تكون مطابقة تمامًا. وعند كثرة الطلب قد تحتاج إلى عدة محاولات.,نستخدم الذكاء الاصطناعي لإنشاء صورة مستوحاة من صورتَي الطفولة، لذا قد تختلف الملامح. وقد يتطلّب إنشاء الصورة أكثر من محاولة عند زيادة الطلب.,apps/web/app/(site)/terms/page.tsx
+Terms,Modern Standard Arabic,سطر Everlune,اسم Everlune في ختام الدعوة,apps/web/app/(site)/terms/page.tsx
+Terms,Modern Standard Arabic,يظهر سطر صغير «صُنعت مع Everlune» في نهاية دعوتك. يمكنك إيقافه في المحرر من قسم «الختام» ثم النشر من جديد، إلى أن يُغلق التعديل.,يظهر اسم Everlune في سطر صغير في ختام الدعوة. يمكنك إخفاؤه من قسم «الختام» في المحرّر ثم إعادة النشر قبل انتهاء مهلة التعديل.,apps/web/app/(site)/terms/page.tsx
+Terms,Modern Standard Arabic,يجب ألا يقل عمرك عن 18 عامًا لشراء دعوة. حافظ على أمان بريدك الإلكتروني وحسابك على Google، فكل من يستطيع استخدامهما يستطيع تعديل دعوتك.,يجب ألّا يقلّ عمرك عن 18 عامًا لشراء دعوة. حافظ على أمان بريدك الإلكتروني وحساب Google، فمن يستطيع الوصول إليهما يمكنه تعديل دعوتك.,apps/web/app/(site)/terms/page.tsx
+Terms,Modern Standard Arabic,إن حدث خطأ,إذا واجهت مشكلة,apps/web/app/(site)/terms/page.tsx
+Terms,Modern Standard Arabic,نعمل على إبقاء الدعوات متاحة، لكن لا موقع يعمل في كل دقيقة. راجع التاريخ والوقت والمكان قبل المشاركة، واحتفظ بوسيلة أخرى للوصول إلى ضيوفك. وإن لم نقدّم لك ما دفعت ثمنه، تنطبق,نعمل على إبقاء الدعوات متاحة، لكن قد تحدث انقطاعات في الخدمة. تحقّق من التاريخ والوقت والمكان قبل إرسال الدعوة، واحتفظ بوسيلة أخرى للتواصل مع ضيوفك. إذا لم نقدّم الخدمة التي دفعت مقابلها، فتسري,apps/web/app/(site)/terms/page.tsx
+Terms,Modern Standard Arabic,يسري القانون المصري على هذه الشروط، ولا شيء فيها يحد من حقوقك كمستهلك. وإن غيّرنا هذه الشروط، تظل النسخة السارية يوم دفعك هي التي تنطبق على تلك الدعوة.,تخضع هذه الشروط للقانون المصري وتظلّ حقوقك كمستهلك محفوظة. إذا عدّلنا الشروط، تبقى دعوتك خاضعة للنسخة السارية يوم الدفع.,apps/web/app/(site)/terms/page.tsx
+Terms,Modern Standard Arabic,لديك سؤال؟ راسلنا عبر,هل لديك سؤال؟ راسلنا على,apps/web/app/(site)/terms/page.tsx

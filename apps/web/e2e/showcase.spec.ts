@@ -62,11 +62,11 @@ test.describe('homepage', () => {
     const errors = trackErrors(page);
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-      'Your love story, told like a film.',
+      'Your wedding invitation, scene by scene.',
     );
-    const create = page.getByRole('link', { name: /Create yours · 199 EGP/ }).first();
+    const create = page.getByRole('link', { name: /Make your invitation · 199 EGP/ }).first();
     await expect(create).toBeInViewport();
-    await expect(page.getByRole('link', { name: 'Watch a full example' })).toHaveAttribute(
+    await expect(page.getByRole('link', { name: 'Open a sample invitation' })).toHaveAttribute(
       'href',
       '/showcase/floral',
     );
@@ -115,7 +115,7 @@ test.describe('homepage', () => {
     await page.goto('/');
     const phone = page.getByRole('group', { name: 'Invitation preview' });
     const name = phone.locator('[aria-live]');
-    const next = phone.getByRole('button', { name: 'Next mood' });
+    const next = phone.getByRole('button', { name: 'Next design' });
     await expect(name).toHaveText('Floral');
     await expect(phone.locator('video[data-ready]')).toHaveCount(1, { timeout: 15_000 });
     expect([...videos]).toEqual(['floral']);
@@ -134,7 +134,7 @@ test.describe('homepage', () => {
     // A replaced video lets go of its download, which would hold up the site's other requests.
     expect(await first.evaluate((el) => (el as HTMLVideoElement).networkState)).toBe(0);
     // Backwards from the first is the last, and quick taps land on the right mood.
-    const previous = phone.getByRole('button', { name: 'Previous mood' });
+    const previous = phone.getByRole('button', { name: 'Previous design' });
     await previous.click();
     await previous.click();
     await previous.click();
@@ -153,7 +153,7 @@ test.describe('homepage', () => {
     await expect(page.locator('video')).toHaveCount(0);
     const poster = page.getByAltText(/example invitation for Layla and Omar/);
     await expect(poster).toBeVisible();
-    await page.getByRole('button', { name: 'Next mood' }).click();
+    await page.getByRole('button', { name: 'Next design' }).click();
     await expect(poster).toHaveCount(1);
     await expect(poster).toHaveAttribute('alt', /^Celestial/);
     await context.close();
@@ -333,7 +333,7 @@ test.describe('homepage', () => {
     test.skip(testInfo.project.name !== 'mobile', 'phone-only control');
     await page.goto('/');
     const sticky = page.locator('[data-sticky-cta]').getByRole('link', {
-      name: 'Create yours · 199 EGP',
+      name: 'Make your invitation · 199 EGP',
     });
     await expect(sticky).toBeHidden();
     await page.locator('#how').scrollIntoViewIfNeeded();
@@ -402,7 +402,7 @@ test.describe('template examples', () => {
       'aria-current',
       'page',
     );
-    await expect(page.getByRole('link', { name: /Use this template/ })).toHaveAttribute(
+    await expect(page.getByRole('link', { name: /Choose this design/ })).toHaveAttribute(
       'href',
       '/create?template=floral',
     );
@@ -430,7 +430,7 @@ test.describe('template examples', () => {
     });
     const print = page.locator('[data-sw-scene="story"] [data-sw-layer^="childhood"]');
     const text = page.locator('[data-sw-scene="story"] [data-sw-layer^="para-under"]').first();
-    await expect(text).toContainText('Long before we met');
+    await expect(text).toContainText('We grew up a few streets apart');
     await expect
       .poll(() =>
         print.evaluate((el) => Number(getComputedStyle(el.querySelector('.sw-in') ?? el).opacity)),
@@ -491,7 +491,7 @@ test.describe('template examples', () => {
     // A toggle within the same example: the envelope does not cover the story again.
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect.poll(() => worldProgress(page)).toBeCloseTo(0.4, 2);
-    await expect(page.getByRole('link', { name: /Use this template/ })).toHaveAttribute(
+    await expect(page.getByRole('link', { name: /Choose this design/ })).toHaveAttribute(
       'href',
       '/create?template=floral&mode=dark',
     );
@@ -528,7 +528,7 @@ test.describe('template examples', () => {
       await openExample(page, `/showcase/${template}`);
       await expect(page.locator(`[data-template="${template}"] .sw-world`)).toHaveCount(1);
       await expect(switcher(page).locator('li a')).toHaveCount(2);
-      const use = page.getByRole('link', { name: /Use this template/ });
+      const use = page.getByRole('link', { name: /Choose this design/ });
       await expect(use).toHaveAttribute('href', `/create?template=${template}`);
 
       await scrollToWorldFraction(page, 0.4);
@@ -553,8 +553,8 @@ test.describe('template examples', () => {
     await expect(page.getByRole('heading', { name: 'Want an invitation like this?' })).toHaveCount(
       0,
     );
-    // "Use this template" stays through every scene, RSVP included.
-    await expect(page.getByRole('link', { name: /Use this template/ })).toBeInViewport();
+    // "Choose this design" stays through every scene, RSVP included.
+    await expect(page.getByRole('link', { name: /Choose this design/ })).toBeInViewport();
     await expect(switcher(page)).toBeVisible();
   });
 
@@ -564,7 +564,7 @@ test.describe('template examples', () => {
     await page.goto('/showcase/floral-dark');
     await expect(page.locator('.sw-stage')).toHaveCSS('position', 'relative');
     await expect(switcher(page)).toBeVisible();
-    await expect(page.getByRole('link', { name: /Use this template/ })).toHaveAttribute(
+    await expect(page.getByRole('link', { name: /Choose this design/ })).toHaveAttribute(
       'href',
       '/create?template=floral&mode=dark',
     );
@@ -610,7 +610,7 @@ test.describe('site pages', () => {
   }) => {
     await page.goto('/i/layla-and-omar');
     await expect(page.getByText('Made with Everlune')).toHaveCount(1);
-    const link = page.getByRole('link', { name: 'Create yours' });
+    const link = page.getByRole('link', { name: 'Make your invitation' });
     // On the RSVP scene, at the end of the invitation.
     await page.evaluate(() => {
       window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
@@ -620,7 +620,7 @@ test.describe('site pages', () => {
     const counted = context.waitForEvent('response', (r) => r.url().endsWith('/api/track'));
     await link.click();
     const home = await opened;
-    await expect(home.getByText(/Guests get 10% off their own/)).toBeVisible();
+    await expect(home.getByText(/Enjoy 10% off your own invitation/)).toBeVisible();
     // The same design they just saw is on the phone, and the visit is counted as a guest's.
     await expect(home.getByRole('group', { name: 'Invitation preview' })).toContainText('Floral');
     expect((await counted).status()).toBe(204);
@@ -633,7 +633,7 @@ test.describe('site pages', () => {
     await page.goto('/?mood=andalus');
     const phone = page.getByRole('group', { name: 'Invitation preview' });
     await expect(phone).toContainText('Andalus');
-    await page.getByRole('button', { name: 'Next mood' }).click();
+    await page.getByRole('button', { name: 'Next design' }).click();
     await expect(phone).toContainText('Pearl');
   });
 
@@ -663,7 +663,7 @@ test.describe('site pages', () => {
     ] as const) {
       await expect(footer.getByRole('link', { name })).toHaveAttribute('href', href);
     }
-    await expect(page.getByRole('link', { name: 'Join our Discord' })).toHaveAttribute(
+    await expect(page.getByRole('link', { name: 'Join the community' })).toHaveAttribute(
       'href',
       'https://discord.gg/rScdE77Qyw',
     );

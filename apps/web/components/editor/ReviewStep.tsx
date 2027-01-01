@@ -119,7 +119,7 @@ export function ReviewStep({ email, publishedSlug, goTo }: ReviewProps) {
       if (!(await flush())) {
         setProblem({
           en: 'We could not save your latest changes. Check your connection and try again.',
-          ar: 'تعذّر حفظ آخر تعديلاتك. تحقق من اتصالك ثم حاول مرة أخرى.',
+          ar: 'تعذّر حفظ تعديلاتك الأخيرة. تحقّق من اتصالك وحاول مجددًا.',
         });
         return;
       }
@@ -133,13 +133,13 @@ export function ReviewStep({ email, publishedSlug, goTo }: ReviewProps) {
       else if (result.reason === 'invalid')
         setProblem({
           en: 'A few details still need attention. See the list above.',
-          ar: 'ما زالت بعض التفاصيل تحتاج إلى مراجعة. انظر القائمة أعلاه.',
+          ar: 'بقيت بعض التفاصيل للمراجعة. ستجدها في القائمة أعلاه.',
         });
       else setProblem(result.message);
     } catch {
       setProblem({
         en: 'Something went wrong. Check your connection and try again.',
-        ar: 'حدث خطأ ما. تحقق من اتصالك ثم حاول مرة أخرى.',
+        ar: 'حدث خطأ. تحقّق من اتصالك وحاول مجددًا.',
       });
     } finally {
       setPublishing(false);
@@ -164,12 +164,12 @@ export function ReviewStep({ email, publishedSlug, goTo }: ReviewProps) {
   const recommendations: { step: StepId; text: Words; done: boolean }[] = [
     {
       step: 'photos',
-      text: { en: 'An opening photo of you two', ar: 'صورة افتتاح لكما معًا' },
+      text: { en: 'A photo together for the opening', ar: 'صورة تجمعكما في بداية الدعوة' },
       done: Boolean(draft.hero.photo),
     },
     {
       step: 'photos',
-      text: { en: 'A portrait of each of you', ar: 'صورة لكل منكما' },
+      text: { en: 'A portrait of each of you', ar: 'صورة لكلّ منكما' },
       done: Boolean(draft.couple.bridePhoto && draft.couple.groomPhoto),
     },
     {
@@ -179,7 +179,7 @@ export function ReviewStep({ email, publishedSlug, goTo }: ReviewProps) {
     },
     {
       step: 'details',
-      text: { en: 'A gallery of favourite photos', ar: 'معرض لأجمل صوركما' },
+      text: { en: 'A gallery of favourite photos', ar: 'ألبوم صوركما المفضّلة' },
       done: draft.gallery.length > 0,
     },
   ];
@@ -237,7 +237,7 @@ export function ReviewStep({ email, publishedSlug, goTo }: ReviewProps) {
                       goTo(step.id, fields[0]);
                     }}
                   >
-                    {say({ en: 'Fix', ar: 'أصلح' })}
+                    {say({ en: 'Fix', ar: 'مراجعة' })}
                   </button>
                 )}
               </div>
@@ -247,7 +247,7 @@ export function ReviewStep({ email, publishedSlug, goTo }: ReviewProps) {
         {recommendations.some((r) => !r.done) && (
           <div className={styles['suggestions']}>
             <p className={styles['hint']}>
-              {say({ en: 'Optional, but guests love them:', ar: 'اختيارية، لكن الضيوف يحبونها:' })}
+              {say({ en: 'Personal touches you can add', ar: 'تفاصيل اختيارية' })}
             </p>
             <ul>
               {recommendations
@@ -271,16 +271,16 @@ export function ReviewStep({ email, publishedSlug, goTo }: ReviewProps) {
       </Card>
 
       <Card
-        title={say({ en: 'Your link', ar: 'رابطك' })}
+        title={say({ en: 'Your link', ar: 'رابط دعوتك' })}
         description={
           publishedSlug
             ? say({
                 en: 'Your invitation lives here. The link stays the same when you update it.',
-                ar: 'دعوتك هنا. يبقى الرابط كما هو عند تحديثها.',
+                ar: 'هذا رابط دعوتك. سيبقى كما هو بعد كل تحديث.',
               })
             : say({
                 en: 'Guests open your invitation here. Choose it carefully: it cannot change after publishing.',
-                ar: 'يفتح الضيوف دعوتك من هنا. اختره بعناية: لا يمكن تغييره بعد النشر. يُكتب بحروف إنجليزية.',
+                ar: 'اختر اسمًا للرابط بالأحرف الإنجليزية. ستشاركه مع ضيوفك، ولا يمكن تغييره بعد النشر.',
               })
         }
       >
@@ -332,7 +332,12 @@ export function ReviewStep({ email, publishedSlug, goTo }: ReviewProps) {
         )}
       </Card>
 
-      <Card title={say({ en: 'Appear in our ads', ar: 'الظهور في إعلاناتنا' })}>
+      <Card
+        title={say({
+          en: 'Feature our invitation in Everlune’s ads',
+          ar: 'عرض دعوتنا في إعلانات Everlune',
+        })}
+      >
         <Toggle
           field="promotion"
           label={say({
@@ -340,8 +345,8 @@ export function ReviewStep({ email, publishedSlug, goTo }: ReviewProps) {
             ar: 'نسمح لـ Everlune بعرض دعوتنا في إعلاناتها وعلى وسائل التواصل',
           })}
           hint={say({
-            en: 'Optional. It covers your names, story and photos, so make sure you both agree, and so does everyone in them. We never show your guest list or original childhood photos. Turn it off any time and we stop using it.',
-            ar: 'اختياري. يشمل اسميكما وحكايتكما وصوركما، فتأكد من موافقتكما وموافقة كل من يظهر فيها. لا نعرض قائمة ضيوفك ولا صور الطفولة الأصلية أبدًا. أوقفه متى شئت فنتوقف عن استخدامها.',
+            en: 'Optional. Your invitation includes your names, story and photos. Please check that you both agree and that everyone pictured agrees too. We never show your guest list or original childhood photos. Withdraw permission any time and we’ll stop using the invitation.',
+            ar: 'الموافقة اختيارية وتشمل اسميكما وحكايتكما وصوركما. تأكّدا من موافقتكما وموافقة كل من يظهر في الصور. لا نعرض قائمة الضيوف أو صور الطفولة الأصلية. يمكنكما سحب الموافقة في أي وقت وسنتوقّف عندها عن استخدام الدعوة.',
           })}
         />
       </Card>
@@ -350,8 +355,8 @@ export function ReviewStep({ email, publishedSlug, goTo }: ReviewProps) {
         {nameRules && !publishedSlug && (
           <p className={styles['hint']}>
             {say({
-              en: `Check your names before you publish: you can correct them for ${String(NAME_EDIT_DAYS)} days after. Everything else but the link can change until your wedding day ends.`,
-              ar: `راجع الأسماء قبل النشر: يمكنك تصحيحها خلال ${String(NAME_EDIT_DAYS)} أيام بعده. وكل ما عداها، باستثناء الرابط، يمكن تغييره حتى نهاية يوم الزفاف.`,
+              en: `Check your names before publishing. You’ll have ${String(NAME_EDIT_DAYS)} days to correct them. Your link is permanent, and you can edit the other details until the end of your wedding day.`,
+              ar: `راجع الاسمين قبل النشر. يمكنك تصحيحهما خلال ${String(NAME_EDIT_DAYS)} أيام من تاريخ النشر، وتعديل بقية التفاصيل حتى نهاية يوم الزفاف. يبقى الرابط ثابتًا.`,
             })}
           </p>
         )}
@@ -409,7 +414,7 @@ function Published({
   }, []);
   const message = {
     en: `${names ? `${names} are getting married! ` : ''}Here is our invitation: ${url}`,
-    ar: `${names ? `حفل زفاف ${names}. ` : ''}يسعدنا أن ندعوكم، وهذه دعوتنا: ${url}`,
+    ar: `${names ? `زفاف ${names}! ` : ''}يسعدنا أن تشاركونا فرحتنا. افتحوا دعوتكم هنا: ${url}`,
   }[language];
   const copy = async () => {
     try {
@@ -427,13 +432,13 @@ function Published({
     <section className={styles['published']} aria-labelledby="published-title">
       <div className={styles['moon']} aria-hidden="true" />
       <h2 id="published-title" ref={heading} tabIndex={-1} className={styles['publishedTitle']}>
-        {say({ en: 'Your invitation is live', ar: 'دعوتك منشورة الآن' })}
+        {say({ en: 'Your invitation is live', ar: 'نُشرت دعوتك' })}
       </h2>
       <PortraitMoment names={names} />
       <p className={styles['lead']}>
         {say({
-          en: 'Share it with your guests. Every change you publish appears at the same link.',
-          ar: 'شاركها مع ضيوفك. كل تعديل تنشره يظهر على الرابط نفسه.',
+          en: 'Send this link to your guests. They’ll see your latest changes each time you publish.',
+          ar: 'شارك الرابط مع ضيوفك. ستظهر لهم التعديلات على الرابط نفسه فور نشرها.',
         })}
       </p>
       <div className={styles['linkBox']}>
@@ -484,8 +489,8 @@ function Published({
           <strong>{say({ en: 'Invite a guest by name', ar: 'ادعُ ضيفًا باسمه' })}</strong>
           <span>
             {say({
-              en: 'Their own signed link, and a photo with their name to send',
-              ar: 'رابط خاص به بتوقيعكما، وصورة باسمه ترسلها له',
+              en: 'A signed invitation and a photo with your guest’s name, ready to send',
+              ar: 'دعوة بتوقيعكما وصورة باسم ضيفكما، جاهزتان للإرسال',
             })}
           </span>
         </span>
@@ -500,7 +505,7 @@ function Published({
             <span>
               {say({
                 en: 'See who is coming as replies arrive',
-                ar: 'تابع من سيحضر مع وصول الردود',
+                ar: 'تعرّف على من سيحضر فور وصول ردود الضيوف',
               })}
             </span>
           </span>

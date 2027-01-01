@@ -5,7 +5,7 @@ import type { Words } from './language';
 
 export const GIFT_LABELS: Readonly<Record<GiftInterest, Words>> = {
   practical: { en: 'Practical', ar: 'عملية' },
-  handmade: { en: 'Handmade', ar: 'مصنوعة يدويًا' },
+  handmade: { en: 'Handmade', ar: 'أعمال يدوية' },
   personalised: { en: 'Personalised', ar: 'بلمسة شخصية' },
   elegant: { en: 'Elegant', ar: 'أنيقة' },
   experiences: { en: 'Experiences', ar: 'تجارب' },
@@ -27,12 +27,12 @@ export const GIFT_LABELS: Readonly<Record<GiftInterest, Words>> = {
   'self-care': { en: 'Self-care', ar: 'العناية الشخصية' },
   kitchen: { en: 'Kitchen', ar: 'المطبخ' },
   tableware: { en: 'Tableware', ar: 'أدوات المائدة' },
-  bedding: { en: 'Bedding & towels', ar: 'المفارش والمناشف' },
+  bedding: { en: 'Bedding & towels', ar: 'المفروشات والمناشف' },
   decor: { en: 'Home decor', ar: 'ديكور المنزل' },
   appliances: { en: 'Appliances', ar: 'الأجهزة المنزلية' },
   'smart-home': { en: 'Smart home', ar: 'المنزل الذكي' },
   plants: { en: 'Plants & garden', ar: 'النباتات والحديقة' },
-  hosting: { en: 'Hosting friends', ar: 'استقبال الأصدقاء' },
+  hosting: { en: 'Hosting friends', ar: 'استضافة الأصدقاء' },
 };
 
 const KINDS = ['practical', 'handmade', 'personalised', 'elegant', 'experiences'] as const;

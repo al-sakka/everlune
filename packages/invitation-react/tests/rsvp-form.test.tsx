@@ -23,7 +23,7 @@ describe('RSVP form island', () => {
     const text = await loadRsvpSheetLabels('en');
     expect(text.thanksYes).toBe('Thank you, {name}!');
     expect(text.savedMany).toContain('{count}');
-    expect(text.guestsHint).toBe('Including you, up to {max}');
+    expect(text.guestsHint).toBe('Count yourself, too. Up to {max} people in total.');
   });
 
   it('loads the form’s text in every language, word for word as the invitation’s catalog', async () => {

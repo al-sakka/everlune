@@ -58,7 +58,7 @@ export function SignatureSection({
       if (!next) {
         setProblem({
           en: 'We could not save your signature. Try again.',
-          ar: 'تعذّر حفظ توقيعك. حاول مرة أخرى.',
+          ar: 'تعذّر حفظ توقيعك. حاول مجددًا.',
         });
         return;
       }
@@ -125,7 +125,7 @@ export function SignatureSection({
                 aria-disabled={saving}
                 onClick={() => void save(null)}
               >
-                {say({ en: 'Use our names instead', ar: 'استخدم اسمينا بدلًا منه' })}
+                {say({ en: 'Use our names instead', ar: 'استخدم اسمينا بدلًا من التوقيع' })}
               </button>
             )}
           </div>
@@ -134,8 +134,8 @@ export function SignatureSection({
       {changed && !signing && hasGuests && (
         <p className={editor['hint']} role="status">
           {say({
-            en: 'Photos you send from now on carry this signature. Ones already sent keep the old one.',
-            ar: 'الصور التي ترسلها من الآن تحمل هذا التوقيع. وما أُرسل من قبل يبقى بالتوقيع القديم.',
+            en: 'This signature appears on photos you send from now on. Photos you’ve already sent keep their original signature.',
+            ar: 'سيظهر هذا التوقيع على الصور التي ترسلها من الآن فصاعدًا. أما الصور التي أرسلتها من قبل فتحتفظ بالتوقيع السابق.',
           })}
         </p>
       )}

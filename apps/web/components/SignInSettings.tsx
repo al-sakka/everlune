@@ -61,27 +61,30 @@ export function SignInSettings({
         <div className={styles['row']}>
           <p>
             {say({
-              en: `This device is remembered: no code needed until ${until.en}.`,
-              ar: `نتذكّر هذا الجهاز: لا حاجة إلى كود حتى ${until.ar}.`,
+              en: `You can sign in on this device without a code until ${until.en}.`,
+              ar: `يمكنك تسجيل الدخول من هذا الجهاز دون رمز حتى ${until.ar}.`,
             })}
           </p>
-          {button('here', { en: 'Sign out and forget this device', ar: 'اخرج وانسَ هذا الجهاز' })}
+          {button('here', {
+            en: 'Sign out and forget this device',
+            ar: 'تسجيل الخروج وإلغاء تذكّر الجهاز',
+          })}
         </div>
       )}
       <div className={styles['row']}>
         <p>
           {say({
             en: 'Lost a device, or used one that isn’t yours?',
-            ar: 'فقدت جهازًا، أو استخدمت جهازًا ليس لك؟',
+            ar: 'هل فقدت جهازك أو سجّلت الدخول من جهاز آخر؟',
           })}
         </p>
-        {button('everywhere', { en: 'Sign out everywhere', ar: 'اخرج من كل الأجهزة' })}
+        {button('everywhere', { en: 'Sign out everywhere', ar: 'تسجيل الخروج من جميع الأجهزة' })}
       </div>
       {failed && (
         <p className={editor['error']} role="alert">
           {say({
             en: 'We couldn’t sign you out. Check your connection and try again.',
-            ar: 'تعذّر تسجيل خروجك. تحقق من اتصالك ثم حاول مرة أخرى.',
+            ar: 'تعذّر تسجيل الخروج. تحقّق من اتصالك وحاول مجددًا.',
           })}
         </p>
       )}

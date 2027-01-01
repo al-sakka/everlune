@@ -69,9 +69,9 @@ function SendAgain({ wait }: { readonly wait: boolean }) {
       {left > 0
         ? say({
             en: `Send a new code in ${String(left)} s`,
-            ar: `أرسل كودًا جديدًا بعد ${String(left)} ث`,
+            ar: `يمكنك طلب رمز جديد بعد ${String(left)} ث`,
           })
-        : say({ en: 'Send a new code', ar: 'أرسل كودًا جديدًا' })}
+        : say({ en: 'Send a new code', ar: 'أرسل رمزًا جديدًا' })}
     </Submit>
   );
 }
@@ -201,7 +201,7 @@ export function EmailSignIn({
               <span id="sign-in-remember" className={editor['hint']}>
                 {say({
                   en: `No code needed here for ${String(REMEMBER_DAYS)} days. Leave it off on a shared device.`,
-                  ar: `لن تحتاج إلى كود هنا لمدة ${String(REMEMBER_DAYS)} يومًا. لا تفعّله على جهاز مشترك.`,
+                  ar: `لن تحتاج إلى رمز على هذا الجهاز لمدة ${String(REMEMBER_DAYS)} يومًا. إذا كان الجهاز مشتركًا، فاترك هذا الخيار معطّلًا.`,
                 })}
               </span>
             </span>
@@ -212,7 +212,7 @@ export function EmailSignIn({
             busy={say({ en: 'One moment…', ar: 'لحظة واحدة…' })}
           >
             <MailIcon />
-            {say({ en: 'Email me a code', ar: 'أرسل لي كودًا بالبريد' })}
+            {say({ en: 'Email me a code', ar: 'أرسل رمزًا إلى بريدي الإلكتروني' })}
           </Submit>
         </form>
       </>
@@ -226,14 +226,14 @@ export function EmailSignIn({
         <h2 className={styles['title']}>
           {goTo
             ? say({ en: 'You’re in', ar: 'تم تسجيل دخولك' })
-            : say({ en: 'Check your email', ar: 'تفقّد بريدك الإلكتروني' })}
+            : say({ en: 'Check your email', ar: 'تحقّق من بريدك الإلكتروني' })}
         </h2>
         <p className={styles['sentTo']}>
           {goTo
             ? say({ en: 'Signed in as', ar: 'سجّلت الدخول باسم' })
             : state.again
-              ? say({ en: 'We sent a new code to', ar: 'أرسلنا كودًا جديدًا إلى' })
-              : say({ en: 'We sent a code to', ar: 'أرسلنا كودًا إلى' })}{' '}
+              ? say({ en: 'We sent a new code to', ar: 'أرسلنا رمزًا جديدًا إلى' })
+              : say({ en: 'We sent a code to', ar: 'أرسلنا رمزًا إلى' })}{' '}
           <strong>
             <bdi>{state.email}</bdi>
           </strong>
@@ -241,7 +241,7 @@ export function EmailSignIn({
       </div>
       <div className={styles['answer']} data-over={over}>
         <label className={styles['label']} htmlFor="sign-in-code">
-          {say({ en: 'Your six-digit code', ar: 'الكود المكوّن من ستة أرقام' })}
+          {say({ en: 'Your six-digit code', ar: 'رمز الدخول المكوّن من 6 أرقام' })}
         </label>
         <Answer
           key={seen.count}
@@ -259,21 +259,21 @@ export function EmailSignIn({
           <Submit
             intent="verify"
             className={editor['primary']}
-            busy={say({ en: 'Checking your code…', ar: 'نتحقق من الكود…' })}
+            busy={say({ en: 'Checking your code…', ar: 'نتحقّق من الرمز…' })}
           >
             {say({ en: 'Sign in', ar: 'تسجيل الدخول' })}
           </Submit>
         </div>
         <p className={editor['hint']}>
           {say({
-            en: 'It works for 10 minutes. Nothing yet? Look in your spam folder too.',
-            ar: 'يعمل لمدة 10 دقائق. لم يصل بعد؟ ابحث أيضًا في البريد غير المرغوب فيه.',
+            en: 'Your code expires in 10 minutes. If the email hasn’t arrived, check your spam folder.',
+            ar: 'يسري الرمز لمدة 10 دقائق. إذا لم تصلك الرسالة، فتحقّق من مجلّد الرسائل غير المرغوب فيها.',
           })}
         </p>
         <div className={styles['actions']}>
           <SendAgain key={state.sentAt ?? 'shown'} wait={state.sentAt !== undefined} />
           <Submit intent="restart" className={editor['textButton']}>
-            {say({ en: 'Use a different email', ar: 'استخدم بريدًا آخر' })}
+            {say({ en: 'Use a different email', ar: 'استخدم بريدًا إلكترونيًا آخر' })}
           </Submit>
         </div>
       </div>
