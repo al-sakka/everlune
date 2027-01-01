@@ -126,7 +126,9 @@ test('a remembered device needs no code, and nothing else does without one', asy
   test.setTimeout(90_000);
   const email = address('noura');
   await signInByCode(page, request, { email, remember: true });
-  await expect(page.getByText(/^This device is remembered: no code needed until /)).toBeVisible();
+  await expect(
+    page.getByText(/^You can sign in on this device without a code until /),
+  ).toBeVisible();
   const audit = await new AxeBuilder({ page }).analyze();
   expect(audit.violations.map((v) => v.id)).toEqual([]);
   expect(await hasHorizontalOverflow(page)).toBe(false);
@@ -162,7 +164,7 @@ test('signing out everywhere ends the other devices too', async ({ page, request
   test.setTimeout(90_000);
   const email = address('khalid');
   await signInByCode(page, request, { email, remember: false });
-  await expect(page.getByText(/^This device is remembered/)).toHaveCount(0);
+  await expect(page.getByText(/^You can sign in on this device without a code/)).toHaveCount(0);
   const other = await browser.newContext({ extraHTTPHeaders: visitor() });
   const phone = await other.newPage();
   await signInByCode(phone, request, { email, remember: true });

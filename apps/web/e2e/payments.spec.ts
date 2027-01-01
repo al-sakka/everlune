@@ -231,7 +231,7 @@ test('a code with one use works once', async ({ page, browser }) => {
   await second.getByLabel('Referral code').fill(code);
   await second.getByRole('button', { name: 'Apply' }).click();
   await expect(second.locator('form').getByRole('alert')).toHaveText(
-    'That code has already been used as many times as it allows.',
+    'This code has reached its usage limit.',
   );
   await other.close();
 });
