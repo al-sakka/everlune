@@ -25,6 +25,8 @@ const VIEW_BOX = {
 } as const;
 
 const r2 = (value: number) => Math.round(value * 100) / 100;
+/** Positions: a tenth of a unit is a fraction of a pixel, and the page sends every digit twice. */
+const r1 = (value: number) => Math.round(value * 10) / 10;
 
 /** One blossom drawn once (radius 10, centred on the origin) and reused by every ornament. */
 const BLOSSOM_ID = 'everlune-floral-blossom';
@@ -65,11 +67,9 @@ function Leaf({ x, y, angle, size }: { x: number; y: number; angle: number; size
   return (
     <ellipse
       className={styles.leaf}
-      cx={x}
-      cy={y}
       rx={r2(size * 0.38)}
       ry={size}
-      transform={`rotate(${r2(angle)} ${x} ${y})`}
+      transform={`translate(${x} ${y}) rotate(${r1(angle)})`}
     />
   );
 }
@@ -119,9 +119,9 @@ const WREATH_LEAVES = Array.from({ length: 28 }, (_, index) => {
   const angle = (index / 28) * Math.PI * 2;
   const radius = index % 2 === 0 ? 80 : 70;
   return {
-    x: r2(100 + Math.cos(angle) * radius),
-    y: r2(100 + Math.sin(angle) * radius),
-    angle: r2((angle * 180) / Math.PI + (index % 2 === 0 ? 30 : -30)),
+    x: r1(100 + Math.cos(angle) * radius),
+    y: r1(100 + Math.sin(angle) * radius),
+    angle: r1((angle * 180) / Math.PI + (index % 2 === 0 ? 30 : -30)),
     size: index % 3 === 0 ? 10 : 8,
   };
 });
@@ -131,8 +131,8 @@ function WreathArt() {
   return (
     <symbol id={SYMBOL_ID.wreath} viewBox="0 0 200 200">
       <circle className={styles.stem} cx={100} cy={100} r={75} fill="none" />
-      {WREATH_LEAVES.map((leaf) => (
-        <Leaf key={`${leaf.x}-${leaf.y}`} {...leaf} />
+      {WREATH_LEAVES.map((leaf, index) => (
+        <Leaf key={index} {...leaf} />
       ))}
       <Blossom cx={44} cy={150} r={16} />
       <Blossom cx={66} cy={170} r={10} soft />
@@ -156,16 +156,16 @@ function BudArt() {
 
 const PATH_LEAVES = Array.from({ length: 16 }, (_, index) => {
   const y = 12 + index * 18;
-  const x = r2(50 + Math.sin(y / 34) * 26);
+  const x = r1(50 + Math.sin(y / 34) * 26);
   const side = index % 2 === 0 ? 1 : -1;
-  return { x: r2(x + side * 7), y, angle: side * 55, size: index % 3 === 0 ? 7 : 5.5 };
+  return { x: r1(x + side * 7), y, angle: side * 55, size: index % 3 === 0 ? 7 : 5.5 };
 });
 
 /** A long winding stem with leaves and buds: the garden path the story walks down. */
 function GardenPathArt() {
   const d = Array.from({ length: 31 }, (_, index) => {
     const y = index * 10;
-    return `${index === 0 ? 'M' : 'L'}${r2(50 + Math.sin(y / 34) * 26)} ${y}`;
+    return `${index === 0 ? 'M' : 'L'}${r1(50 + Math.sin(y / 34) * 26)} ${y}`;
   }).join(' ');
   return (
     <symbol id={SYMBOL_ID.path} viewBox="0 0 100 300">
@@ -173,9 +173,9 @@ function GardenPathArt() {
       {PATH_LEAVES.map((leaf) => (
         <Leaf key={leaf.y} {...leaf} />
       ))}
-      <Blossom cx={r2(50 + Math.sin(60 / 34) * 26)} cy={60} r={6} soft />
-      <Blossom cx={r2(50 + Math.sin(150 / 34) * 26)} cy={150} r={7} />
-      <Blossom cx={r2(50 + Math.sin(240 / 34) * 26)} cy={240} r={6} soft />
+      <Blossom cx={r1(50 + Math.sin(60 / 34) * 26)} cy={60} r={6} soft />
+      <Blossom cx={r1(50 + Math.sin(150 / 34) * 26)} cy={150} r={7} />
+      <Blossom cx={r1(50 + Math.sin(240 / 34) * 26)} cy={240} r={6} soft />
     </symbol>
   );
 }
@@ -183,8 +183,8 @@ function GardenPathArt() {
 const RING_BLOSSOMS = Array.from({ length: 12 }, (_, index) => {
   const angle = (index / 12) * Math.PI * 2;
   return {
-    cx: r2(100 + Math.cos(angle) * 84),
-    cy: r2(100 + Math.sin(angle) * 84),
+    cx: r1(100 + Math.cos(angle) * 84),
+    cy: r1(100 + Math.sin(angle) * 84),
     r: index % 3 === 0 ? 9 : 6,
     soft: index % 2 === 1,
   };
@@ -195,17 +195,17 @@ function BlossomRingArt() {
   return (
     <symbol id={SYMBOL_ID.ring} viewBox="0 0 200 200">
       <circle className={styles.stem} cx={100} cy={100} r={84} fill="none" />
-      {WREATH_LEAVES.filter((_, index) => index % 2 === 0).map((leaf) => (
+      {WREATH_LEAVES.filter((_, index) => index % 2 === 0).map((leaf, index) => (
         <Leaf
-          key={`${leaf.x}-${leaf.y}`}
-          x={r2(100 + (leaf.x - 100) * 1.05)}
-          y={r2(100 + (leaf.y - 100) * 1.05)}
+          key={index}
+          x={r1(100 + (leaf.x - 100) * 1.05)}
+          y={r1(100 + (leaf.y - 100) * 1.05)}
           angle={leaf.angle + 60}
           size={6}
         />
       ))}
-      {RING_BLOSSOMS.map((blossom) => (
-        <Blossom key={`${blossom.cx}-${blossom.cy}`} {...blossom} />
+      {RING_BLOSSOMS.map((blossom, index) => (
+        <Blossom key={index} {...blossom} />
       ))}
     </symbol>
   );
