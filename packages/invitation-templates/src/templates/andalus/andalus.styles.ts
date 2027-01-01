@@ -7,6 +7,7 @@ const classes = {
   "card": "uybNma_card",
   "cardTitle": "uybNma_cardTitle",
   "closing": "uybNma_closing",
+  "corner": "uybNma_corner",
   "cornerBase": "uybNma_cornerBase",
   "cornerFlip": "uybNma_cornerFlip",
   "countdown": "uybNma_countdown",

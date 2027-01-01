@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import {
+  type CSSProperties,
   useEffect,
   useMemo,
   useOptimistic,
@@ -10,7 +11,9 @@ import {
   useTransition,
 } from 'react';
 import { deleteReplyAction } from '@/app/(site)/account/guests/actions';
+import { useSay } from '@/components/language/LanguageProvider';
 import { internationalPhone } from '@/lib/editor/to-invitation';
+import { arabicCount, arabicNoun, inBoth, type Words } from '@/lib/language';
 import styles from './Guests.module.css';
 
 export interface GuestReply {
@@ -38,8 +41,7 @@ const initials = (name: string) =>
     // A zero-width non-joiner keeps Arabic initials as two letters rather than one joined word.
     .join('\u200c');
 
-const relative = (then: number, now: number) => {
-  const format = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
+const relative = (then: number, now: number): Words => {
   const seconds = Math.round((then - now) / 1000);
   const steps: [Intl.RelativeTimeFormatUnit, number][] = [
     ['day', 86_400],
@@ -47,12 +49,24 @@ const relative = (then: number, now: number) => {
     ['minute', 60],
   ];
   for (const [unit, size] of steps) {
-    if (Math.abs(seconds) >= size) return format.format(Math.round(seconds / size), unit);
+    if (Math.abs(seconds) >= size) {
+      return inBoth((language) =>
+        new Intl.RelativeTimeFormat(language === 'ar' ? 'ar-EG-u-nu-latn' : 'en', {
+          numeric: 'auto',
+        }).format(Math.round(seconds / size), unit),
+      );
+    }
   }
-  return 'just now';
+  return { en: 'just now', ar: 'الآن' };
 };
 
-const people = (count: number) => `${String(count)} ${count === 1 ? 'person' : 'people'}`;
+const PEOPLE = { one: 'شخص واحد', two: 'شخصان', few: 'أشخاص', many: 'شخصًا', other: 'شخص' };
+const REPLIES = { one: 'رد واحد', two: 'ردّان', few: 'ردود', many: 'ردًا', other: 'رد' };
+
+const people = (count: number): Words => ({
+  en: `${String(count)} ${count === 1 ? 'person' : 'people'}`,
+  ar: arabicCount(count, PEOPLE),
+});
 
 /**
  * The couple's guest list: how many people are coming and who, from the replies guests send
@@ -81,8 +95,9 @@ export function GuestBoard({
   replies,
 }: {
   readonly invitationId: string;
+  /** Empty until they are written. */
   readonly names: string;
-  readonly date: string;
+  readonly date: Words | null;
   /** The live invitation's path, once published. */
   readonly link: string | null;
   /** False when the couple turned replies off in the editor. */
@@ -90,6 +105,7 @@ export function GuestBoard({
   readonly dialCode: string;
   readonly replies: readonly GuestReply[];
 }) {
+  const say = useSay();
   const router = useRouter();
   const [, startRefresh] = useTransition();
   const [removing, startRemoving] = useTransition();
@@ -170,16 +186,16 @@ export function GuestBoard({
         setCopied(false);
       }, 2000);
     } catch {
-      window.prompt('Copy your invitation link', url);
+      window.prompt(say({ en: 'Copy your invitation link', ar: 'انسخ رابط دعوتك' }), url);
     }
   };
 
   const total = shown.length;
   const acceptedShare = total === 0 ? 0 : (totals.accepted / total) * 100;
-  const filters: { value: Filter; label: string; count: number }[] = [
-    { value: 'all', label: 'All', count: total },
-    { value: 'coming', label: 'Coming', count: totals.accepted },
-    { value: 'declined', label: 'Not coming', count: totals.declined },
+  const filters: { value: Filter; label: Words; count: number }[] = [
+    { value: 'all', label: { en: 'All', ar: 'الكل' }, count: total },
+    { value: 'coming', label: { en: 'Coming', ar: 'سيحضرون' }, count: totals.accepted },
+    { value: 'declined', label: { en: 'Not coming', ar: 'يعتذرون' }, count: totals.declined },
   ];
 
   // A draft has no link yet, so nobody can reply.
@@ -189,58 +205,69 @@ export function GuestBoard({
     <main className={styles['board']} aria-busy={removing || undefined}>
       <section className={styles['hero']} aria-labelledby="guests-title">
         <h1 id="guests-title" className={styles['title']}>
-          {names}
+          {names ? <bdi>{names}</bdi> : say({ en: 'Your wedding', ar: 'زفافكما' })}
         </h1>
-        {date && <p className={styles['date']}>{date}</p>}
+        {date && <p className={styles['date']}>{say(date)}</p>}
         <p className={styles['context']}>
           {live && <span className={styles['liveDot']} aria-hidden="true" />}
-          Guest list{live ? ' · Live' : ''}
+          {say({ en: 'Guest list', ar: 'قائمة الضيوف' })}
+          {live && say({ en: ' · Live', ar: ' · مباشر' })}
         </p>
       </section>
 
-      <section className={styles['stats']} aria-label="Totals">
+      <section className={styles['stats']} aria-label={say({ en: 'Totals', ar: 'الأعداد' })}>
         <div className={styles['statMain']}>
           <span className={styles['statValue']} aria-live="polite">
             {totals.coming}
           </span>
           <span className={styles['statLabel']}>
-            {totals.coming === 1 ? 'guest coming' : 'guests coming'}
+            {say({
+              en: totals.coming === 1 ? 'guest coming' : 'guests coming',
+              ar: 'الضيوف المتوقع حضورهم',
+            })}
           </span>
           {total > 0 && (
             <span
               className={styles['ratio']}
               role="img"
-              aria-label={`${String(totals.accepted)} of ${String(total)} replies are coming`}
+              aria-label={say({
+                en: `${String(totals.accepted)} of ${String(total)} replies are coming`,
+                ar: `سيحضر ${String(totals.accepted)} من ${String(total)}`,
+              })}
             >
               <span
                 className={styles['ratioFill']}
-                style={{ translate: `${acceptedShare - 100}% 0` }}
+                style={{ '--rest': `${String(100 - acceptedShare)}%` } as CSSProperties}
               />
             </span>
           )}
         </div>
         <div className={styles['stat']}>
           <span className={styles['statValue']}>{total}</span>
-          <span className={styles['statLabel']}>{total === 1 ? 'reply' : 'replies'}</span>
+          <span className={styles['statLabel']}>
+            {say({ en: total === 1 ? 'reply' : 'replies', ar: arabicNoun(total, REPLIES) })}
+          </span>
         </div>
         <div className={styles['stat']}>
           <span className={styles['statValue']} data-tone="ok">
             {totals.accepted}
           </span>
-          <span className={styles['statLabel']}>accepted</span>
+          <span className={styles['statLabel']}>{say({ en: 'accepted', ar: 'قبول' })}</span>
         </div>
         <div className={styles['stat']}>
           <span className={styles['statValue']} data-tone="muted">
             {totals.declined}
           </span>
-          <span className={styles['statLabel']}>declined</span>
+          <span className={styles['statLabel']}>{say({ en: 'declined', ar: 'اعتذار' })}</span>
         </div>
       </section>
 
       {!collecting && (
         <p className={styles['notice']}>
-          Replies are turned off for this invitation. Turn on “Ask guests to reply” in the editor to
-          collect them.
+          {say({
+            en: 'Replies are turned off for this invitation. Turn on “Ask guests to reply” in the editor to collect them.',
+            ar: 'الردود متوقفة في هذه الدعوة. فعّل «اطلب من الضيوف الرد» في المحرر لاستقبالها.',
+          })}
         </p>
       )}
 
@@ -252,20 +279,28 @@ export function GuestBoard({
             </svg>
           </span>
           <h2 id="guests-empty" className={styles['emptyTitle']}>
-            No replies yet
+            {say({ en: 'No replies yet', ar: 'لا ردود بعد' })}
           </h2>
           <p className={styles['emptyText']}>
             {link
-              ? 'Share your invitation. Each reply appears here the moment a guest sends it.'
-              : 'Publish your invitation and share its link. Replies appear here as guests send them.'}
+              ? say({
+                  en: 'Share your invitation. Each reply appears here the moment a guest sends it.',
+                  ar: 'شارك دعوتك. يظهر كل رد هنا لحظة إرساله.',
+                })
+              : say({
+                  en: 'Publish your invitation and share its link. Replies appear here as guests send them.',
+                  ar: 'انشر دعوتك وشارك رابطها. تظهر الردود هنا كلما أرسلها الضيوف.',
+                })}
           </p>
           {link && (
             <div className={styles['emptyActions']}>
               <button type="button" className={styles['primary']} onClick={() => void share()}>
-                {copied ? 'Link copied' : 'Copy invitation link'}
+                {copied
+                  ? say({ en: 'Link copied', ar: 'تم نسخ الرابط' })
+                  : say({ en: 'Copy invitation link', ar: 'انسخ رابط الدعوة' })}
               </button>
               <a className={styles['secondary']} href={link} target="_blank" rel="noreferrer">
-                Open invitation
+                {say({ en: 'Open invitation', ar: 'افتح الدعوة' })}
               </a>
             </div>
           )}
@@ -273,25 +308,34 @@ export function GuestBoard({
       ) : (
         <section className={styles['listSection']} aria-labelledby="guests-list">
           <h2 id="guests-list" className={styles['hidden']}>
-            Replies
+            {say({ en: 'Replies', ar: 'الردود' })}
           </h2>
           <div className={styles['toolbar']}>
             <label className={styles['search']}>
-              <span className={styles['hidden']}>Search names, phones or notes</span>
+              <span className={styles['hidden']}>
+                {say({
+                  en: 'Search names, phones or notes',
+                  ar: 'ابحث في الأسماء أو الهواتف أو الملاحظات',
+                })}
+              </span>
               <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                 <path d="m20 20-4.2-4.2M11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14Z" />
               </svg>
               <input
                 type="search"
                 value={query}
-                placeholder="Search guests"
+                placeholder={say({ en: 'Search guests', ar: 'ابحث عن ضيف' })}
                 enterKeyHint="search"
                 onChange={(event) => {
                   setQuery(event.target.value);
                 }}
               />
             </label>
-            <div className={styles['filters']} role="group" aria-label="Show">
+            <div
+              className={styles['filters']}
+              role="group"
+              aria-label={say({ en: 'Show', ar: 'اعرض' })}
+            >
               {filters.map((item) => (
                 <button
                   key={item.value}
@@ -302,22 +346,22 @@ export function GuestBoard({
                     setFilter(item.value);
                   }}
                 >
-                  {item.label} <span className={styles['filterCount']}>{item.count}</span>
+                  {say(item.label)} <span className={styles['filterCount']}>{item.count}</span>
                 </button>
               ))}
             </div>
             <div className={styles['tools']}>
               <label className={styles['sort']}>
-                <span className={styles['hidden']}>Sort by</span>
+                <span className={styles['hidden']}>{say({ en: 'Sort by', ar: 'الترتيب' })}</span>
                 <select
                   value={sort}
                   onChange={(event) => {
                     setSort(event.target.value as Sort);
                   }}
                 >
-                  <option value="recent">Newest first</option>
-                  <option value="name">Name A–Z</option>
-                  <option value="size">Largest parties</option>
+                  <option value="recent">{say({ en: 'Newest first', ar: 'الأحدث أولًا' })}</option>
+                  <option value="name">{say({ en: 'Name A–Z', ar: 'الاسم أبجديًا' })}</option>
+                  <option value="size">{say({ en: 'Largest parties', ar: 'الأكثر عددًا' })}</option>
                 </select>
               </label>
               <a
@@ -328,22 +372,22 @@ export function GuestBoard({
                 <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                   <path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14" />
                 </svg>
-                Export
+                {say({ en: 'Export', ar: 'تصدير' })}
               </a>
             </div>
           </div>
 
           <div className={styles['columns']} aria-hidden="true">
-            <span>Guest</span>
-            <span>Reply</span>
-            <span>People</span>
-            <span>Contact</span>
+            <span>{say({ en: 'Guest', ar: 'الضيف' })}</span>
+            <span>{say({ en: 'Reply', ar: 'الرد' })}</span>
+            <span>{say({ en: 'People', ar: 'العدد' })}</span>
+            <span>{say({ en: 'Contact', ar: 'التواصل' })}</span>
             <span />
           </div>
 
           {visible.length === 0 ? (
             <p className={styles['noMatch']} role="status">
-              No replies match.
+              {say({ en: 'No replies match.', ar: 'لا ردود مطابقة.' })}
             </p>
           ) : (
             <ul className={styles['list']}>
@@ -365,19 +409,25 @@ export function GuestBoard({
                           {reply.name}
                         </p>
                         <p className={styles['when']}>
-                          {now === null ? '\u00a0' : relative(reply.updatedAt, now)}
+                          {now === null ? '\u00a0' : say(relative(reply.updatedAt, now))}
                         </p>
                       </div>
                     </div>
                     <span className={styles['badge']}>
-                      {reply.attending ? 'Coming' : 'Not coming'}
+                      {reply.attending
+                        ? say({ en: 'Coming', ar: 'سيحضر' })
+                        : say({ en: 'Not coming', ar: 'يعتذر' })}
                     </span>
                     <span className={styles['party']}>
                       {reply.attending ? (
                         <>
                           <strong>{reply.guests}</strong>
                           <span className={styles['partyUnit']}>
-                            {reply.guests === 1 ? ' person' : ' people'}
+                            {' '}
+                            {say({
+                              en: reply.guests === 1 ? 'person' : 'people',
+                              ar: arabicNoun(reply.guests, PEOPLE),
+                            })}
                           </span>
                         </>
                       ) : (
@@ -392,7 +442,10 @@ export function GuestBoard({
                           <a
                             className={styles['iconLink']}
                             href={`tel:${phone}`}
-                            aria-label={`Call ${reply.name}`}
+                            aria-label={say({
+                              en: `Call ${reply.name}`,
+                              ar: `اتصل بـ ${reply.name}`,
+                            })}
                           >
                             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                               <path d="M5 4h3l1.5 4-2 1.3a11 11 0 0 0 5.2 5.2l1.3-2 4 1.5v3a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2Z" />
@@ -403,7 +456,10 @@ export function GuestBoard({
                             href={`https://wa.me/${phone.slice(1)}`}
                             target="_blank"
                             rel="noreferrer"
-                            aria-label={`WhatsApp ${reply.name}`}
+                            aria-label={say({
+                              en: `WhatsApp ${reply.name}`,
+                              ar: `راسل ${reply.name} على واتساب`,
+                            })}
                           >
                             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                               <path d="M4 20l1.3-3.9A8 8 0 1 1 8 19Z" />
@@ -430,7 +486,7 @@ export function GuestBoard({
                               remove(reply.id);
                             }}
                           >
-                            Remove
+                            {say({ en: 'Remove', ar: 'احذف' })}
                           </button>
                           <button
                             type="button"
@@ -439,14 +495,17 @@ export function GuestBoard({
                               setConfirming(null);
                             }}
                           >
-                            Keep
+                            {say({ en: 'Keep', ar: 'أبقِه' })}
                           </button>
                         </span>
                       ) : (
                         <button
                           type="button"
                           className={styles['iconButton']}
-                          aria-label={`Remove ${reply.name}’s reply`}
+                          aria-label={say({
+                            en: `Remove ${reply.name}’s reply`,
+                            ar: `احذف رد ${reply.name}`,
+                          })}
                           onClick={() => {
                             setConfirming(reply.id);
                           }}
@@ -469,8 +528,14 @@ export function GuestBoard({
           )}
           <p className={styles['footnote']} role="status">
             {visible.length === total
-              ? `${people(totals.coming)} coming from ${String(total)} ${total === 1 ? 'reply' : 'replies'}.`
-              : `Showing ${String(visible.length)} of ${String(total)} replies.`}
+              ? say({
+                  en: `${people(totals.coming).en} coming from ${String(total)} ${total === 1 ? 'reply' : 'replies'}.`,
+                  ar: `الحضور المتوقع: ${people(totals.coming).ar}. عدد الردود: ${String(total)}.`,
+                })
+              : say({
+                  en: `Showing ${String(visible.length)} of ${String(total)} replies.`,
+                  ar: `يظهر ${String(visible.length)} من ${String(total)}.`,
+                })}
           </p>
         </section>
       )}

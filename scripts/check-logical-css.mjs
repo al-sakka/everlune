@@ -16,6 +16,7 @@ const targets = [
   'packages/invitation-templates/src',
   'packages/invitation-react/src',
   'apps/web/app',
+  'apps/web/components',
 ];
 
 const RULES = [

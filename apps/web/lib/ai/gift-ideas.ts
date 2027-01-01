@@ -114,7 +114,7 @@ export const giftMessages = (request: GiftRequest) => [
     content: JSON.stringify({
       giftFor: RECIPIENT[request.recipient],
       sizeOfGift: BUDGET[request.budget],
-      loves: request.wish.interests.map((id) => GIFT_LABELS[id]),
+      loves: request.wish.interests.map((id) => GIFT_LABELS[id].en),
       note: request.wish.note ?? '',
       timeZone: request.timeZone,
       alreadySeen: request.seen,

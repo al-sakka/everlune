@@ -1,3 +1,4 @@
+import { DEFAULT_LANGUAGE, type Language } from '../language';
 import type { Look } from '../showcase-templates';
 import { allow, normalizeEmail, type User } from './auth';
 import { sha256 } from './crypto';
@@ -32,12 +33,14 @@ export const sendWelcome = async (
   {
     user,
     look,
+    language = DEFAULT_LANGUAGE,
     now,
     send,
   }: {
     readonly user: User;
     /** The design they last chose to create with. */
     readonly look?: Look | undefined;
+    readonly language?: Language;
     readonly now: number;
     readonly send: (email: Email) => Promise<boolean>;
   },
@@ -66,6 +69,7 @@ export const sendWelcome = async (
     to: user.email,
     name: user.name,
     look,
+    language,
     hasInvitation: invitation !== null,
   });
   // The key covers an answer that got lost: asking again does not send a second one.

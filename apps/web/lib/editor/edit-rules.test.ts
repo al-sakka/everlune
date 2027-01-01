@@ -35,7 +35,10 @@ describe('editing limits', () => {
 
   it('locks the published names after the seventh day, at the venue', () => {
     // 17 January ends at 20:00 UTC in Dubai.
-    expect(nameRules(invitation(), PUBLISHED)).toEqual({ locked: false, until: '17 January 2027' });
+    expect(nameRules(invitation(), PUBLISHED)).toEqual({
+      locked: false,
+      until: { en: '17 January 2027', ar: '17 يناير 2027' },
+    });
     expect(lockedNames(invitation(), at('2027-01-17T19:59:59Z'))).toBeNull();
     const names = lockedNames(invitation(), at('2027-01-17T20:00:00Z'));
     expect(names).toEqual({ bride: 'Layla Haddad', groom: 'Omar Khalil' });

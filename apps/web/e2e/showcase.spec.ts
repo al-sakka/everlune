@@ -345,6 +345,45 @@ test.describe('homepage', () => {
   });
 });
 
+for (const home of ['/', '/ar']) {
+  test(`${home}: the whole card of a design opens its example`, async ({ page }) => {
+    await page.goto(home);
+    const title = page.locator('#templates li').first().getByRole('heading');
+    await title.scrollIntoViewIfNeeded();
+    // The link lies over the card, and a real press lasts a moment.
+    await title.hover({ force: true });
+    await page.mouse.down();
+    await page.waitForTimeout(150);
+    await page.mouse.up();
+    await expect(page).toHaveURL(/\/showcase\/floral$/);
+  });
+}
+
+test('Back leaves an example for the homepage, whatever was switched on it', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#templates a[href$="/showcase/floral"]').click();
+  await expect(page).toHaveURL(/\/showcase\/floral$/);
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0, { timeout: 8000 });
+
+  const mood = (id: string) => page.locator(`nav a[href$="/showcase/${id}"]`);
+  await mood('floral-dark').click();
+  await expect(page).toHaveURL(/\/showcase\/floral-dark$/);
+  await expect(mood('floral-dark')).toHaveAttribute('aria-current', 'page');
+  await mood('floral').click();
+  await expect(page).toHaveURL(/\/showcase\/floral$/);
+  await expect(mood('floral')).toHaveAttribute('aria-current', 'page');
+  await page.locator('nav [data-language-switch]').click();
+  await expect(page).toHaveURL(/\/ar\/showcase\/floral$/);
+  await expect(page.locator('html')).not.toHaveAttribute('data-language-turn');
+
+  await page.goBack();
+  await expect(page).toHaveURL(/\/ar$/);
+  await expect(page.locator('#templates')).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+});
+
 test.describe('template examples', () => {
   test('each example is a live invitation with the childhood-to-wedding story', async ({
     page,

@@ -1,6 +1,9 @@
 import type { NextConfig } from 'next';
 import { PHASE_DEVELOPMENT_SERVER } from 'next/constants';
 
+/** The visitor's choice (lib/language.ts, which this file cannot import). */
+const LANGUAGE_COOKIE = 'everlune-language';
+
 /**
  * `next dev` connects to the real Cloudflare D1 database and KV photo store (Wrangler remote
  * bindings, wrangler.jsonc), so photos and invitations made while developing are stored in the
@@ -104,9 +107,10 @@ const nextConfig: NextConfig = {
    * Testing on a phone through a Cloudflare quick tunnel (`cloudflared tunnel --url ...`): the
    * dev server otherwise refuses its live-reload connection to the tunnel's hostname, and the
    * pages never become interactive there (no envelope, a payment form stuck loading).
+   * The same goes for 127.0.0.1, which the dev server does not take for localhost.
    * Development only; production ignores it.
    */
-  allowedDevOrigins: ['*.trycloudflare.com'],
+  allowedDevOrigins: ['127.0.0.1', '*.trycloudflare.com'],
   poweredByHeader: false,
   // Workspace packages ship TypeScript source; Next compiles them (no stale dist builds).
   transpilePackages: [
@@ -147,6 +151,47 @@ const nextConfig: NextConfig = {
         destination: 'https://everlune.me/:path*',
         permanent: true,
       },
+      // The pages' own folder is not an address: English has the plain ones.
+      { source: '/en', destination: '/', permanent: true },
+      {
+        source: '/en/:page(showcase|embed)/:template',
+        destination: '/:page/:template',
+        permanent: true,
+      },
+      // Arabic readers get the Arabic pages: the ones who chose it, and the ones who have not
+      // chosen and whose browser asks for it before English. Never kept by a browser: they may
+      // change it.
+      ...['/', '/showcase/:template'].flatMap((source) => {
+        const destination = source === '/' ? '/ar' : `/ar${source}`;
+        return [
+          {
+            source,
+            has: [{ type: 'cookie' as const, key: LANGUAGE_COOKIE, value: 'ar' }],
+            destination,
+            permanent: false,
+          },
+          {
+            source,
+            missing: [{ type: 'cookie' as const, key: LANGUAGE_COOKIE }],
+            has: [
+              {
+                type: 'header' as const,
+                key: 'accept-language',
+                value: '(?:(?!en)[^,]*,\\s*)*ar(?:[-,;].*)?',
+              },
+            ],
+            destination,
+            permanent: false,
+          },
+        ];
+      }),
+    ]);
+  },
+  rewrites() {
+    // The homepage and the examples are made once per language, in app/(showcase)/[lang].
+    return Promise.resolve([
+      { source: '/', destination: '/en' },
+      { source: '/:page(showcase|embed)/:template', destination: '/en/:page/:template' },
     ]);
   },
   headers() {
@@ -174,8 +219,9 @@ const nextConfig: NextConfig = {
       header.key === 'Content-Security-Policy' ? { ...header, value: checkoutCsp } : header,
     );
     return Promise.resolve([
-      { source: '/((?!embed/|checkout$).*)', headers: security },
+      { source: '/((?!(?:ar/)?embed/|checkout$).*)', headers: security },
       { source: '/embed/:path*', headers: embedSecurity },
+      { source: '/ar/embed/:path*', headers: embedSecurity },
       { source: '/checkout', headers: checkoutSecurity },
       // Site photos (/samples/…, /showcase-photos/…, /templates/…) set their own caching:
       // lib/server/site-photos.ts.

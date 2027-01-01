@@ -1,19 +1,23 @@
-import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
+import { LanguageSwitch } from '@/components/language/LanguageSwitch';
+import { T } from '@/components/language/LanguageProvider';
 import { AccountMenu } from '@/components/AccountMenu';
 import { Brand } from '@/components/Brand';
 import styles from '@/components/editor/Editor.module.css';
 import { InviteStudio } from '@/components/invite/InviteStudio';
 import { loadInvitation, reportInvitationError } from '@/lib/pipeline';
 import { cardSource, getInk, listGuestInvitations } from '@/lib/server/guest-invitations';
+import { titled } from '@/lib/server/language';
 import { getPlatform } from '@/lib/server/platform';
 import { currentUser, editableInvitation } from '@/lib/server/request';
 
-export const metadata: Metadata = {
-  title: 'Personal invitations',
-  robots: { index: false, follow: false },
-};
+export const generateMetadata = titled(
+  { en: 'Personal invitations', ar: 'دعوات باسم كل ضيف' },
+  {
+    robots: { index: false, follow: false },
+  },
+);
 
 /** The couple names a guest and gets a signed link and a photo to send them (owner only). */
 export default async function InvitePage({ params }: { params: Promise<{ id: string }> }) {
@@ -39,20 +43,22 @@ export default async function InvitePage({ params }: { params: Promise<{ id: str
 
   return (
     <div className={styles['studio']}>
-      <header className={styles['header']}>
+      <header className={styles['header']} data-glide="header">
         <Brand />
         <span className={styles['headerTitle']} />
+        <LanguageSwitch glide />
         <AccountMenu />
       </header>
       <InviteStudio
         invitationId={id}
         slug={slug}
+        language={context.document.lang}
         source={await cardSource(context, ink)}
         timeZone={context.event.timeZone}
         guests={guests}
         invitationLink={
           <Link className={styles['textButton']} href={`/i/${slug}`} target="_blank">
-            Open the general invitation
+            <T en="Open the general invitation" ar="افتح الدعوة العامة" />
           </Link>
         }
       />

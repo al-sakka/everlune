@@ -13,6 +13,7 @@ import {
 import { saveDraftAction } from '@/app/(site)/create/actions';
 import { todayIn } from '@/lib/editor/dates';
 import { type Draft, portraitSource, withoutPhotos } from '@/lib/editor/draft';
+import type { Words } from '@/lib/language';
 import { type NameRules, withLockedNames } from '@/lib/editor/edit-rules';
 import { validateDraft, type FieldErrors } from '@/lib/editor/validate';
 import type { PortraitResult } from '@/lib/server/portrait';
@@ -34,7 +35,7 @@ interface EditorContextValue {
   readonly replace: (recipe: (draft: Draft) => void) => void;
   readonly errors: FieldErrors;
   /** The error to show for a field now, if any. */
-  readonly visibleError: (field: string) => string | undefined;
+  readonly visibleError: (field: string) => Words | undefined;
   readonly touch: (field: string) => void;
   readonly reveal: (fields: readonly string[]) => void;
   readonly revealAll: () => void;
@@ -109,7 +110,10 @@ const paintPortrait = async (id: string): Promise<PortraitResult> => {
   } catch {
     // Said below.
   }
-  return { status: 'failed', message: 'We lost the connection while painting it.' };
+  return {
+    status: 'failed',
+    message: { en: 'We lost the connection while painting it.', ar: 'انقطع الاتصال أثناء رسمها.' },
+  };
 };
 
 export function EditorProvider({

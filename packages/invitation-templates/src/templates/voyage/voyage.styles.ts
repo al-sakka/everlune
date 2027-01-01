@@ -8,6 +8,7 @@ const classes = {
   "cardTitle": "qfOY2a_cardTitle",
   "closing": "qfOY2a_closing",
   "cloud": "qfOY2a_cloud",
+  "corner": "qfOY2a_corner",
   "cornerFlip": "qfOY2a_cornerFlip",
   "countdown": "qfOY2a_countdown",
   "countdownLabel": "qfOY2a_countdownLabel",

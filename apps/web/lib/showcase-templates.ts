@@ -1,3 +1,5 @@
+import { type Both, inBoth, type Language, type Words } from './language';
+
 /**
  * The styles customers can see and choose: one fictional couple's invitation, rendered live in
  * each. A style is a template plus, optionally, one of its theme presets (e.g. Floral's dark
@@ -23,70 +25,85 @@ export type ShowcaseTemplateId = TemplateId | `${TemplateId}-dark`;
 export interface TemplateInfo {
   /** Template implementation id from the registry. */
   readonly id: TemplateId;
-  readonly name: string;
+  readonly name: Words;
   /** One line for the homepage and the editor. */
-  readonly description: string;
+  readonly description: Words;
   /** What each mood looks like. */
-  readonly light: string;
-  readonly dark: string;
+  readonly light: Words;
+  readonly dark: Words;
 }
 
 /** The templates on offer, in the order customers see them. */
 export const TEMPLATES: readonly TemplateInfo[] = [
   {
     id: 'floral',
-    name: 'Floral',
-    description: 'Soft and romantic: script names, hand-drawn blossoms and an arched photo.',
-    light: 'Blush paper and dusty-rose blossoms',
-    dark: 'The same garden by moonlight',
+    name: { en: 'Floral', ar: 'زهور' },
+    description: {
+      en: 'Soft and romantic: script names, hand-drawn blossoms and an arched photo.',
+      ar: 'ناعم ورومانسي: اسماكما بخط أنيق، وزهور مرسومة باليد، وصورة في إطار مقوّس.',
+    },
+    light: { en: 'Blush paper and dusty-rose blossoms', ar: 'ورق وردي وزهور بلون الورد الهادئ' },
+    dark: { en: 'The same garden by moonlight', ar: 'الحديقة نفسها تحت ضوء القمر' },
   },
   {
     id: 'celestial',
-    name: 'Celestial',
-    description:
-      'Written in the stars: an astrolabe, constellations and a moon that turns to full.',
-    light: 'Lavender dawn and antique gold',
-    dark: 'Midnight indigo and starlight',
+    name: { en: 'Celestial', ar: 'نجوم' },
+    description: {
+      en: 'Written in the stars: an astrolabe, constellations and a moon that turns to full.',
+      ar: 'قصة كتبتها النجوم: أسطرلاب، وكوكبات، وقمر يكتمل بدرًا.',
+    },
+    light: { en: 'Lavender dawn and antique gold', ar: 'فجر بنفسجي وذهب عتيق' },
+    dark: { en: 'Midnight indigo and starlight', ar: 'نيلي منتصف الليل وضوء النجوم' },
   },
   {
     id: 'deco',
-    name: 'Deco',
-    description:
-      'Nineteen-twenties glamour: gilt sunbursts, stepped frames and lift doors that part.',
-    light: 'Ivory lacquer and gilt',
-    dark: 'Black lacquer, lit from below',
+    name: { en: 'Deco', ar: 'ديكو' },
+    description: {
+      en: 'Nineteen-twenties glamour: gilt sunbursts, stepped frames and lift doors that part.',
+      ar: 'فخامة عشرينيات القرن الماضي: أشعة مذهّبة، وإطارات متدرّجة، وبابا مصعد ينفتحان.',
+    },
+    light: { en: 'Ivory lacquer and gilt', ar: 'عاج لامع وتذهيب' },
+    dark: { en: 'Black lacquer, lit from below', ar: 'أسود لامع بإضاءة من الأسفل' },
   },
   {
     id: 'andalus',
-    name: 'Andalus',
-    description:
-      'A palace courtyard: star tiles, pointed arches and lantern light behind carved doors.',
-    light: 'Emerald tile and terracotta',
-    dark: 'The courtyard after sunset',
+    name: { en: 'Andalus', ar: 'أندلس' },
+    description: {
+      en: 'A palace courtyard: star tiles, pointed arches and lantern light behind carved doors.',
+      ar: 'صحن قصر أندلسي: زليج بنجومه، وأقواس مدبّبة، وضوء فوانيس خلف أبواب منقوشة.',
+    },
+    light: { en: 'Emerald tile and terracotta', ar: 'زليج زمردي وطين محروق' },
+    dark: { en: 'The courtyard after sunset', ar: 'صحن القصر بعد الغروب' },
   },
   {
     id: 'pearl',
-    name: 'Pearl',
-    description:
-      'Beneath the Gulf: strands of pearls, coral and slow tides, inside a scallop shell.',
-    light: 'Sunlit water and coral',
-    dark: 'Deep sea and moonlit pearls',
+    name: { en: 'Pearl', ar: 'لؤلؤ' },
+    description: {
+      en: 'Beneath the Gulf: strands of pearls, coral and slow tides, inside a scallop shell.',
+      ar: 'في أعماق الخليج: عقود لؤلؤ ومرجان وأمواج هادئة، داخل صدفة محار.',
+    },
+    light: { en: 'Sunlit water and coral', ar: 'ماء تضيئه الشمس ومرجان' },
+    dark: { en: 'Deep sea and moonlit pearls', ar: 'بحر عميق ولآلئ تحت القمر' },
   },
   {
     id: 'voyage',
-    name: 'Voyage',
-    description:
-      'A love letter by airmail: photo stamps, paper planes and a boarding pass to tear.',
-    light: 'Airmail paper, red and navy',
-    dark: 'The night flight, in runway amber',
+    name: { en: 'Voyage', ar: 'رحلة' },
+    description: {
+      en: 'A love letter by airmail: photo stamps, paper planes and a boarding pass to tear.',
+      ar: 'رسالة حب بالبريد الجوي: طوابع بصوركما، وطائرات ورقية، وبطاقة صعود تُمزَّق.',
+    },
+    light: { en: 'Airmail paper, red and navy', ar: 'ورق البريد الجوي بالأحمر والكحلي' },
+    dark: { en: 'The night flight, in runway amber', ar: 'رحلة ليلية بأضواء المدرج' },
   },
   {
     id: 'dunes',
-    name: 'Dunes',
-    description:
-      'Golden hour in the desert: rolling dunes, a caravan and tent drapes that open on sunrise.',
-    light: 'Apricot sky and burnt orange',
-    dark: 'Violet dusk and embers',
+    name: { en: 'Dunes', ar: 'كثبان' },
+    description: {
+      en: 'Golden hour in the desert: rolling dunes, a caravan and tent drapes that open on sunrise.',
+      ar: 'الساعة الذهبية في الصحراء: كثبان ممتدة، وقافلة، وخيمة تنفتح على الشروق.',
+    },
+    light: { en: 'Apricot sky and burnt orange', ar: 'سماء مشمشية وبرتقالي داكن' },
+    dark: { en: 'Violet dusk and embers', ar: 'غسق بنفسجي وجمر' },
   },
 ];
 
@@ -103,24 +120,31 @@ export interface ShowcaseStyle {
   /** Theme preset from the template's manifest; the template's defaults when absent. */
   readonly preset?: 'dark';
   /** Short label for the switcher ("Light" / "Dark"). */
-  readonly label: string;
+  readonly label: Words;
   /** Full name ("Floral · Dark"). */
-  readonly name: string;
+  readonly name: Words;
   /** Switcher icon; on phones the switcher shows icons only, leaving the top centre free. */
   readonly icon: 'sun' | 'moon';
 }
 
+export const MOOD_LABELS: Readonly<Record<Mood, Words>> = {
+  light: { en: 'Light', ar: 'فاتح' },
+  dark: { en: 'Dark', ar: 'داكن' },
+};
+
 /** A template's light and dark styles, in that order. */
 export const moodsOf = (id: TemplateId): readonly [ShowcaseStyle, ShowcaseStyle] => {
   const { name } = templateInfo(id);
+  const full = (mood: Mood) =>
+    inBoth((language) => `${name[language]} · ${MOOD_LABELS[mood][language]}`);
   return [
-    { id, template: id, label: 'Light', name: `${name} · Light`, icon: 'sun' },
+    { id, template: id, label: MOOD_LABELS.light, name: full('light'), icon: 'sun' },
     {
       id: `${id}-dark`,
       template: id,
       preset: 'dark',
-      label: 'Dark',
-      name: `${name} · Dark`,
+      label: MOOD_LABELS.dark,
+      name: full('dark'),
       icon: 'moon',
     },
   ];
@@ -152,13 +176,21 @@ export const parseLook = (template: unknown, mode?: unknown): Look | undefined =
   return id && { template: id, mood: mode === 'dark' ? 'dark' : 'light' };
 };
 
+/** The Arabic pictures ship with the site; the English ones are site photos (scripts/site-photos.mjs). */
+const PREVIEWS: Both<string> = { en: '/showcase-photos/previews', ar: '/previews/ar' };
+const PICTURE = /\/showcase-photos\/previews|\/previews\/ar/;
+
+/** Where the same picture is in the other language; undefined for any other image. */
+export const pictureIn = (src: string, language: Language): string | undefined =>
+  PICTURE.test(src) ? src.replace(PICTURE, PREVIEWS[language]) : undefined;
+
 /** Opening frame of a style, captured from the real rendering (scripts/capture-showcase-previews.mjs). */
-export const previewOf = (template: TemplateId, mood: Mood): string =>
-  `/showcase-photos/previews/${mood === 'dark' ? `${template}-dark` : template}.webp`;
+export const previewOf = (template: TemplateId, mood: Mood, language: Language): string =>
+  `${PREVIEWS[language]}/${mood === 'dark' ? `${template}-dark` : template}.webp`;
 
 /** A design's sealed opening, the homepage phone's first frame (same script as `previewOf`). */
-export const openingOf = (template: TemplateId): string =>
-  `/showcase-photos/previews/${template}-envelope.webp`;
+export const openingOf = (template: TemplateId, language: Language): string =>
+  `${PREVIEWS[language]}/${template}-envelope.webp`;
 
 /**
  * Recorded tours, by version: site files are cached for a year, so a re-recorded video needs a
@@ -174,6 +206,9 @@ const TOUR_VERSION: Readonly<Record<TemplateId, number>> = {
   dunes: 1,
 };
 
+/** The Arabic tours were all recorded together. */
+const TOUR_VERSION_AR = 1;
+
 /**
  * Every tour rests on the sealed opening before it is tapped (ENVELOPE_HOLD_MS in the recorder).
  * The poster already shows that, so the first play starts here, as the opening begins to move.
@@ -182,8 +217,10 @@ const TOUR_VERSION: Readonly<Record<TemplateId, number>> = {
 const TOUR_START_S = 1.7;
 
 /** The video of a design's whole invitation, from the moment it opens to RSVP. */
-export const tourOf = (template: TemplateId): string =>
-  `/showcase-photos/previews/${template}-tour-v${String(TOUR_VERSION[template])}.mp4#t=${String(TOUR_START_S)}`;
+export const tourOf = (template: TemplateId, language: Language): string =>
+  `/showcase-photos/previews/${template}-tour-${
+    language === 'ar' ? `ar-v${String(TOUR_VERSION_AR)}` : `v${String(TOUR_VERSION[template])}`
+  }.mp4#t=${String(TOUR_START_S)}`;
 
 /**
  * Remembers the example a visitor chose on /create until they have paid (`<template>.<mood>`),

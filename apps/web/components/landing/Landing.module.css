@@ -97,9 +97,12 @@
   }
 }
 
+.language {
+  margin-inline-start: auto;
+}
+
 .headerCta {
   position: relative;
-  margin-inline-start: auto;
   padding: 0.4rem 0.95rem;
   border-radius: 999px;
   font-size: 0.8125rem;
@@ -128,8 +131,21 @@
   margin-inline-start: auto;
 }
 
-.account + .headerCta {
+.account + .language {
   margin-inline-start: 0;
+}
+
+@media (width <= 22.5rem) {
+  .header {
+    gap: 0.6rem;
+  }
+}
+
+/* No room for both on the narrowest phones, and the page's main button is right below. */
+@media (width < 22.5rem) {
+  .account ~ .headerCta {
+    display: none;
+  }
 }
 
 @media (min-width: 52rem) {
@@ -238,6 +254,13 @@
     center / contain no-repeat;
 }
 
+/* In Arabic, forward is to the left. */
+.textLink:dir(rtl)::after,
+.endLink:dir(rtl)::after,
+.moodArrow:dir(rtl) svg {
+  scale: -1 1;
+}
+
 .split {
   display: grid;
   gap: clamp(3rem, 7vw, 5rem);
@@ -265,8 +288,16 @@
     scale 160ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-:is(.headerCta, .primary, .cardMood, .moodArrow, .communityJoin, .stickyLink):active {
+:is(.headerCta, .primary, .moodArrow, .communityJoin, .stickyLink):active {
   scale: 0.97;
+}
+
+/* By colour, never by size: a scaled link would pull its cover off the card in the middle of a tap,
+   and the tap would open nothing. */
+.cardMood:active {
+  border-color: var(--accent);
+  color: var(--site-white);
+  background: var(--accent);
 }
 
 /* ---------------------------------------------------------------- hero */
@@ -351,6 +382,11 @@
   border-radius: 50%;
   translate: -50% -50%;
   pointer-events: none;
+}
+
+.heroVisual:dir(rtl)::before,
+.heroVisual:dir(rtl)::after {
+  translate: 50% -50%;
 }
 
 .heroVisual::before {
@@ -989,6 +1025,17 @@
       --apart: 3.5rem;
       --tilt: 7deg;
     }
+
+    /* The bride's photo is on the right in Arabic: each still comes from its own side. */
+    .portraitGiven:dir(rtl) {
+      --apart: 3.5rem;
+      --tilt: 7deg;
+    }
+
+    .portraitGiven + .portraitGiven:dir(rtl) {
+      --apart: -3.5rem;
+      --tilt: -7deg;
+    }
   }
 }
 
@@ -1375,6 +1422,10 @@
   translate: -50% 0;
 }
 
+.waHome:dir(rtl) {
+  translate: 50% 0;
+}
+
 /* The guest's reply arrives as the phone comes into view. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
@@ -1564,6 +1615,10 @@
   box-shadow: 0 18px 40px -12px rgb(20 8 30 / 0.6);
   transform-origin: 50% 100%;
   translate: -50% 0;
+}
+
+.communityFan:dir(rtl) span {
+  translate: 50% 0;
 }
 
 .communityFan span:first-child {

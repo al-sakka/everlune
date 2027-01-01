@@ -235,7 +235,10 @@ test('a couple can create an invitation and publish its link', async ({
   expect(await page.locator('#f-slug').inputValue()).toMatch(/^layla-and-omar/);
   // Projects run in parallel with the same names, so each picks its own link.
   const slug = `e2e-${String(Date.now())}-${String(test.info().parallelIndex)}`;
+  // The suggested link comes first: arriving while this types, it would be joined to it.
+  await expect(page.getByText('This link is available.')).toBeVisible({ timeout: 10_000 });
   await page.locator('#f-slug').fill(slug);
+  await expect(page.locator('#f-slug')).toHaveValue(slug);
   await expect(page.getByText('This link is available.')).toBeVisible({ timeout: 10_000 });
 
   // Showing the invitation in Everlune's ads is the couple's choice, never assumed.

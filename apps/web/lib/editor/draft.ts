@@ -1,5 +1,6 @@
 import { GIFT_INTERESTS, type GiftInterest, RSVP_MAX_GUESTS } from '@everlune/invitation-core';
 import { z } from 'zod';
+import { DEFAULT_LANGUAGE, type Language, LANGUAGES, type Words } from '../language';
 import { type Look, TEMPLATE_IDS } from '../showcase-templates';
 
 /**
@@ -81,6 +82,8 @@ export const draftSchema = z.strictObject({
   /** Drafts saved before there was a choice of template are Floral. */
   template: z.enum(TEMPLATE_IDS).catch('floral'),
   mood: z.enum(['light', 'dark']).catch('light'),
+  /** What guests read, whatever the editor is in. Drafts saved before there was a choice are English. */
+  language: z.enum(LANGUAGES).catch(DEFAULT_LANGUAGE),
   bride: personSchema,
   groom: personSchema,
   event: z.strictObject({
@@ -164,10 +167,12 @@ const emptyPerson = { fullName: '', displayName: '', family: '' };
 export const emptyDraft = (
   timeZone = 'Asia/Dubai',
   look: Look = { template: 'floral', mood: 'light' },
+  language: Language = DEFAULT_LANGUAGE,
 ): Draft => ({
   v: DRAFT_VERSION,
   template: look.template,
   mood: look.mood,
+  language,
   bride: { ...emptyPerson },
   groom: { ...emptyPerson },
   event: {
@@ -273,15 +278,15 @@ export function dialCodeFor(timeZone: string): string {
 }
 
 /** Venue time zones offered first; any IANA zone is accepted. */
-export const COMMON_TIME_ZONES = [
-  { id: 'Africa/Cairo', label: 'Cairo' },
-  { id: 'Asia/Dubai', label: 'Dubai, Abu Dhabi' },
-  { id: 'Asia/Riyadh', label: 'Riyadh, Jeddah' },
-  { id: 'Asia/Qatar', label: 'Doha' },
-  { id: 'Asia/Kuwait', label: 'Kuwait City' },
-  { id: 'Asia/Bahrain', label: 'Manama' },
-  { id: 'Asia/Muscat', label: 'Muscat' },
-  { id: 'Asia/Amman', label: 'Amman' },
-  { id: 'Asia/Beirut', label: 'Beirut' },
-  { id: 'Europe/London', label: 'London' },
-] as const;
+export const COMMON_TIME_ZONES: readonly { readonly id: string; readonly label: Words }[] = [
+  { id: 'Africa/Cairo', label: { en: 'Cairo', ar: 'القاهرة' } },
+  { id: 'Asia/Dubai', label: { en: 'Dubai, Abu Dhabi', ar: 'دبي، أبوظبي' } },
+  { id: 'Asia/Riyadh', label: { en: 'Riyadh, Jeddah', ar: 'الرياض، جدة' } },
+  { id: 'Asia/Qatar', label: { en: 'Doha', ar: 'الدوحة' } },
+  { id: 'Asia/Kuwait', label: { en: 'Kuwait City', ar: 'الكويت' } },
+  { id: 'Asia/Bahrain', label: { en: 'Manama', ar: 'المنامة' } },
+  { id: 'Asia/Muscat', label: { en: 'Muscat', ar: 'مسقط' } },
+  { id: 'Asia/Amman', label: { en: 'Amman', ar: 'عمّان' } },
+  { id: 'Asia/Beirut', label: { en: 'Beirut', ar: 'بيروت' } },
+  { id: 'Europe/London', label: { en: 'London', ar: 'لندن' } },
+];

@@ -7,7 +7,9 @@ import { NAME_EDIT_DAYS } from '@/lib/editor/edit-rules';
 import { slugFromNames } from '@/lib/editor/slug';
 import { coupleNames, displayNameOf } from '@/lib/editor/to-invitation';
 import { errorsByStep } from '@/lib/editor/validate';
-import { templateInfo } from '@/lib/showcase-templates';
+import { useSay } from '@/components/language/LanguageProvider';
+import { arabicCount, type Language, type Words } from '@/lib/language';
+import { MOOD_LABELS, templateInfo } from '@/lib/showcase-templates';
 import { AlertIcon, CheckIcon } from '../icons';
 import { Card, Toggle } from './fields';
 import { fieldId, useEditor } from './state';
@@ -26,9 +28,10 @@ type SlugState =
   | { readonly kind: 'idle' }
   | { readonly kind: 'checking' }
   | { readonly kind: 'ok' }
-  | { readonly kind: 'error'; readonly message: string };
+  | { readonly kind: 'error'; readonly message: Words };
 
 export function ReviewStep({ email, publishedSlug, goTo }: ReviewProps) {
+  const say = useSay();
   const { id, draft, errors, revealAll, flush, followPortrait, nameRules } = useEditor();
   // A link from the names straight away, so the field is never blank while the server finds a
   // free one (slow networks, a sleeping phone): the server's suggestion replaces it unless the
@@ -39,7 +42,7 @@ export function ReviewStep({ email, publishedSlug, goTo }: ReviewProps) {
   const typed = useRef(false);
   const [slugState, setSlugState] = useState<SlugState>({ kind: 'idle' });
   const [publishing, setPublishing] = useState(false);
-  const [problem, setProblem] = useState<string | null>(null);
+  const [problem, setProblem] = useState<Words | null>(null);
   const [live, setLive] = useState<string | null>(null);
   const origin = useSyncExternalStore(
     noSubscribe,
@@ -114,7 +117,10 @@ export function ReviewStep({ email, publishedSlug, goTo }: ReviewProps) {
     setPublishing(true);
     try {
       if (!(await flush())) {
-        setProblem('We could not save your latest changes. Check your connection and try again.');
+        setProblem({
+          en: 'We could not save your latest changes. Check your connection and try again.',
+          ar: 'تعذّر حفظ آخر تعديلاتك. تحقق من اتصالك ثم حاول مرة أخرى.',
+        });
         return;
       }
       const result = await publishAction(id, slug.replace(/^-|-$/g, ''));
@@ -125,10 +131,16 @@ export function ReviewStep({ email, publishedSlug, goTo }: ReviewProps) {
       }
       if (result.reason === 'slug') setSlugState({ kind: 'error', message: result.message });
       else if (result.reason === 'invalid')
-        setProblem('A few details still need attention. See the list above.');
+        setProblem({
+          en: 'A few details still need attention. See the list above.',
+          ar: 'ما زالت بعض التفاصيل تحتاج إلى مراجعة. انظر القائمة أعلاه.',
+        });
       else setProblem(result.message);
     } catch {
-      setProblem('Something went wrong. Check your connection and try again.');
+      setProblem({
+        en: 'Something went wrong. Check your connection and try again.',
+        ar: 'حدث خطأ ما. تحقق من اتصالك ثم حاول مرة أخرى.',
+      });
     } finally {
       setPublishing(false);
     }
@@ -139,6 +151,7 @@ export function ReviewStep({ email, publishedSlug, goTo }: ReviewProps) {
       <Published
         url={`${origin}${live}`}
         names={coupleNames(draft)}
+        language={draft.language}
         inviteHref={`/account/invite/${id}`}
         guestsHref={draft.rsvp.method === 'form' ? `/account/guests/${id}` : null}
         onKeepEditing={() => {
@@ -148,21 +161,33 @@ export function ReviewStep({ email, publishedSlug, goTo }: ReviewProps) {
     );
   }
 
-  const recommendations: { step: StepId; text: string; done: boolean }[] = [
-    { step: 'photos', text: 'An opening photo of you two', done: Boolean(draft.hero.photo) },
+  const recommendations: { step: StepId; text: Words; done: boolean }[] = [
     {
       step: 'photos',
-      text: 'A portrait of each of you',
+      text: { en: 'An opening photo of you two', ar: 'صورة افتتاح لكما معًا' },
+      done: Boolean(draft.hero.photo),
+    },
+    {
+      step: 'photos',
+      text: { en: 'A portrait of each of you', ar: 'صورة لكل منكما' },
       done: Boolean(draft.couple.bridePhoto && draft.couple.groomPhoto),
     },
-    { step: 'story', text: 'Your story', done: draft.story.paragraphs.some((p) => p.trim()) },
-    { step: 'details', text: 'A gallery of favourite photos', done: draft.gallery.length > 0 },
+    {
+      step: 'story',
+      text: { en: 'Your story', ar: 'حكايتكما' },
+      done: draft.story.paragraphs.some((p) => p.trim()),
+    },
+    {
+      step: 'details',
+      text: { en: 'A gallery of favourite photos', ar: 'معرض لأجمل صوركما' },
+      done: draft.gallery.length > 0,
+    },
   ];
 
   return (
     <>
       <PortraitStatus />
-      <Card title="Checklist">
+      <Card title={say({ en: 'Checklist', ar: 'قائمة المراجعة' })}>
         <div ref={checklist} tabIndex={-1} className={styles['checklist']} aria-live="polite">
           {STEPS.filter((step) => step.id !== 'review').map((step) => {
             const fields = grouped[step.id] ?? [];
@@ -176,17 +201,31 @@ export function ReviewStep({ email, publishedSlug, goTo }: ReviewProps) {
                   {fields.length > 0 ? <AlertIcon /> : <CheckIcon />}
                 </span>
                 <span className={styles['checkText']}>
-                  <span className={styles['checkTitle']}>{step.title}</span>
+                  <span className={styles['checkTitle']}>{say(step.title)}</span>
+                  {step.id === 'couple' && (
+                    <span className={styles['checkDetail']}>
+                      {say({
+                        en: `In ${draft.language === 'ar' ? 'Arabic' : 'English'}`,
+                        ar: `باللغة ${draft.language === 'ar' ? 'العربية' : 'الإنجليزية'}`,
+                      })}
+                    </span>
+                  )}
                   {step.id === 'look' && (
                     <span className={styles['checkDetail']}>
-                      {templateInfo(draft.template).name}, {draft.mood}
+                      {say({
+                        en: `${templateInfo(draft.template).name.en}, ${draft.mood}`,
+                        ar: `${templateInfo(draft.template).name.ar}، ${MOOD_LABELS[draft.mood].ar}`,
+                      })}
                     </span>
                   )}
                   {fields.length > 0 && (
                     <span className={styles['checkDetail']}>
                       {fields.length === 1
-                        ? errors[fields[0] ?? '']
-                        : `${fields.length} things to fix`}
+                        ? say(errors[fields[0] ?? ''] ?? { en: '', ar: '' })
+                        : say({
+                            en: `${fields.length} things to fix`,
+                            ar: `${arabicCount(fields.length, { one: 'أمر واحد', two: 'أمران', few: 'أمور', many: 'أمرًا', other: 'أمر' })} للمراجعة`,
+                          })}
                     </span>
                   )}
                 </span>
@@ -198,7 +237,7 @@ export function ReviewStep({ email, publishedSlug, goTo }: ReviewProps) {
                       goTo(step.id, fields[0]);
                     }}
                   >
-                    Fix
+                    {say({ en: 'Fix', ar: 'أصلح' })}
                   </button>
                 )}
               </div>
@@ -207,12 +246,14 @@ export function ReviewStep({ email, publishedSlug, goTo }: ReviewProps) {
         </div>
         {recommendations.some((r) => !r.done) && (
           <div className={styles['suggestions']}>
-            <p className={styles['hint']}>Optional, but guests love them:</p>
+            <p className={styles['hint']}>
+              {say({ en: 'Optional, but guests love them:', ar: 'اختيارية، لكن الضيوف يحبونها:' })}
+            </p>
             <ul>
               {recommendations
                 .filter((r) => !r.done)
                 .map((r) => (
-                  <li key={r.text}>
+                  <li key={r.text.en}>
                     <button
                       type="button"
                       className={styles['textButton']}
@@ -220,7 +261,7 @@ export function ReviewStep({ email, publishedSlug, goTo }: ReviewProps) {
                         goTo(r.step);
                       }}
                     >
-                      {r.text}
+                      {say(r.text)}
                     </button>
                   </li>
                 ))}
@@ -230,15 +271,21 @@ export function ReviewStep({ email, publishedSlug, goTo }: ReviewProps) {
       </Card>
 
       <Card
-        title="Your link"
+        title={say({ en: 'Your link', ar: 'رابطك' })}
         description={
           publishedSlug
-            ? 'Your invitation lives here. The link stays the same when you update it.'
-            : 'Guests open your invitation here. Choose it carefully: it cannot change after publishing.'
+            ? say({
+                en: 'Your invitation lives here. The link stays the same when you update it.',
+                ar: 'دعوتك هنا. يبقى الرابط كما هو عند تحديثها.',
+              })
+            : say({
+                en: 'Guests open your invitation here. Choose it carefully: it cannot change after publishing.',
+                ar: 'يفتح الضيوف دعوتك من هنا. اختره بعناية: لا يمكن تغييره بعد النشر. يُكتب بحروف إنجليزية.',
+              })
         }
       >
         {publishedSlug ? (
-          <p className={styles['linkFixed']}>
+          <p className={styles['linkFixed']} dir="ltr">
             <span>{origin.replace(/^https?:\/\//, '')}/i/</span>
             <strong>{publishedSlug}</strong>
           </p>
@@ -248,9 +295,9 @@ export function ReviewStep({ email, publishedSlug, goTo }: ReviewProps) {
             data-invalid={slugState.kind === 'error' ? '' : undefined}
           >
             <label className={styles['label']} htmlFor={fieldId('slug')}>
-              Invitation link
+              {say({ en: 'Invitation link', ar: 'رابط الدعوة' })}
             </label>
-            <div className={styles['slugInput']}>
+            <div className={styles['slugInput']} dir="ltr">
               <span aria-hidden="true">{origin.replace(/^https?:\/\//, '')}/i/</span>
               <input
                 id={fieldId('slug')}
@@ -267,7 +314,7 @@ export function ReviewStep({ email, publishedSlug, goTo }: ReviewProps) {
                 }}
               />
             </div>
-            <p className={styles['linkPreview']} aria-hidden="true">
+            <p className={styles['linkPreview']} dir="ltr" aria-hidden="true">
               {origin.replace(/^https?:\/\//, '')}/i/<strong>{slug || '…'}</strong>
             </p>
             <p
@@ -275,33 +322,45 @@ export function ReviewStep({ email, publishedSlug, goTo }: ReviewProps) {
               className={slugState.kind === 'error' ? styles['error'] : styles['hint']}
               aria-live="polite"
             >
-              {slugState.kind === 'checking' && 'Checking…'}
-              {slugState.kind === 'ok' && slug && 'This link is available.'}
-              {slugState.kind === 'error' && slugState.message}
+              {slugState.kind === 'checking' && say({ en: 'Checking…', ar: 'جارٍ التحقق…' })}
+              {slugState.kind === 'ok' &&
+                slug &&
+                say({ en: 'This link is available.', ar: 'هذا الرابط متاح.' })}
+              {slugState.kind === 'error' && say(slugState.message)}
             </p>
           </div>
         )}
       </Card>
 
-      <Card title="Appear in our ads">
+      <Card title={say({ en: 'Appear in our ads', ar: 'الظهور في إعلاناتنا' })}>
         <Toggle
           field="promotion"
-          label="Everlune may show our invitation in its ads and social media"
-          hint="Optional. It covers your names, story and photos, so make sure you both agree, and so does everyone in them. We never show your guest list or original childhood photos. Turn it off any time and we stop using it."
+          label={say({
+            en: 'Everlune may show our invitation in its ads and social media',
+            ar: 'نسمح لـ Everlune بعرض دعوتنا في إعلاناتها وعلى وسائل التواصل',
+          })}
+          hint={say({
+            en: 'Optional. It covers your names, story and photos, so make sure you both agree, and so does everyone in them. We never show your guest list or original childhood photos. Turn it off any time and we stop using it.',
+            ar: 'اختياري. يشمل اسميكما وحكايتكما وصوركما، فتأكد من موافقتكما وموافقة كل من يظهر فيها. لا نعرض قائمة ضيوفك ولا صور الطفولة الأصلية أبدًا. أوقفه متى شئت فنتوقف عن استخدامها.',
+          })}
         />
       </Card>
 
       <div className={styles['publishBar']}>
         {nameRules && !publishedSlug && (
           <p className={styles['hint']}>
-            Check your names before you publish: you can correct them for {NAME_EDIT_DAYS} days
-            after. Everything else but the link can change until your wedding day ends.
+            {say({
+              en: `Check your names before you publish: you can correct them for ${String(NAME_EDIT_DAYS)} days after. Everything else but the link can change until your wedding day ends.`,
+              ar: `راجع الأسماء قبل النشر: يمكنك تصحيحها خلال ${String(NAME_EDIT_DAYS)} أيام بعده. وكل ما عداها، باستثناء الرابط، يمكن تغييره حتى نهاية يوم الزفاف.`,
+            })}
           </p>
         )}
-        <p className={styles['hint']}>Signed in as {email}</p>
+        <p className={styles['hint']}>
+          {say({ en: 'Signed in as', ar: 'سجّلت الدخول باسم' })} <bdi>{email}</bdi>
+        </p>
         {problem && (
           <p className={styles['error']} role="alert">
-            {problem}
+            {say(problem)}
           </p>
         )}
         <button
@@ -312,7 +371,11 @@ export function ReviewStep({ email, publishedSlug, goTo }: ReviewProps) {
           }
           onClick={() => void publish()}
         >
-          {publishing ? 'Publishing…' : publishedSlug ? 'Update invitation' : 'Publish invitation'}
+          {publishing
+            ? say({ en: 'Publishing…', ar: 'جارٍ النشر…' })
+            : publishedSlug
+              ? say({ en: 'Update invitation', ar: 'حدّث الدعوة' })
+              : say({ en: 'Publish invitation', ar: 'انشر الدعوة' })}
         </button>
       </div>
     </>
@@ -322,25 +385,32 @@ export function ReviewStep({ email, publishedSlug, goTo }: ReviewProps) {
 function Published({
   url,
   names,
+  language,
   inviteHref,
   guestsHref,
   onKeepEditing,
 }: {
   url: string;
   names: string;
+  /** The invitation's, which the message that carries it is in too. */
+  language: Language;
   /** Where the couple makes invitations for one guest each. */
   inviteHref: string;
   /** The couple's guest list, when guests reply in the invitation. */
   guestsHref: string | null;
   onKeepEditing: () => void;
 }) {
+  const say = useSay();
   const [copied, setCopied] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
     heading.current?.focus({ preventScroll: true });
   }, []);
-  const message = `${names ? `${names} are getting married! ` : ''}Here is our invitation: ${url}`;
+  const message = {
+    en: `${names ? `${names} are getting married! ` : ''}Here is our invitation: ${url}`,
+    ar: `${names ? `حفل زفاف ${names}. ` : ''}يسعدنا أن ندعوكم، وهذه دعوتنا: ${url}`,
+  }[language];
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(url);
@@ -349,7 +419,7 @@ function Published({
         setCopied(false);
       }, 2000);
     } catch {
-      window.prompt('Copy your invitation link', url);
+      window.prompt(say({ en: 'Copy your invitation link', ar: 'انسخ رابط دعوتك' }), url);
     }
   };
   const canShare = typeof navigator !== 'undefined' && 'share' in navigator;
@@ -357,22 +427,27 @@ function Published({
     <section className={styles['published']} aria-labelledby="published-title">
       <div className={styles['moon']} aria-hidden="true" />
       <h2 id="published-title" ref={heading} tabIndex={-1} className={styles['publishedTitle']}>
-        Your invitation is live
+        {say({ en: 'Your invitation is live', ar: 'دعوتك منشورة الآن' })}
       </h2>
       <PortraitMoment names={names} />
       <p className={styles['lead']}>
-        Share it with your guests. Every change you publish appears at the same link.
+        {say({
+          en: 'Share it with your guests. Every change you publish appears at the same link.',
+          ar: 'شاركها مع ضيوفك. كل تعديل تنشره يظهر على الرابط نفسه.',
+        })}
       </p>
       <div className={styles['linkBox']}>
-        <a href={url} target="_blank" rel="noreferrer" className={styles['linkText']}>
+        <a href={url} target="_blank" rel="noreferrer" className={styles['linkText']} dir="ltr">
           {url.replace(/^https?:\/\//, '')}
         </a>
         <button type="button" className={styles['secondary']} onClick={() => void copy()}>
-          {copied ? 'Copied' : 'Copy link'}
+          {copied
+            ? say({ en: 'Copied', ar: 'تم النسخ' })
+            : say({ en: 'Copy link', ar: 'انسخ الرابط' })}
         </button>
       </div>
       <p className={styles['visuallyHidden']} aria-live="polite">
-        {copied ? 'Link copied' : ''}
+        {copied ? say({ en: 'Link copied', ar: 'تم نسخ الرابط' }) : ''}
       </p>
       <div className={styles['shareRow']}>
         <a
@@ -381,7 +456,7 @@ function Published({
           target="_blank"
           rel="noreferrer"
         >
-          Share on WhatsApp
+          {say({ en: 'Share on WhatsApp', ar: 'شارك على واتساب' })}
         </a>
         {canShare && (
           <button
@@ -389,21 +464,30 @@ function Published({
             className={styles['secondary']}
             onClick={() =>
               void navigator
-                .share({ title: 'Our wedding invitation', text: message, url })
+                .share({
+                  title: { en: 'Our wedding invitation', ar: 'دعوة زفافنا' }[language],
+                  text: message,
+                  url,
+                })
                 .catch(() => undefined)
             }
           >
-            More ways to share
+            {say({ en: 'More ways to share', ar: 'طرق أخرى للمشاركة' })}
           </button>
         )}
         <a className={styles['secondary']} href={url} target="_blank" rel="noreferrer">
-          Open invitation
+          {say({ en: 'Open invitation', ar: 'افتح الدعوة' })}
         </a>
       </div>
       <a className={styles['guestsLink']} href={inviteHref} data-lead="">
         <span className={styles['guestsLinkText']}>
-          <strong>Invite a guest by name</strong>
-          <span>Their own signed link, and a photo with their name to send</span>
+          <strong>{say({ en: 'Invite a guest by name', ar: 'ادعُ ضيفًا باسمه' })}</strong>
+          <span>
+            {say({
+              en: 'Their own signed link, and a photo with their name to send',
+              ar: 'رابط خاص به بتوقيعكما، وصورة باسمه ترسلها له',
+            })}
+          </span>
         </span>
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
           <path d="m9 6 6 6-6 6" />
@@ -412,8 +496,13 @@ function Published({
       {guestsHref && (
         <a className={styles['guestsLink']} href={guestsHref}>
           <span className={styles['guestsLinkText']}>
-            <strong>Your guest list</strong>
-            <span>See who is coming as replies arrive</span>
+            <strong>{say({ en: 'Your guest list', ar: 'قائمة ضيوفك' })}</strong>
+            <span>
+              {say({
+                en: 'See who is coming as replies arrive',
+                ar: 'تابع من سيحضر مع وصول الردود',
+              })}
+            </span>
           </span>
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="m9 6 6 6-6 6" />
@@ -421,7 +510,7 @@ function Published({
         </a>
       )}
       <button type="button" className={styles['textButton']} onClick={onKeepEditing}>
-        Keep editing
+        {say({ en: 'Keep editing', ar: 'متابعة التعديل' })}
       </button>
     </section>
   );

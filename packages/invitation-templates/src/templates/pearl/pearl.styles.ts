@@ -9,6 +9,7 @@ const classes = {
   "cardTitle": "wE8iea_cardTitle",
   "closing": "wE8iea_closing",
   "coral": "wE8iea_coral",
+  "corner": "wE8iea_corner",
   "cornerFlip": "wE8iea_cornerFlip",
   "countdown": "wE8iea_countdown",
   "countdownLabel": "wE8iea_countdownLabel",

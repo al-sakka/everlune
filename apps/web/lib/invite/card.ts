@@ -1,3 +1,4 @@
+import type { Language } from '../language';
 import type { TemplateId } from '../showcase-templates';
 import type { Ink } from './ink';
 
@@ -70,9 +71,17 @@ export interface SignedGuest extends GuestInvitation {
 
 export const guestPath = (slug: string, code: string): string => `/i/${slug}/${code}`;
 
-/** What goes with the photo in the chat. The link comes last, so apps make it tappable. */
-export const inviteMessage = (guest: string, couple: string, url: string): string =>
-  `Dear ${guest}, ${couple} would love you to be at their wedding. This invitation is just for you: ${url}`;
+/** What goes with the photo in the chat, in the invitation's language. The link comes last, so apps make it tappable. */
+export const inviteMessage = (
+  guest: string,
+  couple: string,
+  url: string,
+  language: Language,
+): string =>
+  ({
+    en: `Dear ${guest}, ${couple} would love you to be at their wedding. This invitation is just for you: ${url}`,
+    ar: `إلى ${guest}: يسعدنا حضوركم حفل زفاف ${couple}. هذه دعوة خاصة بكم: ${url}`,
+  })[language];
 
 /** The photo to send, tall like a phone, and the wide one for link previews. */
 export const TALL_CARD = { width: 1080, height: 1350 } as const;

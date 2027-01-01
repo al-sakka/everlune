@@ -237,6 +237,28 @@ presets that fail are rejected at registration.
 - Arabic typography: font stacks put the Arabic face first for Arabic invitations (digits and
   punctuation match), letter-spacing is forced to 0 (it breaks cursive joining), line height is
   taller, and templates disable synthetic italics under `[dir='rtl']`.
+- Artwork in a scene's corners changes sides in Arabic, so templates also mirror the drawing itself
+  (`.corner:dir(rtl) .ornament`).
+
+### The site's own language
+
+The site (`apps/web`) has its own language, apart from any invitation's:
+
+- **Words** live next to where they are shown, as `{ en, ar }` pairs (`Words`, `lib/language.ts`).
+  Client components pick one with `useSay()`, server components render `<T en ar />`, and server
+  actions answer with both, so a message on screen changes with the page.
+- **Addresses**: the homepage and the examples have one per language (`/` and `/ar`,
+  `/showcase/floral` and `/ar/showcase/floral`), prerendered from `app/(showcase)/[lang]` through the
+  rewrites in `next.config.ts`. First visits follow `Accept-Language`. Every other page has one
+  address and follows the `everlune-language` cookie (`lib/server/language.ts`).
+- **The switch** (`components/language`) turns the page in place, so what people typed and their
+  place on it stay. `turn.ts` runs it in a view transition: moonlight spreads from the button while
+  the parts marked `data-glide` cross to their new side (`app/language-turn.css`). Weak devices and
+  visitors who prefer less motion get a short fade.
+- **An invitation's language** is the draft's `language`. It sets the document's locale, its own
+  words, the guest's photo and the message that goes with it.
+- Pictures of Arabic invitations are captured like the English ones, with `--language ar`, and ship
+  with the site (`public/previews/ar`). The Arabic tours are site photos.
 
 ## Rendering and hydration model (Next.js)
 

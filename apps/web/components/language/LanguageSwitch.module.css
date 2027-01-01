@@ -1,0 +1,113 @@
+/* A quiet pill that names the other language. Arabic letters sit lower: both are centred by eye. */
+.switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-block-size: 2.75rem;
+  min-inline-size: 2.75rem;
+  padding: 0 0.9rem;
+  border: 1px solid var(--site-line);
+  border-radius: 999px;
+  font-family: var(--site-sans);
+  font-size: 0.875rem;
+  line-height: 1;
+  color: var(--site-ink);
+  white-space: nowrap;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    scale 0.16s ease-out;
+}
+
+/* Arabic letters always come from the site's Arabic font, on the English page too. */
+.switch[lang='ar'] {
+  font-family: var(--site-font-arabic), var(--site-sans);
+  letter-spacing: 0;
+}
+
+.switch:active {
+  scale: 0.96;
+}
+
+.switch:focus-visible {
+  outline: 2px solid var(--site-accent);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .switch:hover {
+    border-color: var(--site-accent);
+    background: var(--site-white);
+  }
+}
+
+/* As wide for either name, so it keeps its place. */
+.switch[data-look='night'] {
+  box-sizing: border-box;
+  inline-size: 5.75rem;
+  padding-inline: 0;
+  border-color: rgb(255 255 255 / 0.28);
+  color: var(--site-champagne-light);
+}
+
+.switch[data-look='night']:focus-visible {
+  outline-color: var(--site-champagne-light);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .switch[data-look='night']:hover {
+    border-color: var(--site-champagne);
+    background: rgb(255 255 255 / 0.08);
+  }
+}
+
+.short {
+  display: none;
+  font-size: 0.9375rem;
+}
+
+.switch[lang='ar'] .short {
+  font-size: 1.125rem;
+}
+
+.switch[data-short] {
+  padding-inline: 0.6rem;
+}
+
+/* Still its name for screen readers. */
+.switch[data-short] .full {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.switch[data-short] .short {
+  display: inline;
+}
+
+/* Headers are tight on phones: the letter alone. The footer has room for the name. */
+@media (max-width: 40rem) {
+  .switch:not([data-look='night']) {
+    padding-inline: 0.6rem;
+  }
+
+  .switch:not([data-look='night']) .full {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .switch:not([data-look='night']) .short {
+    display: inline;
+  }
+}

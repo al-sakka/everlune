@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { useSay } from '@/components/language/LanguageProvider';
 import { PRICE } from '@/lib/pricing';
 import styles from './Landing.module.css';
 
@@ -10,6 +11,7 @@ import styles from './Landing.module.css';
  * aside again at the final call to action, which has its own.
  */
 export function StickyCta({ href }: { readonly href: string }) {
+  const say = useSay();
   const [shown, setShown] = useState(false);
   useEffect(() => {
     const hero = document.querySelector('[data-landing-hero]');
@@ -37,14 +39,19 @@ export function StickyCta({ href }: { readonly href: string }) {
   }, []);
 
   return (
-    <div className={styles['sticky']} data-sticky-cta data-shown={shown || undefined}>
+    <div
+      className={styles['sticky']}
+      data-sticky-cta
+      data-glide="bar"
+      data-shown={shown || undefined}
+    >
       <Link
         href={href}
         className={styles['stickyLink']}
         prefetch={false}
         tabIndex={shown ? undefined : -1}
       >
-        Create yours · {PRICE.label}
+        {say({ en: 'Create yours', ar: 'أنشئ دعوتك' })} · {say(PRICE.label)}
       </Link>
     </div>
   );

@@ -478,7 +478,7 @@ describe('guest replies', () => {
       reply: { ...no, name: '=HYPERLINK("x")' },
       now: Date.UTC(2027, 0, 3, 10),
     });
-    const csv = guestsCsv(await listReplies(db, id), 'Asia/Dubai');
+    const csv = guestsCsv(await listReplies(db, id), 'Asia/Dubai', 'en');
     expect(csv.startsWith('\uFEFFName,Reply,People,Phone,Note,Replied\r\n')).toBe(true);
     const lines = csv.slice(1).trim().split('\r\n');
     expect(lines[1]).toBe('ليلى,Coming,3,,"Hello, ""friends""\nSee you","2 Jan 2027, 14:00"');
@@ -540,6 +540,20 @@ describe('payments', () => {
     expect(later.kind).toBe('new');
     expect(later.order.id).not.toBe(order.id);
     expect(later.order.invitationId).toBe(order.invitationId);
+  });
+
+  it('follows the language of the checkout until the invitation is paid for', async () => {
+    const { db } = platform();
+    const user = await signInWithProvider(db, google(), 0);
+    const { order } = await openCheckout(db, { userId: user.id, language: 'en', now: 0 });
+    const draft = async () => (await getInvitation(db, order.invitationId))?.draft;
+    expect(await draft()).toMatchObject({ language: 'en' });
+    // Turned to Arabic, and the same payment goes on.
+    const again = { userId: user.id, language: 'ar', cards: false, now: 1000 } as const;
+    expect(await openCheckout(db, again)).toMatchObject({
+      kind: 'reuse',
+    });
+    expect(await draft()).toMatchObject({ language: 'ar' });
   });
 
   it('unlocks the invitation once, however often Paymob repeats itself', async () => {

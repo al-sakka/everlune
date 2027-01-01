@@ -135,6 +135,14 @@
   }
 }
 
+/* On the narrowest phones, the button on its own shares the row with the logo and the language. */
+@media (width < 22.5rem) {
+  .root[data-look='pills'] .items[data-single] .item {
+    gap: 0.35rem;
+    padding-inline: 0.6rem;
+  }
+}
+
 @media (width < 64rem) {
   .root[data-look='quiet'] .toggle {
     display: grid;
@@ -166,4 +174,8 @@
     font-size: 1rem;
     color: var(--site-ink);
   }
+}
+
+.leaveIcon:dir(rtl) {
+  scale: -1 1;
 }

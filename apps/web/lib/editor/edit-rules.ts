@@ -1,3 +1,4 @@
+import { dateFormat, inBoth, type Words } from '../language';
 import { dateIn } from './dates';
 import { type Draft, readDraft } from './draft';
 
@@ -84,7 +85,7 @@ export const currentDraft = (
 export interface NameRules {
   readonly locked: boolean;
   /** The last day to change them, in words; null before the first publish. */
-  readonly until: string | null;
+  readonly until: Words | null;
 }
 
 /** Null for an invitation without limits. */
@@ -96,9 +97,11 @@ export const nameRules = (invitation: EditSubject, now: number): NameRules | nul
     until:
       last === null
         ? null
-        : new Intl.DateTimeFormat('en-GB', {
-            dateStyle: 'long',
-            timeZone: invitation.published?.timeZone ?? 'UTC',
-          }).format(last),
+        : inBoth((language) =>
+            dateFormat(language, {
+              dateStyle: 'long',
+              timeZone: invitation.published?.timeZone ?? 'UTC',
+            }).format(last),
+          ),
   };
 };

@@ -27,6 +27,8 @@ Some copy says "seven designs": `components/landing/LandingPage.tsx`, `app/(site
   ```bash
   node scripts/capture-showcase-previews.mjs --templates <id>,<id>-dark   # writes apps/web/.site-photos/…
   node scripts/record-showcase-tour.mjs --template <id> --out apps/web/.site-photos/showcase-photos/previews/<id>-tour-v1.mp4   # production server; ~6 MB
+  node scripts/capture-showcase-previews.mjs --language ar --templates <id>,<id>-dark   # writes apps/web/public/previews/ar (committed)
+  node scripts/record-showcase-tour.mjs --language ar --template <id> --out apps/web/.site-photos/showcase-photos/previews/<id>-tour-ar-v1.mp4
   node scripts/site-photos.mjs upload apps/web/.site-photos              # outward-facing: ask the user first
   ```
   Uploading publishes files to the user's Cloudflare account, so ask before running it. Mind the user's limited data quota: report sizes.

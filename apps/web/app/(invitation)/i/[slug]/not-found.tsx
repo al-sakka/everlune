@@ -8,6 +8,9 @@ export default function InvitationNotFound() {
         لم نتمكن من العثور على هذه الدعوة
       </p>
       <p className={styles['text']}>Please check the link you received.</p>
+      <p lang="ar" dir="rtl" className={styles['text']}>
+        تحقق من الرابط الذي وصلك.
+      </p>
     </main>
   );
 }

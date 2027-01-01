@@ -3,31 +3,13 @@
 import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
+import { useLanguage, useSay } from '@/components/language/LanguageProvider';
+import { isWeak } from '@/lib/weak-device';
 import styles from './Landing.module.css';
 
 /** A new cut gets a new version: the files are cached for a year (scripts/site-photos.mjs uploads them). */
 const FILM = '/showcase-photos/film/everlune-v2';
 const STILL = '/showcase-photos/film/everlune-still-v2.jpg';
-const CAPTIONS = '/film/everlune-v2.en.vtt';
-
-/**
- * A weak device, by the same rule as the invitations' light rendering (`needsLite` in
- * invitation-react's WorldSnap): little memory, a phone with few cores, or one that dropped frames.
- */
-const isWeak = () => {
-  try {
-    if (window.sessionStorage.getItem('everlune:lite')) return true;
-  } catch {
-    // Blocked storage: decide from the device alone.
-  }
-  const { deviceMemory, hardwareConcurrency } = navigator as Navigator & { deviceMemory?: number };
-  return (
-    deviceMemory !== undefined &&
-    (deviceMemory <= 4 ||
-      (hardwareConcurrency <= 4 && window.matchMedia('(pointer: coarse)').matches))
-  );
-};
-
 /** The film starts by itself, except on weak devices and for visitors who want less motion or data. */
 const startsAlone = () => {
   const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
@@ -44,6 +26,8 @@ const startsAlone = () => {
  * sound and the browser's own controls. Until it plays, and whenever it cannot, the still stays.
  */
 export function Film() {
+  const say = useSay();
+  const page = useLanguage();
   const frame = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const [mounted, setMounted] = useState(false);
@@ -67,6 +51,14 @@ export function Film() {
       window.removeEventListener('load', mount);
     };
   }, []);
+
+  // A track's `default` only counts when it loads: the switch turns the subtitles on and off itself.
+  useEffect(() => {
+    for (const track of video.current?.textTracks ?? []) {
+      if (track.language === 'ar') track.mode = page === 'ar' ? 'showing' : 'disabled';
+      else if (page === 'ar') track.mode = 'disabled';
+    }
+  }, [mounted, page]);
 
   // Phones get the lighter file. Emptying the video when it leaves the page stops its download.
   useEffect(() => {
@@ -126,7 +118,10 @@ export function Film() {
       <div ref={frame} className={styles['filmFrame']}>
         <Image
           src={STILL}
-          alt="Everlune: your story is the invitation. Three phones show invitations in different designs."
+          alt={say({
+            en: 'Everlune: your story is the invitation. Three phones show invitations in different designs.',
+            ar: 'Everlune: حكايتكما هي الدعوة. ثلاثة هواتف تعرض دعوات بتصاميم مختلفة.',
+          })}
           fill
           sizes="(min-width: 70rem) 1040px, 95vw"
           className={styles['filmStill']}
@@ -135,7 +130,7 @@ export function Film() {
           <video
             ref={video}
             className={styles['filmVideo']}
-            aria-label="The Everlune film"
+            aria-label={say({ en: 'The Everlune film', ar: 'فيلم Everlune' })}
             muted={!sound}
             loop={!sound}
             controls={sound}
@@ -152,14 +147,21 @@ export function Film() {
               setSound(false);
             }}
           >
-            <track kind="captions" src={CAPTIONS} srcLang="en" label="English" />
+            <track kind="captions" src="/film/everlune-v2.en.vtt" srcLang="en" label="English" />
+            <track
+              kind="subtitles"
+              src="/film/everlune-v2.ar.vtt"
+              srcLang="ar"
+              label="العربية"
+              default={page === 'ar'}
+            />
           </video>
         )}
         {!sound && (
           <button
             type="button"
             className={styles['filmPlay']}
-            aria-label="Play the film with sound"
+            aria-label={say({ en: 'Play the film with sound', ar: 'شغّل الفيلم بالصوت' })}
             onClick={playWithSound}
           >
             <span>

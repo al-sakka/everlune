@@ -1,4 +1,5 @@
 import type { RenderContext } from '@everlune/invitation-core';
+import { localHref } from '@/lib/language';
 import { GUEST_OFFER } from '@/lib/pricing';
 import styles from './InvitationCredit.module.css';
 
@@ -22,7 +23,7 @@ export function InvitationCredit({ context }: { readonly context: RenderContext 
     <p className={styles['credit']}>
       {`${copy.made} · `}
       {/* A new tab: the invitation stays open behind it. */}
-      <a href={`/?${query.toString()}`} target="_blank">
+      <a href={localHref(`/?${query.toString()}`, context.document.lang)} target="_blank">
         {copy.create}
       </a>
     </p>

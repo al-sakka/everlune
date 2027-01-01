@@ -2,6 +2,8 @@
 
 import Image from 'next/image';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useSay } from '@/components/language/LanguageProvider';
+import type { Words } from '@/lib/language';
 import styles from './Landing.module.css';
 import { StatusBar } from './StatusBar';
 
@@ -18,7 +20,7 @@ interface View {
 
 export interface PhoneMood {
   readonly id: string;
-  readonly name: string;
+  readonly name: Words;
   readonly video: string;
   readonly poster: string;
 }
@@ -145,6 +147,7 @@ function Arrow({
  * the phone is on screen, and never for visitors who prefer reduced motion.
  */
 export function PhonePreview({ moods }: { readonly moods: readonly PhoneMood[] }) {
+  const say = useSay();
   // The previous mood stays beneath until the new one has loaded and faded in over it.
   const [turned, setView] = useState<View>();
   // A guest arriving from an invitation (?mood=) finds the design they just saw.
@@ -167,8 +170,13 @@ export function PhonePreview({ moods }: { readonly moods: readonly PhoneMood[] }
     });
   };
 
+  const shown = moods[view.current];
   return (
-    <div className={styles['phoneShow']} role="group" aria-label="Invitation preview">
+    <div
+      className={styles['phoneShow']}
+      role="group"
+      aria-label={say({ en: 'Invitation preview', ar: 'معاينة الدعوة' })}
+    >
       <div className={styles['phone']}>
         <span className={styles['phoneButtons']} aria-hidden="true" />
         <div className={styles['phoneScreen']}>
@@ -177,9 +185,12 @@ export function PhonePreview({ moods }: { readonly moods: readonly PhoneMood[] }
             if (!active && index !== view.previous) return null;
             return (
               <Screen
-                key={mood.id}
+                key={mood.poster}
                 mood={mood}
-                label={`${mood.name} example invitation for Layla and Omar, playing on a phone`}
+                label={say({
+                  en: `${mood.name.en} example invitation for Layla and Omar, playing on a phone`,
+                  ar: `دعوة ليلى وعمر بتصميم ${mood.name.ar}، تُعرض على هاتف`,
+                })}
                 active={active}
                 entering={active && view.previous !== undefined}
                 loaded={view.loaded}
@@ -198,17 +209,17 @@ export function PhonePreview({ moods }: { readonly moods: readonly PhoneMood[] }
       </div>
       <div className={styles['moodPicker']}>
         <Arrow
-          label="Previous mood"
+          label={say({ en: 'Previous mood', ar: 'التصميم السابق' })}
           path="M15 5l-7 7 7 7"
           onClick={() => {
             turn(-1);
           }}
         />
         <span className={styles['moodName']} aria-live="polite">
-          {moods[view.current]?.name}
+          {shown && say(shown.name)}
         </span>
         <Arrow
-          label="Next mood"
+          label={say({ en: 'Next mood', ar: 'التصميم التالي' })}
           path="M9 5l7 7-7 7"
           onClick={() => {
             turn(1);

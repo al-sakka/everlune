@@ -3,7 +3,7 @@ import './globals.css';
 import './brand.css';
 
 export const metadata: Metadata = {
-  title: 'Page not found · Everlune',
+  title: 'Page not found · الصفحة غير موجودة',
   robots: { index: false, follow: false },
 };
 
@@ -35,7 +35,7 @@ export default function GlobalNotFound() {
           >
             Page not found
           </h1>
-          <p lang="ar" dir="rtl" style={{ margin: 0 }}>
+          <p lang="ar" dir="rtl" style={{ margin: 0, fontSize: '1.75rem' }}>
             الصفحة غير موجودة
           </p>
           <p style={{ margin: 0 }}>
@@ -52,7 +52,10 @@ export default function GlobalNotFound() {
                 textUnderlineOffset: '0.2em',
               }}
             >
-              Go to Everlune
+              Go to Everlune ·{' '}
+              <span lang="ar" dir="rtl">
+                إلى Everlune
+              </span>
             </a>
           </p>
         </main>

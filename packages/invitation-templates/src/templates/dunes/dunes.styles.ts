@@ -8,6 +8,7 @@ const classes = {
   "card": "uDSKOq_card",
   "cardTitle": "uDSKOq_cardTitle",
   "closing": "uDSKOq_closing",
+  "corner": "uDSKOq_corner",
   "cornerFlip": "uDSKOq_cornerFlip",
   "countdown": "uDSKOq_countdown",
   "countdownLabel": "uDSKOq_countdownLabel",

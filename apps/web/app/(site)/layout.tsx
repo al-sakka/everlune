@@ -1,21 +1,36 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
+import { LanguageProvider } from '@/components/language/LanguageProvider';
 import { fontVariables } from '@/lib/fonts';
+import { directionOf } from '@/lib/language';
+import { requestLanguage } from '@/lib/server/language';
 import '../globals.css';
 import '../brand.css';
+import '../language-turn.css';
 import styles from './site.module.css';
 
-export const metadata: Metadata = {
+export const generateMetadata = async (): Promise<Metadata> => ({
   title: { default: 'Everlune', template: '%s · Everlune' },
-  description: 'Cinematic wedding invitations to share as one link.',
-};
+  description: {
+    en: 'Cinematic wedding invitations to share as one link.',
+    ar: 'دعوات زفاف سينمائية تشاركها برابط واحد.',
+  }[await requestLanguage()],
+});
 
-export default function SiteLayout({ children }: { children: ReactNode }) {
+/** The pages a couple works on. Their address is the same in both languages: a cookie decides. */
+export default async function SiteLayout({ children }: { children: ReactNode }) {
+  const language = await requestLanguage();
   return (
-    <html lang="en" dir="ltr" className={fontVariables} data-scroll-behavior="smooth">
+    <html
+      lang={language}
+      dir={directionOf(language)}
+      className={fontVariables}
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+    >
       {/* Extensions such as Grammarly add attributes to <body> before React hydrates. */}
-      <body className={styles['body']} suppressHydrationWarning>
-        {children}
+      <body className={styles['body']} data-site="" suppressHydrationWarning>
+        <LanguageProvider initial={language}>{children}</LanguageProvider>
       </body>
     </html>
   );

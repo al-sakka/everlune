@@ -7,6 +7,7 @@ const classes = {
   "card": "J5aFGa_card",
   "cardTitle": "J5aFGa_cardTitle",
   "closing": "J5aFGa_closing",
+  "corner": "J5aFGa_corner",
   "cornerFlip": "J5aFGa_cornerFlip",
   "countdown": "J5aFGa_countdown",
   "countdownLabel": "J5aFGa_countdownLabel",

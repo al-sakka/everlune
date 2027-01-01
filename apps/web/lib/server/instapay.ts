@@ -1,3 +1,4 @@
+import { DEFAULT_LANGUAGE, isLanguage, type Language } from '../language';
 import type { SqlDatabase } from './platform/types';
 
 /**
@@ -143,6 +144,8 @@ export interface Transfer {
   /** Paid some other way meanwhile, by card. */
   readonly paidOtherwise: boolean;
   readonly claimedAt: number;
+  /** What to write to the customer in: the language their invitation is in. */
+  readonly language: Language;
 }
 
 interface TransferRow {
@@ -156,10 +159,13 @@ interface TransferRow {
   status: ClaimStatus;
   order_status: string;
   claimed_at: number;
+  language: string | null;
 }
 
 const TRANSFERS = `SELECT c.order_id, c.sender, u.email, o.amount, o.currency, o.referral_code,
-    o.discount_percent, c.status, o.status AS order_status, c.claimed_at
+    o.discount_percent, c.status, o.status AS order_status, c.claimed_at,
+    (SELECT json_extract(i.draft, '$.language') FROM invitations i WHERE i.id = o.invitation_id)
+      AS language
   FROM instapay_claims c JOIN orders o ON o.id = c.order_id JOIN users u ON u.id = o.user_id`;
 
 const transfer = (row: TransferRow): Transfer => ({
@@ -172,6 +178,7 @@ const transfer = (row: TransferRow): Transfer => ({
   status: row.status,
   paidOtherwise: row.status !== 'approved' && row.order_status !== 'pending',
   claimedAt: row.claimed_at,
+  language: isLanguage(row.language) ? row.language : DEFAULT_LANGUAGE,
 });
 
 export const getTransfer = async (db: SqlDatabase, orderId: string): Promise<Transfer | null> => {

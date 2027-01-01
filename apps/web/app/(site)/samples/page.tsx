@@ -7,7 +7,7 @@ export const metadata = { title: 'Sample invitations' };
 
 export default function SamplesPage() {
   return (
-    <main className={styles['page']}>
+    <main lang="en" dir="ltr" className={styles['page']}>
       <h1 className={styles['title']}>Everlune</h1>
       <p className={styles['lead']}>
         Invitation rendering engine — foundation milestone. These sample invitations are served

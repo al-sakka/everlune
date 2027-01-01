@@ -1,0 +1,173 @@
+/*
+ * The page turning from one language to the other (components/language/turn.ts): moonlight
+ * spreads from the switch and the new page is in it. Parts named `language-*` are lifted above
+ * it and cross to their new side. View transition styles can only be global.
+ */
+@property --turn-light {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+.language-glow {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  pointer-events: none;
+  view-transition-name: language-glow;
+}
+
+@keyframes language-moonrise {
+  from {
+    --turn-light: 0px;
+  }
+
+  to {
+    /* Past the corner, so the soft edge has left the screen too. */
+    --turn-light: calc(var(--turn-reach) + 16rem);
+  }
+}
+
+@keyframes language-glow {
+  0% {
+    opacity: 0;
+  }
+
+  18% {
+    opacity: 1;
+  }
+
+  70% {
+    opacity: 0.85;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes language-leave {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes language-arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ------------------------------------------------------------ the moonlight */
+html[data-language-turn='moon']::view-transition-old(root) {
+  animation: none;
+}
+
+html[data-language-turn='moon']::view-transition-new(root) {
+  animation: language-moonrise 1050ms cubic-bezier(0.5, 0.05, 0.2, 1) both;
+  mix-blend-mode: normal;
+  mask-image: radial-gradient(
+    circle at var(--turn-x) var(--turn-y),
+    #000 calc(var(--turn-light) - 16rem),
+    rgb(0 0 0 / 0.5) calc(var(--turn-light) - 7rem),
+    transparent var(--turn-light)
+  );
+}
+
+/* A halo of champagne on the edge of the light. */
+html[data-language-turn='moon']::view-transition-group(language-glow) {
+  z-index: 1;
+  animation: none;
+}
+
+html[data-language-turn='moon']::view-transition-new(language-glow) {
+  background: radial-gradient(
+    circle at var(--turn-x) var(--turn-y),
+    transparent calc(var(--turn-light) - 20rem),
+    rgb(255 250 240 / 0.5) calc(var(--turn-light) - 10rem),
+    rgb(230 207 166 / 0.55) calc(var(--turn-light) - 6rem),
+    rgb(200 166 112 / 0.18) calc(var(--turn-light) - 2rem),
+    transparent calc(var(--turn-light) + 1rem)
+  );
+  animation:
+    language-moonrise 1050ms cubic-bezier(0.5, 0.05, 0.2, 1) both,
+    language-glow 1050ms linear both;
+}
+
+/* --------------------------------------------- the parts that change sides */
+html[data-language-turn='moon']::view-transition-group(language-header),
+html[data-language-turn='moon']::view-transition-group(language-copy),
+html[data-language-turn='moon']::view-transition-group(language-phone),
+html[data-language-turn='moon']::view-transition-group(language-rail),
+html[data-language-turn='moon']::view-transition-group(language-bar),
+html[data-language-turn='moon']::view-transition-group(language-brand),
+html[data-language-turn='moon']::view-transition-group(language-switch) {
+  animation-duration: 950ms;
+  animation-timing-function: cubic-bezier(0.6, 0, 0.15, 1);
+}
+
+html[data-language-turn='moon']::view-transition-group(language-copy),
+html[data-language-turn='moon']::view-transition-group(language-rail) {
+  z-index: 2;
+}
+
+html[data-language-turn='moon']::view-transition-group(language-phone) {
+  z-index: 3;
+}
+
+html[data-language-turn='moon']::view-transition-group(language-header),
+html[data-language-turn='moon']::view-transition-group(language-bar) {
+  z-index: 4;
+  /* Glass shows the page under it unblurred while it is a picture: it is solid until then. */
+  background: var(--site-pearl);
+}
+
+/* The logo is the same in both: one of it, never two half-seen. */
+html[data-language-turn='moon']::view-transition-old(language-brand) {
+  display: none;
+}
+
+html[data-language-turn='moon']::view-transition-new(language-brand) {
+  animation: none;
+}
+
+/* The button stays where it is; only its words change, in one short breath. */
+html[data-language-turn='moon']::view-transition-old(language-bar),
+html[data-language-turn='moon']::view-transition-new(language-bar) {
+  animation-duration: 240ms;
+  animation-delay: 280ms;
+}
+
+html[data-language-turn='moon']::view-transition-group(language-brand),
+html[data-language-turn='moon']::view-transition-group(language-switch) {
+  z-index: 5;
+}
+
+/* Words leave before the others arrive, so the two alphabets are never on top of each other. */
+html[data-language-turn='moon']::view-transition-old(language-header) {
+  animation: language-leave 200ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+html[data-language-turn='moon']::view-transition-old(language-copy),
+html[data-language-turn='moon']::view-transition-old(language-rail),
+html[data-language-turn='moon']::view-transition-old(language-switch) {
+  animation: language-leave 320ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+/* The logo crosses the menu's place: the menu waits for it. */
+html[data-language-turn='moon']::view-transition-new(language-header) {
+  animation: language-arrive 420ms cubic-bezier(0, 0, 0.2, 1) 560ms both;
+}
+
+html[data-language-turn='moon']::view-transition-new(language-copy),
+html[data-language-turn='moon']::view-transition-new(language-rail),
+html[data-language-turn='moon']::view-transition-new(language-switch) {
+  animation: language-arrive 480ms cubic-bezier(0, 0, 0.2, 1) 400ms both;
+}
+
+/* ----------------------- weak devices, and visitors who prefer less motion */
+html[data-language-turn='calm']::view-transition-old(root),
+html[data-language-turn='calm']::view-transition-new(root) {
+  animation-duration: 220ms;
+  animation-timing-function: ease-out;
+}

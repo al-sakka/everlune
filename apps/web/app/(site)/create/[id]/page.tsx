@@ -1,17 +1,19 @@
-import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 import { Editor } from '@/components/editor/Editor';
 import { EditingClosed } from '@/components/editor/EditingClosed';
 import { awaitsPortrait } from '@/lib/editor/draft';
 import { currentDraft, editingClosed, nameRules } from '@/lib/editor/edit-rules';
 import { getInvitation } from '@/lib/server/invitations';
+import { titled } from '@/lib/server/language';
 import { getPlatform } from '@/lib/server/platform';
 import { currentUser, editableInvitation } from '@/lib/server/request';
 
-export const metadata: Metadata = {
-  title: 'Create your invitation',
-  robots: { index: false, follow: false },
-};
+export const generateMetadata = titled(
+  { en: 'Create your invitation', ar: 'أنشئ دعوتك' },
+  {
+    robots: { index: false, follow: false },
+  },
+);
 
 /**
  * The editor for one invitation: only its owner, only once it is paid for, and only until the

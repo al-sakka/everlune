@@ -2,6 +2,7 @@
 
 import { type PointerEvent, useEffect, useRef, useState } from 'react';
 import editor from '@/components/editor/Editor.module.css';
+import { useSay } from '@/components/language/LanguageProvider';
 import { type Ink, INK_BOX, INK_LIMITS } from '@/lib/invite/ink';
 import styles from './Invite.module.css';
 import { strokeInk } from './stroke-ink';
@@ -22,6 +23,7 @@ export function SignaturePad({
   readonly onSave: (ink: Ink) => void;
   readonly onCancel: () => void;
 }) {
+  const say = useSay();
   const pad = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const strokes = useRef<number[][]>([]);
@@ -101,12 +103,19 @@ export function SignaturePad({
       ref={pad}
       className={styles['pad']}
       role="group"
-      aria-label="Draw your signature with a finger, a pen or a mouse, or cancel to keep the current one"
+      aria-label={say({
+        en: 'Draw your signature with a finger, a pen or a mouse, or cancel to keep the current one',
+        ar: 'ارسم توقيعك بإصبعك أو بقلم أو بالماوس، أو ألغِ للإبقاء على التوقيع الحالي',
+      })}
       tabIndex={-1}
     >
       <div
         role="img"
-        aria-label={signed ? 'Your signature, as drawn' : 'Empty space for your signature'}
+        aria-label={
+          signed
+            ? say({ en: 'Your signature, as drawn', ar: 'توقيعك كما رسمته' })
+            : say({ en: 'Empty space for your signature', ar: 'مساحة فارغة لتوقيعك' })
+        }
       >
         <canvas
           ref={canvas}
@@ -121,7 +130,7 @@ export function SignaturePad({
       </div>
       {!signed && (
         <p className={styles['padHint']} aria-hidden="true">
-          Sign here with your finger or mouse
+          {say({ en: 'Sign here with your finger or mouse', ar: 'وقّع هنا بإصبعك أو بالماوس' })}
         </p>
       )}
       <div className={styles['actions']}>
@@ -134,7 +143,9 @@ export function SignaturePad({
             onSave(strokes.current.map((stroke) => [...stroke]));
           }}
         >
-          {saving ? 'Saving…' : 'Use this signature'}
+          {saving
+            ? say({ en: 'Saving…', ar: 'جارٍ الحفظ…' })
+            : say({ en: 'Use this signature', ar: 'اعتمد هذا التوقيع' })}
         </button>
         <button
           type="button"
@@ -148,10 +159,10 @@ export function SignaturePad({
             pad.current?.focus({ preventScroll: true });
           }}
         >
-          Clear
+          {say({ en: 'Clear', ar: 'امسح' })}
         </button>
         <button type="button" className={editor['textButton']} disabled={saving} onClick={onCancel}>
-          Cancel
+          {say({ en: 'Cancel', ar: 'إلغاء' })}
         </button>
       </div>
     </div>

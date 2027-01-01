@@ -13,7 +13,7 @@ export const CONTACT = {
   email: `mailto:${EMAIL}`,
   discord: 'https://discord.gg/rScdE77Qyw',
   facebook: 'https://www.facebook.com/everlune.me',
-  city: 'Cairo, Egypt',
+  city: { en: 'Cairo, Egypt', ar: 'القاهرة، مصر' },
 } as const;
 
 /** A new message to us in Gmail, for computers without an email app (components/EmailLink.tsx). */

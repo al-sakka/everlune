@@ -97,6 +97,11 @@
   scale: -1 1;
 }
 
+/* In Arabic the corners change sides, so each drawing turns to face inwards again. */
+.corner:dir(rtl) .ornament {
+  transform: scaleX(-1);
+}
+
 .path {
   opacity: calc(var(--el-ornament-opacity) * 0.6);
 }

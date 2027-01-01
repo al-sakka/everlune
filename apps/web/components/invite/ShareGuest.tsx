@@ -2,11 +2,13 @@
 
 import { useEffect, useRef, useState } from 'react';
 import editor from '@/components/editor/Editor.module.css';
+import { useSay } from '@/components/language/LanguageProvider';
+import type { Language, Words } from '@/lib/language';
 import { type GuestInvitation, guestPath, inviteMessage } from '@/lib/invite/card';
 import styles from './Invite.module.css';
 import type { PhotoState, useGuestPhoto } from './use-guest-photo';
 
-type Note = { readonly tone: 'ok' | 'problem'; readonly text: string };
+type Note = { readonly tone: 'ok' | 'problem'; readonly text: Words };
 
 const copyText = async (text: string): Promise<boolean> => {
   try {
@@ -18,15 +20,29 @@ const copyText = async (text: string): Promise<boolean> => {
 };
 
 /** What is not as it should be with the photo, and whether trying again can help. */
-const TROUBLE: Partial<Record<PhotoState, { readonly text: string; readonly retry: boolean }>> = {
-  failed: { text: 'We could not make the photo.', retry: true },
-  partial: { text: 'Part of the photo did not load.', retry: true },
-  unsaved: { text: 'The link will not show their photo in chats yet.', retry: true },
+const TROUBLE: Partial<Record<PhotoState, { readonly text: Words; readonly retry: boolean }>> = {
+  failed: { text: { en: 'We could not make the photo.', ar: 'تعذّر إنشاء الصورة.' }, retry: true },
+  partial: {
+    text: { en: 'Part of the photo did not load.', ar: 'لم يُحمّل جزء من الصورة.' },
+    retry: true,
+  },
+  unsaved: {
+    text: {
+      en: 'The link will not show their photo in chats yet.',
+      ar: 'لن يُظهر الرابط الصورة في المحادثات بعد.',
+    },
+    retry: true,
+  },
   full: {
-    text: 'Send the photo with the link: chats cannot show it beside the link until tomorrow.',
+    text: {
+      en: 'Send the photo with the link: chats cannot show it beside the link until tomorrow.',
+      ar: 'أرسل الصورة مع الرابط: لن تظهر بجانبه في المحادثات قبل الغد.',
+    },
     retry: false,
   },
 };
+
+const PREPARING: Words = { en: 'Preparing the photo…', ar: 'جارٍ تجهيز الصورة…' };
 
 /** Typed as always there, but missing in some browsers. */
 const sharesFiles = () =>
@@ -38,6 +54,7 @@ export function ShareGuest({
   guest,
   slug,
   couple,
+  language,
   photo,
   existed,
   onShared,
@@ -47,6 +64,8 @@ export function ShareGuest({
   readonly guest: GuestInvitation;
   readonly slug: string;
   readonly couple: string;
+  /** The invitation's, which the message is in too. */
+  readonly language: Language;
   readonly photo: ReturnType<typeof useGuestPhoto>;
   /** They asked for a guest who already had one. */
   readonly existed: boolean;
@@ -54,11 +73,12 @@ export function ShareGuest({
   readonly onFix: () => void;
   readonly onAnother: () => void;
 }) {
+  const say = useSay();
   const heading = useRef<HTMLHeadingElement>(null);
   const [note, setNote] = useState<Note | null>(null);
   const [canShareFiles] = useState(sharesFiles);
   const url = `${window.location.origin}${guestPath(slug, guest.code)}`;
-  const message = inviteMessage(guest.name, couple, url);
+  const message = inviteMessage(guest.name, couple, url, language);
   const { file, state } = photo;
   // Chats fetch the link's picture once, as it is sent: it has to be stored by then.
   const trouble = TROUBLE[state];
@@ -82,14 +102,23 @@ export function ShareGuest({
       setNote({
         tone: 'ok',
         text: (await copied)
-          ? 'If the link did not arrive with the photo, paste it: we copied the message for you.'
-          : 'If the link did not arrive with the photo, copy it from here.',
+          ? {
+              en: 'If the link did not arrive with the photo, paste it: we copied the message for you.',
+              ar: 'إن لم يصل الرابط مع الصورة فالصقه: نسخنا لك الرسالة.',
+            }
+          : {
+              en: 'If the link did not arrive with the photo, copy it from here.',
+              ar: 'إن لم يصل الرابط مع الصورة فانسخه من هنا.',
+            },
       });
     } catch (error) {
       if (error instanceof DOMException && error.name === 'AbortError') return;
       setNote({
         tone: 'problem',
-        text: 'This device could not share the photo. Save it, then send the link on WhatsApp.',
+        text: {
+          en: 'This device could not share the photo. Save it, then send the link on WhatsApp.',
+          ar: 'تعذّر على هذا الجهاز مشاركة الصورة. احفظها، ثم أرسل الرابط على واتساب.',
+        },
       });
     } finally {
       sharing.current = false;
@@ -98,10 +127,13 @@ export function ShareGuest({
 
   const copy = async () => {
     if (await copyText(message)) {
-      setNote({ tone: 'ok', text: 'Message and link copied.' });
+      setNote({
+        tone: 'ok',
+        text: { en: 'Message and link copied.', ar: 'نُسخت الرسالة والرابط.' },
+      });
       onShared();
     } else {
-      window.prompt('Copy the message', message);
+      window.prompt(say({ en: 'Copy the message', ar: 'انسخ الرسالة' }), message);
     }
   };
 
@@ -120,7 +152,7 @@ export function ShareGuest({
   const whatsApp = (look: string | undefined, label: string) =>
     preparing ? (
       <button type="button" className={look} aria-disabled>
-        {canShareFiles ? label : 'Preparing the photo…'}
+        {canShareFiles ? label : say(PREPARING)}
       </button>
     ) : (
       <a
@@ -140,11 +172,16 @@ export function ShareGuest({
         <h2 ref={heading} tabIndex={-1} className={styles['readyTitle']}>
           <bdi>{guest.name}</bdi>
           <span className={styles['readyState']}>
-            {existed ? 'Already signed, ready to send again' : 'Signed and ready to send'}
+            {existed
+              ? say({
+                  en: 'Already signed, ready to send again',
+                  ar: 'موقّعة من قبل، وجاهزة للإرسال من جديد',
+                })
+              : say({ en: 'Signed and ready to send', ar: 'موقّعة وجاهزة للإرسال' })}
           </span>
         </h2>
         <button type="button" className={editor['textButton']} onClick={onFix}>
-          Fix the name
+          {say({ en: 'Fix the name', ar: 'صحّح الاسم' })}
         </button>
       </div>
       <div className={styles['shareActions']}>
@@ -156,18 +193,20 @@ export function ShareGuest({
             aria-disabled={preparing}
             onClick={() => void share()}
           >
-            {preparing ? 'Preparing the photo…' : 'Share photo and link'}
+            {preparing
+              ? say(PREPARING)
+              : say({ en: 'Share photo and link', ar: 'شارك الصورة والرابط' })}
           </button>
         ) : (
-          whatsApp(editor['primary'], 'Send on WhatsApp')
+          whatsApp(editor['primary'], say({ en: 'Send on WhatsApp', ar: 'أرسل على واتساب' }))
         )}
         <div className={styles['otherWays']}>
-          {canShareFiles && whatsApp(styles['small'], 'WhatsApp')}
+          {canShareFiles && whatsApp(styles['small'], say({ en: 'WhatsApp', ar: 'واتساب' }))}
           <button type="button" className={styles['small']} onClick={() => void copy()}>
-            Copy link
+            {say({ en: 'Copy link', ar: 'انسخ الرابط' })}
           </button>
           <button type="button" className={styles['small']} disabled={!file} onClick={save}>
-            Save photo
+            {say({ en: 'Save photo', ar: 'احفظ الصورة' })}
           </button>
         </div>
       </div>
@@ -176,33 +215,40 @@ export function ShareGuest({
         role="status"
         aria-live="polite"
       >
-        {note?.text}
+        {note && say(note.text)}
       </p>
       {existed && (
         <p className={editor['hint']}>
-          Another guest with the same name? Add their family name, so each has their own link.
+          {say({
+            en: 'Another guest with the same name? Add their family name, so each has their own link.',
+            ar: 'ضيف آخر بالاسم نفسه؟ أضف اسم العائلة، ليكون لكل منهما رابطه.',
+          })}
         </p>
       )}
       {trouble && (
         <p className={editor['error']} role="alert">
-          {trouble.text}{' '}
+          {say(trouble.text)}{' '}
           {trouble.retry && (
             <button type="button" className={editor['textButton']} onClick={photo.retry}>
-              Try again
+              {say({ en: 'Try again', ar: 'حاول مرة أخرى' })}
             </button>
           )}
         </p>
       )}
       <p className={editor['hint']}>
-        <a href={url} target="_blank" rel="noreferrer" className={styles['link']}>
+        <a href={url} target="_blank" rel="noreferrer" className={styles['link']} dir="ltr">
           {url.replace(/^https?:\/\//, '')}
         </a>
         <span className={styles['proof']}>
-          Digitally signed for this name only, no. {guest.number}
+          {say({
+            en: 'Digitally signed for this name only, no.',
+            ar: 'موقّعة رقميًا لهذا الاسم وحده، رقم',
+          })}{' '}
+          <bdi>{guest.number}</bdi>
         </span>
       </p>
       <button type="button" className={editor['secondary']} onClick={onAnother}>
-        Invite someone else
+        {say({ en: 'Invite someone else', ar: 'ادعُ ضيفًا آخر' })}
       </button>
     </div>
   );

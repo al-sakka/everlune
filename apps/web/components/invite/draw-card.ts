@@ -5,6 +5,7 @@ import {
   TALL_CARD,
   WIDE_CARD,
 } from '@/lib/invite/card';
+import { directionOf, type Language } from '@/lib/language';
 import { type Ink, inkBounds } from '@/lib/invite/ink';
 import { backdrop, type Box, type Context, frame, mix, photoShape, polygon } from './card-art';
 import { strokeInk } from './stroke-ink';
@@ -32,6 +33,22 @@ const inTime = <T>(work: Promise<T>, otherwise: T): Promise<T> =>
       setTimeout(resolve, PATIENCE_MS, otherwise);
     }),
   ]);
+
+/** The card's own words, in the invitation's language. */
+const WORDS = {
+  en: {
+    dear: 'Dear',
+    guest: 'Guest’s name',
+    signed: 'Digitally signed · No.',
+    unsigned: 'Ready to sign',
+  },
+  ar: {
+    dear: 'إلى',
+    guest: 'اسم الضيف',
+    signed: 'موقّعة رقميًا · رقم',
+    unsigned: 'جاهزة للتوقيع',
+  },
+} as const;
 
 interface CardGuest {
   /** Empty while the couple has not typed one: the card shows where it goes. */
@@ -85,9 +102,13 @@ const family = (font: CardFont): string => {
  * Fonts load only when used, and a canvas does not wait for them: ask for these letters first.
  * False when one did not arrive.
  */
-export const loadCardFonts = async (details: CardDetails, guest: string): Promise<boolean> => {
+export const loadCardFonts = async (
+  details: CardDetails,
+  guest: string,
+  language: Language,
+): Promise<boolean> => {
   const { heading, body, accent } = details.fonts;
-  const words = `${guest} Dear ${details.couple} ${details.invite} ${details.date} ${details.time} ${details.venue} ${details.address} 0123456789`;
+  const words = `${guest} ${Object.values(WORDS[language]).join(' ')} ${details.couple} ${details.invite} ${details.date} ${details.time} ${details.venue} ${details.address} 0123456789`;
   const style = getComputedStyle(document.documentElement);
   // Each face by itself: the variables also name a metric-matched system font, and where that is
   // missing the whole request would fail before the real face had arrived.
@@ -151,6 +172,8 @@ const line = (ctx: Context, text: string, x: number, y: number, options: TextOpt
 };
 
 export interface CardInput extends CardSource {
+  /** The invitation's, not the site's. */
+  readonly language: Language;
   readonly assets: CardAssets;
   readonly guest: CardGuest;
 }
@@ -183,7 +206,7 @@ const sentence = (ctx: Context, text: string, x: number, y: number, options: Tex
  */
 const greeting = (
   ctx: Context,
-  { details, guest }: CardInput,
+  { details, guest, language }: CardInput,
   x: number,
   y: number,
   { size, max }: { size: number; max: number },
@@ -195,7 +218,7 @@ const greeting = (
     color: guest.name ? colors.text : mix(colors.muted, colors.background, 0.45),
     least: 0.3,
   };
-  const name = guest.name || 'Guest’s name';
+  const name = guest.name || WORDS[language].guest;
   // Names a little too long still read best on one line.
   const lines = balanced(ctx, name, { ...options, size: size * 0.74 });
   const two = lines.length > 1;
@@ -205,7 +228,7 @@ const greeting = (
     line(ctx, part, x, y - (lines.length - 1 - i) * gap, { ...options, size: px, rise: px * 0.8 });
   });
   const grown = two ? gap - size * 0.24 : 0;
-  line(ctx, 'Dear', x, y - size * 0.98 - grown, {
+  line(ctx, WORDS[language].dear, x, y - size * 0.98 - grown, {
     font: fonts.body,
     size: 34,
     max,
@@ -361,11 +384,12 @@ const waxSeal = (
 
 /** The photo to send: 1080 × 1350. `press` moves the seal from above the card (0) into it (1). */
 export const drawTallCard = (ctx: Context, input: CardInput, press = 1) => {
-  const { details, guest } = input;
+  const { details, guest, language } = input;
   const { colors, fonts } = details;
   const { width, height } = TALL_CARD;
   const middle = width / 2;
   const max = 820;
+  ctx.direction = directionOf(language);
   ctx.clearRect(0, 0, width, height);
   backdrop(ctx, details, width, height);
   frame(ctx, details, width, height);
@@ -413,7 +437,10 @@ export const drawTallCard = (ctx: Context, input: CardInput, press = 1) => {
   ctx.stroke();
   line(
     ctx,
-    guest.number ? `Digitally signed · No. ${guest.number}` : 'Ready to sign',
+    // The number reads left to right in an Arabic line too.
+    guest.number
+      ? `${WORDS[language].signed} \u2066${guest.number}\u2069`
+      : WORDS[language].unsigned,
     middle - 120,
     1256,
     { font: fonts.body, size: 26, max: 440, color: colors.muted },
@@ -428,6 +455,7 @@ export const drawWideCard = (ctx: Context, input: CardInput) => {
   const { width, height } = WIDE_CARD;
   const middle = 800;
   const max = 580;
+  ctx.direction = directionOf(input.language);
   ctx.clearRect(0, 0, width, height);
   backdrop(ctx, details, width, height);
   frame(ctx, details, width, height);

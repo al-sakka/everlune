@@ -1,4 +1,7 @@
+'use client';
+
 import Image from 'next/image';
+import { useSay } from '@/components/language/LanguageProvider';
 import styles from './Landing.module.css';
 import { StatusBar } from './StatusBar';
 
@@ -8,8 +11,15 @@ import { StatusBar } from './StatusBar';
  * The chat chrome is decorative; the messages stay readable for screen readers.
  */
 export function WhatsAppChat({ link }: { readonly link: string }) {
+  const say = useSay();
   return (
-    <figure className={styles['chat']} aria-label="Example of the invitation shared on WhatsApp">
+    <figure
+      className={styles['chat']}
+      aria-label={say({
+        en: 'Example of the invitation shared on WhatsApp',
+        ar: 'مثال على مشاركة الدعوة على واتساب',
+      })}
+    >
       <div className={styles['phone']}>
         <span className={styles['phoneButtons']} aria-hidden="true" />
         <div className={styles['phoneScreen']}>
@@ -25,8 +35,10 @@ export function WhatsAppChat({ link }: { readonly link: string }) {
                 <Image src="/showcase-photos/couple-sunset.jpg" alt="" fill sizes="40px" />
               </span>
               <span className={styles['waContact']}>
-                <span className={styles['waName']}>Layla &amp; Omar</span>
-                <span className={styles['waStatus']}>online</span>
+                <span className={styles['waName']}>
+                  {say({ en: 'Layla & Omar', ar: 'ليلى وعمر' })}
+                </span>
+                <span className={styles['waStatus']}>{say({ en: 'online', ar: 'متصل الآن' })}</span>
               </span>
               <svg viewBox="0 0 24 24" className={styles['waAction']}>
                 <rect x="2" y="6" width="13" height="12" rx="3" />
@@ -39,7 +51,7 @@ export function WhatsAppChat({ link }: { readonly link: string }) {
 
             <div className={styles['waBody']}>
               <span className={styles['waDay']} aria-hidden="true">
-                Today
+                {say({ en: 'Today', ar: 'اليوم' })}
               </span>
 
               {/* The couple's message, with the link preview. */}
@@ -56,18 +68,26 @@ export function WhatsAppChat({ link }: { readonly link: string }) {
                   </span>
                   <span className={styles['waPreviewText']}>
                     <span className={styles['waPreviewTitle']}>
-                      Layla &amp; Omar · 12 June 2027
+                      {say({ en: 'Layla & Omar · 12 June 2027', ar: 'ليلى وعمر · 12 يونيو 2027' })}
                     </span>
                     <span className={styles['waPreviewDesc']}>
-                      You&rsquo;re invited to our wedding. Tap to open.
+                      {say({
+                        en: 'You’re invited to our wedding. Tap to open.',
+                        ar: 'أنتم مدعوون إلى زفافنا. المسوا لفتح الدعوة.',
+                      })}
                     </span>
                     <span className={styles['waPreviewSite']}>{link.split('/')[0]}</span>
                   </span>
                 </span>
                 <span className={styles['waText']}>
-                  We&rsquo;re getting married! Here&rsquo;s our invitation
+                  {say({
+                    en: 'We’re getting married! Here’s our invitation',
+                    ar: 'سنتزوج! وهذه دعوتنا إليكم',
+                  })}
                   <br />
-                  <span className={styles['waLink']}>{link}</span>
+                  <span className={styles['waLink']} dir="ltr">
+                    {link}
+                  </span>
                   <span className={styles['waMeta']} aria-hidden="true">
                     18:30
                   </span>
@@ -82,7 +102,10 @@ export function WhatsAppChat({ link }: { readonly link: string }) {
               {/* The guest's reply, read (blue ticks). */}
               <div className={styles['waOut']}>
                 <span className={styles['waText']}>
-                  It&rsquo;s beautiful! We&rsquo;ll be there.
+                  {say({
+                    en: 'It’s beautiful! We’ll be there.',
+                    ar: 'ما أجملها! سنكون معكم بإذن الله.',
+                  })}
                   <span className={styles['waMeta']} aria-hidden="true">
                     18:32
                     <svg viewBox="0 0 18 11" className={styles['waTicks']}>

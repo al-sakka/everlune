@@ -14,6 +14,9 @@ export default function InvitationError() {
         هذه الدعوة غير متاحة حالياً
       </p>
       <p className={styles['text']}>Please try again later or contact the couple.</p>
+      <p lang="ar" dir="rtl" className={styles['text']}>
+        حاول مرة أخرى لاحقًا، أو تواصل مع العروسين.
+      </p>
     </main>
   );
 }

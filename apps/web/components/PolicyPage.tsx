@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 import { StudioHeader } from '@/components/checkout/StudioHeader';
+import { T } from '@/components/language/LanguageProvider';
+import type { Words } from '@/lib/language';
 import { AccountMenuIfSignedIn } from '@/components/AccountMenu';
 import { SiteFooter } from '@/components/SiteFooter';
 import styles from './PolicyPage.module.css';
@@ -10,8 +12,8 @@ export function PolicyPage({
   summary,
   children,
 }: {
-  readonly title: string;
-  readonly summary: string;
+  readonly title: Words;
+  readonly summary: Words;
   readonly children: ReactNode;
 }) {
   return (
@@ -20,9 +22,15 @@ export function PolicyPage({
         <AccountMenuIfSignedIn />
       </StudioHeader>
       <main className={styles['main']}>
-        <h1>{title}</h1>
-        <p className={styles['summary']}>{summary}</p>
-        <p className={styles['updated']}>Last updated 30 December 2026</p>
+        <h1>
+          <T {...title} />
+        </h1>
+        <p className={styles['summary']}>
+          <T {...summary} />
+        </p>
+        <p className={styles['updated']}>
+          <T en="Last updated 1 January 2027" ar="آخر تحديث: 1 يناير 2027" />
+        </p>
         {children}
       </main>
       <SiteFooter />

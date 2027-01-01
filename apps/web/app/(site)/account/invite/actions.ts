@@ -4,6 +4,7 @@ import { GUEST_NAME_MAX } from '@everlune/invitation-react/guest-name';
 import type { CardSource, GuestInvitation } from '@/lib/invite/card';
 import { cleanGuestName } from '@/lib/invite/guest-name';
 import type { Ink } from '@/lib/invite/ink';
+import type { Words } from '@/lib/language';
 import { loadInvitation } from '@/lib/pipeline';
 import { allow } from '@/lib/server/auth';
 import {
@@ -22,11 +23,14 @@ import { publishedSlug } from '@/lib/server/request';
 const DAY_MS = 24 * 60 * 60 * 1000;
 const CREATED_PER_DAY = 400;
 
-const SIGNED_OUT = 'You are signed out. Sign in again to continue.';
+const SIGNED_OUT: Words = {
+  en: 'You are signed out. Sign in again to continue.',
+  ar: 'انتهت جلستك. سجّل الدخول من جديد للمتابعة.',
+};
 
 type CreateGuestResult =
   | { readonly ok: true; readonly guest: GuestInvitation; readonly existed: boolean }
-  | { readonly ok: false; readonly message: string };
+  | { readonly ok: false; readonly message: Words };
 
 /** Signs an invitation for a guest. `replaces`: the code of one whose name was wrong. */
 export async function createGuestAction(
@@ -39,13 +43,22 @@ export async function createGuestAction(
   if (!name) {
     return {
       ok: false,
-      message: `Enter your guest’s name, up to ${String(GUEST_NAME_MAX)} characters.`,
+      message: {
+        en: `Enter your guest’s name, up to ${String(GUEST_NAME_MAX)} characters.`,
+        ar: `اكتب اسم ضيفك، بحد أقصى ${String(GUEST_NAME_MAX)} حرفًا.`,
+      },
     };
   }
   const platform = await getPlatform();
   const now = Date.now();
   if (!(await allow(platform.db, `guest-invitation:${id}`, CREATED_PER_DAY, DAY_MS, now))) {
-    return { ok: false, message: 'That is a lot of invitations for one day. Try again tomorrow.' };
+    return {
+      ok: false,
+      message: {
+        en: 'That is a lot of invitations for one day. Try again tomorrow.',
+        ar: 'هذا عدد كبير من الدعوات في يوم واحد. حاول مرة أخرى غدًا.',
+      },
+    };
   }
   const created = await createGuestInvitation(platform, {
     invitationId: id,
@@ -57,7 +70,10 @@ export async function createGuestAction(
     ? { ok: true, ...created }
     : {
         ok: false,
-        message: 'You have reached the limit of personal invitations. Remove one to add another.',
+        message: {
+          en: 'You have reached the limit of personal invitations. Remove one to add another.',
+          ar: 'بلغت الحد الأقصى للدعوات الشخصية. احذف واحدة لتضيف غيرها.',
+        },
       };
 }
 

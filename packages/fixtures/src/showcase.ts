@@ -179,3 +179,156 @@ export const SHOWCASE_INVITATION: InvitationInput = {
     },
   ],
 };
+
+/** The same couple and photos, for the site in Arabic. Written in Arabic, not translated word by word. */
+export const SHOWCASE_INVITATION_AR: InvitationInput = {
+  ...SHOWCASE_INVITATION,
+  id: 'layla-wa-omar-story',
+  locale: 'ar',
+  couple: {
+    partner1: {
+      fullName: 'ليلى حداد',
+      displayName: 'ليلى',
+      family: 'كريمة السيد والسيدة حداد',
+    },
+    partner2: { fullName: 'عمر خليل', displayName: 'عمر', family: 'نجل السيد والسيدة خليل' },
+  },
+  event: {
+    ...SHOWCASE_INVITATION.event,
+    venue: {
+      name: 'حديقة اللؤلؤة',
+      address: 'شارع شاطئ جميرا\nدبي، الإمارات العربية المتحدة',
+      mapUrl: 'https://maps.example.com/?q=pearl-garden',
+    },
+  },
+  sections: [
+    {
+      type: 'hero',
+      data: {
+        image: photo('hero', 'ليلى وعمر ظهرًا لظهر بنظارات شمسية كُتب عليها «العروس» و«العريس»', {
+          focalPoint: { x: 50, y: 35 },
+        }),
+        tagline: 'قلبان وحكاية واحدة',
+      },
+      options: { showDate: true, showVenue: true },
+    },
+    {
+      type: 'story',
+      data: {
+        title: 'حكايتنا',
+        childhood: photo(
+          'childhood-together',
+          'ليلى وعمر في طفولتهما، جنبًا إلى جنب على مقعد في حديقة',
+        ),
+        paragraphs: [
+          'قبل أن نلتقي بسنوات طويلة، كنا طفلين لا تفصل بيننا إلا بضعة شوارع، نركض خلف أوراق الخريف وأمسيات الصيف.',
+          'ومرّت عشرون سنة قبل أن يجمعنا يوم ممطر، ومكتبة صغيرة، والنسخة الأخيرة من الرواية نفسها.',
+        ],
+        milestones: [
+          {
+            label: '١٩٩٦',
+            title: 'ليلى الصغيرة',
+            text: 'تدور بفستانها المفضل منذ ذلك اليوم.',
+            photo: photo('childhood-her', 'ليلى طفلةً بفستان منقّط', {
+              focalPoint: { x: 50, y: 45 },
+            }),
+          },
+          {
+            label: '١٩٩٧',
+            title: 'عمر الصغير',
+            text: 'أسعد ما يكون بين أوراق الخريف.',
+            photo: photo('childhood-him', 'عمر طفلًا يلعب بين أوراق الخريف', {
+              focalPoint: { x: 50, y: 50 },
+            }),
+          },
+          { label: '٢٠١٩', title: 'اللقاء الأول', text: 'جمعنا حب الكتاب نفسه.' },
+          {
+            label: '٢٠٢٦',
+            title: 'عرض الزواج',
+            text: 'على الشاطئ الذي شهد أول رحلة لنا معًا.',
+          },
+          {
+            label: '٢٠٢٧',
+            title: 'إلى الأبد',
+            text: 'والآن يبدأ الفصل التالي، وأنتم معنا.',
+            photo: photo('couple-sunset', 'ليلى وعمر بملابس الزفاف عند الغروب', {
+              focalPoint: { x: 70, y: 55 },
+            }),
+          },
+        ],
+      },
+    },
+    {
+      type: 'couple',
+      data: {
+        intro: 'بقلوب يملؤها الفرح، نتشرف مع عائلتينا بدعوتكم لمشاركتنا حفل زفافنا.',
+        partner1: {
+          photo: photo('bride', 'ليلى تحت سحابة من طرحة التول', { focalPoint: { x: 57, y: 55 } }),
+          bio: 'مهندسة معمارية، تحب الصباح الباكر، وحافظة وصفات العائلة.',
+        },
+        partner2: {
+          photo: photo('groom', 'عمر مبتسمًا ببدلة خضراء ووردة وردية', {
+            focalPoint: { x: 50, y: 0 },
+          }),
+          bio: 'موسيقي، طبّاخ سيئ جدًا، وصاحب كتب أكثر مما ينبغي.',
+        },
+      },
+    },
+    { type: 'countdown' },
+    {
+      type: 'details',
+      data: {
+        dressCode: 'ملابس سهرة رسمية',
+        notes: 'الدعوة للكبار فقط، ولكم جزيل الشكر.\nخدمة صف السيارات متاحة عند المدخل الرئيسي.',
+      },
+    },
+    {
+      type: 'location',
+      data: {
+        directions: 'الدخول من بوابة الحديقة على شارع شاطئ جميرا، ومواقف السيارات على اليسار.',
+      },
+    },
+    {
+      type: 'gallery',
+      data: {
+        title: 'لحظات',
+        images: [
+          photo('gallery-veil', 'ضوء الشمس فوق باقة الورد وهما واقفان معًا', {
+            focalPoint: { x: 62, y: 50 },
+          }),
+          photo('gallery-hands', 'عناق، وطرحتها منسدلة خلفها'),
+          photo('gallery-window', 'ليلى بجوار النوافذ العالية قبل المراسم'),
+          photo('gallery-lake', 'عناق على ضفة البحيرة'),
+          photo('gallery-rings', 'خاتما الزواج ويدان متشابكتان'),
+          photo('gallery-island', 'ظلّان عند الغروب على شاطئ البحر'),
+        ],
+      },
+    },
+    {
+      type: 'schedule',
+      data: {
+        items: [
+          { time: '18:30', title: 'استقبال الضيوف', description: 'مشروبات ترحيبية في الحديقة' },
+          { time: '19:30', title: 'المراسم' },
+          { time: '20:30', title: 'العشاء', description: 'في القاعة الكبرى' },
+          { time: '22:00', title: 'الرقصة الأولى والاحتفال' },
+        ],
+      },
+    },
+    {
+      type: 'rsvp',
+      data: {
+        message: 'حضوركم يزيد فرحتنا ويشرفنا.',
+        deadline: '2027-05-01',
+        action: { kind: 'form', maxGuests: 4 },
+      },
+    },
+    {
+      type: 'closing',
+      data: {
+        message: 'ننتظركم بكل شوق لنحتفل معًا.',
+        signature: 'بكل الحب، ليلى وعمر',
+      },
+    },
+  ],
+};

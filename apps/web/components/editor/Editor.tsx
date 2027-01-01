@@ -4,6 +4,8 @@ import { type JSX, useCallback, useEffect, useRef, useState, useSyncExternalStor
 import type { Draft } from '@/lib/editor/draft';
 import type { NameRules } from '@/lib/editor/edit-rules';
 import { STEPS, type StepId, stepOfField } from '@/lib/editor/steps';
+import { useSay } from '@/components/language/LanguageProvider';
+import { LanguageSwitch } from '@/components/language/LanguageSwitch';
 import { coupleNames } from '@/lib/editor/to-invitation';
 import { AccountMenu } from '../AccountMenu';
 import { AlertIcon, CheckIcon } from '../icons';
@@ -98,6 +100,7 @@ const setStep = (step: StepId) => {
 };
 
 function EditorShell({ email, publishedSlug }: EditorProps) {
+  const say = useSay();
   // A fresh editor starts from the URL's step (the store outlives client-side navigation).
   useState(() => {
     if (typeof window !== 'undefined') currentStep = fromHash() ?? 'couple';
@@ -173,15 +176,23 @@ function EditorShell({ email, publishedSlug }: EditorProps) {
 
   return (
     <div className={styles['studio']}>
-      <header className={styles['header']}>
+      <header className={styles['header']} data-glide="header">
         <Brand />
-        <span className={styles['headerTitle']}>{names || 'Your invitation'}</span>
+        <span className={styles['headerTitle']}>
+          {names ? <bdi>{names}</bdi> : say({ en: 'Your invitation', ar: 'دعوتك' })}
+        </span>
         <SaveIndicator status={status} />
+        <LanguageSwitch glide />
         <AccountMenu email={email} before={flush} />
       </header>
 
       <div className={styles['layout']}>
-        <nav ref={rail} className={styles['rail']} aria-label="Steps">
+        <nav
+          ref={rail}
+          className={styles['rail']}
+          aria-label={say({ en: 'Steps', ar: 'الخطوات' })}
+          data-glide="rail"
+        >
           <ol>
             {STEPS.map((s, i) => {
               const issues = visited.has(s.id) && s.id !== step ? stepFields(s.id).length : 0;
@@ -200,11 +211,19 @@ function EditorShell({ email, publishedSlug }: EditorProps) {
                     <span className={styles['railIndex']} aria-hidden="true">
                       {done ? <CheckIcon /> : issues > 0 ? <AlertIcon /> : i + 1}
                     </span>
-                    <span className={styles['railLabel']}>{s.short}</span>
+                    <span className={styles['railLabel']}>{say(s.short)}</span>
                     {issues > 0 && (
-                      <span className={styles['visuallyHidden']}> (needs attention)</span>
+                      <span className={styles['visuallyHidden']}>
+                        {' '}
+                        {say({ en: '(needs attention)', ar: '(يحتاج إلى مراجعة)' })}
+                      </span>
                     )}
-                    {done && <span className={styles['visuallyHidden']}> (done)</span>}
+                    {done && (
+                      <span className={styles['visuallyHidden']}>
+                        {' '}
+                        {say({ en: '(done)', ar: '(اكتمل)' })}
+                      </span>
+                    )}
                   </a>
                 </li>
               );
@@ -215,13 +234,16 @@ function EditorShell({ email, publishedSlug }: EditorProps) {
         <main className={styles['main']}>
           <div className={styles['stepHead']}>
             <h1 ref={heading} tabIndex={-1} className={styles['stepTitle']}>
-              {current.title}
+              {say(current.title)}
             </h1>
             <p className={styles['stepDescription']}>
               <span className={styles['stepCount']}>
-                Step {index + 1} of {STEPS.length}.
+                {say({
+                  en: `Step ${String(index + 1)} of ${String(STEPS.length)}.`,
+                  ar: `الخطوة ${String(index + 1)} من ${String(STEPS.length)}.`,
+                })}
               </span>{' '}
-              {current.description}
+              {say(current.description)}
             </p>
           </div>
 
@@ -237,20 +259,22 @@ function EditorShell({ email, publishedSlug }: EditorProps) {
             <div className={styles['stepNav']}>
               {index > 0 ? (
                 <button type="button" className={styles['secondary']} onClick={back}>
-                  Back
+                  {say({ en: 'Back', ar: 'رجوع' })}
                 </button>
               ) : (
                 <span />
               )}
               <button type="button" className={styles['primary']} onClick={next}>
-                {STEPS[index + 1]?.id === 'review' ? 'Review' : 'Continue'}
+                {STEPS[index + 1]?.id === 'review'
+                  ? say({ en: 'Review', ar: 'مراجعة' })
+                  : say({ en: 'Continue', ar: 'متابعة' })}
               </button>
             </div>
           )}
           {step === 'review' && (
             <div className={styles['stepNav']}>
               <button type="button" className={styles['secondary']} onClick={back}>
-                Back
+                {say({ en: 'Back', ar: 'رجوع' })}
               </button>
               <span />
             </div>
@@ -262,16 +286,17 @@ function EditorShell({ email, publishedSlug }: EditorProps) {
 }
 
 function SaveIndicator({ status }: { status: SaveStatus }) {
+  const say = useSay();
   const label = {
-    saved: 'All changes saved',
-    saving: 'Saving…',
-    unsaved: 'Saving…',
-    error: 'Not saved. Retrying when you edit',
+    saved: { en: 'All changes saved', ar: 'كل التغييرات محفوظة' },
+    saving: { en: 'Saving…', ar: 'جارٍ الحفظ…' },
+    unsaved: { en: 'Saving…', ar: 'جارٍ الحفظ…' },
+    error: { en: 'Not saved. Retrying when you edit', ar: 'لم يُحفظ. سنحاول مجددًا عند التعديل' },
   }[status];
   return (
     <span className={styles['save']} data-status={status} role="status" aria-live="polite">
       <span className={styles['saveDot']} aria-hidden="true" />
-      <span className={styles['saveLabel']}>{label}</span>
+      <span className={styles['saveLabel']}>{say(label)}</span>
     </span>
   );
 }

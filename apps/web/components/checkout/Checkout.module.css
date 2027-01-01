@@ -477,3 +477,7 @@
 .decide button:first-of-type:not(:last-of-type) {
   flex-grow: 2;
 }
+
+.backIcon:dir(rtl) {
+  scale: -1 1;
+}

@@ -2,6 +2,8 @@
 
 import { useId, useRef, useState } from 'react';
 import editor from '@/components/editor/Editor.module.css';
+import { useSay } from '@/components/language/LanguageProvider';
+import { dateFormat, inBoth, type Words } from '@/lib/language';
 import type { GuestInvitation } from '@/lib/invite/card';
 import styles from './Invite.module.css';
 
@@ -9,16 +11,25 @@ import styles from './Invite.module.css';
 const SEARCH_FROM = 8;
 
 const day = (time: number, timeZone: string) =>
-  new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', timeZone }).format(time);
+  inBoth((language) =>
+    dateFormat(language, { day: 'numeric', month: 'long', timeZone }).format(time),
+  );
 
 /** Whether they have it, and whether it still says what the invitation says. */
-const progress = (guest: GuestInvitation, stamp: string, timeZone: string) => {
-  if (guest.sharedAt === null) return 'Not sent yet';
-  const sent = `Shared ${day(guest.sharedAt, timeZone)}`;
+const progress = (guest: GuestInvitation, stamp: string, timeZone: string): Words => {
+  if (guest.sharedAt === null) return { en: 'Not sent yet', ar: 'لم تُرسل بعد' };
+  const when = day(guest.sharedAt, timeZone);
+  const sent = { en: `Shared ${when.en}`, ar: `أُرسلت في ${when.ar}` };
   return guest.cardStamp !== null && guest.cardStamp !== stamp
-    ? `${sent}, before your latest changes`
+    ? {
+        en: `${sent.en}, before your latest changes`,
+        ar: `${sent.ar}، قبل آخر تعديلاتك`,
+      }
     : sent;
 };
+
+const sendLabel = ({ sharedAt }: GuestInvitation): Words =>
+  sharedAt === null ? { en: 'Send', ar: 'أرسل' } : { en: 'Send again', ar: 'أرسل مجددًا' };
 
 /** The personal invitations made so far: open one to send it again, or remove it. */
 export function GuestList({
@@ -37,12 +48,13 @@ export function GuestList({
   readonly onOpen: (code: string) => void;
   readonly onRemove: (code: string) => Promise<boolean>;
 }) {
+  const say = useSay();
   const id = useId();
   const [query, setQuery] = useState('');
   const [confirming, setConfirming] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
-  const [removed, setRemoved] = useState('');
+  const [removed, setRemoved] = useState<Words | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
 
   const needle = query.trim().toLowerCase();
@@ -59,7 +71,7 @@ export function GuestList({
     setFailed(!gone);
     if (!gone) return;
     setConfirming(null);
-    setRemoved(`${name}’s invitation was removed.`);
+    setRemoved({ en: `${name}’s invitation was removed.`, ar: `حُذفت دعوة ${name}.` });
     // Its row, and the button just pressed, are gone.
     heading.current?.focus({ preventScroll: true });
   };
@@ -67,17 +79,23 @@ export function GuestList({
   return (
     <section className={editor['card']} aria-labelledby={`${id}-title`}>
       <h2 ref={heading} id={`${id}-title`} className={styles['heading']} tabIndex={-1}>
-        Signed invitations{guests.length > 0 && ` (${String(guests.length)})`}
+        {say({ en: 'Signed invitations', ar: 'الدعوات الموقّعة' })}
+        {guests.length > 0 && ` (${String(guests.length)})`}
       </h2>
       <p className={editor['visuallyHidden']} role="status">
-        {removed}
+        {removed && say(removed)}
       </p>
       {waiting > 0 && waiting < guests.length && (
-        <p className={editor['hint']}>{waiting} not sent yet</p>
+        <p className={editor['hint']}>
+          {say({ en: `${String(waiting)} not sent yet`, ar: `لم تُرسل بعد: ${String(waiting)}` })}
+        </p>
       )}
       {guests.length === 0 ? (
         <p className={editor['hint']}>
-          The invitations you sign are kept here, so you can send any of them again.
+          {say({
+            en: 'The invitations you sign are kept here, so you can send any of them again.',
+            ar: 'تُحفظ الدعوات التي توقّعها هنا، فترسل أيًّا منها من جديد متى شئت.',
+          })}
         </p>
       ) : (
         <>
@@ -86,8 +104,8 @@ export function GuestList({
               type="search"
               className={editor['input']}
               value={query}
-              aria-label="Search guests"
-              placeholder="Search guests"
+              aria-label={say({ en: 'Search guests', ar: 'ابحث عن ضيف' })}
+              placeholder={say({ en: 'Search guests', ar: 'ابحث عن ضيف' })}
               onChange={(event) => {
                 setQuery(event.target.value);
               }}
@@ -95,7 +113,10 @@ export function GuestList({
           )}
           {shown.length === 0 && (
             <p className={editor['hint']} role="status">
-              No guest matches “{query.trim()}”.
+              {say({
+                en: `No guest matches “${query.trim()}”.`,
+                ar: `لا يوجد ضيف باسم «${query.trim()}».`,
+              })}
             </p>
           )}
           <ul className={styles['list']}>
@@ -111,8 +132,11 @@ export function GuestList({
                   </p>
                   <p className={editor['hint']}>
                     {confirming === guest.code
-                      ? 'Remove it? Their link will open the invitation without their name.'
-                      : progress(guest, stamp, timeZone)}
+                      ? say({
+                          en: 'Remove it? Their link will open the invitation without their name.',
+                          ar: 'حذفها؟ سيفتح رابطه الدعوة من دون اسمه.',
+                        })
+                      : say(progress(guest, stamp, timeZone))}
                   </p>
                 </div>
                 {confirming === guest.code ? (
@@ -123,7 +147,9 @@ export function GuestList({
                       aria-disabled={busy}
                       onClick={() => void remove(guest)}
                     >
-                      {busy ? 'Removing…' : 'Remove'}
+                      {busy
+                        ? say({ en: 'Removing…', ar: 'جارٍ الحذف…' })
+                        : say({ en: 'Remove', ar: 'احذف' })}
                     </button>
                     <button
                       type="button"
@@ -134,7 +160,7 @@ export function GuestList({
                         setFailed(false);
                       }}
                     >
-                      Keep
+                      {say({ en: 'Keep', ar: 'أبقِها' })}
                     </button>
                   </div>
                 ) : (
@@ -143,20 +169,23 @@ export function GuestList({
                       type="button"
                       className={styles['small']}
                       aria-current={selected === guest.code ? 'true' : undefined}
-                      aria-label={`${guest.sharedAt === null ? 'Send' : 'Send again'}: ${guest.name}`}
+                      aria-label={`${say(sendLabel(guest))}: ${guest.name}`}
                       onClick={() => {
                         onOpen(guest.code);
                       }}
                     >
-                      {guest.sharedAt === null ? 'Send' : 'Send again'}
+                      {say(sendLabel(guest))}
                     </button>
                     <button
                       type="button"
                       className={editor['iconButton']}
-                      aria-label={`Remove ${guest.name}’s invitation`}
+                      aria-label={say({
+                        en: `Remove ${guest.name}’s invitation`,
+                        ar: `احذف دعوة ${guest.name}`,
+                      })}
                       onClick={() => {
                         setConfirming(guest.code);
-                        setRemoved('');
+                        setRemoved(null);
                         setFailed(false);
                       }}
                     >
@@ -171,7 +200,10 @@ export function GuestList({
           </ul>
           {failed && (
             <p className={editor['error']} role="alert">
-              We could not remove it. Check your connection and try again.
+              {say({
+                en: 'We could not remove it. Check your connection and try again.',
+                ar: 'تعذّر حذفها. تحقق من اتصالك ثم حاول مرة أخرى.',
+              })}
             </p>
           )}
         </>
