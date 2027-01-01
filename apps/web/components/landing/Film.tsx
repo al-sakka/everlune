@@ -6,9 +6,9 @@ import { flushSync } from 'react-dom';
 import styles from './Landing.module.css';
 
 /** A new cut gets a new version: the files are cached for a year (scripts/site-photos.mjs uploads them). */
-const FILM = '/showcase-photos/film/everlune-v1';
+const FILM = '/showcase-photos/film/everlune-v2';
 const STILL = '/showcase-photos/film/everlune-still-v2.jpg';
-const CAPTIONS = '/film/everlune-v1.en.vtt';
+const CAPTIONS = '/film/everlune-v2.en.vtt';
 
 /**
  * A weak device, by the same rule as the invitations' light rendering (`needsLite` in

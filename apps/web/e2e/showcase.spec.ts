@@ -177,7 +177,7 @@ test.describe('homepage', () => {
     const video = film.locator('video');
     await film.scrollIntoViewIfNeeded();
     await expect(video).toHaveAttribute('data-ready', 'true', { timeout: 15_000 });
-    const file = `/showcase-photos/film/everlune-v1-${testInfo.project.name === 'mobile' ? '720' : '1080'}.mp4`;
+    const file = `/showcase-photos/film/everlune-v2-${testInfo.project.name === 'mobile' ? '720' : '1080'}.mp4`;
     expect([...new Set(asked)]).toEqual([file]);
     const state = () =>
       video.evaluate((el: HTMLVideoElement) => ({
@@ -205,7 +205,7 @@ test.describe('homepage', () => {
     await page.locator('#pricing').scrollIntoViewIfNeeded();
     await expect.poll(async () => (await state()).paused).toBe(true);
 
-    const captions = await request.get('/film/everlune-v1.en.vtt');
+    const captions = await request.get('/film/everlune-v2.en.vtt');
     expect(await captions.text()).toMatch(/^WEBVTT/);
     expect(errors).toEqual([]);
   });
@@ -287,6 +287,25 @@ test.describe('homepage', () => {
         timeout: 15_000,
       })
       .toBeGreaterThan(0.3);
+  });
+
+  test('shows the childhood photos and the portrait made from them', async ({ page }) => {
+    await page.goto('/');
+    const portrait = page.locator('#portrait');
+    await portrait.scrollIntoViewIfNeeded();
+    await expect(portrait.getByRole('img')).toHaveCount(3);
+    await expect(portrait.getByText('Their portrait, made with AI')).toBeVisible();
+  });
+
+  test('on phones the designs are one row to swipe; on wide screens all are in view', async ({
+    page,
+    isMobile,
+  }) => {
+    await page.goto('/');
+    const row = page.locator('#templates ul');
+    const swipes = await row.evaluate((list) => list.scrollWidth > list.clientWidth + 1);
+    expect(swipes).toBe(isMobile);
+    expect(await hasHorizontalOverflow(page)).toBe(false);
   });
 
   test('light and dark cards open each full example', async ({ page }) => {

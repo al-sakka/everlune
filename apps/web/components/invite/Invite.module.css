@@ -272,8 +272,10 @@
   cursor: pointer;
 }
 
-.small:hover:not(:disabled) {
-  background: var(--field-hover);
+@media (hover: hover) and (pointer: fine) {
+  .small:hover:not(:disabled) {
+    background: var(--field-hover);
+  }
 }
 
 .small[aria-current] {
@@ -286,9 +288,11 @@
   color: var(--danger);
 }
 
-.danger:hover:not(:disabled) {
-  color: var(--ink);
-  background: var(--danger);
+@media (hover: hover) and (pointer: fine) {
+  .danger:hover:not(:disabled) {
+    color: var(--ink);
+    background: var(--danger);
+  }
 }
 
 .small:disabled,

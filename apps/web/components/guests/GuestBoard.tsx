@@ -182,6 +182,9 @@ export function GuestBoard({
     { value: 'declined', label: 'Not coming', count: totals.declined },
   ];
 
+  // A draft has no link yet, so nobody can reply.
+  const live = collecting && link !== null;
+
   return (
     <main className={styles['board']} aria-busy={removing || undefined}>
       <section className={styles['hero']} aria-labelledby="guests-title">
@@ -190,8 +193,8 @@ export function GuestBoard({
         </h1>
         {date && <p className={styles['date']}>{date}</p>}
         <p className={styles['context']}>
-          {collecting && <span className={styles['liveDot']} aria-hidden="true" />}
-          Guest list{collecting ? ' · Live' : ''}
+          {live && <span className={styles['liveDot']} aria-hidden="true" />}
+          Guest list{live ? ' · Live' : ''}
         </p>
       </section>
 

@@ -18,6 +18,7 @@ import {
 } from '@/lib/showcase-templates';
 import { Brand } from '@/components/Brand';
 import { Community } from './Community';
+import { ChildhoodPortrait } from './ChildhoodPortrait';
 import { Film } from './Film';
 import styles from './Landing.module.css';
 import { PhonePreview } from './PhonePreview';
@@ -141,7 +142,7 @@ export function LandingPage() {
                       src={previewOf(template.id, mood)}
                       alt=""
                       fill
-                      sizes="(min-width: 64rem) 320px, (min-width: 40rem) 45vw, 90vw"
+                      sizes="(min-width: 60rem) 260px, (min-width: 40rem) 45vw, 76vw"
                       className={styles['cardImage']}
                       data-mood={mood}
                     />
@@ -168,6 +169,8 @@ export function LandingPage() {
             ))}
           </ul>
         </section>
+
+        <ChildhoodPortrait />
 
         <section id="how" className={styles['section']} aria-labelledby="how-title">
           <div className={styles['split']}>

@@ -20,6 +20,6 @@ last bars play under the name (132).
 | 27–35 | Designs open round the photo like moons, then run past as an endless ribbon. "A mood for every love story" → "and another for after dark" | the eclipse uncovers the editor                    |
 | 35–42 | "Start with two names" (her card turns over: his is behind it), "pick how it feels", "and share one link"                                 | the phone turns over: its back is a card           |
 | 42–50 | "Or make one for Sara", "signed by hand", "sealed with love"                                                                              | the sealed card flies into the chat                |
-| 50–57 | "Straight to WhatsApp" → "It calls them by name" → "They say yes in seconds" (the petals come back) → "and count every yes"               | "58 guests coming" grows and becomes the price     |
+| 50–57 | "Straight to WhatsApp" → "It calls them by name" → "They say yes in seconds" (the petals come back) → "and count every yes"               | "58 guests coming" grows and becomes the night     |
 | 57–60 | "One price for the whole story"                                                                                                           | petals blow in from every side                     |
 | 60–65 | They gather into a moon, and the moon takes its place in the logo. "Your story is the invitation", "Make yours today at everlune.me"      |                                                    |

@@ -162,8 +162,10 @@
   flex-shrink: 0;
 }
 
-.account:hover {
-  background: var(--field-hover);
+@media (hover: hover) and (pointer: fine) {
+  .account:hover {
+    background: var(--field-hover);
+  }
 }
 
 /* ------------------------------------------------------------------- layout */
@@ -205,9 +207,11 @@
     color 0.2s;
 }
 
-.railLink:hover {
-  color: var(--cream);
-  background: var(--field);
+@media (hover: hover) and (pointer: fine) {
+  .railLink:hover {
+    color: var(--cream);
+    background: var(--field);
+  }
 }
 
 .railLink[aria-current='step'] {
@@ -520,10 +524,12 @@
   opacity: 1; /* Firefox fades placeholders */
 }
 
-.input:hover,
-.textarea:hover,
-.select:hover {
-  background: var(--field-hover);
+@media (hover: hover) and (pointer: fine) {
+  .input:hover,
+  .textarea:hover,
+  .select:hover {
+    background: var(--field-hover);
+  }
 }
 
 .input:read-only {
@@ -679,8 +685,10 @@
     transform 150ms ease;
 }
 
-.stepperButton:hover:not(:disabled) {
-  border-color: var(--gold);
+@media (hover: hover) and (pointer: fine) {
+  .stepperButton:hover:not(:disabled) {
+    border-color: var(--gold);
+  }
 }
 
 .stepperButton:active:not(:disabled) {
@@ -750,8 +758,10 @@
   }
 }
 
-.choice:hover {
-  background: var(--field-hover);
+@media (hover: hover) and (pointer: fine) {
+  .choice:hover {
+    background: var(--field-hover);
+  }
 }
 
 .choice[data-checked] {
@@ -815,8 +825,10 @@
     background-color 0.2s;
 }
 
-.chip:hover {
-  background: var(--field-hover);
+@media (hover: hover) and (pointer: fine) {
+  .chip:hover {
+    background: var(--field-hover);
+  }
 }
 
 .chip input {
@@ -850,7 +862,7 @@
 .moodImage {
   display: block;
   inline-size: 100%;
-  aspect-ratio: 9 / 13;
+  aspect-ratio: 13 / 20;
   border-radius: 10px;
   object-fit: cover;
   object-position: top;
@@ -890,8 +902,10 @@
     inset 0 0 0 4px color-mix(in srgb, var(--site-champagne-light) 60%, transparent);
 }
 
-.primary:hover:not(:disabled) {
-  filter: brightness(1.2);
+@media (hover: hover) and (pointer: fine) {
+  .primary:hover:not(:disabled) {
+    filter: brightness(1.2);
+  }
 }
 
 .primary:active:not(:disabled),
@@ -905,8 +919,10 @@
   background: transparent;
 }
 
-.secondary:hover:not(:disabled) {
-  background: var(--field-hover);
+@media (hover: hover) and (pointer: fine) {
+  .secondary:hover:not(:disabled) {
+    background: var(--field-hover);
+  }
 }
 
 .primary:disabled,
@@ -954,9 +970,11 @@
   cursor: pointer;
 }
 
-.iconButton:hover:not(:disabled) {
-  color: var(--cream);
-  background: var(--field-hover);
+@media (hover: hover) and (pointer: fine) {
+  .iconButton:hover:not(:disabled) {
+    color: var(--cream);
+    background: var(--field-hover);
+  }
 }
 
 .iconButton:disabled {
@@ -980,8 +998,10 @@
   cursor: pointer;
 }
 
-.addButton:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--site-accent) 6%, transparent);
+@media (hover: hover) and (pointer: fine) {
+  .addButton:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--site-accent) 6%, transparent);
+  }
 }
 
 .addButton:disabled {
@@ -1043,10 +1063,16 @@
     background-color 0.2s;
 }
 
-.dropzone:hover:not(:disabled),
 .dropzone[data-dragging] {
   border-color: var(--gold);
   background: color-mix(in srgb, var(--site-accent) 6%, transparent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dropzone:hover:not(:disabled) {
+    border-color: var(--gold);
+    background: color-mix(in srgb, var(--site-accent) 6%, transparent);
+  }
 }
 
 .dropzone:disabled {
@@ -1608,9 +1634,11 @@
   color: var(--site-muted-strong);
 }
 
-.guestsLink:hover,
-.guestsLink[data-lead]:hover {
-  border-color: var(--gold);
+@media (hover: hover) and (pointer: fine) {
+  .guestsLink:hover,
+  .guestsLink[data-lead]:hover {
+    border-color: var(--gold);
+  }
 }
 
 .guestsLinkText {
@@ -1661,8 +1689,10 @@
   white-space: nowrap;
 }
 
-.linkText:hover {
-  color: var(--gold);
+@media (hover: hover) and (pointer: fine) {
+  .linkText:hover {
+    color: var(--gold);
+  }
 }
 
 .linkBox .secondary {
@@ -1823,8 +1853,10 @@
   transition: background-color 0.2s;
 }
 
-.edit:hover {
-  background: color-mix(in srgb, var(--ok) 20%, transparent);
+@media (hover: hover) and (pointer: fine) {
+  .edit:hover {
+    background: color-mix(in srgb, var(--ok) 20%, transparent);
+  }
 }
 
 /* Only information now, not something to do. */
@@ -1834,8 +1866,10 @@
   background: transparent;
 }
 
-.edit[data-closed]:hover {
-  background: var(--ink-2);
+@media (hover: hover) and (pointer: fine) {
+  .edit[data-closed]:hover {
+    background: var(--ink-2);
+  }
 }
 
 /* What a live invitation is for: inviting, then following replies and looking at it. */

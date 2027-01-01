@@ -571,10 +571,12 @@
   cursor: pointer;
 }
 
-.iconLink:hover,
-.iconButton:hover {
-  border-color: var(--gold);
-  color: var(--gold);
+@media (hover: hover) and (pointer: fine) {
+  .iconLink:hover,
+  .iconButton:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
 }
 
 .rowActions {
