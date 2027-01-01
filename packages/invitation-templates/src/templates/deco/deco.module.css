@@ -212,12 +212,6 @@
   .withPhoto .names {
     font-size: calc(clamp(1.9rem, min(12cqi, 10cqb - 1.75rem), 6.5rem) * var(--k));
   }
-  .countdownUnit {
-    inline-size: clamp(3.5rem, 15cqi, 7rem);
-  }
-  .countdownValue {
-    font-size: clamp(1.3rem, 5.4cqi, 2.4rem);
-  }
 }
 
 .name {
@@ -258,6 +252,30 @@
   letter-spacing: var(--el-tracking-caps);
   text-transform: uppercase;
   color: var(--muted);
+}
+
+/* Phones: the ring follows the stage's height, so the names inside it do too. */
+@container (aspect-ratio < 0.8) {
+  .names {
+    max-inline-size: 36cqb;
+    margin-inline: auto;
+    font-size: calc(clamp(1.8rem, min(10.3cqi, 5.2cqb), 6.4rem) * var(--k));
+  }
+
+  .withPhoto .names {
+    max-inline-size: none;
+  }
+
+  /* On short phones the lines under the ring give way a little, and stay apart. */
+  .invite {
+    font-size: max(0.8rem, min(var(--fs-body), 2.2cqb));
+    line-height: 1.4;
+  }
+
+  .metaVenue {
+    font-size: max(0.75rem, min(var(--fs-body) * 0.85, 1.9cqb));
+    line-height: 1.35;
+  }
 }
 
 .initial {
@@ -342,10 +360,21 @@
 
 .countdownLabel {
   margin-block-start: 0.3rem;
-  font-size: calc(var(--fs-body) * 0.58);
+  font-size: max(0.6875rem, calc(var(--fs-body) * 0.58));
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
+}
+
+/* Phones: after the sizes above, so these win. */
+@container (aspect-ratio < 0.8) {
+  .countdownUnit {
+    inline-size: clamp(3.5rem, 18.5cqi, 7rem);
+  }
+
+  .countdownValue {
+    font-size: clamp(1.3rem, 6cqi, 2.4rem);
+  }
 }
 
 .card {
@@ -402,9 +431,11 @@
   text-decoration: none;
 }
 
-.pill:hover {
-  background: var(--el-color-primary);
-  color: var(--el-color-on-primary);
+@media (hover: hover) and (pointer: fine) {
+  .pill:hover {
+    background: var(--el-color-primary);
+    color: var(--el-color-on-primary);
+  }
 }
 
 :is(.pill, .button):focus-visible {
@@ -476,8 +507,14 @@
   transition: transform 200ms ease;
 }
 
-.button:hover {
-  transform: translateY(-2px);
+@media (hover: hover) and (pointer: fine) {
+  .button:hover {
+    transform: translateY(-2px);
+  }
+}
+
+:is(.pill, .button):active {
+  transform: scale(0.97);
 }
 
 .closing {

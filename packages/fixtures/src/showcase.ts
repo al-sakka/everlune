@@ -7,6 +7,9 @@ import images from './showcase-images.json' with { type: 'json' };
  * Photos are CC0 (StockSnap) or Unsplash-licensed; see docs/PHOTO_CREDITS.md.
  */
 
+/** The example couple's photos, by name. */
+export const SHOWCASE_IMAGES = images;
+
 type ShowcaseImage = keyof typeof images;
 
 const photo = (name: ShowcaseImage, alt: string, extra: Partial<ImageAsset> = {}): ImageAsset => ({

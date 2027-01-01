@@ -49,9 +49,11 @@
   transition: color 0.2s;
 }
 
-.footer li a:hover {
-  color: var(--site-white);
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+  .footer li a:hover {
+    color: var(--site-white);
+    text-decoration: underline;
+  }
 }
 
 .footer li a:focus-visible {

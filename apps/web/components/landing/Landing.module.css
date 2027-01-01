@@ -91,8 +91,10 @@
   transition: opacity 150ms ease;
 }
 
-.nav a:hover {
-  opacity: 1;
+@media (hover: hover) and (pointer: fine) {
+  .nav a:hover {
+    opacity: 1;
+  }
 }
 
 .headerCta {
@@ -106,7 +108,6 @@
   white-space: nowrap;
   color: var(--site-white);
   background: var(--accent);
-  transition: background-color 150ms ease;
 }
 
 /* A slim pill with a full-height touch target. */
@@ -116,8 +117,10 @@
   inset: -0.4rem 0;
 }
 
-.headerCta:hover {
-  background: var(--accent-hover);
+@media (hover: hover) and (pointer: fine) {
+  .headerCta:hover {
+    background: var(--accent-hover);
+  }
 }
 
 /* Signed-in visitors only. It arrives a moment after the page, in empty space: nothing moves. */
@@ -143,7 +146,7 @@
 .section {
   max-inline-size: 70rem;
   margin-inline: auto;
-  padding: clamp(4.5rem, 11vw, 8rem) clamp(1.25rem, 5vw, 2.5rem);
+  padding: clamp(4rem, 9vw, 6.5rem) clamp(1.25rem, 5vw, 2.5rem);
 }
 
 /* A full-width soft-grey band behind the section, without changing its measure. */
@@ -198,13 +201,12 @@
     inset 0 0 0 3px var(--fill),
     inset 0 0 0 4px color-mix(in srgb, var(--site-champagne-light) 60%, transparent),
     0 10px 24px -12px color-mix(in srgb, var(--site-accent) 70%, transparent);
-  transition:
-    background-color 150ms ease,
-    box-shadow 150ms ease;
 }
 
-.primary:hover {
-  --fill: var(--accent-hover);
+@media (hover: hover) and (pointer: fine) {
+  .primary:hover {
+    --fill: var(--accent-hover);
+  }
 }
 
 .textLink {
@@ -217,8 +219,10 @@
   color: var(--accent-link);
 }
 
-.textLink:hover {
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+  .textLink:hover {
+    text-decoration: underline;
+  }
 }
 
 /* A chevron after text links. */
@@ -244,6 +248,25 @@
   .split {
     grid-template-columns: 1fr 1fr;
   }
+}
+
+/* Every control answers the finger the moment it lands. */
+.headerCta,
+.primary,
+.cardMood,
+.moodArrow,
+.communityJoin,
+.stickyLink {
+  touch-action: manipulation;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    scale 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+:is(.headerCta, .primary, .cardMood, .moodArrow, .communityJoin, .stickyLink):active {
+  scale: 0.97;
 }
 
 /* ---------------------------------------------------------------- hero */
@@ -426,8 +449,10 @@
   transition: background-color 150ms ease;
 }
 
-.filmPlay:hover span {
-  background: color-mix(in srgb, var(--site-night) 60%, transparent);
+@media (hover: hover) and (pointer: fine) {
+  .filmPlay:hover span {
+    background: color-mix(in srgb, var(--site-night) 60%, transparent);
+  }
 }
 
 .filmPlay svg {
@@ -589,8 +614,6 @@
   color: var(--accent-link);
   background: transparent;
   cursor: pointer;
-  touch-action: manipulation;
-  transition: background-color 150ms ease;
 }
 
 .moodArrow svg {
@@ -700,10 +723,43 @@
   list-style: none;
 }
 
-/* Three in a row: a card left alone on the last row stands in the middle of it. */
+/* Wide screens: four designs, then three centred under them. */
 @media (min-width: 60rem) {
-  .cards > :last-child:nth-child(3n + 1) {
-    grid-column-start: 2;
+  .cards {
+    grid-template-columns: repeat(8, 1fr);
+  }
+
+  .card {
+    grid-column: span 2;
+  }
+
+  .card:nth-child(5) {
+    grid-column: 2 / span 2;
+  }
+}
+
+/* Phones: one row to swipe, the next design always in sight, instead of seven screens of cards. */
+@media (max-width: 39.99rem) {
+  .cards {
+    display: flex;
+    gap: 0.875rem;
+    margin-inline: calc(-1 * clamp(1.25rem, 5vw, 2.5rem));
+    padding-block: 0.25rem 2rem;
+    padding-inline: clamp(1.25rem, 5vw, 2.5rem);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: clamp(1.25rem, 5vw, 2.5rem);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .cards::-webkit-scrollbar {
+    display: none;
+  }
+
+  .card {
+    flex: 0 0 min(70vw, 18rem);
+    scroll-snap-align: start;
   }
 }
 
@@ -722,18 +778,21 @@
     box-shadow 300ms ease;
 }
 
-.card:hover {
-  box-shadow:
-    0 0 0 1px var(--gold),
-    0 22px 44px -20px rgb(43 20 36 / 0.35);
-  transform: scale(1.01);
+@media (hover: hover) and (pointer: fine) {
+  .card:hover {
+    box-shadow:
+      0 0 0 1px var(--gold),
+      0 22px 44px -20px rgb(43 20 36 / 0.35);
+    transform: scale(1.01);
+  }
 }
 
 .cardMedia {
   position: relative;
   display: block;
   overflow: hidden;
-  aspect-ratio: 4 / 5;
+  /* Tall enough for the whole opening: the photo and both names. */
+  aspect-ratio: 13 / 20;
 }
 
 .cardImage {
@@ -786,10 +845,6 @@
   font-size: 1rem;
   text-decoration: none;
   color: var(--accent-link);
-  transition:
-    background-color 150ms ease,
-    border-color 150ms ease,
-    color 150ms ease;
 }
 
 @media (hover: hover) {
@@ -809,6 +864,138 @@
 
 .cardMood:last-child {
   position: relative;
+}
+
+/* ---------------------------------------------------------------- childhood portrait */
+.portraitSection {
+  text-align: center;
+}
+
+.portraitSection .text {
+  margin-inline: auto;
+}
+
+/* The two photos the couple give us lie half over the one we make from them. */
+.portrait {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  justify-items: center;
+  max-inline-size: 62rem;
+  margin: clamp(2.25rem, 5vw, 3.5rem) auto 0;
+}
+
+.portraitGiven,
+.portraitMade {
+  position: relative;
+  box-sizing: border-box;
+  margin: 0;
+  background: var(--surface);
+  box-shadow:
+    0 0 0 1px var(--hairline),
+    0 24px 48px -24px rgb(43 20 36 / 0.45);
+}
+
+.portraitGiven {
+  z-index: 1;
+  inline-size: min(100%, 9.5rem);
+  padding: 0.5rem 0.5rem 0;
+  rotate: -5deg;
+}
+
+.portraitGiven + .portraitGiven {
+  rotate: 4deg;
+}
+
+.portraitGiven img,
+.portraitMade img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  object-fit: cover;
+}
+
+.portraitGiven img {
+  aspect-ratio: 4 / 5;
+}
+
+.portraitGiven figcaption,
+.portraitMade figcaption {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.portraitGiven figcaption {
+  padding-block: 0.4rem 0.5rem;
+}
+
+.portraitMade {
+  grid-column: 1 / -1;
+  inline-size: 100%;
+  margin-block-start: -2.25rem;
+  padding: 0.625rem 0.625rem 0;
+}
+
+.portraitMade img {
+  aspect-ratio: 4 / 3;
+}
+
+.portraitMade figcaption {
+  padding-block: 0.7rem 0.8rem;
+}
+
+@media (min-width: 52rem) {
+  .portrait {
+    grid-template-columns: 13rem 1fr 13rem;
+    align-items: center;
+  }
+
+  .portraitGiven {
+    grid-row: 1;
+    grid-column: 1;
+    inline-size: 13rem;
+    margin-block-start: 9rem;
+  }
+
+  .portraitGiven + .portraitGiven {
+    grid-column: 3;
+    margin-block: 0 9rem;
+  }
+
+  .portraitMade {
+    grid-row: 1;
+    grid-column: 2;
+    inline-size: calc(100% + 5rem);
+    margin-block-start: 0;
+  }
+}
+
+/* As the section scrolls in, the two photos come together over the portrait. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .portrait {
+      view-timeline: --portrait block;
+    }
+
+    .portraitGiven {
+      --apart: -3.5rem;
+      --tilt: -7deg;
+
+      animation: together linear both;
+      animation-timeline: --portrait;
+      animation-range: entry 15% cover 45%;
+    }
+
+    .portraitGiven + .portraitGiven {
+      --apart: 3.5rem;
+      --tilt: 7deg;
+    }
+  }
+}
+
+@keyframes together {
+  from {
+    transform: translate(var(--apart), 2rem) rotate(var(--tilt));
+  }
 }
 
 /* ---------------------------------------------------------------- steps + chat */
@@ -1343,11 +1530,12 @@
   text-decoration: none;
   color: #3c45a5;
   background: var(--site-white);
-  transition: background-color 150ms ease;
 }
 
-.communityJoin:hover {
-  background: #e4e7ff;
+@media (hover: hover) and (pointer: fine) {
+  .communityJoin:hover {
+    background: #e4e7ff;
+  }
 }
 
 .page .communityJoin:focus-visible {
@@ -1439,8 +1627,10 @@
     inset 0 0 0 4px color-mix(in srgb, var(--site-night) 45%, transparent);
 }
 
-.end .primary:hover {
-  --fill: #f2e2c4;
+@media (hover: hover) and (pointer: fine) {
+  .end .primary:hover {
+    --fill: #f2e2c4;
+  }
 }
 
 .end a:focus-visible {
@@ -1467,8 +1657,10 @@
   color: var(--site-champagne-light);
 }
 
-.endLink:hover {
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+  .endLink:hover {
+    text-decoration: underline;
+  }
 }
 
 .page .footer {

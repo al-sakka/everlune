@@ -243,7 +243,7 @@ const storyLayers = (
       id: `mark${suffix}`,
       box: {
         landscape: { x: 50, y: 34, w: 7, aspect: 1 },
-        portrait: { x: 50, y: 35, w: 20, aspect: 1 },
+        portrait: { x: 50, y: 36, w: 32, aspect: 1 },
       },
       beats: { ...milestones, overlap: 0.22 },
       enter: eclipse(0, 0.3),
@@ -252,7 +252,7 @@ const storyLayers = (
     },
     {
       id: `milestone${suffix}`,
-      box: { landscape: { x: 50, y: 58, w: 46 }, portrait: { x: 50, y: 54, w: 78 } },
+      box: { landscape: { x: 50, y: 58, w: 46 }, portrait: { x: 50, y: 60, w: 78 } },
       beats: { ...milestones, overlap: 0.22 },
       enter: approach(0.16, 0.38),
       exit: pass(0.72, 0.92),

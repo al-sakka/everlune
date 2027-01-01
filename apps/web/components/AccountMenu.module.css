@@ -36,10 +36,15 @@
   white-space: nowrap;
 }
 
-.item:hover,
-.toggle:hover,
 .toggle[aria-expanded='true'] {
   background: var(--site-mist);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .item:hover,
+  .toggle:hover {
+    background: var(--site-mist);
+  }
 }
 
 .item[aria-disabled] {

@@ -209,7 +209,7 @@ const opening = (withPhoto: boolean) =>
               id: 'wreath',
               box: {
                 landscape: { x: 50, y: 46, w: 40, aspect: 1 },
-                portrait: { x: 50, y: 44, w: 104, aspect: 1 },
+                portrait: { x: 50, y: 44, w: 104, aspect: 1, fitHeight: true },
               },
               drift: { rotate: 8, zoom: 0.04 },
             },
@@ -219,7 +219,7 @@ const opening = (withPhoto: boolean) =>
             },
             {
               id: 'names',
-              box: { landscape: { x: 50, y: 45, w: 34 }, portrait: { x: 50, y: 44, w: 76 } },
+              box: { landscape: { x: 50, y: 45, w: 34 }, portrait: { x: 50, y: 44, w: 62 } },
             },
             {
               id: 'invite',
@@ -256,7 +256,7 @@ const storyLayers = (
       id: `bud${suffix}`,
       box: {
         landscape: { x: 50, y: 32, w: 7, aspect: 1 },
-        portrait: { x: 50, y: 26, w: 18, aspect: 1 },
+        portrait: { x: 50, y: 36, w: 34, aspect: 1 },
       },
       beats: { ...milestones, overlap: 0.22 },
       enter: { preset: 'iris', from: 0, to: 0.3, ease: 'out' },
@@ -265,7 +265,7 @@ const storyLayers = (
     },
     {
       id: `milestone${suffix}`,
-      box: { landscape: { x: 50, y: 58, w: 46 }, portrait: { x: 50, y: 58, w: 72 } },
+      box: { landscape: { x: 50, y: 58, w: 46 }, portrait: { x: 50, y: 62, w: 72 } },
       beats: { ...milestones, overlap: 0.22 },
       enter: rise(0.16, 0.38, 7),
       exit: floatAway(0.72, 0.92, 7),
@@ -464,7 +464,7 @@ export const floralWorld = defineScrollWorld({
           id: 'ring',
           box: {
             landscape: { x: 50, y: 50, w: 30, aspect: 1 },
-            portrait: { x: 50, y: 50, w: 80, aspect: 1 },
+            portrait: { x: 50, y: 50, w: 96, aspect: 1 },
           },
           enter: bloom(0.02, 0.3, 0.35),
           drift: { rotate: 36 },
