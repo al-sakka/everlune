@@ -109,7 +109,7 @@ const path2 = (f: number, keys: readonly (readonly [number, number])[]) => {
   return keys[keys.length - 1][1];
 };
 
-/** The guest list, close: its "guests coming" tile, which becomes the price, and the latest replies. */
+/** The guest list, close: its "guests coming" tile, which becomes the night, and the latest replies. */
 export const TILE = {
   k: 2.62,
   view: [160, 244, 324, 154] as const,

@@ -5,8 +5,6 @@ import { Crop } from './Editor';
 import { TILE } from './Guests';
 import { Drift, Gather } from './Petals';
 
-/** The launch price (apps/web/lib/pricing.ts): change it here if it changes there. */
-const PRICE = { amount: 199, currency: 'EGP' };
 const GUESTS = 58;
 /** Real screens, further down the invitation: file, name, and how far down the screen its subject sits. */
 const EXTRAS = [
@@ -32,15 +30,11 @@ export const Ending: React.FC = () => {
   const cx = mix(g, TILE.x, 960);
   const cy = mix(g, TILE.y, 540);
   const deep = io(f, T.price + 20, 80);
-  // Its number travels to the middle and becomes the price.
-  const n = Math.round(mix(io(f, T.price + 26, 54), GUESTS, PRICE.amount));
-  const size = mix(g, 62 * TILE.k, 230);
-  // Price and currency, centred as one, standing on one baseline.
-  const numberW = widthOf(String(PRICE.amount), 230, SANS, 700) - 0.035 * 230 * 3;
-  const moneyW = widthOf(PRICE.currency, 112, SANS, 500) - 0.02 * 112 * 3;
-  const money = 960 - (numberW + 40 + moneyW) / 2;
-  const nx = mix(g, TILE.x - 100.3 * TILE.k, money + numberW / 2);
-  const ny = mix(g, TILE.y - 25.5 * TILE.k, 236);
+  // Its number drifts up with it and melts away: the film never names the price, which can change.
+  const size = mix(g, 62 * TILE.k, 150);
+  const nx = mix(g, TILE.x - 100.3 * TILE.k, 960);
+  const ny = mix(g, TILE.y - 25.5 * TILE.k, 262);
+  const melt = io(f, T.price + 8, 26);
   const leave = away(f, T.lockup - 26, 30);
   const live = idle(f, 5);
 
@@ -92,44 +86,28 @@ export const Ending: React.FC = () => {
         )}
       </div>
       <div style={{ position: 'absolute', inset: 0, transform: `translateY(${-leave * 1100}px)` }}>
-        <div
-          style={{
-            position: 'absolute',
-            left: 0,
-            top: 0,
-            transform: `translate(${nx + live.x * g}px, ${ny + live.y * g}px) translate(-50%, -50%)`,
-            fontFamily: SANS,
-            fontWeight: 700,
-            fontSize: size,
-            letterSpacing: '-0.035em',
-            color: '#fff',
-            fontVariantNumeric: 'tabular-nums',
-          }}
-        >
-          {n}
-        </div>
-        <div
-          style={{
-            position: 'absolute',
-            left: 0,
-            top: 0,
-            transform: `translate(${money + numberW + 40 + live.x}px, ${212 + live.y}px)`,
-            height: 134,
-            lineHeight: '134px',
-            overflow: 'hidden',
-            fontFamily: SANS,
-            fontWeight: 500,
-            fontSize: 112,
-            color: C.champagneLight,
-            letterSpacing: '-0.02em',
-          }}
-        >
-          <div style={{ transform: `translateY(${(1 - out(f, T.price + 56, 44)) * 110}%)` }}>
-            {PRICE.currency}
+        {melt < 1 && (
+          <div
+            style={{
+              position: 'absolute',
+              left: 0,
+              top: 0,
+              transform: `translate(${nx + live.x * g}px, ${ny + live.y * g}px) translate(-50%, -50%)`,
+              fontFamily: SANS,
+              fontWeight: 700,
+              fontSize: size,
+              letterSpacing: '-0.035em',
+              color: '#fff',
+              fontVariantNumeric: 'tabular-nums',
+              opacity: 1 - melt,
+              filter: melt > 0 ? `blur(${melt * 14}px)` : undefined,
+            }}
+          >
+            {GUESTS}
           </div>
-        </div>
-        <div style={{ position: 'absolute', left: 0, right: 0, top: 372, textAlign: 'center' }}>
-          <Line text="One price for the whole story" at={T.price + 48} size={76} color="#fff" />
+        )}
+        <div style={{ position: 'absolute', left: 0, right: 0, top: 214, textAlign: 'center' }}>
+          <Line text="One price for the whole story" at={T.price + 40} size={124} color="#fff" />
         </div>
         {/* …and this is everything: the same invitation, further down. */}
         {EXTRAS.map(([file, name, focus], i) => {

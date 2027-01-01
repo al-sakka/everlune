@@ -14,8 +14,8 @@ A voice speaks the script over music; the film also reads without sound. VS Code
 ## On the homepage
 
 `apps/web/components/landing/Film.tsx` plays it. The videos are not in git: they are on Cloudflare, uploaded with
-`pnpm photos upload <folder>` where the folder holds `showcase-photos/film/everlune-v1-1080.mp4` (the web file),
-`everlune-v1-720.mp4` (the same at 1280×720, for phones) and `everlune-still-v2.jpg` (the poster at 1600×900). Files are
+`pnpm photos upload <folder>` where the folder holds `showcase-photos/film/everlune-v2-1080.mp4` (the web file),
+`everlune-v2-720.mp4` (the same at 1280×720, for phones) and `everlune-still-v2.jpg` (the poster at 1600×900). Files are
 cached for a year, so a new cut needs a new version in its name, in `Film.tsx`, and in the captions
 (`apps/web/public/film`).
 
@@ -33,7 +33,7 @@ npx remotion studio src/index.ts    # watch and edit
 - ElevenLabs voice: put the key and voice ID in `voice/.env` (never committed). `node scripts/voice.mjs` then records
   the `act` lines, about 1,000 credits a take, and reuses the take until the words change; add `again` for a new one.
   Commercial use needs their Starter plan or higher.
-- Price: `PRICE` in `src/films/main/Ending.tsx`. Update it when `apps/web/lib/pricing.ts` changes.
+- Price: the film never names an amount, so it stays true when `apps/web/lib/pricing.ts` changes.
 
 The captures (`public/cap`), music and sounds are not in git. To make them again:
 
