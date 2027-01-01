@@ -1,20 +1,32 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import { useSay } from '@/components/language/LanguageProvider';
+import type { Words } from '@/lib/language';
 import type { PortraitResult } from '@/lib/server/portrait';
 import { photoUrl } from './photos';
 import { useEditor } from './state';
 import styles from './Editor.module.css';
 
-const PAINTING = 'We are painting the two of you as children.';
+const PAINTING = {
+  en: 'We’re creating your childhood portrait.',
+  ar: 'نُعدّ صورة تجمعكما في الطفولة.',
+};
 
 /** What went wrong with the portrait, and another try. */
-function Missing({ message, onRetry }: { readonly message: string; readonly onRetry: () => void }) {
+function Missing({ message, onRetry }: { readonly message: Words; readonly onRetry: () => void }) {
+  const say = useSay();
   return (
     <div className={styles['portraitFailed']}>
-      <p>Your invitation is live, but the portrait of you two as children is missing. {message}</p>
+      <p>
+        {say({
+          en: 'Your invitation is live. The childhood portrait hasn’t been added yet.',
+          ar: 'نُشرت دعوتكما. لم تُضف صورة الطفولة بعد.',
+        })}{' '}
+        {say(message)}
+      </p>
       <button type="button" className={styles['secondary']} onClick={onRetry}>
-        Try again
+        {say({ en: 'Try again', ar: 'حاول مجددًا' })}
       </button>
     </div>
   );
@@ -33,6 +45,7 @@ const useRetry = () => {
 
 /** On the editor's steps: a line while the portrait is being painted, or that it is missing. */
 export function PortraitStatus() {
+  const say = useSay();
   const { portrait } = useEditor();
   const { status, retry } = useRetry();
   return (
@@ -40,7 +53,11 @@ export function PortraitStatus() {
       {portrait?.status === 'pending' && (
         <p className={styles['portraitPending']}>
           <span className={styles['smallMoon']} aria-hidden="true" />
-          {PAINTING} It joins your live invitation by itself, usually within a minute.
+          {say(PAINTING)}{' '}
+          {say({
+            en: 'It will appear in your published invitation automatically, usually within a minute.',
+            ar: 'ستظهر الصورة تلقائيًا في الدعوة المنشورة، عادةً خلال دقيقة.',
+          })}
         </p>
       )}
       {portrait?.status === 'failed' && <Missing message={portrait.message} onRetry={retry} />}
@@ -56,6 +73,7 @@ function Reveal({
   readonly portrait: Extract<PortraitResult, { status: 'ready' }>['portrait'];
   readonly names: string;
 }) {
+  const say = useSay();
   const [loaded, setLoaded] = useState(false);
   return (
     // eslint-disable-next-line @next/next/no-img-element -- uploaded media, sized by the record
@@ -63,7 +81,11 @@ function Reveal({
       src={photoUrl(portrait)}
       width={portrait.width}
       height={portrait.height}
-      alt={names ? `${names} as children` : 'The two of you as children'}
+      alt={
+        names
+          ? say({ en: `${names} as children`, ar: `${names} في طفولتهما` })
+          : say({ en: 'The two of you as children', ar: 'صورتكما في الطفولة' })
+      }
       data-loaded={loaded || undefined}
       onLoad={() => {
         setLoaded(true);
@@ -77,6 +99,7 @@ function Reveal({
  * painted, then the portrait in its place.
  */
 export function PortraitMoment({ names }: { readonly names: string }) {
+  const say = useSay();
   const { portrait } = useEditor();
   const { status, retry } = useRetry();
   return (
@@ -89,8 +112,14 @@ export function PortraitMoment({ names }: { readonly names: string }) {
           </div>
           <p className={styles['momentText']}>
             {portrait.status === 'ready'
-              ? 'The two of you as children. It opens your story.'
-              : `${PAINTING} It joins your invitation by itself, usually within a minute. If you leave first, we finish it next time you open the editor.`}
+              ? say({
+                  en: 'Your story opens with this childhood portrait.',
+                  ar: 'بهذه الصورة تبدأ حكايتكما.',
+                })
+              : say({
+                  en: `${PAINTING.en} It joins your invitation by itself, usually within a minute. If you leave first, we finish it next time you open the editor.`,
+                  ar: `${PAINTING.ar} ستظهر تلقائيًا في الدعوة، عادةً خلال دقيقة. إذا أغلقت المحرّر قبل اكتمالها، فسنتابع إعدادها عند فتحه مجددًا.`,
+                })}
           </p>
         </>
       )}

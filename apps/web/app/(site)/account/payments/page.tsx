@@ -1,35 +1,42 @@
-import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
+import { T } from '@/components/language/LanguageProvider';
 import { AccountMenu } from '@/components/AccountMenu';
 import { DecideButton } from '@/components/checkout/DecideButton';
 import checkout from '@/components/checkout/Checkout.module.css';
 import { StudioHeader } from '@/components/checkout/StudioHeader';
 import styles from '@/components/editor/Editor.module.css';
+import { dateFormat, inBoth, type Words } from '@/lib/language';
 import { money } from '@/lib/money';
 import { listTransfers, mayApprove, type Transfer } from '@/lib/server/instapay';
+import { titled } from '@/lib/server/language';
 import { getPlatform } from '@/lib/server/platform';
 import { currentUser } from '@/lib/server/request';
 import { decideTransferAction } from './actions';
 
-export const metadata: Metadata = {
-  title: 'InstaPay payments',
-  robots: { index: false, follow: false },
-};
+export const generateMetadata = titled(
+  { en: 'InstaPay payments', ar: 'مدفوعات InstaPay' },
+  {
+    robots: { index: false, follow: false },
+  },
+);
 
-const time = new Intl.DateTimeFormat('en-GB', {
-  day: 'numeric',
-  month: 'short',
-  hour: 'numeric',
-  minute: '2-digit',
-  hour12: true,
-  timeZone: 'Africa/Cairo',
-});
+const time = (at: number) =>
+  inBoth((language) =>
+    dateFormat(language, {
+      day: 'numeric',
+      month: 'short',
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true,
+      timeZone: 'Africa/Cairo',
+    }).format(at),
+  );
 
-const OUTCOME: Record<Transfer['status'], string> = {
-  waiting: 'Waiting',
-  approved: 'Approved',
-  declined: 'Not received',
-  withdrawn: 'Customer said not sent',
+const OUTCOME: Record<Transfer['status'], Words> = {
+  waiting: { en: 'Waiting', ar: 'قيد الانتظار' },
+  approved: { en: 'Approved', ar: 'تم التأكيد' },
+  declined: { en: 'Not received', ar: 'لم يصل التحويل' },
+  withdrawn: { en: 'Customer said not sent', ar: 'أفاد العميل بأنه لم يُجرِ التحويل' },
 };
 
 /** The owner's list of InstaPay transfers. For everyone else this page does not exist. */
@@ -45,11 +52,18 @@ export default async function PaymentsPage() {
         <AccountMenu />
       </StudioHeader>
       <main className={styles['welcome']}>
-        <h1 className={styles['welcomeTitle']}>InstaPay payments</h1>
+        <h1 className={styles['welcomeTitle']}>
+          <T en="InstaPay payments" ar="مدفوعات InstaPay" />
+        </h1>
         <p className={styles['lead']}>
-          {waiting.length === 0
-            ? 'Nothing to check right now.'
-            : 'Approve a payment once you see the money in your bank account. The customer’s invitation opens at once.'}
+          {waiting.length === 0 ? (
+            <T en="You’re all caught up on transfers." ar="لا توجد تحويلات بانتظار المراجعة." />
+          ) : (
+            <T
+              en="Check that the transfer has reached your bank account before approving it. Approval gives the customer immediate access to their invitation."
+              ar="تحقّق من وصول المبلغ إلى حسابك المصرفي قبل تأكيد التحويل. سيتمكّن العميل من فتح دعوته فور التأكيد."
+            />
+          )}
         </p>
         <ul className={styles['invitationList']}>
           {waiting.map((transfer) => (
@@ -58,7 +72,9 @@ export default async function PaymentsPage() {
         </ul>
         {done.length > 0 && (
           <>
-            <h2 className={styles['cardTitle']}>Recent</h2>
+            <h2 className={styles['cardTitle']}>
+              <T en="Recent" ar="الأحدث" />
+            </h2>
             <ul className={styles['invitationList']}>
               {done.map((transfer) => (
                 <Item key={transfer.orderId} transfer={transfer} />
@@ -74,21 +90,32 @@ export default async function PaymentsPage() {
 function Item({ transfer }: { readonly transfer: Transfer }) {
   const { orderId, sender, email, amount, currency, status, paidOtherwise, claimedAt } = transfer;
   const waiting = status === 'waiting';
-  const price = money(amount, currency);
+  const price = inBoth((language) => money(amount, currency, language));
   return (
     <li className={styles['invitationItem']}>
       <div>
         <p className={styles['invitationNames']}>
-          {price} from <bdi>{sender}</bdi>
+          <T en={`${price.en} from`} ar={`${price.ar} من`} /> <bdi>{sender}</bdi>
         </p>
         <p className={styles['invitationMeta']}>
-          {!waiting && <span>{OUTCOME[status]}</span>}
-          <span>{time.format(claimedAt)}</span>
-          <span>{email}</span>
+          {!waiting && (
+            <span>
+              <T {...OUTCOME[status]} />
+            </span>
+          )}
+          <span>
+            <T {...time(claimedAt)} />
+          </span>
+          <span>
+            <bdi>{email}</bdi>
+          </span>
         </p>
         {paidOtherwise && (
           <p className={styles['hint']}>
-            This order was already paid by card. If this transfer also arrived, send it back.
+            <T
+              en="This order was already paid by card. If this transfer also arrived, send it back."
+              ar="سُدّد هذا الطلب بالبطاقة. إذا وصل التحويل أيضًا، فأعِد المبلغ المحوّل إلى العميل."
+            />
           </p>
         )}
       </div>
@@ -99,18 +126,32 @@ function Item({ transfer }: { readonly transfer: Transfer }) {
             <DecideButton
               decision="approve"
               className={waiting ? styles['primary'] : styles['secondary']}
-              label={`${waiting ? 'Approve' : 'It arrived: approve'} ${price} from ${sender}`}
+              label={{
+                en: `${waiting ? 'Approve' : 'It arrived: approve'} ${price.en} from ${sender}`,
+                ar: `${waiting ? 'أكّد' : 'وصلت: أكّد'} ${price.ar} من ${sender}`,
+              }}
             >
-              {waiting ? `Approve ${price}` : 'It arrived: approve'}
+              {waiting ? (
+                <T en={`Approve ${price.en}`} ar={`أكّد ${price.ar}`} />
+              ) : (
+                <T en="It arrived: approve" ar="وصلت: أكّد" />
+              )}
             </DecideButton>
           )}
           {waiting && (
             <DecideButton
               decision="decline"
               className={styles['secondary']}
-              label={`${paidOtherwise ? 'Clear' : 'Not received'}: ${price} from ${sender}`}
+              label={{
+                en: `${paidOtherwise ? 'Clear' : 'Not received'}: ${price.en} from ${sender}`,
+                ar: `${paidOtherwise ? 'أزل' : 'لم تصل'}: ${price.ar} من ${sender}`,
+              }}
             >
-              {paidOtherwise ? 'Clear' : 'Not received'}
+              {paidOtherwise ? (
+                <T en="Clear" ar="أزل" />
+              ) : (
+                <T en="Not received" ar="لم يصل التحويل" />
+              )}
             </DecideButton>
           )}
         </form>

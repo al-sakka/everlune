@@ -14,7 +14,7 @@ export const dunesManifest: TemplateManifestInput = {
   name: { en: 'Dunes', ar: 'كثبان' },
   description: {
     en: 'Golden hour in the desert. Dunes that roll past, a caravan on the ridge and tent drapes that part on the sunrise.',
-    ar: 'ساعة الغروب في الصحراء. كثبان متموجة وقافلة على الأفق وستائر خيمة تنفتح على شروق الشمس.',
+    ar: 'تنفرج ستائر الخيمة مع الشروق، فتظهر الكثبان وقافلة تسير عند الأفق.',
   },
   previewImage: {
     src: '/templates/dunes/preview.jpg',

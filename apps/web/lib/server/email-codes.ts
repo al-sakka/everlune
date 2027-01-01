@@ -1,3 +1,4 @@
+import { DEFAULT_LANGUAGE, directionOf, type Language } from '../language';
 import { z } from 'zod';
 import { CODE_LENGTH } from '../code-digits';
 import { allow, normalizeEmail } from './auth';
@@ -32,24 +33,43 @@ export const readEmail = (value: unknown): string | undefined => {
   return parsed.success ? parsed.data : undefined;
 };
 
-const codeEmail = (to: string, code: string): Email => ({
-  to,
-  subject: `${code} is your Everlune code`,
-  text: `Your Everlune sign-in code is ${code}
+const CODE_EMAIL = {
+  en: {
+    subject: (code: string) => `${code} is your Everlune code`,
+    lead: 'Your sign-in code is',
+    use: 'Enter it on the page where you asked for it. It works for 10 minutes.',
+    ignore:
+      'If you did not ask for this code, you can ignore this email. Never share the code with anyone.',
+  },
+  ar: {
+    subject: (code: string) => `${code} هو رمز الدخول إلى Everlune`,
+    lead: 'رمز تسجيل الدخول هو',
+    use: 'أدخله في الصفحة التي طلبته منها. يعمل لمدة 10 دقائق.',
+    ignore: 'إن لم تطلب هذا الرمز، فتجاهل هذه الرسالة. لا تشارك الرمز مع أحد.',
+  },
+} as const;
 
-Enter it on the page where you asked for it. It works for 10 minutes.
+const codeEmail = (to: string, code: string, language: Language): Email => {
+  const copy = CODE_EMAIL[language];
+  return {
+    to,
+    subject: copy.subject(code),
+    text: `${copy.lead} ${code}
 
-If you did not ask for this code, you can ignore this email. Never share the code with anyone.
+${copy.use}
+
+${copy.ignore}
 `,
-  html: `<!doctype html><html lang="en"><body style="margin:0;padding:32px 16px;background:#fbf8fa;color:#2b1424;font-family:Helvetica,Arial,sans-serif">
-<div style="max-width:440px;margin:0 auto;padding:32px;background:#ffffff;border:1px solid #eae3e8;border-radius:16px">
+    html: `<!doctype html><html lang="${language}" dir="${directionOf(language)}"><body style="margin:0;padding:32px 16px;background:#fbf8fa;color:#2b1424;font-family:Helvetica,Arial,sans-serif">
+<div dir="${directionOf(language)}" style="max-width:440px;margin:0 auto;padding:32px;background:#ffffff;border:1px solid #eae3e8;border-radius:16px">
 <p style="margin:0 0 24px;font-family:Georgia,serif;font-size:22px">Everlune</p>
-<p style="margin:0 0 8px;font-size:16px;line-height:1.5">Your sign-in code is</p>
+<p style="margin:0 0 8px;font-size:16px;line-height:1.5">${copy.lead}</p>
 <p style="margin:0 0 24px;font-size:34px;font-weight:bold;letter-spacing:6px">${code}</p>
-<p style="margin:0 0 16px;font-size:16px;line-height:1.5">Enter it on the page where you asked for it. It works for 10 minutes.</p>
-<p style="margin:0;font-size:14px;line-height:1.5;color:#6d5967">If you did not ask for this code, you can ignore this email. Never share the code with anyone.</p>
+<p style="margin:0 0 16px;font-size:16px;line-height:1.5">${copy.use}</p>
+<p style="margin:0;font-size:14px;line-height:1.5;color:#6d5967">${copy.ignore}</p>
 </div></body></html>`,
-});
+  };
+};
 
 const hashOf = (token: string, code: string) => sha256(`${token}:${code}`);
 
@@ -68,6 +88,7 @@ export const sendCode = async (
     address,
     previous,
     remember = false,
+    language = DEFAULT_LANGUAGE,
     now,
     send,
   }: {
@@ -77,6 +98,7 @@ export const sendCode = async (
     readonly previous?: string | undefined;
     /** Whether to remember this browser once the code is right (remembered-devices.ts). */
     readonly remember?: boolean;
+    readonly language?: Language;
     readonly now: number;
     readonly send: (email: Email) => Promise<boolean>;
   },
@@ -110,7 +132,7 @@ export const sendCode = async (
     )
     .bind(attempt, email, await hashOf(token, code), now + CODE_TTL_MS, remember ? 1 : 0)
     .run();
-  if (!(await send(codeEmail(email, code)))) {
+  if (!(await send(codeEmail(email, code, language)))) {
     await db.prepare('DELETE FROM email_codes WHERE attempt_hash = ?').bind(attempt).run();
     return { status: 'failed' };
   }

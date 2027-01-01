@@ -1,4 +1,3 @@
-import type { Metadata } from 'next';
 import { cookies, headers } from 'next/headers';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
@@ -7,24 +6,43 @@ import checkout from '@/components/checkout/Checkout.module.css';
 import { EmailSignIn } from '@/components/checkout/EmailSignIn';
 import { Progress } from '@/components/checkout/Progress';
 import { StudioHeader } from '@/components/checkout/StudioHeader';
+import { T } from '@/components/language/LanguageProvider';
+import type { Words } from '@/lib/language';
 import { googleConfig } from '@/lib/server/google';
 import { emailFromEnv } from '@/lib/server/email';
 import { awaitedCode } from '@/lib/server/email-codes';
+import { titled } from '@/lib/server/language';
 import { getPlatform } from '@/lib/server/platform';
 import { CODE_COOKIE, currentUser, safeNext } from '@/lib/server/request';
 
-export const metadata: Metadata = {
-  title: 'Sign in',
-  robots: { index: false, follow: false },
+export const generateMetadata = titled(
+  { en: 'Sign in', ar: 'تسجيل الدخول' },
+  { robots: { index: false, follow: false } },
+);
+
+const UNCONFIGURED: Words = {
+  en: 'Sign-in isn’t available yet.',
+  ar: 'تسجيل الدخول غير متاح حاليًا.',
 };
 
-const ERRORS: Readonly<Record<string, string>> = {
-  cancelled: 'Sign-in was cancelled. Choose your Google account to continue.',
-  expired: 'That sign-in took too long or was opened in another tab. Please try again.',
-  google: 'Google could not sign you in just now. Please try again.',
-  unverified:
-    'That Google account’s email is not verified yet. Verify it with Google, or use another account.',
-  unconfigured: 'Sign-in is not set up on this server yet.',
+const ERRORS: Readonly<Record<string, Words>> = {
+  cancelled: {
+    en: 'Sign-in was cancelled. Choose your Google account to continue.',
+    ar: 'أُلغي تسجيل الدخول. اختر حساب Google للمتابعة.',
+  },
+  expired: {
+    en: 'That sign-in took too long or was opened in another tab. Please try again.',
+    ar: 'انتهت مهلة تسجيل الدخول أو فُتح الرابط في علامة تبويب أخرى. حاول مجددًا.',
+  },
+  google: {
+    en: 'Google could not sign you in just now. Please try again.',
+    ar: 'تعذّر تسجيل الدخول بحساب Google الآن. حاول مجددًا.',
+  },
+  unverified: {
+    en: 'That Google account’s email is not verified yet. Verify it with Google, or use another account.',
+    ar: 'لم تتحقّق Google من بريد هذا الحساب بعد. أكّد بريدك لدى Google أو استخدم حسابًا آخر.',
+  },
+  unconfigured: UNCONFIGURED,
 };
 
 /** The official multicolour "G" (Google's sign-in branding guidelines). */
@@ -75,7 +93,9 @@ export default async function SignInPage({
     // A plain link, not <Link>: starting sign-in sets a cookie and must never be prefetched.
     <a className={checkout['google']} href={`/auth/google?next=${encodeURIComponent(next)}`}>
       <GoogleMark />
-      <span>Continue with Google</span>
+      <span>
+        <T en="Continue with Google" ar="المتابعة عبر Google" />
+      </span>
     </a>
   );
 
@@ -84,16 +104,30 @@ export default async function SignInPage({
       <StudioHeader />
       <main className={styles['welcome']}>
         {creating && <Progress current={0} />}
-        <h1 className={styles['welcomeTitle']}>{creating ? 'Sign in to begin' : 'Sign in'}</h1>
+        <h1 className={styles['welcomeTitle']}>
+          {creating ? (
+            <T en="Sign in to begin" ar="سجّل الدخول للبدء" />
+          ) : (
+            <T en="Sign in" ar="تسجيل الدخول" />
+          )}
+        </h1>
         <p className={styles['lead']}>
-          {creating
-            ? 'Your account keeps your invitation safe, so you can come back to it any time.'
-            : 'Sign in to see and edit your invitations.'}
+          {creating ? (
+            <T
+              en="Sign in to save your invitation and pick it up again whenever you like."
+              ar="سجّل الدخول لنحفظ دعوتك وتعود إليها متى شئت."
+            />
+          ) : (
+            <T
+              en="Sign in to see and edit your invitations."
+              ar="سجّل الدخول للاطّلاع على دعواتك وتعديلها."
+            />
+          )}
         </p>
         <div className={`${styles['card']} ${checkout['signInCard']}`}>
           {message && (
             <p className={styles['error']} role="alert">
-              {message}
+              <T {...message} />
             </p>
           )}
           {byEmail ? (
@@ -107,12 +141,15 @@ export default async function SignInPage({
             (google ??
             (!message && (
               <p className={styles['error']} role="alert">
-                {ERRORS['unconfigured']}
+                <T {...UNCONFIGURED} />
               </p>
             )))
           )}
           <p className={`${styles['hint']} ${checkout['privacy']}`}>
-            We only use this for your account. <Link href="/privacy">Privacy</Link>
+            <T en="We only use this for your account." ar="نستخدمه لحسابك فقط." />{' '}
+            <Link href="/privacy">
+              <T en="Privacy" ar="الخصوصية" />
+            </Link>
           </p>
         </div>
       </main>

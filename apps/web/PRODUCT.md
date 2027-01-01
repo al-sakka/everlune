@@ -37,7 +37,7 @@ Four things must stay true together:
 - Countdown, venue map, schedule, gallery, calendar file, RSVP with guest list and CSV export, AI gift ideas for guests.
 - Personal invitations: a signed link and a photo made out to one guest, as many guests as the couple likes (up to 600). The couple can sign by hand.
 - Launch price: 199 EGP per invitation (`lib/pricing.ts`).
-- The site and editor are in English. The engine also renders Arabic, right to left; that is not a launch priority.
+- Everything is in English and Arabic: the site, the editor, the emails and the invitations. The couple chooses their invitation's language on its own; the site's switch does not change it. What they write is never translated.
 - Childhood photos stay private and are used only for the portrait. The portrait is not an exact likeness.
 - Invitation pages have fixed size budgets and a lighter rendering for weak phones (`docs/PERFORMANCE.md`).
 - A couple's invitation may appear in Everlune's marketing only if they allowed it in the editor (`promotion` in the draft; off by default).

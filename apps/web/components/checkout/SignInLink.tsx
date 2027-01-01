@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { T } from '@/components/language/LanguageProvider';
 import styles from '@/components/editor/Editor.module.css';
 
 /** For a visitor who is signed out: only the icon on phones. */
@@ -15,7 +16,9 @@ export function SignInLink() {
           strokeLinecap="round"
         />
       </svg>
-      <span className={styles['accountLabel']}>Sign in</span>
+      <span className={styles['accountLabel']}>
+        <T en="Sign in" ar="تسجيل الدخول" />
+      </span>
     </Link>
   );
 }

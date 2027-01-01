@@ -122,7 +122,7 @@ test('a couple signs an invitation for one guest and shares it with a photo', as
   const shared = await page.evaluate(
     () => (window as unknown as { shared: { text: string } }).shared.text,
   );
-  expect(shared).toContain('Dear Sara Ahmed, Layla & Omar');
+  expect(shared).toContain('Sara Ahmed, you’re invited to the wedding of Layla & Omar');
   expect(shared.endsWith(href)).toBe(true);
   expect(await audit(page)).toEqual([]);
   expect(await hasHorizontalOverflow(page)).toBe(false);
@@ -150,7 +150,7 @@ test('a couple signs an invitation for one guest and shares it with a photo', as
   // It takes the focus once it can be opened.
   await expect(guestPage.getByRole('dialog', { name: 'Dear Sara Ahmed' })).toBeFocused();
   await guestPage.getByRole('button', { name: 'Open the invitation' }).click({ force: true });
-  const seal = guestPage.getByRole('button', { name: 'Signed: see the signature' });
+  const seal = guestPage.getByRole('button', { name: 'View the couple’s signature' });
   await expect(seal).toBeVisible({ timeout: 6000 });
   await seal.click();
   const panel = guestPage.getByRole('dialog', { name: 'Signed for Sara Ahmed' });
@@ -183,7 +183,7 @@ test('a couple signs an invitation for one guest and shares it with a photo', as
   await page.getByLabel('Who is it for?').fill('Aunt Mona');
   await page.getByRole('button', { name: 'Sign and create' }).click();
   await page.getByRole('button', { name: 'Fix the name' }).click();
-  await page.getByLabel('What should it say?').fill(family);
+  await page.getByLabel('How should the name appear?').fill(family);
   await page.getByRole('button', { name: 'Sign and create' }).click();
   await expect(page.getByRole('heading', { name: new RegExp(`^${family}`) })).toBeFocused();
   await expect(page.getByText('Signed invitations (2)')).toBeVisible();

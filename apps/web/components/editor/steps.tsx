@@ -4,9 +4,20 @@ import type { ReactNode } from 'react';
 import { GIFT_NOTE_MAX, type GiftInterest, RSVP_MAX_GUESTS } from '@everlune/invitation-core';
 import { todayIn } from '@/lib/editor/dates';
 import { COMMON_TIME_ZONES, currentPortrait } from '@/lib/editor/draft';
+import { useSay } from '@/components/language/LanguageProvider';
+import {
+  type Both,
+  directionOf,
+  inBoth,
+  type Language,
+  type Words,
+  LANGUAGE_NAMES,
+  LANGUAGES,
+} from '@/lib/language';
 import { GIFT_LABELS, HOME_INTERESTS, PERSON_INTERESTS } from '@/lib/gifts';
 import {
   type Mood,
+  MOOD_LABELS,
   previewOf,
   type TemplateId,
   templateInfo,
@@ -24,6 +35,19 @@ import { PortraitStatus } from './PortraitStatus';
 import { ContactLinks } from '../ContactLinks';
 import styles from './Editor.module.css';
 
+/** Examples are in the invitation's language, like the words they stand in for. */
+const useSample = () => {
+  const { language } = useEditor().draft;
+  return <T,>(both: Both<T>): T => both[language];
+};
+
+/** What to call each of them: by name once we know it. */
+const useNames = () => {
+  const { draft } = useEditor();
+  const named = (who: 'bride' | 'groom') => displayNameOf(draft[who]);
+  return { bride: named('bride'), groom: named('groom') };
+};
+
 const newId = () => Math.random().toString(36).slice(2, 10);
 
 /** Move up / move down / remove for an item in a list. */
@@ -34,18 +58,19 @@ function ItemTools({
   onMove,
   onRemove,
 }: {
-  label: string;
+  label: Words;
   index: number;
   count: number;
   onMove: (from: number, to: number) => void;
   onRemove: () => void;
 }) {
+  const say = useSay();
   return (
     <div className={styles['itemTools']}>
       <button
         type="button"
         className={styles['iconButton']}
-        aria-label={`Move ${label} up`}
+        aria-label={say({ en: `Move ${label.en} up`, ar: `انقل ${label.ar} لأعلى` })}
         disabled={index === 0}
         onClick={() => {
           onMove(index, index - 1);
@@ -65,7 +90,7 @@ function ItemTools({
       <button
         type="button"
         className={styles['iconButton']}
-        aria-label={`Move ${label} down`}
+        aria-label={say({ en: `Move ${label.en} down`, ar: `انقل ${label.ar} لأسفل` })}
         disabled={index === count - 1}
         onClick={() => {
           onMove(index, index + 1);
@@ -85,7 +110,7 @@ function ItemTools({
       <button
         type="button"
         className={styles['iconButton']}
-        aria-label={`Remove ${label}`}
+        aria-label={say({ en: `Remove ${label.en}`, ar: `احذف ${label.ar}` })}
         onClick={onRemove}
       >
         <svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14">
@@ -127,7 +152,14 @@ function Choices({
 }: {
   field: string;
   legend: string;
-  options: readonly { value: string; label: string; description?: string; media?: ReactNode }[];
+  options: readonly {
+    value: string;
+    label: string;
+    description?: string;
+    media?: ReactNode;
+    /** When the option speaks another language than the page. */
+    language?: Language;
+  }[];
   columns?: number;
 }) {
   const { draft, update } = useEditor();
@@ -141,6 +173,8 @@ function Choices({
           <label
             key={option.value}
             className={styles['choice']}
+            lang={option.language}
+            dir={option.language && directionOf(option.language)}
             data-checked={value === option.value ? '' : undefined}
           >
             <input
@@ -168,59 +202,139 @@ function Choices({
 
 // ----------------------------------------------------------------------------- couple
 
+const PEOPLE = {
+  bride: { en: 'The bride', ar: 'العروس' },
+  groom: { en: 'The groom', ar: 'العريس' },
+} as const;
+
+const EXAMPLES = {
+  bride: { en: 'e.g. Layla Ahmed Haddad', ar: 'مثلًا: ليلى أحمد حداد' },
+  groom: { en: 'e.g. Omar Khalil', ar: 'مثلًا: عمر خليل' },
+} as const;
+
+/** A taste of each language on its card, always in that language. */
+const INVITED = {
+  en: { line: 'You’re invited', date: '12 June 2027', reading: 'Written left to right' },
+  ar: {
+    line: 'يسعدنا حضوركم زفافنا',
+    date: '١٢ يونيو ٢٠٢٧',
+    reading: 'الكتابة من اليمين إلى اليسار',
+  },
+} as const;
+
 function PersonCard({ who }: { who: 'bride' | 'groom' }) {
+  const say = useSay();
+  const sample = useSample();
   const { draft, nameRules } = useEditor();
   const locked = nameRules?.locked ?? false;
   const person = draft[who];
-  const title = who === 'bride' ? 'The bride' : 'The groom';
-  const example = who === 'bride' ? 'Layla Ahmed Haddad' : 'Omar Khalil';
+  const title = say(PEOPLE[who]);
+  const example = sample(EXAMPLES[who]);
   const first = displayNameOf(person);
-  const family = familyLineOf(who, person);
+  const family = familyLineOf(who, person, draft.language);
   return (
     <Card title={title}>
       <TextField
         field={`${who}.fullName`}
-        label="Full name"
+        label={say({ en: 'Full name', ar: 'الاسم الكامل' })}
         hint={
           locked
-            ? 'Locked: the time to correct names has passed.'
-            : 'First name first, then the rest of the name, as it should appear on the invitation.'
+            ? say({
+                en: 'Locked: the time to correct names has passed.',
+                ar: 'انتهت مهلة تصحيح الاسمين.',
+              })
+            : say({
+                en: 'Enter the full name exactly as you’d like guests to see it, starting with the first name.',
+                ar: 'ابدأ بالاسم الأول، ثم اكتب بقية الاسم كما تودّ أن يظهر في الدعوة.',
+              })
         }
         readOnly={locked}
-        placeholder={`e.g. ${example}`}
+        placeholder={example}
         max={120}
         autoComplete="off"
       />
       {/* What we make of it: the large script name and the family line. */}
-      <div className={styles['namePreview']} aria-live="polite">
-        <span className={styles['namePreviewLabel']}>On your invitation</span>
+      <div className={styles['namePreview']} aria-live="polite" data-language={draft.language}>
+        <span className={styles['namePreviewLabel']}>
+          {say({ en: 'On your invitation', ar: 'في دعوتك' })}
+        </span>
         {first ? (
           <>
-            <span className={styles['namePreviewScript']}>{first}</span>
-            {family && <span className={styles['namePreviewFamily']}>{family}</span>}
+            <span className={styles['namePreviewScript']} dir="auto">
+              {first}
+            </span>
+            {family && (
+              <span
+                className={styles['namePreviewFamily']}
+                lang={draft.language}
+                dir={directionOf(draft.language)}
+              >
+                {family}
+              </span>
+            )}
           </>
         ) : (
-          <span className={styles['namePreviewEmpty']}>Your name appears here as you type.</span>
+          <span className={styles['namePreviewEmpty']}>
+            {say({ en: 'Your name appears here as you type.', ar: 'سترى الاسم هنا أثناء كتابته.' })}
+          </span>
         )}
       </div>
     </Card>
   );
 }
 
+/** Which language guests read: the first choice, since every other answer is written in it. */
+function LanguageCard() {
+  const say = useSay();
+  return (
+    <Card
+      title={say({ en: 'Invitation language', ar: 'لغة الدعوة' })}
+      description={say({
+        en: 'Choose the language your guests will read. Enter your names and story in that language too. They’ll appear exactly as you write them.',
+        ar: 'اختر لغة الدعوة، واكتب الاسمين والحكاية باللغة نفسها. ستظهر لضيوفك كما كتبتها.',
+      })}
+    >
+      <Choices
+        field="language"
+        legend={say({ en: 'Invitation language', ar: 'لغة الدعوة' })}
+        options={LANGUAGES.map((language) => ({
+          value: language,
+          language,
+          label: LANGUAGE_NAMES[language],
+          description: INVITED[language].reading,
+          media: (
+            <span className={styles['languageSample']} data-language={language} aria-hidden="true">
+              <span>{INVITED[language].line}</span>
+              <span>{INVITED[language].date}</span>
+            </span>
+          ),
+        }))}
+      />
+    </Card>
+  );
+}
+
 export function CoupleStep() {
+  const say = useSay();
   const { nameRules } = useEditor();
   return (
     <>
+      <LanguageCard />
       {nameRules?.locked ? (
         <p className={styles['note']}>
-          Names lock {NAME_EDIT_DAYS} days after publishing. Is one of them wrong? Write to us by{' '}
+          {say({
+            en: `Names lock ${String(NAME_EDIT_DAYS)} days after publishing. Is one of them wrong? Write to us by`,
+            ar: `تنتهي مهلة تصحيح الاسمين بعد ${String(NAME_EDIT_DAYS)} أيام من النشر. إذا احتجت إلى تصحيح اسم بعد ذلك، فتواصل معنا على`,
+          })}{' '}
           <ContactLinks />.
         </p>
       ) : (
         nameRules?.until && (
           <p className={styles['note']}>
-            You can still correct your names until {nameRules.until}. Update your invitation before
-            then, or guests keep seeing the old ones.
+            {say({
+              en: `You can still correct your names until ${nameRules.until.en}. Update your invitation before then, or guests keep seeing the old ones.`,
+              ar: `يمكنك تصحيح الاسمين حتى ${nameRules.until.ar}. انشر التعديل قبل هذا الموعد ليظهر لضيوفك.`,
+            })}
           </p>
         )
       )}
@@ -235,56 +349,79 @@ export function CoupleStep() {
 // -------------------------------------------------------------------------------- day
 
 export function DayStep() {
+  const say = useSay();
+  const sample = useSample();
   const { draft } = useEditor();
   const zones = COMMON_TIME_ZONES.some((zone) => zone.id === draft.event.timeZone)
     ? COMMON_TIME_ZONES
     : [
         ...COMMON_TIME_ZONES,
-        { id: draft.event.timeZone, label: draft.event.timeZone.replace(/_/g, ' ') },
+        { id: draft.event.timeZone, label: inBoth(() => draft.event.timeZone.replace(/_/g, ' ')) },
       ];
   return (
     <>
-      <Card title="When">
+      <Card title={say({ en: 'When', ar: 'الموعد' })}>
         <div className={styles['row']}>
           <TextField
             field="event.date"
-            label="Date"
+            label={say({ en: 'Date', ar: 'التاريخ' })}
             type="date"
             min={todayIn(draft.event.timeZone)}
           />
-          <TextField field="event.startTime" label="Guests arrive" type="time" />
-          <TextField field="event.endTime" label="Ends" type="time" optional />
+          <TextField
+            field="event.startTime"
+            label={say({ en: 'Guests arrive', ar: 'وصول الضيوف' })}
+            type="time"
+          />
+          <TextField
+            field="event.endTime"
+            label={say({ en: 'Ends', ar: 'النهاية' })}
+            type="time"
+            optional
+          />
         </div>
         <SelectField
           field="event.timeZone"
-          label="Venue time zone"
-          hint="The countdown and calendar invite follow the venue’s time, wherever guests are."
-          options={zones.map((zone) => ({ value: zone.id, label: zone.label }))}
+          label={say({ en: 'Venue time zone', ar: 'المنطقة الزمنية للمكان' })}
+          hint={say({
+            en: 'The countdown and calendar invite follow the venue’s time, wherever guests are.',
+            ar: 'يعتمد العدّ التنازلي وموعد الزفاف في التقويم على التوقيت المحلي لمكان الحفل، حتى لو كان الضيوف في بلد آخر.',
+          })}
+          options={zones.map((zone) => ({ value: zone.id, label: say(zone.label) }))}
         />
       </Card>
-      <Card title="Where">
+      <Card title={say({ en: 'Where', ar: 'المكان' })}>
         <TextField
           field="event.venueName"
-          label="Venue"
-          placeholder="e.g. The Pearl Garden"
+          label={say({ en: 'Venue', ar: 'المكان' })}
+          placeholder={sample({ en: 'e.g. The Pearl Garden', ar: 'مثلًا: حديقة اللؤلؤة' })}
           max={120}
         />
         <TextArea
           field="event.address"
-          label="Address"
-          placeholder={'Street and area\nCity, country'}
-          hint="Guests can open it in their maps app."
+          label={say({ en: 'Address', ar: 'العنوان' })}
+          placeholder={sample({
+            en: 'Street and area\nCity, country',
+            ar: 'الشارع والحي\nالمدينة، الدولة',
+          })}
+          hint={say({
+            en: 'Guests can open it in their maps app.',
+            ar: 'يمكن لضيوفك فتحه في تطبيق الخرائط.',
+          })}
           max={300}
           rows={2}
         />
         <TextField
           field="event.mapUrl"
-          label="Map link"
+          label={say({ en: 'Map link', ar: 'رابط الخريطة' })}
           optional
           type="url"
           inputMode="url"
-          placeholder="https://maps.app.goo.gl/…"
-          hint="Paste a Google Maps or Apple Maps link to pin the exact spot."
+          placeholder={sample({ en: 'https://maps.app.goo.gl/…', ar: 'https://maps.app.goo.gl/…' })}
+          hint={say({
+            en: 'Paste a Google Maps or Apple Maps link to pin the exact spot.',
+            ar: 'أضف رابطًا من خرائط Google أو Apple لتحديد الموقع بدقّة.',
+          })}
         />
       </Card>
     </>
@@ -294,36 +431,54 @@ export function DayStep() {
 // ----------------------------------------------------------------------------- photos
 
 export function PhotosStep() {
-  const { draft } = useEditor();
-  const bride = displayNameOf(draft.bride) || 'The bride';
-  const groom = displayNameOf(draft.groom) || 'The groom';
+  const say = useSay();
+  const sample = useSample();
+  const { bride, groom } = useNames();
   return (
     <>
       <Card
-        title="Opening photo"
-        description="The first thing guests see, framed in the design you choose."
+        title={say({ en: 'Opening photo', ar: 'صورة الافتتاح' })}
+        description={say({
+          en: 'The first thing guests see, framed in the design you choose.',
+          ar: 'أول صورة يراها ضيوفكما، داخل إطار من التصميم الذي اخترتماه.',
+        })}
       >
         <PhotoField
           field="hero.photo"
-          label="Photo of you two"
-          hint="Portrait (upright) photos fit the arch best."
+          label={say({ en: 'Photo of you two', ar: 'صورة تجمعكما' })}
+          hint={say({
+            en: 'Portrait (upright) photos fit the arch best.',
+            ar: 'تبدو الصورة العمودية أفضل داخل الإطار.',
+          })}
           maxSide={2400}
           aspect={4 / 5}
         />
         <TextField
           field="hero.tagline"
-          label="Tagline"
+          label={say({ en: 'Tagline', ar: 'عبارة قصيرة' })}
           optional
-          placeholder="e.g. Two hearts, one story"
+          placeholder={sample({
+            en: 'e.g. It started in a bookshop',
+            ar: 'مثلًا: بدأت حكايتنا في مكتبة',
+          })}
           max={160}
         />
       </Card>
-      <Card title="Portraits" description="A photo and a few words about each of you.">
+      <Card
+        title={say({ en: 'Portraits', ar: 'صورة لكلّ منكما' })}
+        description={say({
+          en: 'A photo and a few words about each of you.',
+          ar: 'صورة ونبذة قصيرة عن كلّ منكما.',
+        })}
+      >
         <TextArea
           field="couple.intro"
-          label="Introduction"
+          label={say({ en: 'Introduction', ar: 'المقدمة' })}
           optional
-          placeholder="Together with their families, we joyfully invite you to celebrate our marriage."
+          placeholder={sample({
+            en: 'Our families are joining us for a day we’ve dreamed of sharing with you. Come celebrate our wedding with us.',
+            ar: 'يسعدنا مع عائلتينا أن ندعوكم إلى زفافنا. بحضوركم تكتمل فرحتنا.',
+          })}
           max={600}
           rows={2}
         />
@@ -332,31 +487,46 @@ export function PhotosStep() {
           <div className={styles['portraits']}>
             <PhotoField
               field="couple.bridePhoto"
-              label={`${bride}’s portrait`}
+              label={say({
+                en: `${bride || 'The bride'}’s portrait`,
+                ar: `صورة ${bride || 'العروس'}`,
+              })}
               maxSide={1600}
               aspect={3 / 4}
               matchFrame
             />
             <TextArea
               field="couple.brideBio"
-              label={`About ${displayNameOf(draft.bride) || 'the bride'}`}
+              label={say({
+                en: `About ${bride || 'the bride'}`,
+                ar: `نبذة عن ${bride || 'العروس'}`,
+              })}
               optional
-              placeholder="Architect, early riser…"
+              placeholder={sample({
+                en: 'Architect, early riser…',
+                ar: 'مهندسة معمارية تحبّ الصباح الباكر…',
+              })}
               max={400}
               rows={2}
             />
             <PhotoField
               field="couple.groomPhoto"
-              label={`${groom}’s portrait`}
+              label={say({
+                en: `${groom || 'The groom'}’s portrait`,
+                ar: `صورة ${groom || 'العريس'}`,
+              })}
               maxSide={1600}
               aspect={3 / 4}
               matchFrame
             />
             <TextArea
               field="couple.groomBio"
-              label={`About ${displayNameOf(draft.groom) || 'the groom'}`}
+              label={say({ en: `About ${groom || 'the groom'}`, ar: `عن ${groom || 'العريس'}` })}
               optional
-              placeholder="Musician, terrible cook…"
+              placeholder={sample({
+                en: 'Musician, terrible cook…',
+                ar: 'موسيقي يكتشف متعة الطبخ…',
+              })}
               max={400}
               rows={2}
             />
@@ -370,9 +540,10 @@ export function PhotosStep() {
 // ------------------------------------------------------------------------------ story
 
 export function StoryStep() {
+  const say = useSay();
+  const sample = useSample();
   const { draft, replace } = useEditor();
-  const bride = displayNameOf(draft.bride) || 'The bride';
-  const groom = displayNameOf(draft.groom) || 'The groom';
+  const { bride, groom } = useNames();
   const { paragraphs, milestones } = draft.story;
   const portrait = currentPortrait(draft);
   const moveIn = (list: unknown[], from: number, to: number) => {
@@ -382,14 +553,24 @@ export function StoryStep() {
   return (
     <>
       <Card
-        title="The two of you as children"
-        description="We turn a childhood photo of each of you into one photo of you side by side, as if you had grown up together. It opens your story."
-        aside={<span className={styles['badge']}>AI portrait</span>}
+        title={say({ en: 'The two of you as children', ar: 'صورتكما في الطفولة' })}
+        description={say({
+          en: 'Your story can open with a portrait of you as children, side by side. We create it from one childhood photo of each of you.',
+          ar: 'يمكن أن تبدأ حكايتكما بصورة تتخيّل لقاءكما طفلين. نُعدّها من صورتين، واحدة من طفولة كلّ منكما.',
+        })}
+        aside={
+          <span className={styles['badge']}>
+            {say({ en: 'AI portrait', ar: 'صورة بالذكاء الاصطناعي' })}
+          </span>
+        }
       >
         <div className={styles['pair']}>
           <PhotoField
             field="childhood.bride"
-            label={`${bride} as a child`}
+            label={say({
+              en: `${bride || 'The bride'} as a child`,
+              ar: `${bride || 'العروس'} في طفولتها`,
+            })}
             maxSide={504 /* FLUX.2 on Workers AI takes references under 512×512 (lib/ai) */}
             aspect={3 / 4}
             matchFrame
@@ -398,7 +579,10 @@ export function StoryStep() {
           />
           <PhotoField
             field="childhood.groom"
-            label={`${groom} as a child`}
+            label={say({
+              en: `${groom || 'The groom'} as a child`,
+              ar: `${groom || 'العريس'} في طفولته`,
+            })}
             maxSide={504 /* FLUX.2 on Workers AI takes references under 512×512 (lib/ai) */}
             aspect={3 / 4}
             matchFrame
@@ -407,9 +591,10 @@ export function StoryStep() {
           />
         </div>
         <p className={styles['note']}>
-          Clear, front-facing photos work best: one child per photo, face visible. They stay private
-          and are used only to create your portrait, which we paint when you publish. It opens your
-          story, so write at least one paragraph below.
+          {say({
+            en: 'Choose one clear, front-facing photo of each child. The originals stay private. When you publish, we use them only to create the portrait that opens your story. Add at least one paragraph below to go with it.',
+            ar: 'اختارا لكلّ منكما صورة طفولة فردية يظهر فيها الوجه بوضوح من الأمام. تبقى الصورتان خاصّتين ولا نستخدمهما إلا لإنشاء الصورة المشتركة عند النشر. ستفتتح الصورة حكايتكما، فأضيفا فقرة واحدة على الأقل أدناه.',
+          })}
         </p>
         <PortraitStatus />
         {portrait && (
@@ -419,44 +604,74 @@ export function StoryStep() {
               src={photoUrl(portrait)}
               width={portrait.width}
               height={portrait.height}
-              alt="Your portrait: the two of you as children"
+              alt={say({
+                en: 'Your portrait: the two of you as children',
+                ar: 'صورة تجمعكما طفلين',
+              })}
             />
             <figcaption>
-              Your portrait opens your story. Change a photo and we paint a new one when you
-              publish.
+              {say({
+                en: 'Your portrait opens your story. Change a photo and we paint a new one when you publish.',
+                ar: 'بهذه الصورة تبدأ حكايتكما. إذا غيّرت إحدى الصورتين، فسنُعدّ صورة جديدة عند النشر.',
+              })}
             </figcaption>
           </figure>
         )}
         {(draft.childhood.bride ?? draft.childhood.groom) && (
           <Toggle
             field="childhood.consent"
-            label="I have permission to use these photos"
-            hint="Both of you agree to these photos being used to create the portrait."
+            label={say({
+              en: 'I have permission to use these photos',
+              ar: 'لديّ إذن باستخدام الصورتين',
+            })}
+            hint={say({
+              en: 'Both of you agree to these photos being used to create the portrait.',
+              ar: 'أنتما موافقان على استخدام الصورتين لإنشاء صورة تجمعكما.',
+            })}
           />
         )}
       </Card>
 
       <Card
-        title="How it began"
-        description="A few short paragraphs. Each one gets its own moment on screen."
+        title={say({ en: 'How it began', ar: 'كيف بدأت حكايتكما؟' })}
+        description={say({
+          en: 'A few short paragraphs. Each one gets its own moment on screen.',
+          ar: 'اكتبا بضع فقرات قصيرة. ستظهر كل فقرة على حدة.',
+        })}
       >
-        <TextField field="story.title" label="Heading" optional placeholder="Our story" max={80} />
+        <TextField
+          field="story.title"
+          label={say({ en: 'Heading', ar: 'العنوان' })}
+          optional
+          placeholder={sample({ en: 'Our story', ar: 'حكايتنا' })}
+          max={80}
+        />
         {paragraphs.map((_, index) => (
           <div key={`p${String(index)}`} className={styles['listItem']}>
             <TextArea
               field={`story.paragraphs.${index}`}
-              label={paragraphs.length > 1 ? `Paragraph ${index + 1}` : 'Your story'}
+              label={
+                paragraphs.length > 1
+                  ? say({ en: `Paragraph ${index + 1}`, ar: `الفقرة ${index + 1}` })
+                  : say({ en: 'Your story', ar: 'حكايتكما' })
+              }
               placeholder={
                 index === 0
-                  ? 'Long before we met, we were two children growing up a few streets apart…'
-                  : 'It took twenty years and one rainy bookshop for our paths to cross…'
+                  ? sample({
+                      en: 'Long before we met, we were two children growing up a few streets apart…',
+                      ar: 'قبل لقائنا بسنوات، كنّا نسكن على بُعد بضعة شوارع أحدنا من الآخر…',
+                    })
+                  : sample({
+                      en: 'Years later, we stepped into the same bookshop to escape the rain…',
+                      ar: 'وبعد سنوات، لجأنا إلى المكتبة نفسها هربًا من المطر…',
+                    })
               }
               max={1200}
               rows={3}
             />
             {paragraphs.length > 1 && (
               <ItemTools
-                label={`paragraph ${index + 1}`}
+                label={{ en: `paragraph ${index + 1}`, ar: `الفقرة ${index + 1}` }}
                 index={index}
                 count={paragraphs.length}
                 onMove={(from, to) => {
@@ -477,19 +692,26 @@ export function StoryStep() {
             replace((next) => void next.story.paragraphs.push(''));
           }}
         >
-          Add a paragraph
+          {say({ en: 'Add a paragraph', ar: 'أضف فقرة' })}
         </AddButton>
       </Card>
 
-      <Card title="Moments" description="Milestones along the way, each with an optional photo.">
+      <Card
+        title={say({ en: 'Moments', ar: 'اللحظات' })}
+        description={say({
+          en: 'Mark the days you still talk about. You can add a photo to each one.',
+          ar: 'استعيدا الأيام التي ما زلتما تذكران تفاصيلها. يمكنكما إضافة صورة لكل لحظة.',
+        })}
+      >
         {milestones.map((milestone, index) => (
           <div key={milestone.id} className={styles['listItem']}>
             <div className={styles['listItemHeader']}>
               <span className={styles['listItemTitle']}>
-                {milestone.title.trim() || `Moment ${index + 1}`}
+                {milestone.title.trim() ||
+                  say({ en: `Moment ${index + 1}`, ar: `اللحظة ${index + 1}` })}
               </span>
               <ItemTools
-                label={`moment ${index + 1}`}
+                label={{ en: `moment ${index + 1}`, ar: `اللحظة ${index + 1}` }}
                 index={index}
                 count={milestones.length}
                 onMove={(from, to) => {
@@ -505,28 +727,31 @@ export function StoryStep() {
             <div className={styles['rowWide']}>
               <TextField
                 field={`story.milestones.${index}.label`}
-                label="Year or label"
-                placeholder="2019"
+                label={say({ en: 'Year or label', ar: 'السنة أو عنوان قصير' })}
+                placeholder={sample({ en: '2019', ar: '٢٠١٩' })}
                 max={40}
               />
               <TextField
                 field={`story.milestones.${index}.title`}
-                label="Title"
-                placeholder="First meeting"
+                label={say({ en: 'Title', ar: 'العنوان' })}
+                placeholder={sample({ en: 'First meeting', ar: 'لقاؤنا الأول' })}
                 max={80}
               />
             </div>
             <TextArea
               field={`story.milestones.${index}.text`}
-              label="A line about it"
+              label={say({ en: 'A line about it', ar: 'ماذا حدث؟' })}
               optional
-              placeholder="A shared love of the same book."
+              placeholder={sample({
+                en: 'We both reached for the last copy.',
+                ar: 'مددنا أيدينا في اللحظة نفسها إلى النسخة الأخيرة.',
+              })}
               max={400}
               rows={2}
             />
             <PhotoField
               field={`story.milestones.${index}.photo`}
-              label="Photo"
+              label={say({ en: 'Photo', ar: 'الصورة' })}
               maxSide={1400}
               aspect={4 / 5}
             />
@@ -541,7 +766,7 @@ export function StoryStep() {
             );
           }}
         >
-          Add a moment
+          {say({ en: 'Add a moment', ar: 'أضف لحظة' })}
         </AddButton>
       </Card>
     </>
@@ -551,39 +776,47 @@ export function StoryStep() {
 // ---------------------------------------------------------------------------- details
 
 export function DetailsStep() {
+  const say = useSay();
+  const sample = useSample();
   const { draft, replace } = useEditor();
   const items = draft.schedule;
   return (
     <>
-      <Card title="Dress code & notes">
+      <Card title={say({ en: 'Dress code & notes', ar: 'الزي والملاحظات' })}>
         <TextField
           field="details.dressCode"
-          label="Dress code"
+          label={say({ en: 'Dress code', ar: 'الزي المقترح' })}
           optional
-          placeholder="e.g. Black tie"
+          placeholder={sample({ en: 'e.g. Black tie', ar: 'مثلًا: ملابس سهرة رسمية' })}
           max={120}
         />
         <TextArea
           field="details.notes"
-          label="Notes for guests"
+          label={say({ en: 'Notes for guests', ar: 'ملاحظات للضيوف' })}
           optional
-          placeholder={'Adults only, please.\nValet parking is available at the main entrance.'}
+          placeholder={sample({
+            en: 'Adults only, please.\nValet parking is available at the main entrance.',
+            ar: 'الحفل للكبار فقط. شكرًا لتفهّمكم.\nتتوفّر خدمة صفّ السيارات عند المدخل الرئيسي.',
+          })}
           max={600}
           rows={3}
         />
       </Card>
       <Card
-        title="Programme"
-        description="The shape of the evening, from arrival to the last dance."
+        title={say({ en: 'Programme', ar: 'البرنامج' })}
+        description={say({
+          en: 'Let guests know what’s happening, from the welcome drinks to the last dance.',
+          ar: 'شاركا ضيوفكما برنامج اليوم، من لحظة الاستقبال إلى الرقصة الأخيرة.',
+        })}
       >
         {items.map((item, index) => (
           <div key={item.id} className={styles['listItem']}>
             <div className={styles['listItemHeader']}>
               <span className={styles['listItemTitle']}>
-                {item.title.trim() || `Part ${index + 1}`}
+                {item.title.trim() || say({ en: `Part ${index + 1}`, ar: `الفقرة ${index + 1}` })}
               </span>
               <ItemTools
-                label={`part ${index + 1}`}
+                label={{ en: `part ${index + 1}`, ar: `الفقرة ${index + 1}` }}
                 index={index}
                 count={items.length}
                 onMove={(from, to) => {
@@ -598,19 +831,26 @@ export function DetailsStep() {
               />
             </div>
             <div className={styles['rowWide']}>
-              <TextField field={`schedule.${index}.time`} label="Time" type="time" />
+              <TextField
+                field={`schedule.${index}.time`}
+                label={say({ en: 'Time', ar: 'الوقت' })}
+                type="time"
+              />
               <TextField
                 field={`schedule.${index}.title`}
-                label="What happens"
-                placeholder="Ceremony"
+                label={say({ en: 'What happens', ar: 'الفقرة' })}
+                placeholder={sample({ en: 'Ceremony', ar: 'المراسم' })}
                 max={80}
               />
             </div>
             <TextField
               field={`schedule.${index}.description`}
-              label="Detail"
+              label={say({ en: 'Detail', ar: 'تفصيل' })}
               optional
-              placeholder="Welcome drinks in the garden"
+              placeholder={sample({
+                en: 'Welcome drinks in the garden',
+                ar: 'مشروبات ترحيبية في الحديقة',
+              })}
               max={240}
             />
           </div>
@@ -629,20 +869,23 @@ export function DetailsStep() {
             });
           }}
         >
-          Add to the programme
+          {say({ en: 'Add to the programme', ar: 'أضف فقرة إلى البرنامج' })}
         </AddButton>
       </Card>
-      <Card title="Directions">
+      <Card title={say({ en: 'Directions', ar: 'الاتجاهات' })}>
         <TextArea
           field="location.directions"
-          label="Finding the venue"
+          label={say({ en: 'Finding the venue', ar: 'الوصول إلى المكان' })}
           optional
-          placeholder="Enter through the garden gate. Parking is on the left."
+          placeholder={sample({
+            en: 'Enter through the garden gate. Parking is on the left.',
+            ar: 'ادخلوا من بوابة الحديقة. ستجدون موقف السيارات على اليسار.',
+          })}
           max={600}
           rows={2}
         />
       </Card>
-      <Card title="Gallery">
+      <Card title={say({ en: 'Gallery', ar: 'ألبوم الصور' })}>
         <GalleryField />
       </Card>
     </>
@@ -652,41 +895,55 @@ export function DetailsStep() {
 // ------------------------------------------------------------------------------- rsvp
 
 export function RsvpStep() {
+  const say = useSay();
+  const sample = useSample();
   const { draft } = useEditor();
   const names = coupleNames(draft);
   return (
     <>
       <Card
-        title="Replies"
-        description="Guests reply in the invitation: whether they are coming, their name and how many people. Every reply lands in your guest list."
+        title={say({ en: 'Replies', ar: 'الردود' })}
+        description={say({
+          en: 'Guests can RSVP right in the invitation. Their names, replies and party sizes appear in your guest list.',
+          ar: 'يردّ الضيوف من الدعوة مباشرة. ستجد في قائمة الضيوف أسماءهم وردودهم وعدد الحاضرين مع كلّ منهم.',
+        })}
       >
         <Toggle
           field="rsvp.method"
           values={['form', 'none']}
-          label="Ask guests to reply"
-          hint="Turn off to leave the RSVP out of your invitation."
+          label={say({ en: 'Ask guests to reply', ar: 'اطلب من الضيوف الرد' })}
+          hint={say({
+            en: 'Turn off to leave the RSVP out of your invitation.',
+            ar: 'إذا لم تكن بحاجة إلى الردود، فأوقف هذا الخيار لإخفاء قسم تأكيد الحضور من الدعوة.',
+          })}
         />
         {draft.rsvp.method === 'form' && (
           <>
             <StepperField
               field="rsvp.maxGuests"
-              label="People per reply"
-              hint="The most one guest can reply for, themselves included."
-              unit="people"
+              label={say({ en: 'People per reply', ar: 'عدد الأشخاص في كل رد' })}
+              hint={say({
+                en: 'The most one guest can reply for, themselves included.',
+                ar: 'أقصى عدد يمكن للضيف تأكيد حضوره، بمن فيهم الضيف نفسه.',
+              })}
+              unit={say({ en: 'people', ar: 'أشخاص' })}
               min={1}
               max={RSVP_MAX_GUESTS}
             />
             <TextArea
               field="rsvp.message"
-              label="Invitation to reply"
+              label={say({ en: 'Invitation to reply', ar: 'عبارة طلب الرد' })}
               optional
-              placeholder="We would be honoured by your presence."
+              placeholder={sample({
+                en: 'Will you be there? We’d love to save you a seat.',
+                ar: 'هل ستشاركوننا يومنا؟ يسعدنا أن نحجز لكم مكانًا بيننا.',
+              })}
               max={400}
               rows={2}
             />
             <TextField
               field="rsvp.deadline"
-              label="Reply by"
+              label={say({ en: 'Reply by', ar: 'آخر موعد للرد' })}
               type="date"
               optional
               min={todayIn(draft.event.timeZone)}
@@ -694,33 +951,51 @@ export function RsvpStep() {
           </>
         )}
       </Card>
-      <Card title="Countdown">
+      <Card title={say({ en: 'Countdown', ar: 'العد التنازلي' })}>
         <Toggle
           field="countdown"
-          label="Show a countdown to the day"
-          hint="Days, hours and minutes until you celebrate."
+          label={say({ en: 'Show a countdown to the day', ar: 'إظهار العدّ التنازلي ليوم الزفاف' })}
+          hint={say({
+            en: 'Days, hours and minutes until you celebrate.',
+            ar: 'الأيام والساعات والدقائق المتبقية حتى الزفاف.',
+          })}
         />
       </Card>
-      <Card title="Farewell" description="The last words guests read.">
+      <Card
+        title={say({ en: 'Farewell', ar: 'الختام' })}
+        description={say({
+          en: 'A final note from the two of you.',
+          ar: 'كلمة أخيرة منكما لضيوفكما.',
+        })}
+      >
         <TextArea
           field="closing.message"
-          label="Closing message"
+          label={say({ en: 'Closing message', ar: 'رسالة الختام' })}
           optional
-          placeholder="We cannot wait to celebrate with you."
+          placeholder={sample({
+            en: 'Save us a dance. We can’t wait to see you!',
+            ar: 'نتطلّع إلى لقائكم والرقص معكم يوم الزفاف!',
+          })}
           max={600}
           rows={2}
         />
         <TextField
           field="closing.signature"
-          label="Signature"
+          label={say({ en: 'Signature', ar: 'التوقيع' })}
           optional
-          placeholder={names ? `With love, ${names}` : 'With love, Layla & Omar'}
+          placeholder={sample({
+            en: `With love, ${names || 'Layla & Omar'}`,
+            ar: `بكل الحب، ${names || 'ليلى وعمر'}`,
+          })}
           max={120}
         />
         <Toggle
           field="credit"
-          label="Show “Made with Everlune”"
-          hint="A small line under your RSVP, with a discount for guests who want their own."
+          label={say({ en: 'Show “Made with Everlune”', ar: 'أظهر «صُنعت مع Everlune»' })}
+          hint={say({
+            en: 'A small line under your RSVP, with a discount for guests who want their own.',
+            ar: 'سطر أسفل تأكيد الحضور يقدّم خصمًا لمن يرغب من الضيوف في إنشاء دعوته.',
+          })}
         />
       </Card>
     </>
@@ -741,12 +1016,15 @@ function GiftWishCard({
   interests: readonly GiftInterest[];
   placeholder: string;
 }) {
+  const say = useSay();
   const { draft, update } = useEditor();
   const chosen = draft.gifts[who].interests;
   return (
     <Card title={title}>
       <fieldset className={styles['chips']}>
-        <legend className={styles['label']}>Choose what fits best</legend>
+        <legend className={styles['label']}>
+          {say({ en: 'Choose what fits best', ar: 'اختر ما يناسبك' })}
+        </legend>
         <div className={styles['chipList']}>
           {interests.map((interest) => (
             <label key={interest} className={styles['chip']}>
@@ -762,15 +1040,18 @@ function GiftWishCard({
                   );
                 }}
               />
-              {GIFT_LABELS[interest]}
+              {say(GIFT_LABELS[interest])}
             </label>
           ))}
         </div>
       </fieldset>
       <TextArea
         field={`gifts.${who}.note`}
-        label="Anything else"
-        hint="What you already have, sizes, colours or brands."
+        label={say({ en: 'Anything else', ar: 'أي شيء آخر' })}
+        hint={say({
+          en: 'What you already have, sizes, colours or brands.',
+          ar: 'ما تملكانه بالفعل، أو ما تفضّلانه من مقاسات وألوان وعلامات تجارية.',
+        })}
         optional
         placeholder={placeholder}
         max={GIFT_NOTE_MAX}
@@ -781,39 +1062,67 @@ function GiftWishCard({
 }
 
 export function GiftsStep() {
+  const say = useSay();
+  const sample = useSample();
+  const { bride, groom } = useNames();
   const { draft } = useEditor();
   return (
     <>
       <Card
-        title="Help guests choose"
-        description="Your invitation gets a “Gift ideas” button. A guest says who the gift is for, and AI suggests a short list from what you choose here."
-        aside={<span className={styles['badge']}>AI ideas</span>}
+        title={say({ en: 'Help guests choose', ar: 'ساعدا ضيوفكما في اختيار هدية' })}
+        description={say({
+          en: 'Guests can open “Gift ideas” in your invitation, choose who they’re buying for and see AI suggestions based on your answers.',
+          ar: 'من زر «أفكار للهدايا»، يحدّد الضيف لمن يختار الهدية، ثم يرى اقتراحات يقدّمها الذكاء الاصطناعي بناءً على إجاباتكما.',
+        })}
+        aside={
+          <span className={styles['badge']}>
+            {say({ en: 'AI ideas', ar: 'أفكار بالذكاء الاصطناعي' })}
+          </span>
+        }
       >
         <Toggle
           field="gifts.enabled"
-          label="Offer gift ideas"
-          hint="Guests see the ideas, not your answers. An idea can still hint at what you wrote."
+          label={say({ en: 'Offer gift ideas', ar: 'اعرض أفكار الهدايا' })}
+          hint={say({
+            en: 'Guests see the ideas, not your answers. An idea can still hint at what you wrote.',
+            ar: 'يرى الضيوف الاقتراحات فقط، وقد يستدلّون من بعضها على ما ذكرتماه في إجاباتكما.',
+          })}
         />
       </Card>
       {draft.gifts.enabled && (
         <>
           <GiftWishCard
             who="bride"
-            title={`For ${displayNameOf(draft.bride) || 'the bride'}`}
+            title={say({
+              en: `For ${bride || 'the bride'}`,
+              ar: `هدايا تناسب ${bride || 'العروس'}`,
+            })}
             interests={PERSON_INTERESTS}
-            placeholder="Loves gold jewellery, not silver."
+            placeholder={sample({
+              en: 'Loves gold jewellery, not silver.',
+              ar: 'تفضّل الذهب على الفضة.',
+            })}
           />
           <GiftWishCard
             who="groom"
-            title={`For ${displayNameOf(draft.groom) || 'the groom'}`}
+            title={say({
+              en: `For ${groom || 'the groom'}`,
+              ar: `هدايا تناسب ${groom || 'العريس'}`,
+            })}
             interests={PERSON_INTERESTS}
-            placeholder="Already has an espresso machine."
+            placeholder={sample({
+              en: 'Already has an espresso machine.',
+              ar: 'لديه بالفعل آلة لتحضير الإسبريسو.',
+            })}
           />
           <GiftWishCard
             who="home"
-            title="For your home"
+            title={say({ en: 'For your home', ar: 'لمنزلكما' })}
             interests={HOME_INTERESTS}
-            placeholder="A small flat in warm, neutral colours."
+            placeholder={sample({
+              en: 'A small flat in warm, neutral colours.',
+              ar: 'شقة صغيرة بألوان دافئة هادئة.',
+            })}
           />
         </>
       )}
@@ -823,8 +1132,9 @@ export function GiftsStep() {
 
 // ------------------------------------------------------------------------------- look
 
-const preview = (template: TemplateId, mood: Mood) => {
-  const src = previewOf(template, mood);
+/** In the invitation's language: what guests will see. */
+const preview = (template: TemplateId, mood: Mood, language: Language) => {
+  const src = previewOf(template, mood, language);
   // Keyed by its picture: a reused <img> would go on showing the last design until the new one
   // has loaded.
   // eslint-disable-next-line @next/next/no-img-element -- small static preview
@@ -832,43 +1142,60 @@ const preview = (template: TemplateId, mood: Mood) => {
 };
 
 export function LookStep() {
+  const say = useSay();
   const { draft } = useEditor();
   const template = templateInfo(draft.template);
   return (
     <>
-      <Card title="Design" description="Each one has its own opening, movement and music.">
+      <Card
+        title={say({ en: 'Design', ar: 'التصميم' })}
+        description={say({
+          en: 'Each one has its own opening, movement and music.',
+          ar: 'لكل تصميم افتتاحيته وحركته وموسيقاه.',
+        })}
+      >
         <Choices
           field="template"
-          legend="Design"
+          legend={say({ en: 'Design', ar: 'التصميم' })}
           columns={3}
           options={TEMPLATES.map(({ id, name, description }) => ({
             value: id,
-            label: name,
-            description,
-            media: preview(id, draft.mood),
+            label: say(name),
+            description: say(description),
+            media: preview(id, draft.mood, draft.language),
           }))}
         />
       </Card>
-      <Card title={`${template.name}, light or dark`}>
+      <Card
+        title={say({
+          en: `${template.name.en}, light or dark`,
+          ar: `${template.name.ar}، فاتح أو داكن`,
+        })}
+      >
         <Choices
           field="mood"
-          legend="Mood"
+          legend={say({ en: 'Mood', ar: 'الطابع' })}
           options={[
             {
               value: 'light',
-              label: 'Light',
-              description: template.light,
-              media: preview(template.id, 'light'),
+              label: say(MOOD_LABELS.light),
+              description: say(template.light),
+              media: preview(template.id, 'light', draft.language),
             },
             {
               value: 'dark',
-              label: 'Dark',
-              description: template.dark,
-              media: preview(template.id, 'dark'),
+              label: say(MOOD_LABELS.dark),
+              description: say(template.dark),
+              media: preview(template.id, 'dark', draft.language),
             },
           ]}
         />
-        <p className={styles['note']}>You can still change both after you share your invitation.</p>
+        <p className={styles['note']}>
+          {say({
+            en: 'You can still change both after you share your invitation.',
+            ar: 'يمكنك تغيير التصميم وألوانه حتى بعد إرسال الدعوة.',
+          })}
+        </p>
       </Card>
     </>
   );

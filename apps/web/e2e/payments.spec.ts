@@ -170,7 +170,7 @@ test('a link’s code is applied on its own, until the customer removes it', asy
   request,
 }) => {
   await page.goto('/?utm_source=guest&ref=GUEST10');
-  await expect(page.getByText(/Guests get 10% off/)).toBeVisible();
+  await expect(page.getByText(/Enjoy 10% off/)).toBeVisible();
   const email = await signIn(page);
   await expect(page.getByText('Referral code GUEST10 (10% off)')).toBeVisible();
   const intention = await intentionFor(request, email);
@@ -231,7 +231,7 @@ test('a code with one use works once', async ({ page, browser }) => {
   await second.getByLabel('Referral code').fill(code);
   await second.getByRole('button', { name: 'Apply' }).click();
   await expect(second.locator('form').getByRole('alert')).toHaveText(
-    'That code has already been used as many times as it allows.',
+    'This code has reached its usage limit.',
   );
   await other.close();
 });

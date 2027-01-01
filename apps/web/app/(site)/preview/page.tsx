@@ -21,7 +21,7 @@ export default function PreviewIndex() {
   const templates = templateRegistry.list();
 
   return (
-    <main className={styles['page']}>
+    <main lang="en" dir="ltr" className={styles['page']}>
       <h1 className={styles['title']}>Template preview</h1>
       <p className={styles['lead']}>
         Render any sample invitation with any registered template and preset. Pages are pre-rendered

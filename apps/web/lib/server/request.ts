@@ -16,6 +16,7 @@ import { emailFromEnv, sendEmail } from './email';
 import { getInvitation, type InvitationRecord } from './invitations';
 import { getPlatform } from './platform';
 import type { SqlDatabase } from './platform/types';
+import { requestLanguage } from './language';
 import { sendWelcome } from './welcome';
 import { forgetDevice, REMEMBER_MS, rememberDevice, rememberedUntil } from './remembered-devices';
 
@@ -72,8 +73,9 @@ const welcomeAfter = async (db: SqlDatabase, user: User, now: number) => {
   if (!config) return;
   const [template, mood] = ((await cookies()).get(LOOK_COOKIE)?.value ?? '').split('.');
   const look = parseLook(template, mood);
+  const language = await requestLanguage();
   after(() =>
-    sendWelcome(db, { user, look, now, send: (email) => sendEmail(config, email) }).catch(
+    sendWelcome(db, { user, look, language, now, send: (email) => sendEmail(config, email) }).catch(
       (error: unknown) => {
         console.error('[everlune] welcome failed', error instanceof Error ? error.message : '');
       },

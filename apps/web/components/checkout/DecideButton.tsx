@@ -2,6 +2,8 @@
 
 import type { ReactNode } from 'react';
 import { useFormStatus } from 'react-dom';
+import { useSay } from '@/components/language/LanguageProvider';
+import type { Words } from '@/lib/language';
 
 /** A button of the approval form, which waits while either answer is on its way. */
 export function DecideButton({
@@ -14,8 +16,9 @@ export function DecideButton({
   readonly className: string | undefined;
   readonly children: ReactNode;
   /** Says whose transfer it is, where many buttons read the same. */
-  readonly label: string;
+  readonly label: Words;
 }) {
+  const say = useSay();
   const { pending, data } = useFormStatus();
   return (
     <button
@@ -24,9 +27,11 @@ export function DecideButton({
       value={decision}
       className={className}
       disabled={pending}
-      aria-label={label}
+      aria-label={say(label)}
     >
-      {pending && data.get('decision') === decision ? 'Saving…' : children}
+      {pending && data.get('decision') === decision
+        ? say({ en: 'Saving…', ar: 'جارٍ الحفظ…' })
+        : children}
     </button>
   );
 }

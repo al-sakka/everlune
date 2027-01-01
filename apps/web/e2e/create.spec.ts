@@ -127,12 +127,14 @@ test('the account is in reach on every site screen, and signing out is safe', as
   );
   await page.getByLabel('Full name').first().fill('Layla Haddad');
   await (await openAccount(page)).click();
-  await expect(page.getByText('You’re still signed in')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText('Your last change hasn’t saved yet')).toBeVisible({
+    timeout: 15_000,
+  });
   await expect(page.getByRole('button', { name: 'Try again' })).toBeFocused();
   expect(await audit(page)).toEqual([]);
   await page.unroute('**/create/**');
   await page.getByRole('button', { name: 'Try again' }).click();
-  const goodbye = page.getByRole('status').filter({ hasText: 'You’re signed out.' });
+  const goodbye = page.getByRole('status').filter({ hasText: 'You’ve signed out.' });
   await expect(goodbye).toBeVisible();
   // Said once: the address is clean again, and the message leaves by itself.
   await page.waitForURL(/\/create$/);
@@ -147,7 +149,7 @@ test('the account is in reach on every site screen, and signing out is safe', as
   await signInAndPay(page, request);
   await page.goto('/');
   await (await openAccount(page)).click();
-  await expect(page.locator('[popover]', { hasText: 'You’re signed out.' })).toBeInViewport();
+  await expect(page.locator('[popover]', { hasText: 'You’ve signed out.' })).toBeInViewport();
   await expect(account).toHaveCount(0);
   await expect(page.locator('header').getByRole('link', { name: 'Everlune home' })).toBeFocused();
   expect(new URL(page.url()).pathname).toBe('/');
@@ -235,7 +237,10 @@ test('a couple can create an invitation and publish its link', async ({
   expect(await page.locator('#f-slug').inputValue()).toMatch(/^layla-and-omar/);
   // Projects run in parallel with the same names, so each picks its own link.
   const slug = `e2e-${String(Date.now())}-${String(test.info().parallelIndex)}`;
+  // The suggested link comes first: arriving while this types, it would be joined to it.
+  await expect(page.getByText('This link is available.')).toBeVisible({ timeout: 10_000 });
   await page.locator('#f-slug').fill(slug);
+  await expect(page.locator('#f-slug')).toHaveValue(slug);
   await expect(page.getByText('This link is available.')).toBeVisible({ timeout: 10_000 });
 
   // Showing the invitation in Everlune's ads is the couple's choice, never assumed.
@@ -250,7 +255,7 @@ test('a couple can create an invitation and publish its link', async ({
     timeout: 20_000,
   });
   // The link is there at once; the portrait is painted meanwhile and joins the invitation.
-  await expect(page.getByText('We are painting the two of you as children.')).toBeVisible();
+  await expect(page.getByText('We’re creating your childhood portrait.')).toBeVisible();
   const link = page.getByRole('link', { name: 'Open invitation' });
   await expect(link).toHaveAttribute('href', new RegExp(`/i/${slug}$`));
   const href = await link.getAttribute('href');
@@ -288,14 +293,14 @@ test('a couple can create an invitation and publish its link', async ({
   await expect(sheet.getByLabel('Your name')).toHaveValue('Sara Ahmed');
   await sheet.getByRole('button', { name: 'Send reply' }).click();
   await expect(sheet.getByRole('alert')).toHaveText('Please choose whether you can come.');
-  await sheet.getByText('Joyfully accept').click();
+  await sheet.getByText('I’ll be there').click();
   await sheet.getByRole('button', { name: 'One guest more' }).click();
   await sheet.getByRole('button', { name: 'One guest more' }).click();
-  await expect(sheet.getByText('Including you, up to 5')).toBeVisible();
+  await expect(sheet.getByText('Count yourself, too. Up to 5 people in total.')).toBeVisible();
   await sheet.getByLabel('A note for the couple').fill('So happy for you both!');
   await sheet.getByRole('button', { name: 'Send reply' }).click();
   await expect(sheet.getByText('Thank you, Sara Ahmed!')).toBeFocused({ timeout: 10_000 });
-  await expect(sheet.getByText('We have saved 3 seats.', { exact: false })).toBeVisible();
+  await expect(sheet.getByText('We’ve saved 3 seats for you.', { exact: false })).toBeVisible();
   await sheet.getByRole('button', { name: 'Done' }).click();
   await expect(sheet).toBeHidden();
   await expect(guestPage.getByText('You are coming · 3')).toBeVisible();
@@ -306,7 +311,7 @@ test('a couple can create an invitation and publish its link', async ({
   await sheet.getByRole('button', { name: 'Change my reply' }).click();
   await sheet.getByRole('button', { name: 'One guest fewer' }).click();
   await sheet.getByRole('button', { name: 'Update reply' }).click();
-  await expect(sheet.getByText('We have saved 2 seats.', { exact: false })).toBeVisible({
+  await expect(sheet.getByText('We’ve saved 2 seats for you.', { exact: false })).toBeVisible({
     timeout: 10_000,
   });
 
@@ -319,7 +324,7 @@ test('a couple can create an invitation and publish its link', async ({
     if (request.url().endsWith('/gifts')) asked.push(request.method());
   });
   await guestPage.getByRole('button', { name: 'Gift ideas' }).click();
-  await expect(sheet).toHaveAccessibleName('Find them a gift');
+  await expect(sheet).toHaveAccessibleName('Choose a gift they’ll love');
   await sheet.getByText('Omar', { exact: true }).click();
   await sheet.getByText('Small and thoughtful').click();
   await sheet.getByRole('button', { name: 'Suggest gifts' }).click();
@@ -337,7 +342,7 @@ test('a couple can create an invitation and publish its link', async ({
   await sheet.getByRole('button', { name: 'Show more ideas' }).click();
   await expect(sheet.getByRole('heading', { name: 'Coffee & tea gift 11' })).toBeFocused();
   await expect(sheet.getByRole('button', { name: 'Show more ideas' })).toHaveCount(0);
-  await expect(sheet.getByText('Those are all our ideas.')).toBeVisible();
+  await expect(sheet.getByText('You’ve seen all the ideas in this range.')).toBeVisible();
   // The way out stays in view, however long the list.
   await expect(sheet.getByRole('button', { name: 'Close' })).toBeInViewport();
   expect(asked).toEqual(['GET']);
@@ -438,7 +443,7 @@ test('a portrait that fails is never lost, and gallery photos can be moved and p
   await expect(page.getByRole('heading', { name: 'Your invitation is live' })).toBeVisible({
     timeout: 20_000,
   });
-  const missing = page.getByText('the portrait of you two as children is missing');
+  const missing = page.getByText('The childhood portrait hasn’t been added yet');
   await expect(missing).toBeInViewport();
   expect(await audit(page)).toEqual([]);
 
@@ -452,7 +457,7 @@ test('a portrait that fails is never lost, and gallery photos can be moved and p
   await page.unroute('**/api/portrait');
   await page.goto('/account');
   await page.goto(`${editor}#story`);
-  await expect(page.getByText('We are painting the two of you as children.')).toBeVisible();
+  await expect(page.getByText('We’re creating your childhood portrait.')).toBeVisible();
   await expect(
     page.getByRole('img', { name: 'Your portrait: the two of you as children' }),
   ).toBeVisible({ timeout: 20_000 });

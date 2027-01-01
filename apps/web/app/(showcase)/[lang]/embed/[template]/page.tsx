@@ -2,11 +2,12 @@ import { InvitationView } from '@everlune/invitation-react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { reportInvitationError } from '@/lib/pipeline';
-import { loadShowcase, SHOWCASE_SAMPLE_ID } from '@/lib/showcase';
+import { isLanguage } from '@/lib/language';
+import { loadShowcase, showcaseSampleId } from '@/lib/showcase';
 import { isShowcaseTemplate, SHOWCASE_TEMPLATES } from '@/lib/showcase-templates';
 
 interface Props {
-  params: Promise<{ template: string }>;
+  params: Promise<{ lang: string; template: string }>;
 }
 
 /**
@@ -23,11 +24,11 @@ export const metadata: Metadata = {
 };
 
 export default async function EmbedPage({ params }: Props) {
-  const { template } = await params;
-  if (!isShowcaseTemplate(template)) notFound();
-  const result = await loadShowcase(template);
+  const { lang, template } = await params;
+  if (!isLanguage(lang) || !isShowcaseTemplate(template)) notFound();
+  const result = await loadShowcase(template, lang);
   if (!result.ok) {
-    reportInvitationError(result.error, { embed: template, sample: SHOWCASE_SAMPLE_ID });
+    reportInvitationError(result.error, { embed: template, sample: showcaseSampleId(lang) });
     throw new Error('Preview unavailable');
   }
   const { context, template: view } = result.value;

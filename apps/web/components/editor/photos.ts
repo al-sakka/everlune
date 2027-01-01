@@ -1,4 +1,5 @@
 import type { DraftPhoto } from '@/lib/editor/draft';
+import type { Words } from '@/lib/language';
 
 /**
  * Photos are prepared in the browser before upload: oriented, scaled to what the invitation
@@ -7,7 +8,17 @@ import type { DraftPhoto } from '@/lib/editor/draft';
  * small on mobile data.
  */
 
-export class PhotoError extends Error {}
+/** What went wrong with a photo, in words for the couple. */
+export class PhotoError extends Error {
+  constructor(readonly words: Words) {
+    super(words.en);
+  }
+}
+
+const UNPREPARED: Words = {
+  en: 'Your browser could not prepare this photo.',
+  ar: 'تعذّر على المتصفّح تجهيز هذه الصورة.',
+};
 
 const decode = async (file: File): Promise<ImageBitmap | HTMLImageElement> => {
   try {
@@ -22,7 +33,10 @@ const decode = async (file: File): Promise<ImageBitmap | HTMLImageElement> => {
       await image.decode();
       return image;
     } catch {
-      throw new PhotoError('This file is not a photo we can open. Try a JPEG or PNG.');
+      throw new PhotoError({
+        en: 'This file is not a photo we can open. Try a JPEG or PNG.',
+        ar: 'تعذّر فتح الملف كصورة. جرّب صورة بصيغة JPEG أو PNG.',
+      });
     } finally {
       URL.revokeObjectURL(url);
     }
@@ -50,12 +64,19 @@ export const preparePhoto = async (
   maxSide: number,
   format: 'webp' | 'jpeg' = 'webp',
 ): Promise<PreparedPhoto> => {
-  if (file.size > 40 * 1024 * 1024) throw new PhotoError('This photo is larger than 40 MB.');
+  if (file.size > 40 * 1024 * 1024)
+    throw new PhotoError({
+      en: 'This photo is larger than 40 MB.',
+      ar: 'يتجاوز حجم الصورة 40 ميغابايت.',
+    });
   const source = await decode(file);
   const naturalWidth = 'naturalWidth' in source ? source.naturalWidth : source.width;
   const naturalHeight = 'naturalHeight' in source ? source.naturalHeight : source.height;
   if (Math.min(naturalWidth, naturalHeight) < 320) {
-    throw new PhotoError('This photo is too small. Choose one at least 320 pixels wide.');
+    throw new PhotoError({
+      en: 'This photo is too small. Choose one at least 320 pixels wide.',
+      ar: 'الصورة صغيرة. اختر صورة بعرض 320 بكسل على الأقل.',
+    });
   }
   const scale = Math.min(1, maxSide / Math.max(naturalWidth, naturalHeight));
   const width = Math.round(naturalWidth * scale);
@@ -65,7 +86,7 @@ export const preparePhoto = async (
   canvas.width = width;
   canvas.height = height;
   const context = canvas.getContext('2d');
-  if (!context) throw new PhotoError('Your browser could not prepare this photo.');
+  if (!context) throw new PhotoError(UNPREPARED);
   context.imageSmoothingQuality = 'high';
   context.drawImage(source, 0, 0, width, height);
   if ('close' in source) source.close();
@@ -95,12 +116,12 @@ export const preparePhoto = async (
 
   let blob = format === 'webp' ? await toBlob(canvas, 'image/webp', 0.84) : null;
   if (blob?.type !== 'image/webp') blob = await toBlob(canvas, 'image/jpeg', 0.9);
-  if (!blob) throw new PhotoError('Your browser could not prepare this photo.');
+  if (!blob) throw new PhotoError(UNPREPARED);
   // Safari's engine (WebKit) can send a canvas-made blob before its bytes are ready, so the
   // server receives an empty file, most often when several photos are prepared at once. A
   // copy held in memory always uploads whole.
   const bytes = await blob.arrayBuffer();
-  if (bytes.byteLength === 0) throw new PhotoError('Your browser could not prepare this photo.');
+  if (bytes.byteLength === 0) throw new PhotoError(UNPREPARED);
   blob = new Blob([bytes], { type: blob.type });
   return { blob, width, height, color };
 };
@@ -130,16 +151,28 @@ export const uploadPhoto = (
         key?: string;
         width?: number;
         height?: number;
-        error?: string;
+        error?: Words;
       } | null;
       if (request.status === 200 && body?.key && body.width && body.height) {
         resolve({ key: body.key, width: body.width, height: body.height, color: photo.color });
       } else {
-        reject(new PhotoError(body?.error ?? 'The upload failed. Please try again.'));
+        reject(
+          new PhotoError(
+            body?.error ?? {
+              en: 'The upload failed. Please try again.',
+              ar: 'تعذّر رفع الصورة. حاول مجددًا.',
+            },
+          ),
+        );
       }
     };
     request.onerror = () => {
-      reject(new PhotoError('The upload failed. Check your connection and try again.'));
+      reject(
+        new PhotoError({
+          en: 'The upload failed. Check your connection and try again.',
+          ar: 'تعذّر رفع الصورة. تحقّق من اتصالك وحاول مجددًا.',
+        }),
+      );
     };
     request.send(form);
   });

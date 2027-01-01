@@ -9,12 +9,14 @@ import {
   removeGuestAction,
 } from '@/app/(site)/account/invite/actions';
 import editor from '@/components/editor/Editor.module.css';
+import { useSay } from '@/components/language/LanguageProvider';
+import { arabicCount, type Language, textDirection, type Words } from '@/lib/language';
 import type { CardSource, GuestInvitation } from '@/lib/invite/card';
 import { cleanGuestName } from '@/lib/invite/guest-name';
 import { CardPreview } from './CardPreview';
 import { GuestList } from './GuestList';
 import styles from './Invite.module.css';
-import { OFFLINE } from './messages';
+import { OFFLINE } from '@/lib/offline';
 import { ShareGuest } from './ShareGuest';
 import { SignatureSection } from './SignatureSection';
 import { useGuestPhoto } from './use-guest-photo';
@@ -26,6 +28,7 @@ import { useGuestPhoto } from './use-guest-photo';
 export function InviteStudio({
   invitationId,
   slug,
+  language,
   source: firstSource,
   timeZone,
   guests: firstGuests,
@@ -33,12 +36,15 @@ export function InviteStudio({
 }: {
   readonly invitationId: string;
   readonly slug: string;
+  /** The invitation's, which the card and the message are in. */
+  readonly language: Language;
   readonly source: CardSource;
   /** The event's: dates read the same on the server and on every device. */
   readonly timeZone: string;
   readonly guests: readonly GuestInvitation[];
   readonly invitationLink: ReactNode;
 }) {
+  const say = useSay();
   const id = useId();
   const [guests, setGuests] = useState(firstGuests);
   const [code, setCode] = useState<string | null>(null);
@@ -46,7 +52,7 @@ export function InviteStudio({
   const [opened, setOpened] = useState(0);
   const [name, setName] = useState('');
   const [creating, setCreating] = useState(false);
-  const [problem, setProblem] = useState<string | null>(null);
+  const [problem, setProblem] = useState<Words | null>(null);
   const [existed, setExisted] = useState(false);
   /** The invitation whose name is being put right: the new one takes its place. */
   const [fixing, setFixing] = useState<GuestInvitation | null>(null);
@@ -90,7 +96,14 @@ export function InviteStudio({
         : next,
     );
   }, []);
-  const photo = useGuestPhoto({ invitationId, guest, source, onSaved, onOutdated: adopt });
+  const photo = useGuestPhoto({
+    invitationId,
+    guest,
+    source,
+    language,
+    onSaved,
+    onOutdated: adopt,
+  });
 
   const show = (next: string) => {
     setCode(next);
@@ -103,8 +116,11 @@ export function InviteStudio({
     if (!cleanGuestName(name)) {
       setProblem(
         over > 0
-          ? `That is ${String(over)} ${over === 1 ? 'character' : 'characters'} too long for the card. Shorten the name.`
-          : 'Enter your guest’s name first.',
+          ? {
+              en: `That is ${String(over)} ${over === 1 ? 'character' : 'characters'} too long for the card. Shorten the name.`,
+              ar: `اختصر الاسم بمقدار ${arabicCount(over, { one: 'حرف واحد', two: 'حرفين', few: 'أحرف', many: 'حرفًا', other: 'حرف' })} ليظهر كاملًا على البطاقة.`,
+            }
+          : { en: 'Enter your guest’s name first.', ar: 'أدخل اسم ضيفك أولًا.' },
       );
       input.current?.focus();
       return;
@@ -164,12 +180,16 @@ export function InviteStudio({
     <main className={styles['page']}>
       <header className={styles['intro']}>
         <Link className={editor['textButton']} href="/account">
-          My invitations
+          {say({ en: 'My invitations', ar: 'دعواتي' })}
         </Link>
-        <h1 className={editor['welcomeTitle']}>Personal invitations</h1>
+        <h1 className={editor['welcomeTitle']}>
+          {say({ en: 'Personal invitations', ar: 'دعوات باسم كل ضيف' })}
+        </h1>
         <p className={editor['lead']}>
-          Give each guest an invitation made out to them: their own link, a photo with their name,
-          and your signature.
+          {say({
+            en: 'Welcome each guest by name, with a personal link, a photo addressed to them and your signature.',
+            ar: 'رحّب بكل ضيف باسمه. أرسل له رابطًا خاصًا وصورة تحمل اسمه وتوقيعكما.',
+          })}
         </p>
       </header>
 
@@ -181,6 +201,7 @@ export function InviteStudio({
               guest={guest}
               slug={slug}
               couple={source.details.couple}
+              language={language}
               photo={photo}
               existed={existed}
               onShared={() => {
@@ -204,15 +225,19 @@ export function InviteStudio({
             >
               <div className={editor['field']} data-invalid={problem ? '' : undefined}>
                 <label className={styles['question']} htmlFor={`${id}-name`}>
-                  {fixing ? 'What should it say?' : 'Who is it for?'}
+                  {fixing
+                    ? say({ en: 'How should the name appear?', ar: 'كيف تودّ كتابة الاسم؟' })
+                    : say({ en: 'Who is it for?', ar: 'لمن هذه الدعوة؟' })}
                 </label>
                 <input
                   ref={input}
                   id={`${id}-name`}
                   className={editor['input']}
                   value={name}
-                  dir="auto"
-                  placeholder="Sara, or the Haddad family"
+                  dir={textDirection(name, language)}
+                  placeholder={
+                    { en: 'Sara, or the Haddad family', ar: 'سارة، أو عائلة حداد' }[language]
+                  }
                   autoComplete="off"
                   autoCapitalize="words"
                   enterKeyHint="go"
@@ -225,20 +250,31 @@ export function InviteStudio({
                 />
                 {problem ? (
                   <p id={`${id}-problem`} className={editor['error']} role="alert">
-                    {problem}
+                    {say(problem)}
                   </p>
                 ) : (
                   <p id={`${id}-hint`} className={editor['hint']}>
                     {fixing
-                      ? 'We sign a new invitation with this name. The earlier link then opens the invitation without a name.'
+                      ? say({
+                          en: 'We sign a new invitation with this name. The earlier link then opens the invitation without a name.',
+                          ar: 'سننشئ دعوة جديدة بهذا الاسم. سيفتح الرابط السابق الدعوة العامة دون اسم الضيف.',
+                        })
                       : typed.length > GUEST_NAME_MAX - 10
-                        ? `${String(typed.length)} of ${String(GUEST_NAME_MAX)} characters`
-                        : 'Write it as you would on an envelope.'}
+                        ? say({
+                            en: `${String(typed.length)} of ${String(GUEST_NAME_MAX)} characters`,
+                            ar: `${String(typed.length)} من ${String(GUEST_NAME_MAX)} حرفًا`,
+                          })
+                        : say({
+                            en: 'Write it as you would on an envelope.',
+                            ar: 'اكتب الاسم كما تودّ أن يظهر على الظرف.',
+                          })}
                   </p>
                 )}
               </div>
               <button type="submit" className={editor['primary']} aria-disabled={creating}>
-                {creating ? 'Signing…' : 'Sign and create'}
+                {creating
+                  ? say({ en: 'Signing…', ar: 'جارٍ التوقيع…' })
+                  : say({ en: 'Sign and create', ar: 'وقّع وأنشئ الدعوة' })}
               </button>
               {fixing ? (
                 <button
@@ -251,12 +287,15 @@ export function InviteStudio({
                     show(fixing.code);
                   }}
                 >
-                  Keep it as it was
+                  {say({ en: 'Keep it as it was', ar: 'الاحتفاظ بالاسم الحالي' })}
                 </button>
               ) : (
                 !source.ink && (
                   <p className={editor['hint']}>
-                    Signed with your names in script, or{' '}
+                    {say({
+                      en: 'Signed with your names in script, or',
+                      ar: 'تحمل الدعوة اسميكما بخط أنيق، أو',
+                    })}{' '}
                     <button
                       type="button"
                       className={editor['textButton']}
@@ -264,7 +303,7 @@ export function InviteStudio({
                         setSigning(true);
                       }}
                     >
-                      sign by hand
+                      {say({ en: 'sign by hand', ar: 'وقّع بخط يدك' })}
                     </button>
                   </p>
                 )
@@ -277,6 +316,7 @@ export function InviteStudio({
           <CardPreview
             source={source}
             assets={photo.assets}
+            language={language}
             name={shownName}
             number={guest?.number ?? null}
           />

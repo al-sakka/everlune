@@ -17,7 +17,7 @@ import {
   internationalPhone,
   toInvitation,
 } from './to-invitation';
-import { errorsByStep, validateDraft } from './validate';
+import { errorsByStep, type FieldErrors, validateDraft } from './validate';
 
 const photo = (name: string) => ({ key: `inv/abc123/${name}.webp`, width: 1600, height: 1200 });
 
@@ -171,8 +171,8 @@ describe('draft → invitation', () => {
     // Arab naming: the rest of the name is the father's name.
     const bride = { fullName: '  Layla   Ahmed Haddad ', displayName: '', family: '' };
     expect(displayNameOf(bride)).toBe('Layla');
-    expect(familyLineOf('bride', bride)).toBe('Daughter of Mr. & Mrs. Ahmed Haddad');
-    expect(familyLineOf('groom', { ...bride, fullName: 'Omar' })).toBe('');
+    expect(familyLineOf('bride', bride, 'en')).toBe('Daughter of Mr. & Mrs. Ahmed Haddad');
+    expect(familyLineOf('groom', { ...bride, fullName: 'Omar' }, 'en')).toBe('');
   });
 });
 
@@ -221,11 +221,36 @@ describe('childhood portrait', () => {
   });
 });
 
+/** Errors as an English couple reads them. */
+const inEnglish = (errors: FieldErrors) =>
+  Object.fromEntries(Object.entries(errors).map(([field, words]) => [field, words.en]));
+
+describe('an Arabic invitation', () => {
+  it('is written in Arabic, its names and its own words alike', () => {
+    const draft = complete();
+    draft.language = 'ar';
+    draft.bride = { fullName: 'ليلى أحمد حداد', displayName: '', family: '' };
+    draft.groom = { fullName: 'عبد الرحمن خليل', displayName: '', family: '' };
+    expect(coupleNames(draft)).toBe('ليلى وعبد الرحمن');
+    const { invitation, errors } = validateDraft(draft, { id: 'layla-and-omar' });
+    expect(errors).toEqual({});
+    expect(invitation?.locale).toBe('ar');
+    expect(invitation?.couple).toMatchObject({
+      partner1: { displayName: 'ليلى', family: 'كريمة السيد أحمد حداد وحرمه' },
+      partner2: { displayName: 'عبد الرحمن', family: 'نجل السيد خليل وحرمه' },
+    });
+  });
+
+  it('is how no draft from before began: those stay English', () => {
+    expect(readDraft({ ...complete(), language: undefined }).language).toBe('en');
+  });
+});
+
 describe('validation', () => {
   it('reports missing essentials on their fields, in plain words', () => {
     const { errors, invitation } = validateDraft(emptyDraft());
     expect(invitation).toBeUndefined();
-    expect(errors).toMatchObject({
+    expect(inEnglish(errors)).toMatchObject({
       'bride.fullName': 'Enter the bride’s full name',
       'groom.fullName': 'Enter the groom’s full name',
       'event.date': 'Choose the wedding date',
@@ -247,7 +272,7 @@ describe('validation', () => {
     draft.schedule = [{ id: 's', time: '19:00', title: '', description: '' }];
     draft.event.mapUrl = 'maps.example.com';
     const { errors } = validateDraft(draft);
-    expect(errors).toEqual({
+    expect(inEnglish(errors)).toEqual({
       'story.milestones.1.title': 'Give this moment a title',
       'schedule.0.title': 'Name this part of the day',
       'event.mapUrl': 'Paste a full link that starts with https://',
@@ -260,9 +285,9 @@ describe('validation', () => {
     draft.rsvp.deadline = '2027-07-01';
     draft.childhood.bride = photo('kid');
     const { errors } = validateDraft(draft, { today: '2027-07-01' });
-    expect(errors).toEqual({
+    expect(inEnglish(errors)).toEqual({
       'event.date': 'This date has already passed',
-      'rsvp.deadline': 'The reply date should be before the wedding',
+      'rsvp.deadline': 'Choose a reply deadline on or before the wedding day',
       'childhood.consent': 'Please confirm you may use these photos',
     });
   });
@@ -292,8 +317,8 @@ describe('gift ideas', () => {
     draft.gifts.enabled = true;
     expect(validateDraft(draft).errors).toHaveProperty(['gifts.enabled']);
     draft.gifts.bride.note = 'x'.repeat(201);
-    expect(validateDraft(draft).errors).toEqual({
-      'gifts.bride.note': 'Keep it under 200 characters',
+    expect(inEnglish(validateDraft(draft).errors)).toEqual({
+      'gifts.bride.note': 'Use up to 200 characters',
     });
     expect(stepOfField('gifts.bride.note')).toBe('gifts');
   });

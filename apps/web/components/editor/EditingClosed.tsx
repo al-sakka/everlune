@@ -4,6 +4,7 @@ import { coupleNames } from '@/lib/editor/to-invitation';
 import { AccountMenu } from '../AccountMenu';
 import { StudioHeader } from '../checkout/StudioHeader';
 import { ContactLinks } from '../ContactLinks';
+import { T } from '@/components/language/LanguageProvider';
 import { WithdrawPromotion } from './WithdrawPromotion';
 import styles from './Editor.module.css';
 
@@ -26,23 +27,30 @@ export function EditingClosed({
         <AccountMenu />
       </StudioHeader>
       <main className={styles['welcome']}>
-        <h1 className={styles['welcomeTitle']}>Editing is closed</h1>
-        <p className={styles['context']}>{coupleNames(draft)}</p>
+        <h1 className={styles['welcomeTitle']}>
+          <T en="Editing is closed" ar="انتهى وقت التعديل" />
+        </h1>
+        <p className={styles['context']}>
+          <bdi>{coupleNames(draft)}</bdi>
+        </p>
         <p className={styles['lead']}>
-          Your wedding day has passed, so this invitation can no longer be changed. It stays online
-          at the same link, with your guest list. Need help? Write to us by <ContactLinks />.
+          <T
+            en="Editing closed at the end of your wedding day. Your invitation and guest list are still available, and your link stays the same. For help, contact us by"
+            ar="انتهت مهلة التعديل بنهاية يوم الزفاف. ما زالت دعوتك متاحة على الرابط نفسه، ويمكنك فتح قائمة ضيوفك. للمساعدة، تواصل معنا على"
+          />{' '}
+          <ContactLinks />.
         </p>
         <div className={`${styles['invitationActions']} ${styles['closedActions']}`}>
           {slug && (
             <Link className={styles['primary']} href={`/i/${slug}`} target="_blank">
-              Open invitation
+              <T en="Open invitation" ar="افتح الدعوة" />
             </Link>
           )}
           <Link className={styles['secondary']} href={`/account/guests/${id}`}>
-            Guests
+            <T en="Guests" ar="الضيوف" />
           </Link>
           <Link className={styles['secondary']} href="/account">
-            My invitations
+            <T en="My invitations" ar="دعواتي" />
           </Link>
         </div>
         {draft.promotion && <WithdrawPromotion id={id} />}

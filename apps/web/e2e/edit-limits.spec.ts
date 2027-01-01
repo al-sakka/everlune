@@ -37,9 +37,12 @@ test('a published invitation stays with its couple', async ({ page, request }) =
   await page.getByLabel('Venue', { exact: true }).fill('The Pearl Garden');
   await page.getByLabel('Address').fill('Jumeirah Beach Road, Dubai');
   await goTo('review');
-  await expect(page.getByText('Check your names before you publish')).toBeVisible();
+  await expect(page.getByText('Check your names before publishing')).toBeVisible();
   const slug = `limits-${String(Date.now())}-${String(test.info().parallelIndex)}`;
+  // The suggested link comes first: arriving while this types, it would be joined to it.
+  await expect(page.getByText('This link is available.')).toBeVisible({ timeout: 10_000 });
   await page.locator('#f-slug').fill(slug);
+  await expect(page.locator('#f-slug')).toHaveValue(slug);
   await expect(page.getByText('This link is available.')).toBeVisible({ timeout: 10_000 });
   await page.getByRole('switch', { name: /Everlune may show our invitation/ }).check();
   await page.getByRole('button', { name: 'Publish invitation' }).click();
@@ -111,7 +114,7 @@ test('a published invitation stays with its couple', async ({ page, request }) =
   expect(upload.status()).toBe(403);
   // The ads permission can always be withdrawn.
   await page.getByRole('button', { name: 'Stop showing it' }).click();
-  await expect(page.getByText('Done. We no longer have your permission')).toBeFocused();
+  await expect(page.getByText('Permission withdrawn.')).toBeFocused();
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Editing is closed' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Stop showing it' })).toHaveCount(0);

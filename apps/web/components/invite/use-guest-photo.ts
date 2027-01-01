@@ -8,6 +8,7 @@ import {
   TALL_CARD,
   WIDE_CARD,
 } from '@/lib/invite/card';
+import type { Language } from '@/lib/language';
 import {
   type CardAssets,
   cardBlob,
@@ -92,12 +93,15 @@ export const useGuestPhoto = ({
   invitationId,
   guest,
   source,
+  language,
   onSaved,
   onOutdated,
 }: {
   invitationId: string;
   guest: GuestInvitation | null;
   source: CardSource;
+  /** The invitation's. */
+  language: Language;
   onSaved: (code: string, stamp: string) => void;
   /** The invitation or the signature changed since the page opened: what photos show now. */
   onOutdated: (source: CardSource) => void;
@@ -117,11 +121,11 @@ export const useGuestPhoto = ({
       if (!run.cancelled) setPhoto({ key, file, state });
     };
     void (async () => {
-      const input = { ...source, assets, guest };
+      const input = { ...source, assets, guest, language };
       let file: File;
       let whole: boolean;
       try {
-        whole = (await loadCardFonts(source.details, guest.name)) && assets.complete;
+        whole = (await loadCardFonts(source.details, guest.name, language)) && assets.complete;
         const blob = await render(TALL_CARD, drawTallCard, input);
         file = new File([blob], `${guest.code}.jpg`, { type: 'image/jpeg' });
       } catch {

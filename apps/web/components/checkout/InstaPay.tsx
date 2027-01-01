@@ -1,24 +1,34 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import {
   type ClaimResult,
   claimTransferAction,
   withdrawTransferAction,
 } from '@/app/(site)/checkout/actions';
 import editor from '@/components/editor/Editor.module.css';
+import { useLanguage, useSay } from '@/components/language/LanguageProvider';
+import type { Words } from '@/lib/language';
 import { money } from '@/lib/money';
+import { OFFLINE } from '@/lib/offline';
 import type { InstapayOffer, Price } from '@/lib/server/checkout';
 import styles from './Checkout.module.css';
 
-const PROBLEMS: Record<Exclude<ClaimResult, 'ok'>, string> = {
-  name: 'Enter the name on the account you paid from.',
-  busy: 'Too many tries. Please wait a little and try again.',
-  gone: 'This payment is no longer open. Reload the page and try again.',
+const PROBLEMS: Record<Exclude<ClaimResult, 'ok'>, Words> = {
+  name: {
+    en: 'Enter the name on the account you paid from.',
+    ar: 'أدخل اسم صاحب الحساب الذي حوّلت منه المبلغ.',
+  },
+  busy: {
+    en: 'Too many tries. Please wait a little and try again.',
+    ar: 'تكررت المحاولات. انتظر قليلًا ثم حاول مجددًا.',
+  },
+  gone: {
+    en: 'This payment is no longer open. Reload the page and try again.',
+    ar: 'انتهت جلسة الدفع. حدّث الصفحة وحاول مجددًا.',
+  },
 };
 
 /** How wide InstaPay's mark sits on the QR code, in its squares: well within what it can repair. */
 const LOGO_SQUARES = 15;
-
-const OFFLINE = 'We could not reach the server. Check your connection and try again.';
 
 /**
  * Paying by InstaPay: where to send the money, then "I have sent it". The owner checks the bank
@@ -41,18 +51,20 @@ export function InstaPay({
   /** While a transfer is being checked, nothing else about the order can change. */
   readonly onChecking: (checking: boolean) => void;
 }) {
+  const say = useSay();
+  const language = useLanguage();
   const [claim, setClaim] = useState(offer.claim);
   const [open, setOpen] = useState(chosen || offer.claim !== null);
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<Words | null>(null);
   const [paid, setPaid] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const steps = useRef<HTMLOListElement>(null);
   const status = useRef<HTMLParagraphElement>(null);
   const offerButton = useRef<HTMLButtonElement>(null);
   const id = useId();
-  const total = money(price.total, price.currency);
+  const total = money(price.total, price.currency, language);
   const checking = claim === 'waiting';
 
   useEffect(() => {
@@ -116,7 +128,7 @@ export function InstaPay({
     (checking ? status : open ? steps : offerButton).current?.focus();
   }, [open, checking]);
 
-  const run = async (task: () => Promise<string | null>) => {
+  const run = async (task: () => Promise<Words | null>) => {
     setBusy(true);
     setError(null);
     try {
@@ -132,18 +144,33 @@ export function InstaPay({
       <div className={styles['payCard']}>
         <p ref={status} className={styles['status']} role="status" tabIndex={-1}>
           {paid ? (
-            'Payment confirmed. Opening your invitation…'
+            say({
+              en: 'Payment confirmed. Opening your invitation…',
+              ar: 'تأكّد الدفع. نفتح دعوتك الآن…',
+            })
           ) : (
             <>
-              <strong>We are checking your transfer of {total}.</strong> We do this by hand, so it
-              can take a while. You can close this page: we will email {email} when your invitation
-              is ready.
+              <strong>
+                {say({
+                  en: `We are checking your transfer of ${total}.`,
+                  ar: `نراجع تحويلك بمبلغ ${total}.`,
+                })}
+              </strong>{' '}
+              {say<ReactNode>({
+                en: `Our team checks each transfer. You can close this page. We’ll email ${email} when your invitation is ready.`,
+                ar: (
+                  <>
+                    يراجع فريقنا كل تحويل. يمكنك إغلاق الصفحة، وسنرسل رسالة إلى <bdi>{email}</bdi>{' '}
+                    فور جاهزية دعوتك.
+                  </>
+                ),
+              })}
             </>
           )}
         </p>
         {error && (
           <p className={editor['error']} role="alert">
-            {error}
+            {say(error)}
           </p>
         )}
         <button
@@ -159,7 +186,7 @@ export function InstaPay({
             })
           }
         >
-          I have not sent it yet
+          {say({ en: 'I have not sent it yet', ar: 'لم أُجرِ التحويل بعد' })}
         </button>
       </div>
     );
@@ -169,7 +196,7 @@ export function InstaPay({
     return (
       <div className={styles['options']} role="group" aria-labelledby={`${id}-options`}>
         <p id={`${id}-options`} className={editor['label']}>
-          How would you like to pay?
+          {say({ en: 'How would you like to pay?', ar: 'كيف تفضّل الدفع؟' })}
         </p>
         <button
           ref={offerButton}
@@ -180,7 +207,7 @@ export function InstaPay({
             setOpen(true);
           }}
         >
-          Pay {total} with <Logo />
+          {say({ en: `Pay ${total} with`, ar: `ادفع ${total} عبر` })} <Logo />
         </button>
         <button type="button" className={styles['locked']} disabled>
           <svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16">
@@ -192,7 +219,8 @@ export function InstaPay({
               strokeLinejoin="round"
             />
           </svg>
-          <span>Card</span> <span>Not available right now</span>
+          <span>{say({ en: 'Card', ar: 'بطاقة' })}</span>{' '}
+          <span>{say({ en: 'Not available right now', ar: 'غير متاحة حاليًا' })}</span>
         </button>
       </div>
     );
@@ -226,7 +254,13 @@ export function InstaPay({
             setOpen(false);
           }}
         >
-          <svg aria-hidden="true" viewBox="0 0 20 20" width="14" height="14">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 20 20"
+            width="14"
+            height="14"
+            className={styles['backIcon']}
+          >
             <path
               d="M12 4.5 6.5 10l5.5 5.5"
               fill="none"
@@ -236,26 +270,36 @@ export function InstaPay({
               strokeLinejoin="round"
             />
           </svg>
-          Back to payment options
+          {say({ en: 'Back to payment options', ar: 'العودة إلى طرق الدفع' })}
         </button>
       )}
       {claim === 'declined' && (
         <p className={editor['error']} role="alert">
-          We could not find your transfer. Check the name and the amount in InstaPay, then tell us
-          again. You do not need to pay twice.
+          {say({
+            en: 'We could not find your transfer. Check the name and the amount in InstaPay, then tell us again. You do not need to pay twice.',
+            ar: 'لم نعثر على التحويل. راجع الاسم والمبلغ في InstaPay وأرسل التفاصيل مجددًا. يرجى عدم تحويل المبلغ مرة أخرى.',
+          })}
         </p>
       )}
       <ol ref={steps} className={styles['steps']} tabIndex={-1}>
         <li>
           <p className={styles['status']}>
-            <span className={styles['onPhone']}>Scan this code or open InstaPay</span>
-            <span className={styles['onComputer']}>Scan this code with your phone</span>, then send
-            exactly <strong>{total}</strong>.
+            <span className={styles['onPhone']}>
+              {say({
+                en: 'Scan this code or open InstaPay',
+                ar: 'امسح الرمز أو افتح InstaPay',
+              })}
+            </span>
+            <span className={styles['onComputer']}>
+              {say({ en: 'Scan this code with your phone', ar: 'امسح الرمز بكاميرا هاتفك' })}
+            </span>
+            {say({ en: ', then send exactly', ar: '، ثم حوّل المبلغ التالي بالضبط' })}{' '}
+            <strong>{total}</strong>.
           </p>
           <svg
             className={styles['qr']}
             role="img"
-            aria-label="InstaPay QR code"
+            aria-label={say({ en: 'InstaPay QR code', ar: 'رمز QR الخاص بـ InstaPay' })}
             viewBox={`0 0 ${String(offer.qr.size)} ${String(offer.qr.size)}`}
             shapeRendering="crispEdges"
           >
@@ -274,12 +318,15 @@ export function InstaPay({
             href={offer.link}
             rel="noreferrer"
           >
-            Open <Logo />
+            {say({ en: 'Open', ar: 'افتح' })} <Logo />
           </a>
         </li>
         <li>
           <label className={editor['label']} htmlFor={`${id}-name`}>
-            Then tell us the name on the account you paid from
+            {say({
+              en: 'Then tell us the name on the account you paid from',
+              ar: 'بعد التحويل، أدخل اسم صاحب الحساب الذي حوّلت منه',
+            })}
           </label>
           <input
             ref={input}
@@ -297,7 +344,7 @@ export function InstaPay({
           />
           {error && (
             <p id={`${id}-error`} className={editor['error']} role="alert">
-              {error}
+              {say(error)}
             </p>
           )}
           <button
@@ -305,7 +352,9 @@ export function InstaPay({
             className={`${editor['primary']} ${styles['sent']}`}
             disabled={busy}
           >
-            {busy ? 'Telling us…' : `I have sent ${total}`}
+            {busy
+              ? say({ en: 'Submitting…', ar: 'نرسل التفاصيل…' })
+              : say({ en: `I have sent ${total}`, ar: `حوّلت ${total}` })}
           </button>
         </li>
       </ol>

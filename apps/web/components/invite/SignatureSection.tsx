@@ -4,10 +4,12 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { saveInkAction } from '@/app/(site)/account/invite/actions';
 import editor from '@/components/editor/Editor.module.css';
 import { InkSignature } from '@/components/InkSignature';
+import { useSay } from '@/components/language/LanguageProvider';
+import type { Words } from '@/lib/language';
 import type { CardSource } from '@/lib/invite/card';
 import type { Ink } from '@/lib/invite/ink';
 import styles from './Invite.module.css';
-import { OFFLINE } from './messages';
+import { OFFLINE } from '@/lib/offline';
 import { SignaturePad } from './SignaturePad';
 
 /** The couple's signature on every personal invitation: their names in script, or by hand. */
@@ -27,9 +29,10 @@ export function SignatureSection({
   readonly hasGuests: boolean;
   readonly onChange: (source: CardSource) => void;
 }) {
+  const say = useSay();
   const id = useId();
   const [saving, setSaving] = useState(false);
-  const [problem, setProblem] = useState<string | null>(null);
+  const [problem, setProblem] = useState<Words | null>(null);
   const [changed, setChanged] = useState(false);
   const section = useRef<HTMLElement>(null);
   const signButton = useRef<HTMLButtonElement>(null);
@@ -53,7 +56,10 @@ export function SignatureSection({
     try {
       const next = await saveInkAction(invitationId, ink);
       if (!next) {
-        setProblem('We could not save your signature. Try again.');
+        setProblem({
+          en: 'We could not save your signature. Try again.',
+          ar: 'تعذّر حفظ توقيعك. حاول مجددًا.',
+        });
         return;
       }
       returning.current = true;
@@ -74,7 +80,7 @@ export function SignatureSection({
       aria-labelledby={`${id}-title`}
     >
       <h2 id={`${id}-title`} className={styles['heading']}>
-        Your signature
+        {say({ en: 'Your signature', ar: 'توقيعكما' })}
       </h2>
       {signing ? (
         <SignaturePad
@@ -92,7 +98,7 @@ export function SignatureSection({
             {source.ink ? (
               <InkSignature
                 ink={source.ink}
-                label="Your handwritten signature"
+                label={say({ en: 'Your handwritten signature', ar: 'توقيعكما بخط اليد' })}
                 className={styles['ink']}
               />
             ) : (
@@ -108,7 +114,9 @@ export function SignatureSection({
                 setSigning(true);
               }}
             >
-              {source.ink ? 'Sign again' : 'Sign by hand'}
+              {source.ink
+                ? say({ en: 'Sign again', ar: 'وقّع من جديد' })
+                : say({ en: 'Sign by hand', ar: 'وقّع بخط اليد' })}
             </button>
             {source.ink && (
               <button
@@ -117,7 +125,7 @@ export function SignatureSection({
                 aria-disabled={saving}
                 onClick={() => void save(null)}
               >
-                Use our names instead
+                {say({ en: 'Use our names instead', ar: 'استخدم اسمينا بدلًا من التوقيع' })}
               </button>
             )}
           </div>
@@ -125,12 +133,15 @@ export function SignatureSection({
       )}
       {changed && !signing && hasGuests && (
         <p className={editor['hint']} role="status">
-          Photos you send from now on carry this signature. Ones already sent keep the old one.
+          {say({
+            en: 'This signature appears on photos you send from now on. Photos you’ve already sent keep their original signature.',
+            ar: 'سيظهر هذا التوقيع على الصور التي ترسلها من الآن فصاعدًا. أما الصور التي أرسلتها من قبل فتحتفظ بالتوقيع السابق.',
+          })}
         </p>
       )}
       {problem && (
         <p className={editor['error']} role="alert">
-          {problem}
+          {say(problem)}
         </p>
       )}
     </section>

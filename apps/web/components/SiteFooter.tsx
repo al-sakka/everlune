@@ -1,35 +1,43 @@
+'use client';
+
 import Link from 'next/link';
 import { CONTACT } from '@/lib/contact';
+import { localHref, type Words } from '@/lib/language';
 import { Brand } from './Brand';
 import { EmailLink } from './EmailLink';
+import { useLanguage, useSay } from './language/LanguageProvider';
+import { LanguageSwitch } from './language/LanguageSwitch';
 import { DiscordIcon, FacebookIcon, MailIcon, PhoneIcon, PinIcon, WhatsAppIcon } from './icons';
 import styles from './SiteFooter.module.css';
 
-const COLUMNS = [
+const COLUMNS: readonly {
+  readonly title: Words;
+  readonly links: readonly (readonly [string, Words])[];
+}[] = [
   {
-    title: 'Explore',
+    title: { en: 'Explore', ar: 'استكشف' },
     links: [
-      ['/#templates', 'Moods'],
-      ['/#how', 'How it works'],
-      ['/#pricing', 'Pricing'],
+      ['/#templates', { en: 'Designs', ar: 'التصاميم' }],
+      ['/#how', { en: 'How it works', ar: 'كيف تعمل الدعوة؟' }],
+      ['/#pricing', { en: 'Pricing', ar: 'السعر' }],
     ],
   },
   {
-    title: 'Your invitation',
+    title: { en: 'Your invitation', ar: 'دعوتك' },
     links: [
-      ['/create', 'Create one'],
-      ['/account', 'My invitations'],
+      ['/create', { en: 'Create an invitation', ar: 'أنشئ دعوة' }],
+      ['/account', { en: 'My invitations', ar: 'دعواتي' }],
     ],
   },
   {
-    title: 'Legal',
+    title: { en: 'Policies', ar: 'سياسات الموقع' },
     links: [
-      ['/privacy', 'Privacy'],
-      ['/terms', 'Terms'],
-      ['/refunds', 'Refunds'],
+      ['/privacy', { en: 'Privacy', ar: 'الخصوصية' }],
+      ['/terms', { en: 'Terms', ar: 'الشروط' }],
+      ['/refunds', { en: 'Refunds', ar: 'استرداد المبلغ' }],
     ],
   },
-] as const;
+];
 
 const SOCIAL = [
   [CONTACT.whatsapp, 'WhatsApp', WhatsAppIcon],
@@ -39,46 +47,53 @@ const SOCIAL = [
 
 /** Who we are and how to reach us, then every page, at the foot of the homepage and policies. */
 export function SiteFooter({ className }: { readonly className?: string | undefined }) {
+  const say = useSay();
+  const language = useLanguage();
   return (
-    <footer className={className ? `${styles['footer']} ${className}` : styles['footer']}>
+    <footer data-site className={className ? `${styles['footer']} ${className}` : styles['footer']}>
       <div className={styles['inner']}>
         <div className={styles['about']}>
           <Brand onNight />
-          <p className={styles['tagline']}>Cinematic wedding invitations to share as one link.</p>
+          <p className={styles['tagline']}>
+            {say({
+              en: 'Your wedding story, told in pictures and shared in a single link.',
+              ar: 'حكاية زفافكما بالصور، في رابط تشاركانه مع من تحبّان.',
+            })}
+          </p>
           <ul className={styles['contact']}>
             <li>
               <EmailLink>
                 <MailIcon />
-                {CONTACT.address}
+                <bdi dir="ltr">{CONTACT.address}</bdi>
               </EmailLink>
             </li>
             <li>
               <a href={CONTACT.whatsapp} target="_blank" rel="noopener noreferrer">
                 <WhatsAppIcon />
-                Chat on WhatsApp
+                {say({ en: 'Chat on WhatsApp', ar: 'تواصل معنا عبر واتساب' })}
               </a>
             </li>
             <li>
               <a href={`tel:${CONTACT.phone}`}>
                 <PhoneIcon />
-                {CONTACT.phone}
+                <bdi dir="ltr">{CONTACT.phone}</bdi>
               </a>
             </li>
             <li className={styles['place']}>
               <PinIcon />
-              {CONTACT.city}
+              {say(CONTACT.city)}
             </li>
           </ul>
         </div>
-        <nav aria-label="Footer" className={styles['columns']}>
+        <nav aria-label={say({ en: 'Footer', ar: 'روابط الموقع' })} className={styles['columns']}>
           {COLUMNS.map(({ title, links }) => (
-            <div key={title}>
-              <h2 className={styles['heading']}>{title}</h2>
+            <div key={title.en}>
+              <h2 className={styles['heading']}>{say(title)}</h2>
               <ul>
                 {links.map(([href, label]) => (
                   <li key={href}>
-                    <Link href={href} prefetch={false}>
-                      {label}
+                    <Link href={localHref(href, language)} prefetch={false}>
+                      {say(label)}
                     </Link>
                   </li>
                 ))}
@@ -87,10 +102,14 @@ export function SiteFooter({ className }: { readonly className?: string | undefi
           ))}
         </nav>
         <div className={styles['base']}>
-          <p>© {new Date().getFullYear()} Everlune. All rights reserved.</p>
+          <p>
+            © {new Date().getFullYear()} Everlune.{' '}
+            {say({ en: 'All rights reserved.', ar: 'جميع الحقوق محفوظة.' })}
+          </p>
+          <LanguageSwitch look="night" />
           <ul className={styles['icons']}>
             <li>
-              <EmailLink label="Email">
+              <EmailLink label={say({ en: 'Email', ar: 'البريد الإلكتروني' })}>
                 <MailIcon />
               </EmailLink>
             </li>

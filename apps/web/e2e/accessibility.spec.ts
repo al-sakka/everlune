@@ -38,5 +38,5 @@ test('keyboard users can reach every action', async ({ page }) => {
   // The reply comes before the link that closes the page.
   const names = [...reached];
   expect(names).toContain('Reply now');
-  expect(names.indexOf('Reply now')).toBeLessThan(names.indexOf('Create yours'));
+  expect(names.indexOf('Reply now')).toBeLessThan(names.indexOf('Make your invitation'));
 });

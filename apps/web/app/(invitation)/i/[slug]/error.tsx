@@ -11,9 +11,12 @@ export default function InvitationError() {
     <main className={styles['status']}>
       <h1 className={styles['title']}>This invitation is temporarily unavailable</h1>
       <p lang="ar" dir="rtl" className={styles['title']}>
-        هذه الدعوة غير متاحة حالياً
+        الدعوة غير متاحة حاليًا
       </p>
       <p className={styles['text']}>Please try again later or contact the couple.</p>
+      <p lang="ar" dir="rtl" className={styles['text']}>
+        حاول بعد قليل أو تواصل مع العروسين.
+      </p>
     </main>
   );
 }

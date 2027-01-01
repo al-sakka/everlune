@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { useSay } from '@/components/language/LanguageProvider';
+import type { Language } from '@/lib/language';
 import { type CardSource, TALL_CARD } from '@/lib/invite/card';
 import { type CardAssets, drawTallCard, loadCardFonts } from './draw-card';
 import styles from './Invite.module.css';
@@ -14,25 +16,29 @@ const PRESS_MS = 520;
 export function CardPreview({
   source,
   assets,
+  language,
   name,
   number,
 }: {
   readonly source: CardSource;
   /** Null while the photo loads. */
   readonly assets: CardAssets | null;
+  /** The invitation's. */
+  readonly language: Language;
   readonly name: string;
   readonly number: string | null;
 }) {
+  const say = useSay();
   const canvas = useRef<HTMLCanvasElement>(null);
   const pressed = useRef<string | null>(null);
 
   useEffect(() => {
     if (!assets) return;
     const run = { cancelled: false, frame: 0 };
-    void loadCardFonts(source.details, name).then(() => {
+    void loadCardFonts(source.details, name, language).then(() => {
       const ctx = canvas.current?.getContext('2d');
       if (run.cancelled || !ctx) return;
-      const input = { ...source, assets, guest: { name, number } };
+      const input = { ...source, assets, language, guest: { name, number } };
       const isNew = number !== null && pressed.current !== number;
       pressed.current = number;
       if (!isNew || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -51,13 +57,16 @@ export function CardPreview({
       run.cancelled = true;
       cancelAnimationFrame(run.frame);
     };
-  }, [source, assets, name, number]);
+  }, [source, assets, language, name, number]);
 
   const { details } = source;
   return (
     <div
       role="img"
-      aria-label={`Photo for ${name || 'your guest'}: ${details.couple}, ${details.date}, ${details.time}, ${details.venue}`}
+      aria-label={say({
+        en: `Photo for ${name || 'your guest'}: ${details.couple}, ${details.date}, ${details.time}, ${details.venue}`,
+        ar: `صورة ${name || 'ضيفك'}: ${details.couple}، ${details.date}، ${details.time}، ${details.venue}`,
+      })}
     >
       <canvas
         ref={canvas}

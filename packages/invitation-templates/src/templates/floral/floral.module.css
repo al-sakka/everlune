@@ -131,6 +131,11 @@
   transform: scaleX(-1);
 }
 
+/* In Arabic the branches change sides, so each turns to face inwards again. */
+.branch:dir(rtl) .ornament {
+  scale: -1 1;
+}
+
 .path {
   opacity: calc(var(--el-ornament-opacity) * 0.55);
 }

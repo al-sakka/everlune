@@ -1,6 +1,8 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { useSay } from '@/components/language/LanguageProvider';
+import { textDirection } from '@/lib/language';
 import { fieldId, getIn, useEditor } from './state';
 import styles from './Editor.module.css';
 
@@ -9,6 +11,8 @@ import styles from './Editor.module.css';
  * live character count near the limit and its error (announced, and linked with
  * aria-describedby), and marks itself touched on blur so errors appear once it is left.
  */
+
+export const OPTIONAL = { en: 'Optional', ar: 'اختياري' };
 
 interface FieldShellProps {
   readonly field: string;
@@ -24,6 +28,7 @@ interface FieldShellProps {
 }
 
 function FieldShell({ field, label, hint, optional, count, children }: FieldShellProps) {
+  const say = useSay();
   const { visibleError } = useEditor();
   const id = fieldId(field);
   const error = visibleError(field);
@@ -37,7 +42,7 @@ function FieldShell({ field, label, hint, optional, count, children }: FieldShel
       <div className={styles['labelRow']}>
         <label className={styles['label']} htmlFor={id}>
           {label}
-          {optional && <span className={styles['optional']}>Optional</span>}
+          {optional && <span className={styles['optional']}>{say(OPTIONAL)}</span>}
         </label>
         {near && (
           <span
@@ -66,7 +71,7 @@ function FieldShell({ field, label, hint, optional, count, children }: FieldShel
               strokeLinecap="round"
             />
           </svg>
-          {error}
+          {say(error)}
         </p>
       )}
     </div>
@@ -116,6 +121,13 @@ export function TextField({
           id={id}
           className={styles['input']}
           type={type}
+          dir={
+            type === 'text'
+              ? textDirection(value, draft.language)
+              : type === 'url'
+                ? 'ltr'
+                : undefined
+          }
           value={value}
           placeholder={placeholder}
           autoComplete={autoComplete}
@@ -163,6 +175,7 @@ export function TextArea({
         <textarea
           id={id}
           className={styles['textarea']}
+          dir={textDirection(value, draft.language)}
           value={value}
           rows={rows}
           placeholder={placeholder}
@@ -234,6 +247,7 @@ export function Toggle({
   /** The field's value when on and when off (a boolean by default). */
   readonly values?: readonly [on: unknown, off: unknown];
 }) {
+  const say = useSay();
   const { draft, update, visibleError } = useEditor();
   const id = fieldId(field);
   const checked = getIn(draft, field) === values[0];
@@ -266,7 +280,7 @@ export function Toggle({
         )}
         {error && (
           <p id={`${id}-error`} className={styles['error']} role="alert">
-            {error}
+            {say(error)}
           </p>
         )}
       </div>
@@ -291,6 +305,7 @@ export function StepperField({
   /** Spoken with the number, e.g. "people". */
   readonly unit: string;
 }) {
+  const say = useSay();
   const { draft, update } = useEditor();
   const id = fieldId(field);
   const raw = getIn(draft, field);
@@ -309,7 +324,7 @@ export function StepperField({
         <button
           type="button"
           className={styles['stepperButton']}
-          aria-label={`Fewer ${unit}`}
+          aria-label={say({ en: `Fewer ${unit}`, ar: `أقل: ${unit}` })}
           disabled={value <= min}
           onClick={() => {
             update(field, Math.max(min, value - 1));
@@ -325,7 +340,7 @@ export function StepperField({
         <button
           type="button"
           className={styles['stepperButton']}
-          aria-label={`More ${unit}`}
+          aria-label={say({ en: `More ${unit}`, ar: `أكثر: ${unit}` })}
           disabled={value >= max}
           onClick={() => {
             update(field, Math.min(max, value + 1));

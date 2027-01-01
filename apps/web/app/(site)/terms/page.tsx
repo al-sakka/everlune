@@ -1,24 +1,41 @@
-import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ContactLinks } from '@/components/ContactLinks';
+import { T } from '@/components/language/LanguageProvider';
 import { PolicyPage } from '@/components/PolicyPage';
+import { titled } from '@/lib/server/language';
 import { NAME_EDIT_DAYS } from '@/lib/editor/edit-rules';
 import { PRICE } from '@/lib/pricing';
 
-export const metadata: Metadata = {
-  title: 'Terms',
-  description: 'What you get when you buy an Everlune invitation, and what we ask of you.',
-};
+export const generateMetadata = titled(
+  { en: 'Terms', ar: 'الشروط' },
+  {
+    description: {
+      en: 'What your Everlune invitation includes and the terms that apply when you buy one.',
+      ar: 'ما تتضمّنه دعوة Everlune والشروط التي توافق عليها عند الشراء.',
+    },
+  },
+);
 
 export default function TermsPage() {
   return (
     <PolicyPage
-      title="Terms"
-      summary="What you get when you buy an invitation, and what we ask of you."
+      title={{ en: 'Terms', ar: 'الشروط' }}
+      summary={{
+        en: 'What’s included with your invitation and how you can use it.',
+        ar: 'ما تتضمّنه دعوتك وكيف يمكنك استخدامها.',
+      }}
     >
+      <T en={<English />} ar={<Arabic />} />
+    </PolicyPage>
+  );
+}
+
+function English() {
+  return (
+    <>
       <h2>What you get</h2>
       <p>
-        {PRICE.label} buys one wedding invitation: any of our designs, one link to share, and a
+        {PRICE.label.en} buys one wedding invitation: any of our designs, one link to share, and a
         guest list that collects replies. If you use a discount code, you pay the price shown at
         checkout.
       </p>
@@ -29,7 +46,7 @@ export default function TermsPage() {
         everything. After that:
       </p>
       <ul>
-        <li>The link cannot change.</li>
+        <li>Your published link is permanent.</li>
         <li>
           You can correct the couple’s names for {NAME_EDIT_DAYS} days after you first publish. If
           you find a mistake later, write to us by <ContactLinks />.
@@ -66,11 +83,11 @@ export default function TermsPage() {
 
       <h2>The AI portrait</h2>
       <p>
-        The portrait is made by a computer from your childhood photos. It will not be an exact
-        likeness. When demand is high it may take several tries.
+        AI creates the portrait from your childhood photos, so the likeness will vary. At busy
+        times, it may take a few tries.
       </p>
 
-      <h2>The Everlune line</h2>
+      <h2>The Everlune credit</h2>
       <p>
         A small “Made with Everlune” line appears at the end of your invitation. You can turn it off
         in the editor, under Farewell, then publish again, until editing closes.
@@ -97,6 +114,90 @@ export default function TermsPage() {
       <p>
         Questions? Write to us by <ContactLinks />.
       </p>
-    </PolicyPage>
+    </>
+  );
+}
+
+function Arabic() {
+  return (
+    <>
+      <h2>ماذا تتضمّن دعوتك؟</h2>
+      <p>
+        مقابل {PRICE.label.ar} تحصل على دعوة زفاف واحدة بالتصميم الذي تختاره، ورابط للمشاركة، وقائمة
+        تجمع ردود الضيوف. إذا استخدمت رمز خصم، فستدفع السعر المعروض عند الدفع.
+      </p>
+
+      <h2>تعديل دعوتك</h2>
+      <p>
+        كل دعوة مخصّصة لعروسين وحفل زفاف واحد. يمكنك تعديل جميع التفاصيل قبل النشر. وبعد النشر، تسري
+        الشروط التالية.
+      </p>
+      <ul>
+        <li>يبقى رابط الدعوة ثابتًا.</li>
+        <li>
+          يمكنك تصحيح اسمي العروسين خلال {NAME_EDIT_DAYS} أيام من تاريخ النشر الأول. إذا لاحظت خطأ
+          بعد ذلك، فتواصل معنا على <ContactLinks />.
+        </li>
+        <li>
+          يمكنك تعديل بقية التفاصيل، بما فيها التاريخ، حتى نهاية يوم الزفاف المحدّد في الدعوة. بعد
+          ذلك تنتهي مهلة التعديل وتبقى الدعوة وقائمة الضيوف متاحتين.
+        </li>
+      </ul>
+      <p>إذا دفعت ثمن دعوتك قبل سريان هذه القيود، فيمكنك مواصلة تعديلها دون هذه القيود.</p>
+
+      <h2>كم تبقى الدعوة متاحة؟</h2>
+      <p>
+        ليس لدعوتك تاريخ انتهاء. إذا اضطررنا يومًا إلى إغلاق Everlune، فسنخطرك عبر البريد الإلكتروني
+        قبل الإغلاق بثلاثين يومًا على الأقل.
+      </p>
+
+      <h2>نصوصك وصورك</h2>
+      <ul>
+        <li>تحتفظ بملكية نصوصك وصورك، وتسمح لنا بحفظها وعرضها لتشغيل دعوتك.</li>
+        <li>ارفع فقط الصور التي يحقّ لك استخدامها، واحصل على موافقة من يظهرون فيها.</li>
+        <li>
+          يُحظر استخدام Everlune في أي نشاط مخالف للقانون، أو للتحريض على الكراهية أو التضليل أو
+          انتحال شخصية الغير. وقد نحذف أي دعوة تخالف هذه الشروط.
+        </li>
+        <li>
+          لا نعرض دعوتك في إعلاناتنا وصفحاتنا إلا بموافقتك من المحرّر. يكون هذا الخيار معطّلًا تلقائيًا.
+          يمكنك سحب موافقتك في أي وقت، حتى بعد الزفاف، وسنتوقّف عندها عن استخدام دعوتك.
+        </li>
+      </ul>
+
+      <h2>الصورة بالذكاء الاصطناعي</h2>
+      <p>
+        نستخدم الذكاء الاصطناعي لإنشاء صورة مستوحاة من صورتَي الطفولة، لذا قد تختلف الملامح. وقد
+        يتطلّب إنشاء الصورة أكثر من محاولة عند زيادة الطلب.
+      </p>
+
+      <h2>اسم Everlune في ختام الدعوة</h2>
+      <p>
+        يظهر اسم Everlune في سطر صغير في ختام الدعوة. يمكنك إخفاؤه من قسم «الختام» في المحرّر ثم
+        إعادة النشر قبل انتهاء مهلة التعديل.
+      </p>
+
+      <h2>حسابك</h2>
+      <p>
+        يجب ألّا يقلّ عمرك عن 18 عامًا لشراء دعوة. حافظ على أمان بريدك الإلكتروني وحساب Google، فمن
+        يستطيع الوصول إليهما يمكنه تعديل دعوتك.
+      </p>
+
+      <h2>إذا واجهت مشكلة</h2>
+      <p>
+        نعمل على إبقاء الدعوات متاحة، لكن قد تحدث انقطاعات في الخدمة. تحقّق من التاريخ والوقت والمكان
+        قبل إرسال الدعوة، واحتفظ بوسيلة أخرى للتواصل مع ضيوفك. إذا لم نقدّم الخدمة التي دفعت مقابلها،
+        فتسري <Link href="/refunds">سياسة الاسترداد</Link>.
+      </p>
+
+      <h2>القانون والتغييرات</h2>
+      <p>
+        تخضع هذه الشروط للقانون المصري وتظلّ حقوقك كمستهلك محفوظة. إذا عدّلنا الشروط، تبقى دعوتك خاضعة
+        للنسخة السارية يوم الدفع.
+      </p>
+      <p>
+        هل لديك سؤال؟ راسلنا على <ContactLinks />.
+      </p>
+    </>
   );
 }

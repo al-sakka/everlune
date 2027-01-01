@@ -15,6 +15,7 @@ import {
   readDraft,
 } from '@/lib/editor/draft';
 import { withPortrait } from '@/lib/editor/to-invitation';
+import type { Words } from '@/lib/language';
 import { allow } from './auth';
 import { randomId } from './crypto';
 import { imageInfo } from './image-info';
@@ -41,11 +42,11 @@ export type PortraitResult =
   /** Being painted: it joins the published invitation by itself. */
   | { readonly status: 'pending' }
   | { readonly status: 'ready'; readonly portrait: DraftPortrait }
-  | { readonly status: 'failed'; readonly message: string };
+  | { readonly status: 'failed'; readonly message: Words };
 
 type PortraitOutcome =
   | { readonly status: 'ready'; readonly portrait: DraftPortrait }
-  | { readonly status: 'failed'; readonly message: string };
+  | { readonly status: 'failed'; readonly message: Words };
 
 /** Generations per invitation per day: protects the Workers AI quota from repeated retries. */
 const DAILY_LIMIT = 4;
@@ -93,16 +94,28 @@ const paintPortrait = async (
   const config = workersAiFromEnv();
   if (!config) {
     console.error('[everlune] portrait skipped: Workers AI is not configured');
-    return { status: 'failed', message: 'Portraits are not available right now.' };
+    return {
+      status: 'failed',
+      message: { en: 'Portraits are not available right now.', ar: 'إنشاء الصور غير متاح حاليًا.' },
+    };
   }
   if (uploads.get(bride)?.private !== true || uploads.get(groom)?.private !== true) {
-    return { status: 'failed', message: 'Please upload both childhood photos again.' };
+    return {
+      status: 'failed',
+      message: {
+        en: 'Please upload both childhood photos again.',
+        ar: 'أعد رفع صورتَي الطفولة.',
+      },
+    };
   }
   const { db, media } = platform;
   if (!(await allow(db, `portrait:${invitationId}`, DAILY_LIMIT, DAY, Date.now()))) {
     return {
       status: 'failed',
-      message: 'We have tried several times today. Please try again tomorrow.',
+      message: {
+        en: 'We have tried several times today. Please try again tomorrow.',
+        ar: 'بلغنا الحد اليومي للمحاولات. يمكنك المحاولة مجددًا غدًا.',
+      },
     };
   }
 
@@ -113,7 +126,13 @@ const paintPortrait = async (
     }),
   );
   if (!first || !second) {
-    return { status: 'failed', message: 'Please upload both childhood photos again.' };
+    return {
+      status: 'failed',
+      message: {
+        en: 'Please upload both childhood photos again.',
+        ar: 'أعد رفع صورتَي الطفولة.',
+      },
+    };
   }
 
   try {
@@ -144,7 +163,10 @@ const paintPortrait = async (
     );
     return {
       status: 'failed',
-      message: 'We could not create your portrait just now. Please try again.',
+      message: {
+        en: 'We could not create your portrait just now. Please try again.',
+        ar: 'تعذّر إنشاء الصورة الآن. حاول مجددًا.',
+      },
     };
   }
 };

@@ -3,7 +3,10 @@
 import Link from 'next/link';
 import { useEffect, useId, useRef, useState } from 'react';
 import { startCheckoutAction } from '@/app/(site)/create/actions';
+import { useLanguage, useSay } from '@/components/language/LanguageProvider';
+import type { Words } from '@/lib/language';
 import { money } from '@/lib/money';
+import { OFFLINE } from '@/lib/offline';
 import type { CardForm, CheckoutSession, Price } from '@/lib/server/checkout';
 import editor from '@/components/editor/Editor.module.css';
 import styles from './Checkout.module.css';
@@ -18,21 +21,37 @@ type Failure = Extract<CheckoutSession, { ok: false }>['reason'];
 type State =
   | { readonly kind: 'loading' }
   | { readonly kind: 'ready'; readonly session: Paying | Free }
-  | { readonly kind: 'error'; readonly message: string };
+  | { readonly kind: 'error'; readonly message: Words };
 
 /** What the couple sees while the payment is confirmed. */
 type Phase = 'paying' | 'confirming' | 'slow' | 'paid';
 
-const MESSAGES: Record<Failure, string> = {
-  unconfigured: 'Payments are not set up on this server yet.',
-  busy: 'Too many payment attempts. Please wait a little and try again.',
-  error: 'We could not open the payment just now. Please try again.',
-  'invalid-code': 'That code is not valid. Check it and try again.',
-  'used-code': 'That code has already been used as many times as it allows.',
-  'too-many-codes': 'Too many codes tried. Please wait a while before trying another.',
+const MESSAGES: Record<Failure, Words> = {
+  unconfigured: {
+    en: 'Payments aren’t available yet.',
+    ar: 'الدفع غير متاح حاليًا.',
+  },
+  busy: {
+    en: 'Too many payment attempts. Please wait a little and try again.',
+    ar: 'تكررت محاولات الدفع. انتظر قليلًا ثم حاول مجددًا.',
+  },
+  error: {
+    en: 'We could not open the payment just now. Please try again.',
+    ar: 'تعذّر فتح صفحة الدفع. حاول مجددًا.',
+  },
+  'invalid-code': {
+    en: 'That code is not valid. Check it and try again.',
+    ar: 'الرمز غير صحيح. تحقّق منه وحاول مجددًا.',
+  },
+  'used-code': {
+    en: 'This code has reached its usage limit.',
+    ar: 'بلغ هذا الرمز الحد الأقصى لمرات الاستخدام.',
+  },
+  'too-many-codes': {
+    en: 'Too many codes tried. Please wait a while before trying another.',
+    ar: 'جرّبت عدة رموز. انتظر قليلًا قبل إدخال رمز آخر.',
+  },
 };
-
-const OFFLINE = 'We could not reach the server. Check your connection and try again.';
 
 const timeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
 
@@ -54,11 +73,13 @@ export function Checkout({
   listPrice,
   email,
 }: {
-  readonly item: string;
-  readonly included: readonly { readonly title: string; readonly text: string }[];
+  readonly item: Words;
+  readonly included: readonly { readonly title: Words; readonly text: Words }[];
   readonly listPrice: Price;
   readonly email: string;
 }) {
+  const say = useSay();
+  const language = useLanguage();
   const [state, setState] = useState<State>({ kind: 'loading' });
   const started = useRef(false);
   /** An InstaPay transfer is being checked: its price stays as it is. */
@@ -85,7 +106,7 @@ export function Checkout({
   const price = session?.price ?? listPrice;
 
   /** Applies a code ('' removes it). Returns an error message, or null when it worked. */
-  const applyCode = async (code: string): Promise<string | null> => {
+  const applyCode = async (code: string): Promise<Words | null> => {
     try {
       const next = await startCheckoutAction(timeZone(), code);
       if (!next.ok) return MESSAGES[next.reason];
@@ -101,30 +122,30 @@ export function Checkout({
       <section className={`${editor['card']} ${styles['summary']}`} aria-labelledby="order">
         <div className={styles['line']}>
           <h2 id="order" className={styles['item']}>
-            {item}
+            {say(item)}
           </h2>
-          <p className={styles['price']}>{money(price.list, price.currency)}</p>
+          <p className={styles['price']}>{money(price.list, price.currency, language)}</p>
         </div>
         <ul className={styles['included']}>
           {included.map(({ title, text }) => (
-            <li key={title}>
-              <strong>{title}</strong>
-              {text}
+            <li key={title.en}>
+              <strong>{say(title)}</strong>
+              {say(text)}
             </li>
           ))}
         </ul>
         <Referral price={price} disabled={!session || checking} onApply={applyCode} />
         <div className={`${styles['line']} ${styles['total']}`}>
-          <span>Total</span>
-          <span aria-live="polite">{money(price.total, price.currency)}</span>
+          <span>{say({ en: 'Total', ar: 'الإجمالي' })}</span>
+          <span aria-live="polite">{money(price.total, price.currency, language)}</span>
         </div>
       </section>
 
-      <section aria-label="Pay" className={styles['paySection']}>
+      <section aria-label={say({ en: 'Pay', ar: 'الدفع' })} className={styles['paySection']}>
         {state.kind === 'error' ? (
           <div className={styles['payCard']}>
             <p className={editor['error']} role="alert">
-              {state.message}
+              {say(state.message)}
             </p>
             <button
               type="button"
@@ -133,16 +154,19 @@ export function Checkout({
                 window.location.reload();
               }}
             >
-              Try again
+              {say({ en: 'Try again', ar: 'حاول مجددًا' })}
             </button>
           </div>
         ) : session?.kind === 'free' ? (
           <div className={`${styles['payCard']} ${styles['freeCard']}`}>
             <p className={styles['status']}>
-              Your code covers the full price. Your invitation is ready to create.
+              {say({
+                en: 'Your code covers the full price. You’re ready to create your invitation.',
+                ar: 'غطّى الرمز تكلفة الدعوة بالكامل. يمكنك البدء الآن.',
+              })}
             </p>
             <Link className={editor['primary']} href={`/create/${session.invitationId}`}>
-              Create my invitation
+              {say({ en: 'Create my invitation', ar: 'إنشاء دعوتي' })}
             </Link>
           </div>
         ) : session?.kind === 'pay' ? (
@@ -157,7 +181,7 @@ export function Checkout({
         ) : (
           <div className={styles['payCard']} aria-busy="true">
             <p className={styles['status']} role="status">
-              Loading secure payment…
+              {say({ en: 'Loading secure payment…', ar: 'جارٍ تحميل الدفع الآمن…' })}
             </p>
             <Skeleton />
           </div>
@@ -179,6 +203,7 @@ function Ways({
   readonly checking: boolean;
   readonly onChecking: (checking: boolean) => void;
 }) {
+  const say = useSay();
   const [way, setWay] = useState<'card' | 'instapay'>(
     card && !instapay?.claim ? 'card' : 'instapay',
   );
@@ -188,7 +213,9 @@ function Ways({
     <>
       {card && !checking && (
         <fieldset className={styles['ways']}>
-          <legend className={editor['label']}>How would you like to pay?</legend>
+          <legend className={editor['label']}>
+            {say({ en: 'How would you like to pay?', ar: 'كيف تفضّل الدفع؟' })}
+          </legend>
           {(['card', 'instapay'] as const).map((value) => (
             <label key={value} className={styles['way']}>
               <input
@@ -202,8 +229,8 @@ function Ways({
               {value === 'instapay'
                 ? 'InstaPay'
                 : card.methods.includes('apple-pay')
-                  ? 'Card or Apple Pay'
-                  : 'Card'}
+                  ? say({ en: 'Card or Apple Pay', ar: 'بطاقة أو Apple Pay' })
+                  : say({ en: 'Card', ar: 'بطاقة' })}
             </label>
           ))}
         </fieldset>
@@ -242,12 +269,14 @@ function Referral({
 }: {
   readonly price: Price;
   readonly disabled: boolean;
-  readonly onApply: (code: string) => Promise<string | null>;
+  readonly onApply: (code: string) => Promise<Words | null>;
 }) {
+  const say = useSay();
+  const language = useLanguage();
   const [open, setOpen] = useState(false);
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<Words | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const id = useId();
 
@@ -272,20 +301,26 @@ function Referral({
     return (
       <div className={styles['line']}>
         <span className={styles['discount']}>
-          Referral code <strong>{price.referral.code}</strong> ({price.referral.percent}% off)
+          {say({ en: 'Referral code', ar: 'رمز الخصم' })} <strong>{price.referral.code}</strong>{' '}
+          {say({
+            en: `(${String(price.referral.percent)}% off)`,
+            ar: `(خصم ${String(price.referral.percent)}%)`,
+          })}
           <button
             type="button"
             className={editor['textButton']}
             disabled={busy || disabled}
             onClick={() => void run('')}
           >
-            Remove
+            {say({ en: 'Remove', ar: 'إزالة' })}
           </button>
         </span>
-        <span className={styles['amount']}>−{money(price.list - price.total, price.currency)}</span>
+        <span className={styles['amount']}>
+          −{money(price.list - price.total, price.currency, language)}
+        </span>
         {error && (
           <p className={editor['error']} role="alert">
-            {error}
+            {say(error)}
           </p>
         )}
       </div>
@@ -302,7 +337,7 @@ function Referral({
           setOpen(true);
         }}
       >
-        Have a referral code?
+        {say({ en: 'Have a referral code?', ar: 'هل لديك رمز خصم من أحد شركائنا؟' })}
       </button>
     );
   }
@@ -316,7 +351,7 @@ function Referral({
       }}
     >
       <label className={editor['label']} htmlFor={`${id}-code`}>
-        Referral code
+        {say({ en: 'Referral code', ar: 'رمز الخصم' })}
       </label>
       <div className={styles['referralRow']}>
         <input
@@ -340,12 +375,12 @@ function Referral({
           className={editor['secondary']}
           disabled={busy || disabled || !code.trim()}
         >
-          {busy ? 'Checking…' : 'Apply'}
+          {busy ? say({ en: 'Checking…', ar: 'جارٍ التحقق…' }) : say({ en: 'Apply', ar: 'تطبيق' })}
         </button>
       </div>
       {error && (
         <p id={`${id}-error`} className={editor['error']} role="alert">
-          {error}
+          {say(error)}
         </p>
       )}
     </form>
@@ -358,6 +393,8 @@ function Referral({
  * invitation in the editor.
  */
 function PaymentForm({ orderId, card }: { readonly orderId: string; readonly card: CardForm }) {
+  const say = useSay();
+  const language = useLanguage();
   const [phase, setPhase] = useState<Phase>('paying');
   const [formReady, setFormReady] = useState(false);
   const [loadError, setLoadError] = useState(false);
@@ -457,7 +494,10 @@ function PaymentForm({ orderId, card }: { readonly orderId: string; readonly car
     return (
       <div className={styles['payCard']}>
         <p className={editor['error']} role="alert">
-          The payment form could not load. Check your connection and try again.
+          {say({
+            en: 'The payment form could not load. Check your connection and try again.',
+            ar: 'تعذّر تحميل نموذج الدفع. تحقّق من اتصالك وحاول مجددًا.',
+          })}
         </p>
         <button
           type="button"
@@ -466,7 +506,7 @@ function PaymentForm({ orderId, card }: { readonly orderId: string; readonly car
             window.location.reload();
           }}
         >
-          Try again
+          {say({ en: 'Try again', ar: 'حاول مجددًا' })}
         </button>
       </div>
     );
@@ -475,14 +515,33 @@ function PaymentForm({ orderId, card }: { readonly orderId: string; readonly car
   return (
     <div className={styles['payCard']} aria-busy={!formReady || phase !== 'paying'}>
       <p className={styles['status']} role="status" aria-live="polite">
-        {phase === 'confirming' && 'Payment received. Confirming it with the bank…'}
+        {phase === 'confirming' &&
+          say({
+            en: 'Payment received. Confirming it with the bank…',
+            ar: 'تلقّينا دفعتك وننتظر تأكيد البنك…',
+          })}
         {phase === 'slow' &&
-          'Confirming is taking longer than usual. You do not need to pay again: this page updates by itself, and your invitation will also appear in My invitations.'}
-        {phase === 'paid' && 'Payment confirmed. Opening your invitation…'}
-        {phase === 'paying' && !formReady && 'Loading secure payment…'}
+          say({
+            en: 'The bank is taking a little longer to confirm. Please don’t pay again. This page updates automatically, and you’ll also find your invitation in My invitations.',
+            ar: 'يستغرق التأكيد وقتًا أطول من المعتاد. يرجى عدم الدفع مجددًا. ستتحدّث الصفحة تلقائيًا، وستجد دعوتك أيضًا في «دعواتي».',
+          })}
+        {phase === 'paid' &&
+          say({
+            en: 'Payment confirmed. Opening your invitation…',
+            ar: 'تأكّد الدفع. نفتح دعوتك الآن…',
+          })}
+        {phase === 'paying' &&
+          !formReady &&
+          say({ en: 'Loading secure payment…', ar: 'جارٍ تحميل الدفع الآمن…' })}
       </p>
       {phase === 'paying' && !formReady && <Skeleton />}
-      <div id={ELEMENT_ID} className={styles['pixel']} />
+      {phase === 'paying' && formReady && language === 'ar' && (
+        <p className={editor['hint']}>
+          أدخل بيانات بطاقتك في نموذج Paymob الآمن. النموذج باللغة الإنجليزية.
+        </p>
+      )}
+      {/* Paymob's form is in English only, whatever the page is in. */}
+      <div id={ELEMENT_ID} className={styles['pixel']} lang="en" dir="ltr" />
     </div>
   );
 }

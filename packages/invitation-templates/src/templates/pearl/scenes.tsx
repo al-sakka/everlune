@@ -146,7 +146,7 @@ function Opening({ context, sections, scene }: WorldSceneProps) {
             id={`corner-${String(n)}`}
             decor
             only="cinematic"
-            className={cx(n % 2 === 0 && styles.cornerFlip)}
+            className={cx(styles.corner, n % 2 === 0 && styles.cornerFlip)}
           >
             {n > 2 ? <Coral className={styles.ornament} /> : <Drape className={styles.ornament} />}
           </Layer>

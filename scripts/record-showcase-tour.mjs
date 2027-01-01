@@ -11,6 +11,7 @@
  *
  * Usage (with a production server running, e.g. `pnpm --filter @everlune/web start`):
  *   node scripts/record-showcase-tour.mjs [--base http://localhost:3000] [--template floral]
+ *     [--language ar]
  * Writes apps/web/.site-photos/showcase-photos/previews/<template>-tour.mp4. Upload it with
  * `node scripts/site-photos.mjs upload apps/web/.site-photos`, and give a re-recorded video
  * a new file name, because site files are cached for a year.
@@ -29,6 +30,7 @@ const { values } = parseArgs({
   options: {
     base: { type: 'string', default: 'http://localhost:3000' },
     template: { type: 'string', default: 'floral' },
+    language: { type: 'string', default: 'en' },
     out: { type: 'string' },
     bitrate: { type: 'string', default: '800000' },
   },
@@ -43,13 +45,16 @@ const FPS = 30;
 const LOOP_FADE_S = 0.8;
 
 const outDir = join(root, 'apps/web/.site-photos/showcase-photos/previews');
-const outFile = values.out ?? join(outDir, `${values.template}-tour.mp4`);
+const arabic = values.language === 'ar';
+const outFile = values.out ?? join(outDir, `${values.template}-tour${arabic ? '-ar' : ''}.mp4`);
 await mkdir(outDir, { recursive: true });
 
 const browser = await chromium.launch();
 const context = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: 2 });
 const page = await context.newPage();
-await page.goto(`${values.base}/embed/${values.template}?envelope`, { waitUntil: 'load' });
+await page.goto(`${values.base}${arabic ? '/ar' : ''}/embed/${values.template}?envelope`, {
+  waitUntil: 'load',
+});
 await page.addStyleTag({ content: 'nextjs-portal{display:none!important}' });
 await page.locator('[data-opening] [role="dialog"] button').waitFor({ timeout: 10_000 });
 await page.evaluate(() => document.fonts.ready);

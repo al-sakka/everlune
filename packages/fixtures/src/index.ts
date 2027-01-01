@@ -1,5 +1,5 @@
 export { SAMPLES, getSample, type Sample } from './samples';
-export { SHOWCASE_IMAGES, SHOWCASE_INVITATION } from './showcase';
+export { SHOWCASE_IMAGES, SHOWCASE_INVITATION, SHOWCASE_INVITATION_AR } from './showcase';
 
 /**
  * A deliberately corrupted stored invitation (bad date, script in a name, javascript: URL).

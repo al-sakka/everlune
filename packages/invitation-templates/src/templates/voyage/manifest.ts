@@ -14,7 +14,7 @@ export const voyageManifest: TemplateManifestInput = {
   name: { en: 'Voyage', ar: 'رحلة' },
   description: {
     en: 'A love letter by airmail. Photo stamps, paper planes and a departures board, opened by tearing a boarding pass.',
-    ar: 'رسالة حب بالبريد الجوي. صور كالطوابع وطائرات ورقية ولوحة مغادرة، تنفتح بتمزيق بطاقة الصعود.',
+    ar: 'تنفتح رسالة الحب عند قطع تذكرة السفر، وتزيّنها طوابع بصوركما وطائرات ورقية ولوحة لمواعيد الرحلات.',
   },
   previewImage: {
     src: '/templates/voyage/preview.jpg',

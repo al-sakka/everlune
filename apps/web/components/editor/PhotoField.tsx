@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  type CSSProperties,
   type DragEvent,
   type KeyboardEvent,
   type MouseEvent,
@@ -10,6 +11,9 @@ import {
   useState,
 } from 'react';
 import type { DraftPhoto } from '@/lib/editor/draft';
+import { useSay } from '@/components/language/LanguageProvider';
+import type { Words } from '@/lib/language';
+import { OPTIONAL } from './fields';
 import { PhotoError, photoUrl, preparePhoto, uploadPhoto } from './photos';
 import { fieldId, getIn, useEditor } from './state';
 import styles from './Editor.module.css';
@@ -18,7 +22,7 @@ import styles from './Editor.module.css';
 function usePhotoUpload(maxSide: number, isPrivate = false) {
   const { id } = useEditor();
   const [progress, setProgress] = useState<number | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<Words | null>(null);
   const upload = async (file: File): Promise<DraftPhoto | null> => {
     setError(null);
     setProgress(0);
@@ -28,7 +32,9 @@ function usePhotoUpload(maxSide: number, isPrivate = false) {
       return await uploadPhoto(id, prepared, { isPrivate, onProgress: setProgress });
     } catch (caught) {
       setError(
-        caught instanceof PhotoError ? caught.message : 'Something went wrong with this photo.',
+        caught instanceof PhotoError
+          ? caught.words
+          : { en: 'Something went wrong with this photo.', ar: 'تعذّرت معالجة هذه الصورة.' },
       );
       return null;
     } finally {
@@ -68,6 +74,7 @@ export function PhotoField({
   focus = true,
   matchFrame = false,
 }: PhotoFieldProps) {
+  const say = useSay();
   const { draft, update } = useEditor();
   const photo = getIn(draft, field) as DraftPhoto | undefined;
   const { upload, progress, error } = usePhotoUpload(maxSide, isPrivate);
@@ -125,7 +132,7 @@ export function PhotoField({
       <div className={styles['labelRow']}>
         <span className={styles['label']} id={`${id}-label`}>
           {label}
-          {optional && <span className={styles['optional']}>Optional</span>}
+          {optional && <span className={styles['optional']}>{say(OPTIONAL)}</span>}
         </span>
       </div>
       {hint && (
@@ -156,8 +163,11 @@ export function PhotoField({
             onClick={focus ? onTap : () => input.current?.click()}
             aria-label={
               focus
-                ? `${label}: set the point to keep in frame (arrow keys move it)`
-                : `Replace ${label}`
+                ? say({
+                    en: `${label}: set the point to keep in frame (arrow keys move it)`,
+                    ar: `${label} — حدّد النقطة التي تريد إبقاءها داخل الإطار. استخدم مفاتيح الأسهم لتحريكها.`,
+                  })
+                : say({ en: `Replace ${label}`, ar: `استبدل: ${label}` })
             }
             aria-describedby={hint ? hintId : undefined}
           >
@@ -172,8 +182,9 @@ export function PhotoField({
               <span
                 className={styles['focusDot']}
                 style={{
-                  insetInlineStart: `${photo.focus?.x ?? 50}%`,
-                  insetBlockStart: `${photo.focus?.y ?? 50}%`,
+                  // Of the picture itself, which is not mirrored in Arabic.
+                  left: `${photo.focus?.x ?? 50}%`,
+                  top: `${photo.focus?.y ?? 50}%`,
                 }}
                 aria-hidden="true"
               />
@@ -181,14 +192,19 @@ export function PhotoField({
           </button>
           <div className={styles['photoActions']}>
             {focus && (
-              <span className={styles['photoTip']}>Tap the faces to keep them in frame</span>
+              <span className={styles['photoTip']}>
+                {say({
+                  en: 'Tap the faces to keep them in frame',
+                  ar: 'اضغط على الوجوه لتبقى ظاهرة داخل الإطار',
+                })}
+              </span>
             )}
             <button
               type="button"
               className={styles['textButton']}
               onClick={() => input.current?.click()}
             >
-              Replace
+              {say({ en: 'Replace', ar: 'استبدال' })}
             </button>
             <button
               type="button"
@@ -197,7 +213,7 @@ export function PhotoField({
                 update(field, undefined);
               }}
             >
-              Remove
+              {say({ en: 'Remove', ar: 'حذف' })}
             </button>
           </div>
         </div>
@@ -223,11 +239,16 @@ export function PhotoField({
           {working ? (
             <span className={styles['uploadProgress']} role="status">
               <span className={styles['progressBar']}>
-                <span style={{ translate: `${Math.round(progress * 100) - 100}% 0` }} />
+                <span
+                  style={{ '--rest': `${100 - Math.round(progress * 100)}%` } as CSSProperties}
+                />
               </span>
               {progress && progress > 0
-                ? `Uploading… ${Math.round(progress * 100)}%`
-                : 'Preparing photo…'}
+                ? say({
+                    en: `Uploading… ${Math.round(progress * 100)}%`,
+                    ar: `جارٍ الرفع… ${Math.round(progress * 100)}%`,
+                  })
+                : say({ en: 'Preparing photo…', ar: 'جارٍ تجهيز الصورة…' })}
             </span>
           ) : (
             <>
@@ -257,15 +278,19 @@ export function PhotoField({
                   strokeLinejoin="round"
                 />
               </svg>
-              <span className={styles['dropTitle']}>Add a photo</span>
-              <span className={styles['dropHint']}>Tap to choose, or drop it here</span>
+              <span className={styles['dropTitle']}>
+                {say({ en: 'Add a photo', ar: 'أضف صورة' })}
+              </span>
+              <span className={styles['dropHint']}>
+                {say({ en: 'Tap to choose, or drop it here', ar: 'اختر صورة أو اسحبها إلى هنا' })}
+              </span>
             </>
           )}
         </button>
       )}
       {error && (
         <p className={styles['error']} role="alert">
-          {error}
+          {say(error)}
         </p>
       )}
     </div>

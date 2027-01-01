@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { unstable_rethrow } from 'next/navigation';
 import { useEffect, useId, useRef, useState, useTransition } from 'react';
+import { useSay } from '@/components/language/LanguageProvider';
 import { signOutAction, signOutHereAction } from '@/app/(site)/create/actions';
 import styles from './AccountMenu.module.css';
 import { SignedOutToast } from './SignedOutToast';
@@ -42,6 +43,7 @@ export function AccountMenu({
   before,
   signOut = signOutAction,
 }: AccountMenuProps) {
+  const say = useSay();
   const id = useId();
   const root = useRef<HTMLDivElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -118,7 +120,7 @@ export function AccountMenu({
           ref={toggle}
           type="button"
           className={styles['toggle']}
-          aria-label="Your account"
+          aria-label={say({ en: 'Your account', ar: 'حسابك' })}
           aria-expanded={open}
           aria-controls={`${id}-items`}
           onClick={() => {
@@ -138,7 +140,7 @@ export function AccountMenu({
         {!signOutOnly && (
           <Link href="/account" className={styles['item']} title={email} prefetch={false}>
             <PersonIcon />
-            My invitations
+            {say({ en: 'My invitations', ar: 'دعواتي' })}
           </Link>
         )}
         <button
@@ -150,15 +152,23 @@ export function AccountMenu({
           }}
         >
           <LeaveIcon />
-          {leaving ? 'Signing out…' : 'Sign out'}
+          {leaving
+            ? say({ en: 'Signing out…', ar: 'جارٍ تسجيل الخروج…' })
+            : say({ en: 'Sign out', ar: 'تسجيل الخروج' })}
         </button>
       </div>
       {problem && (
         <div className={styles['problem']} role="alert">
           <p>
             {problem === 'unsaved'
-              ? 'You’re still signed in: your last change isn’t saved yet.'
-              : 'We couldn’t sign you out. Check your connection and try again.'}
+              ? say({
+                  en: 'Your last change hasn’t saved yet, so you’re still signed in.',
+                  ar: 'لم يُحفظ تعديلك الأخير بعد، لذا ما زلت مسجّل الدخول.',
+                })
+              : say({
+                  en: 'We couldn’t sign you out. Check your connection and try again.',
+                  ar: 'تعذّر تسجيل الخروج. تحقّق من اتصالك وحاول مجددًا.',
+                })}
           </p>
           <div className={styles['answers']}>
             <button
@@ -169,7 +179,7 @@ export function AccountMenu({
                 leave();
               }}
             >
-              Try again
+              {say({ en: 'Try again', ar: 'حاول مجددًا' })}
             </button>
             {problem === 'unsaved' && (
               <button
@@ -179,7 +189,7 @@ export function AccountMenu({
                   leave(true);
                 }}
               >
-                Sign out without saving
+                {say({ en: 'Sign out without saving', ar: 'الخروج دون حفظ' })}
               </button>
             )}
           </div>
@@ -241,7 +251,14 @@ function PersonIcon() {
 
 function LeaveIcon() {
   return (
-    <svg aria-hidden="true" focusable="false" viewBox="0 0 20 20" width="16" height="16">
+    <svg
+      aria-hidden="true"
+      focusable="false"
+      viewBox="0 0 20 20"
+      width="16"
+      height="16"
+      className={styles['leaveIcon']}
+    >
       <path
         d="M8 3.5H4.5v13H8M8.5 10h8M13.5 7l3 3-3 3"
         fill="none"

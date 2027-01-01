@@ -3,6 +3,9 @@
 import { keepNextEnvelopeClosed } from '@everlune/invitation-templates/opening-navigation';
 import Link from 'next/link';
 import { useEffect, useLayoutEffect, useState } from 'react';
+import { useSay } from '@/components/language/LanguageProvider';
+import { LanguageSwitch } from '@/components/language/LanguageSwitch';
+import { localHref, type Language } from '@/lib/language';
 import { PRICE } from '@/lib/pricing';
 import {
   createHref,
@@ -71,14 +74,22 @@ function ModeIcon({ icon }: { readonly icon: 'sun' | 'moon' }) {
   );
 }
 
-export function TemplateSwitcher({ current }: { readonly current: ShowcaseTemplateId }) {
+export function TemplateSwitcher({
+  current,
+  written,
+}: {
+  readonly current: ShowcaseTemplateId;
+  /** The language the example below is in. */
+  readonly written: Language;
+}) {
+  const say = useSay();
   // Runs after the new template's DOM is committed, before paint: no flash at the old offset.
   useLayoutEffect(() => {
     if (!pending) return;
     const position = pending;
     pending = undefined;
     restore(position);
-  }, [current]);
+  }, [current, written]);
 
   // The floating call to action stays with the guest through every scene, RSVP included. On
   // short screens (an iPhone SE, or any phone with its browser toolbars showing) every scene
@@ -117,8 +128,17 @@ export function TemplateSwitcher({ current }: { readonly current: ShowcaseTempla
 
   return (
     <>
-      <nav className={styles['switcher']} aria-label="Choose light or dark">
-        <Link href="/" className={styles['home']} aria-label="Everlune home">
+      <nav
+        className={styles['switcher']}
+        aria-label={say({ en: 'Choose light or dark', ar: 'اختر المظهر الفاتح أو الداكن' })}
+        data-site
+        data-example-language={written}
+      >
+        <Link
+          href={localHref('/', written)}
+          className={styles['home']}
+          aria-label={say({ en: 'Everlune home', ar: 'Everlune، الصفحة الرئيسية' })}
+        >
           <svg
             className={styles['homeIcon']}
             viewBox="0 0 24 24"
@@ -132,7 +152,9 @@ export function TemplateSwitcher({ current }: { readonly current: ShowcaseTempla
           {moodsOf(showcaseStyle(current).template).map((template) => (
             <li key={template.id}>
               <Link
-                href={showcaseHref(template.id)}
+                href={localHref(showcaseHref(template.id), written)}
+                // Another look at the same example: Back leaves it, not to the look before.
+                replace
                 scroll={false}
                 className={styles['switcherLink']}
                 aria-current={template.id === current ? 'page' : undefined}
@@ -144,20 +166,31 @@ export function TemplateSwitcher({ current }: { readonly current: ShowcaseTempla
                 }}
               >
                 <ModeIcon icon={template.icon} />
-                <span className={styles['switcherText']}>{template.label}</span>
+                <span className={styles['switcherText']}>{say(template.label)}</span>
               </Link>
             </li>
           ))}
         </ul>
+        <LanguageSwitch
+          short
+          className={styles['language']}
+          onTurn={() => {
+            // The same place in the story, in the other language, without the envelope over it.
+            pending = capture();
+            keepNextEnvelopeClosed();
+          }}
+        />
       </nav>
       {/* Visitors can act at any point of the story, not only at the end. */}
       <aside
         className={styles['useBar']}
-        aria-label="Use this template"
+        aria-label={say({ en: 'Choose this design', ar: 'اختر هذا التصميم' })}
+        data-site
         data-hidden={tucked || undefined}
       >
         <Link href={createHref(current)} className={styles['useLink']} prefetch={false}>
-          Use this template <span className={styles['usePrice']}>· {PRICE.label}</span>
+          {say({ en: 'Choose this design', ar: 'اختر هذا التصميم' })}{' '}
+          <span className={styles['usePrice']}>· {say(PRICE.label)}</span>
         </Link>
       </aside>
     </>

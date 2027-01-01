@@ -39,4 +39,31 @@
   /* Headings only. One weight (400): asking for bold would be faked by the browser. Its old-style
      figures read like letters, so counts and prices use the text font. */
   --site-display: var(--el-font-src-marcellus), 'Palatino Linotype', Palatino, Georgia, serif;
+  /* Arabic: Amiri for headings, a book Naskh as fine as Marcellus, and IBM Plex for everything else. */
+  --site-font-arabic-display: var(--el-font-src-amiri);
+  --site-font-arabic: var(--el-font-src-ibm-plex-sans-arabic);
+}
+
+/*
+ * The site in Arabic. The Arabic faces come first: the other stacks end in system fonts that
+ * have Arabic letters of their own. Parts of the site are marked `data-site`, because an example
+ * is an invitation on the same page, which sets its own type.
+ */
+:root:lang(ar) {
+  --site-sans: var(--site-font-arabic), -apple-system, 'Segoe UI', Tahoma, Arial, sans-serif;
+  --site-display: var(--site-font-arabic-display), var(--site-font-arabic), Tahoma, serif;
+}
+
+/* Arabic letters join: any space between them breaks the words apart. */
+:root:lang(ar) :is([data-site], [data-site] *):not([dir='ltr'], [dir='ltr'] *) {
+  letter-spacing: 0 !important;
+}
+
+/* Its letters reach higher and lower than Latin ones. */
+:root:lang(ar) [data-site] :is(h1, h2, h3) {
+  line-height: 1.4;
+}
+
+:root:lang(ar) [data-site] :is(p, li, dd, figcaption) {
+  line-height: 1.75;
 }

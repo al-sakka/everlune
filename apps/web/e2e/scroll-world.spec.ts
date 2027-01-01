@@ -146,7 +146,7 @@ for (const template of TEMPLATES) {
       });
       await settle(page);
       const reply = page.getByRole('button', { name: 'Reply now' });
-      const link = page.getByRole('link', { name: 'Create yours' });
+      const link = page.getByRole('link', { name: 'Make your invitation' });
       // Same section: both on screen at once, and nothing under the line.
       await expect(reply).toBeInViewport({ ratio: 1 });
       await expect(link).toBeInViewport({ ratio: 1 });

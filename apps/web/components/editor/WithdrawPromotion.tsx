@@ -2,12 +2,14 @@
 
 import { useActionState, useEffect, useRef } from 'react';
 import { withdrawPromotionAction } from '@/app/(site)/create/actions';
+import { useSay } from '@/components/language/LanguageProvider';
 import styles from './Editor.module.css';
 
 type State = 'allowed' | 'withdrawn' | 'failed';
 
 /** Stops the use of the invitation in our ads, and says so: the couple must know it worked. */
 export function WithdrawPromotion({ id }: { readonly id: string }) {
+  const say = useSay();
   const [state, withdraw, pending] = useActionState<State>(async () => {
     try {
       return (await withdrawPromotionAction(id)) ? 'withdrawn' : 'failed';
@@ -25,7 +27,10 @@ export function WithdrawPromotion({ id }: { readonly id: string }) {
     return (
       <div className={styles['card']}>
         <p ref={done} tabIndex={-1} className={styles['hint']} role="status">
-          Done. We no longer have your permission to show your invitation, and we stop using it.
+          {say({
+            en: 'Permission withdrawn. We’ll stop using your invitation in our ads and social media.',
+            ar: 'سحبت موافقتك. سنتوقّف عن استخدام دعوتك في إعلاناتنا وصفحاتنا.',
+          })}
         </p>
       </div>
     );
@@ -33,14 +38,22 @@ export function WithdrawPromotion({ id }: { readonly id: string }) {
   return (
     <form className={styles['card']} action={withdraw}>
       <p className={styles['hint']}>
-        You allowed Everlune to show your invitation in its ads and social media.
+        {say({
+          en: 'You allowed Everlune to show your invitation in its ads and social media.',
+          ar: 'وافقت على عرض دعوتك في إعلانات Everlune وصفحاتها على مواقع التواصل الاجتماعي.',
+        })}
       </p>
       <button type="submit" className={styles['secondary']} disabled={pending}>
-        {pending ? 'Stopping…' : 'Stop showing it'}
+        {pending
+          ? say({ en: 'Stopping…', ar: 'جارٍ الإيقاف…' })
+          : say({ en: 'Stop showing it', ar: 'أوقف عرضها' })}
       </button>
       {state === 'failed' && (
         <p className={styles['error']} role="alert">
-          We could not save this. Check your connection and try again.
+          {say({
+            en: 'We could not save this. Check your connection and try again.',
+            ar: 'تعذّر حفظ التغيير. تحقّق من اتصالك وحاول مجددًا.',
+          })}
         </p>
       )}
     </form>

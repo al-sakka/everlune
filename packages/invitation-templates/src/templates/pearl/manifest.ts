@@ -14,7 +14,7 @@ export const pearlManifest: TemplateManifestInput = {
   name: { en: 'Pearl', ar: 'لؤلؤ' },
   description: {
     en: 'Beneath the Gulf. Strands of pearls, coral and slow tides, revealed when a scallop shell opens.',
-    ar: 'في أعماق الخليج. عقود لؤلؤ وشعاب مرجانية وأمواج هادئة، تنكشف حين تنفتح الصدفة.',
+    ar: 'حين تنفتح الصدفة، تظهر لآلئ الخليج وشعابه المرجانية على إيقاع الموج الهادئ.',
   },
   previewImage: {
     src: '/templates/pearl/preview.jpg',

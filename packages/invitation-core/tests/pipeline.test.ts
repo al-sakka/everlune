@@ -46,7 +46,7 @@ describe('render pipeline', () => {
     });
     expect(byType['countdown']).toMatchObject({
       targetEpochMs: Date.UTC(2027, 5, 12, 14, 30),
-      title: 'Counting the days',
+      title: 'Until we celebrate',
     });
     expect(byType['details']).toMatchObject({
       timeLabel: '6:30 PM – 11:30 PM',

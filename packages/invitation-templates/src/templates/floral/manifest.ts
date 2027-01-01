@@ -12,8 +12,8 @@ export const floralManifest: TemplateManifestInput = {
   version: '2.0.0',
   name: { en: 'Floral', ar: 'زهور' },
   description: {
-    en: 'Soft and romantic. Script names, hand-drawn botanicals, an arched photo hero and a flowing gallery.',
-    ar: 'تصميم رومانسي ناعم. أسماء بخط منساب ونباتات مرسومة يدوياً وصورة رئيسية مقوسة ومعرض صور متدفق.',
+    en: 'Hand-drawn flowers surround your names in script. An arched portrait opens into a gallery of your favourite pictures.',
+    ar: 'تحيط أزهار مرسومة يدويًا باسميكما، وتظهر صورتكما في إطار مقوّس قبل ألبوم صوركما المفضّلة.',
   },
   previewImage: {
     src: '/templates/floral/preview.jpg',

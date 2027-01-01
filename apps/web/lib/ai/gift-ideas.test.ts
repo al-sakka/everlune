@@ -41,7 +41,7 @@ describe('gift ideas', () => {
 
   it('tells the model what they love, for whom, in the invitation’s language', () => {
     const [system, user] = giftMessages({ ...request, locale: 'ar' });
-    expect(system?.content).toContain('Write in Arabic.');
+    expect(system?.content).toContain('Write in friendly, professional Modern Standard Arabic.');
     expect(JSON.parse(user?.content ?? '')).toMatchObject({
       giftFor: 'the groom',
       loves: ['Coffee & tea', 'Outdoors & camping'],

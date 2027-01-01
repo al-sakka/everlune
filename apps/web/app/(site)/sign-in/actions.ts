@@ -2,9 +2,11 @@
 
 import { cookies } from 'next/headers';
 import { CODE_LENGTH, codeDigits } from '@/lib/code-digits';
+import { arabicCount, type Words } from '@/lib/language';
 import { signInWithEmail } from '@/lib/server/auth';
 import { emailFromEnv, sendEmail } from '@/lib/server/email';
 import { awaitedCode, checkCode, CODE_TTL_MS, readEmail, sendCode } from '@/lib/server/email-codes';
+import { requestLanguage } from '@/lib/server/language';
 import { getPlatform } from '@/lib/server/platform';
 import { userForDevice } from '@/lib/server/remembered-devices';
 import {
@@ -23,14 +25,14 @@ export type EmailSignInState =
       readonly step: 'email';
       readonly email?: string;
       readonly remember?: boolean;
-      readonly error?: string;
+      readonly error?: Words;
     }
   | {
       readonly step: 'code';
       readonly email: string;
       /** They asked for this browser to be remembered. */
       readonly remember?: boolean;
-      readonly error?: string;
+      readonly error?: Words;
       /** The error is not about the digits they typed: those stay in the squares. */
       readonly keep?: boolean;
       /** When this page sent a code, and whether it was another one. */
@@ -41,14 +43,35 @@ export type EmailSignInState =
     };
 
 const MESSAGES = {
-  email: 'Enter your email address, like name@example.com.',
-  busy: 'Too many codes have been sent today. Please try again tomorrow.',
-  broken: 'Something went wrong on our side. Please try again.',
-  failed: 'We could not send the email just now. Please try again.',
-  code: 'Enter the six digits from the email.',
-  wrong: 'That code is not right. Check the newest email from us and try again.',
-  over: 'That code no longer works. Ask for a new one.',
-} as const;
+  email: {
+    en: 'Enter your email address, like name@example.com.',
+    ar: 'أدخل بريدك الإلكتروني، مثل name@example.com.',
+  },
+  busy: {
+    en: 'Too many codes have been sent today. Please try again tomorrow.',
+    ar: 'بلغت الحد اليومي لرموز الدخول. يمكنك طلب رمز جديد غدًا.',
+  },
+  broken: {
+    en: 'Something went wrong on our side. Please try again.',
+    ar: 'حدث خطأ من جانبنا. حاول مجددًا.',
+  },
+  failed: {
+    en: 'We could not send the email just now. Please try again.',
+    ar: 'تعذّر إرسال الرسالة الآن. حاول مجددًا.',
+  },
+  code: {
+    en: 'Enter the six digits from the email.',
+    ar: 'أدخل الأرقام الستة الواردة في الرسالة.',
+  },
+  wrong: {
+    en: 'That code is not right. Check the newest email from us and try again.',
+    ar: 'الرمز غير صحيح. راجع أحدث رسالة وصلتك منّا وحاول مجددًا.',
+  },
+  over: {
+    en: 'That code no longer works. Ask for a new one.',
+    ar: 'انتهت صلاحية الرمز. اطلب رمزًا جديدًا.',
+  },
+} as const satisfies Record<string, Words>;
 
 /**
  * One form with three answers (`intent`): `send` a code (again), `verify` it, or `restart` with
@@ -96,7 +119,7 @@ async function answer(
     const typed = again ? state.email : form.get('email');
     const remember = again ? (state.remember ?? false) : form.get('remember') === 'on';
     const email = readEmail(typed);
-    const stay = (error: string): EmailSignInState =>
+    const stay = (error: Words): EmailSignInState =>
       again
         ? { ...state, error, keep: true }
         : {
@@ -121,11 +144,23 @@ async function answer(
       previous: token,
       remember,
       now,
+      language: await requestLanguage(),
       send: (message) => sendEmail(config, message),
     });
     if (sent.status === 'busy' && sent.minutes) {
-      const wait = sent.minutes === 1 ? 'a minute' : `${String(sent.minutes)} minutes`;
-      return stay(`You have asked for several codes. Use the newest one, or try again in ${wait}.`);
+      const { minutes } = sent;
+      const wait = minutes === 1 ? 'a minute' : `${String(minutes)} minutes`;
+      const waitArabic = arabicCount(minutes, {
+        one: 'دقيقة',
+        two: 'دقيقتين',
+        few: 'دقائق',
+        many: 'دقيقة',
+        other: 'دقيقة',
+      });
+      return stay({
+        en: `You have asked for several codes. Use the newest one, or try again in ${wait}.`,
+        ar: `طلبت أكثر من رمز. استخدم آخر رمز وصلك، أو حاول مجددًا بعد ${waitArabic}.`,
+      });
     }
     if (sent.status !== 'sent') return stay(MESSAGES[sent.status]);
     jar.set(CODE_COOKIE, sent.token, await cookieOptions(CODE_TTL_MS / 1000));
@@ -138,7 +173,7 @@ async function answer(
   if (!email) return { step: 'email' };
   if (!token || !waiting) return { step: 'code', email, remember, error: MESSAGES.over };
   // As it was, with the wait before another code still running.
-  const retry = (error: string, keep = false): EmailSignInState => ({
+  const retry = (error: Words, keep = false): EmailSignInState => ({
     ...(state.step === 'code' ? state : { step: 'code' }),
     email,
     remember,

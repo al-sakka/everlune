@@ -1,4 +1,5 @@
 import 'server-only';
+import type { Language } from '../language';
 import { allow, type User } from './auth';
 import {
   applyTransaction,
@@ -103,12 +104,15 @@ export const startCheckout = async (
   {
     timeZone,
     look,
+    language,
     referral,
     suggested,
     source,
   }: {
     timeZone?: string;
     look?: Look;
+    /** What a new invitation starts in; the couple can change it. */
+    language?: Language;
     referral?: string;
     suggested?: string | undefined;
     source?: string | undefined;
@@ -171,6 +175,7 @@ export const startCheckout = async (
     userId: user.id,
     ...(timeZone ? { timeZone } : {}),
     ...(look ? { look } : {}),
+    ...(language ? { language } : {}),
     referral: choice,
     source,
     cards: config !== null,

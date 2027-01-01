@@ -4,6 +4,7 @@ import type {
   InvitationInput,
   SectionInput,
 } from '@everlune/invitation-core';
+import type { Language } from '../language';
 import { currentPortrait, type Draft, type DraftPhoto } from './draft';
 
 /**
@@ -31,26 +32,60 @@ const filled = (value: string): boolean => value.trim().length > 0;
  * family line names the parents by the rest of the name: in Arab naming that is the father's
  * name ("Layla Ahmed Haddad" → "Daughter of Mr. & Mrs. Ahmed Haddad"), and for a two-part
  * name the family name ("Omar Khalil" → "Son of Mr. & Mrs. Khalil").
+ *
+ * Some Arabic first names are two words: عبد الله, أبو بكر, نور الهدى, سيف الدين.
  */
+const STARTS_A_NAME = /^(?:عبد|أبو|ابو|أم|ام|أمة)$/;
+const ENDS_A_NAME =
+  /^(?:الله|الدين|الإسلام|الاسلام|الهدى|الزهراء|العابدين|الرحمن|الحق|اليقين|النصر)$/;
+/** "Son of", "daughter of" between the names, which the family line says already. */
+const OF = /^(?:بن|ابن|بنت|ابنة)$/;
+
 const nameParts = (fullName: string): { first: string; rest: string } => {
-  const [first = '', ...rest] = fullName.trim().split(/\s+/).filter(Boolean);
-  return { first, rest: rest.join(' ') };
+  const words = fullName.trim().split(/\s+/).filter(Boolean);
+  const [one = '', two = ''] = words;
+  const length = two && (STARTS_A_NAME.test(one) || ENDS_A_NAME.test(two)) ? 2 : 1;
+  const rest = words.slice(length);
+  if (rest.length > 1 && OF.test(rest[0] ?? '')) rest.shift();
+  return { first: words.slice(0, length).join(' '), rest: rest.join(' ') };
 };
 
 /** The name in large script: the first name. */
 export const displayNameOf = (person: Draft['bride']): string =>
   nameParts(person.fullName).first.slice(0, 60);
 
-/** "Daughter of Mr. & Mrs. Haddad" / "Son of Mr. & Mrs. Khalil"; empty for a one-word name. */
-export const familyLineOf = (who: 'bride' | 'groom', person: Draft['bride']): string => {
+/**
+ * "Daughter of Mr. & Mrs. Haddad" / "Son of Mr. & Mrs. Khalil", or "كريمة السيد أحمد حداد وحرمه";
+ * empty for a one-word name.
+ */
+export const familyLineOf = (
+  who: 'bride' | 'groom',
+  person: Draft['bride'],
+  language: Language,
+): string => {
   const { rest } = nameParts(person.fullName);
-  return rest ? `${who === 'bride' ? 'Daughter' : 'Son'} of Mr. & Mrs. ${rest}` : '';
+  if (!rest) return '';
+  return language === 'ar'
+    ? `${who === 'bride' ? 'كريمة' : 'نجل'} السيد ${rest} وحرمه`
+    : `${who === 'bride' ? 'Daughter' : 'Son'} of Mr. & Mrs. ${rest}`;
 };
 
-export const coupleNames = (draft: Draft): string => {
-  const names = [displayNameOf(draft.bride), displayNameOf(draft.groom)].filter(Boolean);
-  return names.join(' & ');
-};
+/** "Layla & Omar", or "ليلى وعمر": Arabic writes its "and" on the word that follows. */
+export const joinNames = (names: readonly string[], language: Language): string =>
+  names
+    .filter(Boolean)
+    .reduce(
+      (joined, name) =>
+        joined === ''
+          ? name
+          : language === 'en'
+            ? `${joined} & ${name}`
+            : `${joined} ${/^\p{Script=Arabic}/u.test(name) ? 'و' : 'و '}${name}`,
+      '',
+    );
+
+export const coupleNames = (draft: Draft): string =>
+  joinNames([displayNameOf(draft.bride), displayNameOf(draft.groom)], draft.language);
 
 /** International number from a dialling code and a local number (`050 123 4567` → `+971501234567`). */
 export const internationalPhone = (dialCode: string, local: string): string => {
@@ -70,7 +105,27 @@ const imageOf = (photo: DraftPhoto, alt: string): ImageAsset => ({
   ...(photo.color ? { placeholderColor: photo.color } : {}),
 });
 
-const portraitAlt = (names: string) => `${names} as children`;
+/** Words of our own in the invitation: what its photos show, for guests who cannot see them. */
+const ALTS = {
+  en: {
+    couple: 'the couple',
+    bride: 'The bride',
+    groom: 'The groom',
+    children: (names: string) => `${names} as children`,
+    moment: (names: string) => `A moment in ${names}'s story`,
+    gallery: (names: string, index: number, count: number) =>
+      `${names}, photo ${String(index)} of ${String(count)}`,
+  },
+  ar: {
+    couple: 'العروسان',
+    bride: 'العروس',
+    groom: 'العريس',
+    children: (names: string) => `${names} في طفولتهما`,
+    moment: (names: string) => `لحظة من حكاية ${names}`,
+    gallery: (names: string, index: number, count: number) =>
+      `${names}، الصورة ${String(index)} من ${String(count)}`,
+  },
+} as const;
 
 /**
  * A published document with the portrait painted after it went live, or null when it has no story
@@ -79,14 +134,20 @@ const portraitAlt = (names: string) => `${names} as children`;
 export const withPortrait = (document: Invitation, portrait: DraftPhoto): Invitation | null => {
   if (!document.sections.some(({ type }) => type === 'story')) return null;
   const { partner1, partner2 } = document.couple;
-  const names = [partner1, partner2].map((p) => p.displayName ?? p.fullName).join(' & ');
+  const names = joinNames(
+    [partner1, partner2].map((p) => p.displayName ?? p.fullName),
+    document.locale,
+  );
   return {
     ...document,
     sections: document.sections.map((section) =>
       section.type === 'story'
         ? {
             ...section,
-            data: { ...section.data, childhood: imageOf(portrait, portraitAlt(names)) },
+            data: {
+              ...section.data,
+              childhood: imageOf(portrait, ALTS[document.locale].children(names)),
+            },
           }
         : section,
     ),
@@ -96,7 +157,8 @@ export const withPortrait = (document: Invitation, portrait: DraftPhoto): Invita
 export const toInvitation = (draft: Draft, id: string): Conversion => {
   const origin = new Map<string, string>();
   const at = (path: string, field: string) => origin.set(path, field);
-  const names = coupleNames(draft) || 'the couple';
+  const words = ALTS[draft.language];
+  const names = coupleNames(draft) || words.couple;
 
   const image = (photo: DraftPhoto, alt: string, path: string, field: string): ImageAsset => {
     at(path, field);
@@ -111,7 +173,7 @@ export const toInvitation = (draft: Draft, id: string): Conversion => {
     at(`${base}.displayName`, `${who}.fullName`);
     at(`${base}.family`, `${who}.fullName`);
     const displayName = displayNameOf(source);
-    const family = familyLineOf(who, source);
+    const family = familyLineOf(who, source, draft.language);
     return {
       fullName: source.fullName,
       ...(displayName ? { displayName } : {}),
@@ -173,7 +235,7 @@ export const toInvitation = (draft: Draft, id: string): Conversion => {
         ? {
             photo: image(
               photo,
-              displayNameOf(draft[who]) || (who === 'bride' ? 'The bride' : 'The groom'),
+              displayNameOf(draft[who]) || words[who],
               `sections.${index}.data.${who === 'bride' ? 'partner1' : 'partner2'}.photo`,
               `couple.${who}Photo`,
             ),
@@ -226,7 +288,7 @@ export const toInvitation = (draft: Draft, id: string): Conversion => {
             ? {
                 childhood: image(
                   portrait,
-                  portraitAlt(names),
+                  words.children(names),
                   `sections.${index}.data.childhood`,
                   'childhood.bride',
                 ),
@@ -241,7 +303,7 @@ export const toInvitation = (draft: Draft, id: string): Conversion => {
               ? {
                   photo: image(
                     m.photo,
-                    filled(m.title) ? m.title : `A moment in ${names}'s story`,
+                    filled(m.title) ? m.title : words.moment(names),
                     `sections.${index}.data.milestones.${i}.photo`,
                     `story.milestones.${from}.photo`,
                   ),
@@ -309,7 +371,7 @@ export const toInvitation = (draft: Draft, id: string): Conversion => {
           images: draft.gallery.map((photo, i) =>
             image(
               photo,
-              `${names}, photo ${i + 1} of ${draft.gallery.length}`,
+              words.gallery(names, i + 1, draft.gallery.length),
               `sections.${index}.data.images.${i}`,
               `gallery.${i}`,
             ),
@@ -363,7 +425,7 @@ export const toInvitation = (draft: Draft, id: string): Conversion => {
     schemaVersion: 1,
     id,
     template: { id: draft.template },
-    locale: 'en',
+    locale: draft.language,
     couple: { partner1: person('bride', 'partner1'), partner2: person('groom', 'partner2') },
     event: {
       date: event.date,
@@ -387,7 +449,11 @@ export const toInvitation = (draft: Draft, id: string): Conversion => {
         }
       : {}),
     theme: draft.mood === 'dark' ? { preset: 'dark' } : {},
-    settings: { numerals: 'latin', credit: draft.credit },
+    settings: {
+      // ١٢ يونيو ٢٠٢٧ in Arabic, 12 June 2027 in English.
+      numerals: draft.language === 'ar' ? 'native' : 'latin',
+      credit: draft.credit,
+    },
   };
   return { invitation, origin };
 };

@@ -9,6 +9,7 @@
  * Usage (with a dev or production server running):
  *   node scripts/capture-showcase-previews.mjs [--base http://localhost:3000]
  *     [--templates floral,floral-dark] [--openings]   # --openings: only the sealed openings
+ *     [--language ar]   # the Arabic examples, into apps/web/public/previews/ar (committed)
  */
 import { mkdir } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -26,16 +27,23 @@ const { values } = parseArgs({
     base: { type: 'string', default: 'http://localhost:3000' },
     templates: { type: 'string', default: 'floral,floral-dark' },
     openings: { type: 'boolean', default: false },
+    language: { type: 'string', default: 'en' },
   },
 });
 
-const outDir = join(root, 'apps/web/.site-photos/showcase-photos/previews'); // Not committed: upload with `node scripts/site-photos.mjs upload apps/web/.site-photos`.
+const arabic = values.language === 'ar';
+const outDir = arabic
+  ? join(root, 'apps/web/public/previews/ar')
+  : join(root, 'apps/web/.site-photos/showcase-photos/previews'); // Not committed: upload with `node scripts/site-photos.mjs upload apps/web/.site-photos`.
 await mkdir(outDir, { recursive: true });
+
+/** The Arabic ones ship with the site, so they are as small as their largest use allows. */
+const small = (png) => (arabic ? sharp(png).resize({ width: 600 }) : sharp(png));
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
 for (const template of values.templates.split(',')) {
-  await page.goto(`${values.base}/embed/${template}`, { waitUntil: 'load' });
+  await page.goto(`${values.base}${arabic ? '/ar' : ''}/embed/${template}`, { waitUntil: 'load' });
   // The examples open with Floral's envelope on every load: open it, as a visitor would, and
   // let the card hand over to the page before capturing.
   const envelope = page.getByRole('dialog');
@@ -50,7 +58,7 @@ for (const template of values.templates.split(',')) {
     await page.waitForTimeout(1800);
     const sealedPng = await page.screenshot({ type: 'png' });
     const sealedFile = join(outDir, `${template}-envelope.webp`);
-    const sealedInfo = await sharp(sealedPng).webp({ quality: 78 }).toFile(sealedFile);
+    const sealedInfo = await small(sealedPng).webp({ quality: 78 }).toFile(sealedFile);
     console.log(`${template}-envelope: ${Math.round(sealedInfo.size / 1024)} KB`);
     if (values.openings) continue;
     await page.keyboard.press('Enter');
@@ -77,7 +85,7 @@ for (const template of values.templates.split(',')) {
   await page.waitForTimeout(2600);
   const png = await page.screenshot({ type: 'png' });
   const file = join(outDir, `${template}.webp`);
-  const info = await sharp(png).webp({ quality: 78 }).toFile(file);
+  const info = await small(png).webp({ quality: 78 }).toFile(file);
   console.log(`${template}: ${info.width}x${info.height}, ${Math.round(info.size / 1024)} KB`);
 }
 await browser.close();

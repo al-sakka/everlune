@@ -1,26 +1,43 @@
-import type { Metadata } from 'next';
 import { ContactLinks } from '@/components/ContactLinks';
+import { T } from '@/components/language/LanguageProvider';
 import { PolicyPage } from '@/components/PolicyPage';
+import { titled } from '@/lib/server/language';
 
-export const metadata: Metadata = {
-  title: 'Privacy',
-  description: 'What Everlune keeps about couples and their guests, and how to have it deleted.',
-};
+export const generateMetadata = titled(
+  { en: 'Privacy', ar: 'الخصوصية' },
+  {
+    description: {
+      en: 'How we handle information about couples and guests, and how to request deletion.',
+      ar: 'البيانات التي نحتفظ بها عنكما وعن ضيوفكما، وكيفية طلب حذفها.',
+    },
+  },
+);
 
 export default function PrivacyPage() {
   return (
     <PolicyPage
-      title="Privacy"
-      summary="We keep only what your invitation needs. We never sell it, and we delete it when you ask."
+      title={{ en: 'Privacy', ar: 'الخصوصية' }}
+      summary={{
+        en: 'We keep the information we need to run your invitation. We never sell it. You can ask us to delete it.',
+        ar: 'نحتفظ بالبيانات اللازمة لتشغيل دعوتكما. لا نبيع هذه البيانات، ويمكنكما طلب حذفها.',
+      }}
     >
+      <T en={<English />} ar={<Arabic />} />
+    </PolicyPage>
+  );
+}
+
+function English() {
+  return (
+    <>
       <h2>What we keep about couples</h2>
       <ul>
         <li>Your email address, and your name if you sign in with Google.</li>
         <li>What you write in your invitation, and the photos you upload.</li>
         <li>
-          Your orders: the amount, the date, any discount code and where you heard about us. If you
-          pay by InstaPay, also the name you tell us you paid from. Paymob handles your card
-          details. They never reach us.
+          We keep the amount and date of each order, any discount code and how you found us. For
+          InstaPay, we also keep the sender name you give us. Paymob handles card details directly.
+          Everlune never receives them.
         </li>
       </ul>
 
@@ -68,10 +85,10 @@ export default function PrivacyPage() {
       <h2>Who helps us run Everlune</h2>
       <ul>
         <li>Cloudflare hosts the website, the data and the photos, and runs the AI models.</li>
-        <li>Google signs you in, if you choose to.</li>
+        <li>Google handles sign-in if you choose that option.</li>
         <li>
-          Resend delivers the sign-in codes, the one welcome email and messages about an InstaPay
-          payment, and receives your email address for it.
+          We share your email address with Resend so it can deliver sign-in codes, a single welcome
+          email and updates about InstaPay payments.
         </li>
         <li>Paymob takes card payments, and receives your name and email address for them.</li>
       </ul>
@@ -80,17 +97,18 @@ export default function PrivacyPage() {
       <h2>Cookies and visit counts</h2>
       <p>
         We use cookies to keep you signed in, to recognise a device you asked us to remember for
-        signing in (for 90 days), and to remember the design you chose, the discount code in your
-        link and which link or website brought you here. We count how many people visit our main
-        pages, without recording who they are. We have no advertising cookies. An invitation also
-        remembers on the guest’s own device that it was opened, their music choice and their reply.
+        signing in (for 90 days), and to remember the language and the design you chose, the
+        discount code in your link and which link or website brought you here. We count how many
+        people visit our main pages, without recording who they are. We have no advertising cookies.
+        An invitation also remembers on the guest’s own device that it was opened, their music
+        choice and their reply.
       </p>
       <p>
         To stop abuse, we briefly keep technical information such as an internet address, and clear
         it regularly.
       </p>
 
-      <h2>How long we keep it, and your choices</h2>
+      <h2>How long we keep your data</h2>
       <p>
         We keep your account and invitation until you ask us to delete them. After that we keep only
         a scrambled form of your email address, so that we never send the welcome email twice. You
@@ -99,6 +117,94 @@ export default function PrivacyPage() {
         We may keep the payment record if the law requires it.
       </p>
       <p>Guests can ask the couple to delete a reply, or ask us in the same way.</p>
-    </PolicyPage>
+    </>
+  );
+}
+
+function Arabic() {
+  return (
+    <>
+      <h2>بيانات العروسين التي نحتفظ بها</h2>
+      <ul>
+        <li>بريدك الإلكتروني، واسمك إذا سجّلت الدخول باستخدام حساب Google.</li>
+        <li>النصوص والصور التي تضيفها إلى الدعوة.</li>
+        <li>
+          نسجّل مبلغ كل طلب وتاريخه، وأي رمز خصم استخدمته، وكيف تعرّفت إلينا. عند الدفع عبر InstaPay،
+          نحتفظ أيضًا بالاسم الذي أدخلته لصاحب الحساب المُرسِل. تتولى Paymob معالجة بيانات بطاقتك، ولا
+          تصلنا هذه البيانات.
+        </li>
+      </ul>
+
+      <h2>صور الطفولة</h2>
+      <p>
+        إذا أضفتما صورتَي طفولتكما، نستخدمهما بموافقتكما معًا لإنشاء صورة تجمعكما. يتولّى نموذج ذكاء
+        اصطناعي من Cloudflare إنشاء الصورة. تبقى الصورتان الأصليتان خاصّتين، ولا تظهر في الدعوة إلا
+        الصورة النهائية.
+      </p>
+
+      <h2>إعلاناتنا وصفحاتنا على مواقع التواصل الاجتماعي</h2>
+      <p>
+        إذا وافقتما من محرّر الدعوة، فقد نعرض دعوتكما باسميكما وحكايتكما وصوركما، بما فيها الصورة
+        النهائية، في إعلانات Everlune وصفحاتها. لا نعرض قائمة الضيوف أو صور الطفولة الأصلية. يمكنكما
+        سحب موافقتكما في أي وقت، وعندها نتوقّف عن استخدام الدعوة. لا نتحكّم في النسخ التي شاركها آخرون
+        بالفعل.
+      </p>
+
+      <h2>بيانات الضيوف التي نحتفظ بها</h2>
+      <p>
+        عند الرد، نسجّل اسم الضيف وتأكيد حضوره أو اعتذاره وعدد الأشخاص المشمولين بردّه. وإذا أضاف رقم
+        هاتف أو رسالة، نحفظهما مع الرد. يمكن للعروسين الاطّلاع على الردود وتنزيل نسخة منها. لا نستخدم
+        هذه البيانات لأغراض تسويقية.
+      </p>
+      <p>
+        عند إنشاء دعوة باسم ضيف، نحفظ اسمه والصورة الخاصة به وتوقيع العروسين. ويمكن لكل من لديه
+        الرابط الاطّلاع عليها. عند حذف الدعوة الشخصية، يُحذف اسم الضيف وصورته.
+      </p>
+
+      <h2>أفكار الهدايا</h2>
+      <p>
+        إذا فعّل العروسان أفكار الهدايا، يقترح نموذج ذكاء اصطناعي من Cloudflare هدايا تناسب
+        تفضيلاتهما. نرسل إليه إجاباتهما وفئة الهدية ولمن ستُقدّم والمنطقة الزمنية لمكان الزفاف. لا
+        نرسل اسمي العروسين أو أي بيانات عن الضيف، ولا نحتفظ بطلبه.
+      </p>
+
+      <h2>من يمكنه الاطّلاع على الدعوة؟</h2>
+      <p>
+        بعد النشر، يمكن لكل من لديه رابط الدعوة فتحها. نطلب من محرّكات البحث عدم فهرسة الدعوات، لكن
+        يمكن لمن يتلقّى الرابط مشاركته مع غيره. اختارا التفاصيل التي ترتاحان إلى مشاركتها.
+      </p>
+
+      <h2>من يساعدنا في تشغيل Everlune؟</h2>
+      <ul>
+        <li>تستضيف Cloudflare الموقع والبيانات والصور، وتشغّل نماذج الذكاء الاصطناعي.</li>
+        <li>إذا اخترت تسجيل الدخول بحساب Google، تتولى Google التحقّق من هويتك.</li>
+        <li>
+          نشارك بريدك الإلكتروني مع Resend لإرسال رموز الدخول ورسالة ترحيب واحدة وأي تحديثات تخصّ
+          دفعتك عبر InstaPay.
+        </li>
+        <li>تتولى Paymob معالجة مدفوعات البطاقات. نزوّدها باسمك وبريدك الإلكتروني لإتمام الدفع.</li>
+      </ul>
+      <p>قد تعالج هذه الشركات البيانات خارج مصر.</p>
+
+      <h2>ملفات تعريف الارتباط وعدد الزيارات</h2>
+      <p>
+        نستخدم ملفات تعريف الارتباط لإبقائك مسجّل الدخول وتذكّر جهازك لمدة 90 يومًا إذا طلبت ذلك.
+        ونتذكّر اللغة والتصميم اللذين اخترتهما، وأي رمز خصم في الرابط، والرابط أو الموقع الذي أحالك
+        إلينا. نحصي زيارات الصفحات الرئيسية دون تسجيل هوية الزوّار، ولا نستخدم ملفات تعريف ارتباط
+        إعلانية. وتُحفظ على جهاز الضيف حالة فتح الدعوة وتفضيلات الموسيقى وردّ الضيف.
+      </p>
+      <p>
+        لمنع إساءة الاستخدام، نحتفظ لفترة قصيرة ببيانات تقنية مثل عنوان الإنترنت، ونحذفها بانتظام.
+      </p>
+
+      <h2>كم نحتفظ ببياناتك؟</h2>
+      <p>
+        نحتفظ بحسابك ودعوتك حتى تطلب حذفهما. بعد الحذف، نحتفظ فقط ببصمة رقمية لبريدك الإلكتروني
+        لتجنّب إرسال رسالة الترحيب مرتين. لطلب نسخة من بياناتك أو تصحيحها أو حذفها، راسلنا على{' '}
+        <ContactLinks />. أرسل الطلب من بريد حسابك لنتمكّن من التحقّق من هويتك. سننفّذ طلبك خلال 30
+        يومًا، وقد نحتفظ بسجل الدفع إذا ألزمنا القانون بذلك.
+      </p>
+      <p>إذا كنت ضيفًا، فيمكنك أن تطلب من العروسين حذف ردّك أو أن تراسلنا بالطريقة نفسها.</p>
+    </>
   );
 }

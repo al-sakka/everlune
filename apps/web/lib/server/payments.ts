@@ -1,3 +1,4 @@
+import type { Language } from '../language';
 import { emptyDraft } from '../editor/draft';
 import type { Look } from '../showcase-templates';
 import { PRICE } from '../pricing';
@@ -21,7 +22,7 @@ import type { SqlDatabase } from './platform/types';
 
 /** The invitation's price in the smallest currency unit (piastres). */
 export const ORDER_AMOUNT = Math.round(Number(PRICE.amount) * 100);
-export const ORDER_CURRENCY = PRICE.currency;
+export const ORDER_CURRENCY = PRICE.currencyCode;
 export const ORDER_ITEM = 'Everlune wedding invitation';
 
 /** The price after a referral discount, in whole piastres. */
@@ -111,6 +112,7 @@ export const openCheckout = async (
     userId,
     timeZone,
     look,
+    language,
     referral,
     source,
     cards = true,
@@ -119,6 +121,7 @@ export const openCheckout = async (
     userId: string;
     timeZone?: string;
     look?: Look;
+    language?: Language;
     referral?: ReferralChoice;
     /** Where the customer came from (lib/attribution.ts), kept on the order for `pnpm stats`. */
     source?: string | undefined;
@@ -127,6 +130,17 @@ export const openCheckout = async (
     now: number;
   },
 ): Promise<Checkout> => {
+  // Nobody has edited an invitation that is not paid for, so it follows the page's language until
+  // then. So do the emails about the payment.
+  if (language) {
+    await db
+      .prepare(
+        `UPDATE invitations SET draft = json_set(draft, '$.language', ?)
+         WHERE owner_id = ? AND paid_at IS NULL`,
+      )
+      .bind(language, userId)
+      .run();
+  }
   const byCode =
     referral === undefined
       ? ''
@@ -159,7 +173,11 @@ export const openCheckout = async (
     .first<{ id: string }>();
   const invitationId =
     unpaid?.id ??
-    (await createInvitation(db, { draft: emptyDraft(timeZone, look), ownerId: userId, now }));
+    (await createInvitation(db, {
+      draft: emptyDraft(timeZone, look, language),
+      ownerId: userId,
+      now,
+    }));
   const id = randomId(20);
   await db
     .prepare(

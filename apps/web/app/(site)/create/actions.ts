@@ -24,6 +24,7 @@ import {
 } from '@/lib/editor/edit-rules';
 import { displayNameOf } from '@/lib/editor/to-invitation';
 import { validateDraft, type FieldErrors } from '@/lib/editor/validate';
+import type { Words } from '@/lib/language';
 import { deleteSession } from '@/lib/server/auth';
 import { type CheckoutSession, startCheckout } from '@/lib/server/checkout';
 import { writeGiftLists } from '@/lib/server/gift-lists';
@@ -36,6 +37,7 @@ import {
   suggestSlug,
   withdrawPromotion,
 } from '@/lib/server/invitations';
+import { requestLanguage } from '@/lib/server/language';
 import { getPlatform } from '@/lib/server/platform';
 import { signOutEverywhere } from '@/lib/server/remembered-devices';
 import { joinFinishedPortrait, type PortraitResult, wantsPortrait } from '@/lib/server/portrait';
@@ -57,8 +59,8 @@ import { LOOK_COOKIE, parseLook } from '@/lib/showcase-templates';
 
 /**
  * Opens the payment for a new invitation (or resumes the one in progress). The browser's time
- * zone becomes the new invitation's default, and it starts in the design of the example they came
- * from. `referral`: omitted keeps the open payment's code, '' removes it, anything else applies
+ * zone and the site's language become the new invitation's defaults, and it starts in the design of
+ * the example they came from. `referral`: omitted keeps the open payment's code, '' removes it, anything else applies
  * that code.
  */
 export async function startCheckoutAction(
@@ -77,6 +79,7 @@ export async function startCheckoutAction(
   return startCheckout(user, {
     suggested,
     source: readSource(jar.get(SOURCE_COOKIE)?.value),
+    language: await requestLanguage(),
     ...(zone ? { timeZone: zone } : {}),
     ...(look ? { look } : {}),
     ...(typeof referral === 'string' ? { referral: referral.slice(0, 64) } : {}),
@@ -148,18 +151,24 @@ export async function signOutEverywhereAction(): Promise<void> {
 }
 
 export type SlugResult =
-  { readonly ok: true; readonly slug: string } | { readonly ok: false; readonly message: string };
+  { readonly ok: true; readonly slug: string } | { readonly ok: false; readonly message: Words };
 
 const SLUG_MESSAGES = {
-  format: 'Use 3–48 lowercase letters, numbers and dashes',
-  reserved: 'That link is reserved. Try another.',
-  taken: 'That link is already taken. Try another.',
-} as const;
+  format: {
+    en: 'Use 3–48 lowercase letters, numbers and dashes',
+    ar: 'اختر اسمًا من 3 إلى 48 خانة باستخدام أحرف إنجليزية صغيرة أو أرقام أو شرطات.',
+  },
+  reserved: { en: 'That link is reserved. Try another.', ar: 'هذا الرابط محجوز. جرّب اسمًا آخر.' },
+  taken: {
+    en: 'That link is already taken. Try another.',
+    ar: 'هذا الرابط مستخدم. جرّب اسمًا آخر.',
+  },
+} as const satisfies Record<string, Words>;
 
 /** A link suggestion from the couple's names, or the invitation's existing link. */
 export async function suggestSlugAction(id: string): Promise<SlugResult> {
   const access = await editableInvitation(id);
-  if (!access) return { ok: false, message: 'Not allowed' };
+  if (!access) return { ok: false, message: { en: 'Not allowed', ar: 'غير مسموح' } };
   if (access.invitation.slug) return { ok: true, slug: access.invitation.slug };
   const draft = readDraft(access.invitation.draft);
   const slug = await suggestSlug(
@@ -172,7 +181,7 @@ export async function suggestSlugAction(id: string): Promise<SlugResult> {
 
 export async function checkSlugAction(id: string, slug: string): Promise<SlugResult> {
   const access = await editableInvitation(id);
-  if (!access) return { ok: false, message: 'Not allowed' };
+  if (!access) return { ok: false, message: { en: 'Not allowed', ar: 'غير مسموح' } };
   const problem = await checkSlug((await getPlatform()).db, slug, {
     exceptId: id,
     fixtureIds: FIXTURE_IDS,
@@ -189,8 +198,8 @@ export type PublishResult =
       readonly portrait: PortraitResult;
     }
   | { readonly ok: false; readonly reason: 'invalid'; readonly errors: FieldErrors }
-  | { readonly ok: false; readonly reason: 'slug'; readonly message: string }
-  | { readonly ok: false; readonly reason: 'forbidden' | 'error'; readonly message: string };
+  | { readonly ok: false; readonly reason: 'slug'; readonly message: Words }
+  | { readonly ok: false; readonly reason: 'forbidden' | 'error'; readonly message: Words };
 
 /**
  * Publishes the saved draft at `slug` (fixed after the first publish). Only the paid
@@ -203,7 +212,10 @@ export async function publishAction(id: string, requestedSlug: string): Promise<
     return {
       ok: false,
       reason: 'forbidden',
-      message: 'You are signed out. Sign in again to publish your invitation.',
+      message: {
+        en: 'You are signed out. Sign in again to publish your invitation.',
+        ar: 'سجّل الدخول مجددًا لنشر دعوتك.',
+      },
     };
   }
   const now = Date.now();
@@ -211,7 +223,10 @@ export async function publishAction(id: string, requestedSlug: string): Promise<
     return {
       ok: false,
       reason: 'forbidden',
-      message: 'Your wedding day has passed, so this invitation can no longer be changed.',
+      message: {
+        en: 'Your wedding day has passed, so this invitation can no longer be changed.',
+        ar: 'انتهت مهلة التعديل بانتهاء يوم الزفاف.',
+      },
     };
   }
   const { db, media } = await getPlatform();
@@ -255,7 +270,11 @@ export async function publishAction(id: string, requestedSlug: string): Promise<
       code: prepared.error.code,
       message: prepared.error.message,
     });
-    return { ok: false, reason: 'error', message: 'Something went wrong. Please try again.' };
+    return {
+      ok: false,
+      reason: 'error',
+      message: { en: 'Something went wrong. Please try again.', ar: 'حدث خطأ. حاول مجددًا.' },
+    };
   }
 
   // The portrait opens the story: without one there is no place for it.
