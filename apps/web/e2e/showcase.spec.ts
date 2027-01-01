@@ -231,6 +231,38 @@ test.describe('homepage', () => {
     });
   }
 
+  for (const [when, memory] of [
+    ['while it plays silently', 8],
+    ['before it has loaded', 4],
+  ] as const) {
+    test(`a tap starts the film with sound at once, ${when}`, async ({ page }) => {
+      await pretendDevice(page, memory, 8);
+      await page.goto('/');
+      const film = page.locator('[data-film]');
+      await film.scrollIntoViewIfNeeded();
+      if (memory === 8) {
+        await expect(film.locator('video')).toHaveAttribute('data-ready', 'true', {
+          timeout: 15_000,
+        });
+      }
+      // Safari on iPhone refuses sound started after the tap, even a moment later. Everything here
+      // is one task, so a film started by an effect or a promise would not have asked yet.
+      const asked = await film.evaluate((element) => {
+        const calls: boolean[] = [];
+        // eslint-disable-next-line @typescript-eslint/unbound-method -- called on its video below
+        const play = HTMLMediaElement.prototype.play;
+        HTMLMediaElement.prototype.play = function (this: HTMLMediaElement) {
+          calls.push(!this.muted && this.src !== '');
+          return play.call(this);
+        };
+        element.querySelector('button')?.click();
+        HTMLMediaElement.prototype.play = play;
+        return calls;
+      });
+      expect(asked).toEqual([true]);
+    });
+  }
+
   test('a pressed film shows its controls while it loads, and can be tried again if it fails', async ({
     page,
   }) => {

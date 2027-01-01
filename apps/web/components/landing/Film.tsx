@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import styles from './Landing.module.css';
 
 /** A new cut gets a new version: the files are cached for a year (scripts/site-photos.mjs uploads them). */
@@ -71,6 +72,8 @@ export function Film() {
   useEffect(() => {
     const element = video.current;
     if (!mounted || !element) return;
+    // React sets only the property; Safari also looks for the attribute before it autoplays.
+    element.defaultMuted = true;
     const large = window.matchMedia('(min-width: 52rem)').matches && !isWeak();
     element.src = `${FILM}-${large ? '1080' : '720'}.mp4`;
     return () => {
@@ -82,27 +85,41 @@ export function Film() {
   // It plays only while it can be seen, and never talks from off the screen.
   useEffect(() => {
     const element = frame.current;
-    if (!mounted || !element) return;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry?.isIntersecting) video.current?.pause();
+    const film = video.current;
+    if (!mounted || !element || !film) return;
+    let visible = false;
+    const playSilently = () => {
       // Autoplay can still be refused (Low Power Mode on iPhone): then the still stays.
-      else if (!sound) video.current?.play().catch(() => undefined);
+      if (visible && !sound && film.paused) film.play().catch(() => undefined);
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry?.isIntersecting === true;
+      if (visible) playSilently();
+      else film.pause();
     });
     observer.observe(element);
+    // Asked too early, a browser may refuse: ask again once there is something to play.
+    film.addEventListener('canplay', playSilently);
     return () => {
       observer.disconnect();
+      film.removeEventListener('canplay', playSilently);
     };
   }, [mounted, sound]);
 
-  // The sound was asked for by a tap, so browsers let it play.
-  useEffect(() => {
+  // Safari on iPhone allows sound only when `play` is called during the tap itself, so the video
+  // is put on the page at once and started here, not in an effect.
+  const playWithSound = () => {
+    flushSync(() => {
+      setMounted(true);
+      setSound(true);
+    });
     const element = video.current;
-    if (!mounted || !sound || !element) return;
+    if (!element) return;
     element.muted = false;
-    element.currentTime = 0;
+    if (element.currentTime > 0) element.currentTime = 0;
     element.play().catch(() => undefined);
     element.focus({ preventScroll: true });
-  }, [mounted, sound]);
+  };
 
   return (
     <div className={styles['film']} data-film>
@@ -143,10 +160,7 @@ export function Film() {
             type="button"
             className={styles['filmPlay']}
             aria-label="Play the film with sound"
-            onClick={() => {
-              setMounted(true);
-              setSound(true);
-            }}
+            onClick={playWithSound}
           >
             <span>
               <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
