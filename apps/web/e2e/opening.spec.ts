@@ -176,4 +176,35 @@ test.describe('template example', () => {
     await expect(page.locator('.sw-world')).toBeVisible();
     expect(errors).toEqual([]);
   });
+
+  for (const template of TEMPLATES) {
+    test(`${template}: leaving before it is opened leaves the homepage free to scroll`, async ({
+      page,
+    }) => {
+      const example = page.locator(`#templates a[href$="/showcase/${template}"]`);
+      const scrolls = async () => {
+        await expect(page.locator('#templates')).toBeVisible();
+        await expect(page.locator('html')).not.toHaveAttribute('data-envelope');
+        await expect(page.locator('html')).not.toHaveCSS('overflow-y', 'hidden');
+      };
+      await page.goto('/');
+      await example.click();
+      await expect(envelope(page)).toBeVisible();
+      await page.goBack();
+      await scrolls();
+
+      // Halfway through the opening, and by the site's own way home.
+      await example.click();
+      await expect(envelope(page)).toBeVisible();
+      await openButton(page).click({ force: true });
+      await page.getByRole('link', { name: 'Everlune home' }).dispatchEvent('click');
+      await expect(page).toHaveURL(/\/$/);
+      await scrolls();
+
+      // It is sealed again on the next visit.
+      await example.click();
+      await expect(envelope(page)).toBeVisible();
+      await expect(page.locator('html')).toHaveAttribute('data-envelope', 'on');
+    });
+  }
 });

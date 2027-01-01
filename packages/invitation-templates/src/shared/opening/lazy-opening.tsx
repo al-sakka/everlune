@@ -1,6 +1,15 @@
 'use client';
 
-import { lazy, Suspense, useMemo, useState, useSyncExternalStore, type ComponentType } from 'react';
+import {
+  lazy,
+  Suspense,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ComponentType,
+} from 'react';
 
 const neverChanges = () => () => undefined;
 
@@ -46,6 +55,18 @@ export const lazyOpening = <Props extends object>(
       if (!hydrating) delete document.documentElement.dataset['unsealed'];
       return hydrating;
     });
+    // The seal hides and locks the whole document, which outlives this page: someone who leaves
+    // before opening it (back to the homepage) must not take it along. Kept for when React only
+    // pauses the page and brings it back.
+    const seal = useRef<string | undefined>(undefined);
+    useLayoutEffect(() => {
+      const { dataset } = document.documentElement;
+      if (seal.current !== undefined) dataset['envelope'] = seal.current;
+      return () => {
+        seal.current = dataset['envelope'];
+        delete dataset['envelope'];
+      };
+    }, []);
     // Memoised so that this component's own update after hydrating leaves the boundary alone.
     return useMemo(() => {
       const { rootClass, ...rest } = props;
