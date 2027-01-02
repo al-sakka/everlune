@@ -268,8 +268,10 @@ test.describe('homepage', () => {
   }) => {
     await pretendDevice(page, 4, 8);
     const held: Route[] = [];
-    await page.route(/\/film\/.*\.mp4/, (route) => {
-      held.push(route);
+    let failing = false;
+    await page.route(/\/film\/.*\.mp4/, async (route) => {
+      if (failing) await route.abort();
+      else held.push(route);
     });
     await page.goto('/');
     const film = page.locator('[data-film]');
@@ -278,6 +280,7 @@ test.describe('homepage', () => {
     await expect(film.locator('video')).toHaveCSS('opacity', '1');
     await expect(play).toHaveCount(0);
     await expect.poll(() => held.length).toBeGreaterThan(0);
+    failing = true;
     for (const route of held) await route.abort();
     await expect(play).toBeVisible();
     await page.unroute(/\/film\/.*\.mp4/);
@@ -288,6 +291,43 @@ test.describe('homepage', () => {
       })
       .toBeGreaterThan(0.3);
   });
+
+  for (const [how, fails] of [
+    ['whose stream breaks once', 1],
+    ['that cannot be streamed', Infinity],
+  ] as const) {
+    test(`a pressed film ${how} still plays, without another press`, async ({ page }) => {
+      const refused: string[] = [];
+      page.on('console', (message) => {
+        if (message.text().includes('Content Security Policy')) refused.push(message.text());
+      });
+      await pretendDevice(page, 4, 8);
+      // Only the video player fails; an ordinary request works.
+      let streamed = 0;
+      await page.route(/\/film\/.*\.mp4/, async (route) => {
+        if (route.request().resourceType() === 'media' && (streamed += 1) <= fails) {
+          await route.abort();
+        } else await route.continue();
+      });
+      await page.goto('/');
+      const film = page.locator('[data-film]');
+      const play = film.getByRole('button', { name: 'Play the film with sound' });
+      const video = film.locator('video');
+      await play.click();
+      await expect
+        .poll(() => video.evaluate((el: HTMLVideoElement) => el.currentTime), { timeout: 30_000 })
+        .toBeGreaterThan(0.3);
+      expect(
+        await video.evaluate((el: HTMLVideoElement) => ({
+          whole: el.src.startsWith('blob:'),
+          muted: el.muted,
+          paused: el.paused,
+        })),
+      ).toEqual({ whole: fails > 1, muted: false, paused: false });
+      await expect(play).toHaveCount(0);
+      expect(refused).toEqual([]);
+    });
+  }
 
   test('shows the childhood photos and the portrait made from them', async ({ page }) => {
     await page.goto('/');

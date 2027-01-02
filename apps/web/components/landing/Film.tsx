@@ -33,6 +33,10 @@ export function Film() {
   const [mounted, setMounted] = useState(false);
   const [ready, setReady] = useState(false);
   const [sound, setSound] = useState(false);
+  const visible = useRef(false);
+  /** How often the pressed film has failed, and the fetch of the whole file that ends the attempts. */
+  const failures = useRef(0);
+  const rescue = useRef<AbortController>(null);
 
   // The page comes first: the film never competes with it for the connection.
   useEffect(() => {
@@ -69,6 +73,9 @@ export function Film() {
     const large = window.matchMedia('(min-width: 52rem)').matches && !isWeak();
     element.src = `${FILM}-${large ? '1080' : '720'}.mp4`;
     return () => {
+      rescue.current?.abort();
+      rescue.current = null;
+      failures.current = 0;
       element.removeAttribute('src');
       element.load();
     };
@@ -79,14 +86,13 @@ export function Film() {
     const element = frame.current;
     const film = video.current;
     if (!mounted || !element || !film) return;
-    let visible = false;
     const playSilently = () => {
       // Autoplay can still be refused (Low Power Mode on iPhone): then the still stays.
-      if (visible && !sound && film.paused) film.play().catch(() => undefined);
+      if (visible.current && !sound && film.paused) film.play().catch(() => undefined);
     };
     const observer = new IntersectionObserver(([entry]) => {
-      visible = entry?.isIntersecting === true;
-      if (visible) playSilently();
+      visible.current = entry?.isIntersecting === true;
+      if (visible.current) playSilently();
       else film.pause();
     });
     observer.observe(element);
@@ -111,6 +117,56 @@ export function Film() {
     if (element.currentTime > 0) element.currentTime = 0;
     element.play().catch(() => undefined);
     element.focus({ preventScroll: true });
+  };
+
+  // Back to the still and its button, to try again.
+  const giveUp = () => {
+    setMounted(false);
+    setReady(false);
+    setSound(false);
+  };
+
+  // The player on iPhone can give up on a film it streams. Someone who pressed play still gets it:
+  // it is streamed once more, then fetched whole. Always in the same video, which Safari keeps
+  // allowing to play with sound because it was the one tapped; a new one would need a new tap.
+  const recover = () => {
+    const element = video.current;
+    if (!sound || !element || failures.current >= 2) {
+      giveUp();
+      return;
+    }
+    failures.current += 1;
+    console.warn('The film stopped:', element.error?.code, element.error?.message);
+    const address = element.src;
+    const resumeAt = element.currentTime;
+    const playFrom = (source: string) => {
+      element.src = source;
+      if (resumeAt > 0) element.currentTime = resumeAt;
+      if (visible.current) element.play().catch(() => undefined);
+    };
+    if (failures.current === 1) {
+      playFrom(address);
+      return;
+    }
+    const controller = new AbortController();
+    const { signal } = controller;
+    rescue.current = controller;
+    fetch(address, { signal })
+      .then((response) => {
+        if (!response.ok) throw new Error(`The film answered ${String(response.status)}`);
+        return response.blob();
+      })
+      .then((file) => {
+        if (signal.aborted) return;
+        const url = URL.createObjectURL(file);
+        signal.addEventListener('abort', () => {
+          URL.revokeObjectURL(url);
+        });
+        playFrom(url);
+      })
+      .catch(() => {
+        if (!signal.aborted) giveUp();
+      });
   };
 
   return (
@@ -140,12 +196,7 @@ export function Film() {
             onPlaying={() => {
               setReady(true);
             }}
-            onError={() => {
-              // Back to the still and its button, to try again.
-              setMounted(false);
-              setReady(false);
-              setSound(false);
-            }}
+            onError={recover}
           >
             <track kind="captions" src="/film/everlune-v2.en.vtt" srcLang="en" label="English" />
             <track
