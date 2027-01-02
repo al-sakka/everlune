@@ -4,12 +4,48 @@ import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useLanguage, useSay } from '@/components/language/LanguageProvider';
+import type { Language } from '@/lib/language';
+import { readSubtitles } from '@/lib/subtitles';
 import { isWeak } from '@/lib/weak-device';
 import styles from './Landing.module.css';
 
 /** A new cut gets a new version: the files are cached for a year (scripts/site-photos.mjs uploads them). */
 const FILM = '/showcase-photos/film/everlune-v2';
 const STILL = '/showcase-photos/film/everlune-still-v2.jpg';
+const SUBTITLES = [
+  { kind: 'captions', language: 'en', label: 'English' },
+  { kind: 'subtitles', language: 'ar', label: 'العربية' },
+] as const;
+
+/** Arabic pages show the Arabic subtitles; English ones leave them to the player's own menu. */
+const turnSubtitles = (film: HTMLVideoElement, page: Language) => {
+  for (const track of film.textTracks) {
+    if (track.language === 'ar') track.mode = page === 'ar' ? 'showing' : 'disabled';
+    else if (page === 'ar') track.mode = 'disabled';
+  }
+};
+
+/**
+ * Adds the subtitles to a film that has opened. Not with `<track>`: Safari on iPhone hands those
+ * files to its video player together with the film, and then refuses the film itself.
+ */
+const addSubtitles = (film: HTMLVideoElement, page: Language) => {
+  if (film.textTracks.length > 0) return;
+  for (const { kind, language, label } of SUBTITLES) {
+    const track = film.addTextTrack(kind, label, language);
+    track.mode = 'disabled';
+    fetch(`/film/everlune-v2.${language}.vtt`)
+      .then((response) => (response.ok ? response.text() : ''))
+      .then((vtt) => {
+        for (const { start, end, text } of readSubtitles(vtt)) {
+          track.addCue(new VTTCue(start, end, text));
+        }
+      })
+      .catch(() => undefined);
+  }
+  turnSubtitles(film, page);
+};
+
 /** The film starts by itself, except on weak devices and for visitors who want less motion or data. */
 const startsAlone = () => {
   const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
@@ -33,10 +69,6 @@ export function Film() {
   const [mounted, setMounted] = useState(false);
   const [ready, setReady] = useState(false);
   const [sound, setSound] = useState(false);
-  const visible = useRef(false);
-  /** How often the pressed film has failed, and the fetch of the whole file that ends the attempts. */
-  const failures = useRef(0);
-  const rescue = useRef<AbortController>(null);
 
   // The page comes first: the film never competes with it for the connection.
   useEffect(() => {
@@ -56,13 +88,10 @@ export function Film() {
     };
   }, []);
 
-  // A track's `default` only counts when it loads: the switch turns the subtitles on and off itself.
+  // The switch turns the subtitles on and off itself.
   useEffect(() => {
-    for (const track of video.current?.textTracks ?? []) {
-      if (track.language === 'ar') track.mode = page === 'ar' ? 'showing' : 'disabled';
-      else if (page === 'ar') track.mode = 'disabled';
-    }
-  }, [mounted, page]);
+    if (video.current) turnSubtitles(video.current, page);
+  }, [page]);
 
   // Phones get the lighter file. Emptying the video when it leaves the page stops its download.
   useEffect(() => {
@@ -73,9 +102,6 @@ export function Film() {
     const large = window.matchMedia('(min-width: 52rem)').matches && !isWeak();
     element.src = `${FILM}-${large ? '1080' : '720'}.mp4`;
     return () => {
-      rescue.current?.abort();
-      rescue.current = null;
-      failures.current = 0;
       element.removeAttribute('src');
       element.load();
     };
@@ -86,13 +112,14 @@ export function Film() {
     const element = frame.current;
     const film = video.current;
     if (!mounted || !element || !film) return;
+    let visible = false;
     const playSilently = () => {
       // Autoplay can still be refused (Low Power Mode on iPhone): then the still stays.
-      if (visible.current && !sound && film.paused) film.play().catch(() => undefined);
+      if (visible && !sound && film.paused) film.play().catch(() => undefined);
     };
     const observer = new IntersectionObserver(([entry]) => {
-      visible.current = entry?.isIntersecting === true;
-      if (visible.current) playSilently();
+      visible = entry?.isIntersecting === true;
+      if (visible) playSilently();
       else film.pause();
     });
     observer.observe(element);
@@ -119,56 +146,6 @@ export function Film() {
     element.focus({ preventScroll: true });
   };
 
-  // Back to the still and its button, to try again.
-  const giveUp = () => {
-    setMounted(false);
-    setReady(false);
-    setSound(false);
-  };
-
-  // The player on iPhone can give up on a film it streams. Someone who pressed play still gets it:
-  // it is streamed once more, then fetched whole. Always in the same video, which Safari keeps
-  // allowing to play with sound because it was the one tapped; a new one would need a new tap.
-  const recover = () => {
-    const element = video.current;
-    if (!sound || !element || failures.current >= 2) {
-      giveUp();
-      return;
-    }
-    failures.current += 1;
-    console.warn('The film stopped:', element.error?.code, element.error?.message);
-    const address = element.src;
-    const resumeAt = element.currentTime;
-    const playFrom = (source: string) => {
-      element.src = source;
-      if (resumeAt > 0) element.currentTime = resumeAt;
-      if (visible.current) element.play().catch(() => undefined);
-    };
-    if (failures.current === 1) {
-      playFrom(address);
-      return;
-    }
-    const controller = new AbortController();
-    const { signal } = controller;
-    rescue.current = controller;
-    fetch(address, { signal })
-      .then((response) => {
-        if (!response.ok) throw new Error(`The film answered ${String(response.status)}`);
-        return response.blob();
-      })
-      .then((file) => {
-        if (signal.aborted) return;
-        const url = URL.createObjectURL(file);
-        signal.addEventListener('abort', () => {
-          URL.revokeObjectURL(url);
-        });
-        playFrom(url);
-      })
-      .catch(() => {
-        if (!signal.aborted) giveUp();
-      });
-  };
-
   return (
     <div className={styles['film']} data-film>
       <div ref={frame} className={styles['filmFrame']}>
@@ -183,6 +160,7 @@ export function Film() {
           className={styles['filmStill']}
         />
         {mounted && (
+          // eslint-disable-next-line jsx-a11y/media-has-caption -- addSubtitles adds them: see there
           <video
             ref={video}
             className={styles['filmVideo']}
@@ -193,20 +171,19 @@ export function Film() {
             playsInline
             preload="auto"
             data-ready={ready || sound || undefined}
+            onLoadedMetadata={({ currentTarget }) => {
+              addSubtitles(currentTarget, page);
+            }}
             onPlaying={() => {
               setReady(true);
             }}
-            onError={recover}
-          >
-            <track kind="captions" src="/film/everlune-v2.en.vtt" srcLang="en" label="English" />
-            <track
-              kind="subtitles"
-              src="/film/everlune-v2.ar.vtt"
-              srcLang="ar"
-              label="العربية"
-              default={page === 'ar'}
-            />
-          </video>
+            onError={() => {
+              // Back to the still and its button, to try again.
+              setMounted(false);
+              setReady(false);
+              setSound(false);
+            }}
+          />
         )}
         {!sound && (
           <button
